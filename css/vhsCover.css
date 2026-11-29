@@ -1109,3 +1109,72 @@
 /* a patch on the poster's edge fades only towards the picture (its outer side stays solid, so nothing peeks through) */
 .vf-patch.fade-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); }
 .vf-patch.fade-right { -webkit-mask-image: linear-gradient(270deg, transparent, #000 40%), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(270deg, transparent, #000 40%), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent); }
+
+/* ================= 모델아카데미 (Model Academy) ================= */
+/* ✍️ title "lipscript": a white screen · the English title written out in cursive · a lip print '쪽!' at its end · the Korean title comes in slowly */
+.vp-title.s-lipscript { background: radial-gradient(ellipse at 50% 45%, #fff, #fdf2f8 70%, #fce7f3); overflow: hidden; gap: 4px; }
+.vp-en.vp-script { position: relative; animation: none; font: 400 clamp(44px, 9vw, 96px)/1.25 'Yellowtail', cursive; color: #be123c; text-shadow: none; padding: 0 .35em 0 .1em; }
+.vp-script .vp-ink { display: inline-block; clip-path: inset(-20% 100% -20% 0); animation: vpWrite 4.2s cubic-bezier(.45, .1, .55, .9) .3s forwards; }
+@keyframes vpWrite { to { clip-path: inset(-20% -5% -20% 0); } }
+.vp-kissmark { position: absolute; right: -.25em; top: -.05em; font-style: normal; font-size: .62em; opacity: 0; transform: rotate(18deg) scale(2.6); animation: vpKiss .3s cubic-bezier(.3, 1.6, .5, 1) 4.6s forwards; }
+@keyframes vpKiss { to { opacity: 1; transform: rotate(18deg) scale(1); } }
+.vp-title.s-lipscript .vp-ko { font-family: 'Black Han Sans', sans-serif; color: #b45309; text-shadow: 1px 1px 0 #fde68a, 2px 3px 6px #0003; transform: translateY(10px); transition: opacity 2.6s ease, transform 2.6s ease; }
+.vp-title.s-lipscript .vp-ko.show { transform: none; }
+
+/* 🏛️ cast "gate": a military-academy gate — its sign · two heavy doors swing open (the cast comes out two by two) · then shut */
+.vp-cast.vp-gate { background: linear-gradient(180deg, #1e3a8a 0 30%, #64748b 30% 34%, #475569 34% 86%, #334155 86%); place-content: stretch; display: block; }
+.vp-gate::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #0000 0 46px, #0002 46px 48px), repeating-linear-gradient(0deg, #0000 0 22px, #0002 22px 24px); clip-path: inset(34% 0 14% 0); }
+.vp-gate-sign { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); z-index: 3; padding: .25em 1.1em; font: 900 clamp(16px, 3.2vw, 30px) 'Lilita One', serif; letter-spacing: .14em; color: #fde68a; background: linear-gradient(180deg, #7f1d1d, #450a0a); border: 3px solid #d4a017; border-radius: 4px; box-shadow: 0 4px 10px #000a; white-space: nowrap; }
+.vp-gate-arch { position: absolute; left: 14%; right: 14%; top: 22%; bottom: 14%; border-radius: 48% 48% 0 0 / 22% 22% 0 0; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #fef3c7, #fbcfe8 55%, #a78bfa); border: 6px solid #78350f; box-shadow: inset 0 0 0 3px #d4a017, 0 0 0 4px #1e293b; }
+.vp-gate-in { position: absolute; inset: 0; display: flex; justify-content: center; align-items: end; gap: 6%; padding-bottom: 2%; color: #1f2937; }
+.vp-gate-in .vp-cast-card b { color: #111; text-shadow: 0 1px 0 #fff; font-size: clamp(16px, 2.6vw, 26px); } .vp-gate-in .vp-cast-card small { color: #9d174d; font-size: clamp(12px, 1.8vw, 18px); }
+.vp-gate-door { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2; background: repeating-linear-gradient(90deg, #7c2d12 0 18px, #6b2510 18px 20px); box-shadow: inset 0 0 0 4px #451a03; transition: transform 1.6s cubic-bezier(.5, 0, .3, 1); }
+.vp-gate-door::after { content: ""; position: absolute; top: 52%; width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 2px #78350f; }
+.vp-gate-door.l { left: 0; transform-origin: 0 50%; } .vp-gate-door.l::after { right: 10px; }
+.vp-gate-door.r { right: 0; transform-origin: 100% 50%; } .vp-gate-door.r::after { left: 10px; }
+.vp-gate.open .vp-gate-door.l { transform: perspective(600px) rotateY(80deg); } .vp-gate.open .vp-gate-door.r { transform: perspective(600px) rotateY(-80deg); }
+.vp-gate.fast .vp-gate-door { transition: none; }
+.vp-gate-step { position: absolute; left: 8%; right: 8%; bottom: 8%; height: 6%; background: #94a3b8; border-top: 3px solid #cbd5e1; z-index: 3; }
+
+/* 🕺 act "sway": a slow, swaying dance */
+.vp-actor .vfig.act-sway .vfig-in { animation: vfSway 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes vfSway { 0%, 100% { transform: rotate(-5deg) translateX(-2%); } 25% { transform: rotate(0) translateY(-2%); } 50% { transform: rotate(5deg) translateX(2%); } 75% { transform: rotate(0) translateY(-1%); } }
+
+/* 💜 fx "dreamy": a soft purple haze */
+.vp-fx.dreamy .vp-haze { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, #c084fc55, transparent 60%), radial-gradient(ellipse at 70% 60%, #f472b655, transparent 60%); animation: vpHaze 6s ease-in-out infinite alternate; }
+@keyframes vpHaze { to { transform: translateX(4%) scale(1.08); opacity: .7; } }
+/* 🔦 fx "solo": one spotlight in a dark room (on the right-hand actor · "both-lit": it widens over both) */
+.vp-scene.fx-solo.dark .vp-shade { opacity: .94; background: radial-gradient(ellipse 17% 62% at 62% 64%, #0000 0 55%, #000 100%); transition: background .8s, opacity .6s; }
+.vp-scene.fx-solo.dark.both-lit .vp-shade { background: radial-gradient(ellipse 40% 62% at 50% 64%, #0000 0 55%, #000 100%); }
+.vp-solo-beam { position: absolute; left: 49%; top: -6%; width: 26%; height: 106%; background: linear-gradient(180deg, #fef9c355, #fef3c722 70%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); z-index: 5; pointer-events: none; transition: left .8s, width .8s; }
+.vp-scene.both-lit .vp-solo-beam { left: 22%; width: 56%; }
+
+/* 🎓 a certificate held up on screen */
+.vp-cert-wrap { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); z-index: 8; pointer-events: none; }
+.vp-cert { position: relative; width: min(380px, 56vw); display: grid; justify-items: center; gap: 4px; padding: 14px 18px 12px; color: #3b2a14; text-align: center; background: linear-gradient(180deg, #fffbeb, #fef3c7); border: 3px double #b45309; outline: 6px solid #fef3c7; box-shadow: 0 10px 26px #000a; animation: vhsPop .45s ease; font-family: 'Noto Sans KR', sans-serif; }
+.vp-cert > small:first-child { font: 400 clamp(16px, 2.6vw, 24px) 'Yellowtail', cursive; color: #be123c; }
+.vp-cert-h { font: 900 clamp(18px, 3vw, 28px) 'Yeon Sung', serif; letter-spacing: .2em; }
+.vp-cert-name { font: 900 clamp(16px, 2.6vw, 24px) 'Noto Sans KR', sans-serif; } .vp-cert-name small { font-size: .6em; font-weight: 700; color: #78350f; }
+.vp-cert-skill { font-weight: 900; font-size: clamp(12px, 1.9vw, 17px); color: #9d174d; } .vp-cert-skill i { font-style: normal; margin-right: 6px; padding: 1px 6px; border-radius: 3px; background: #be123c; color: #fff; font-size: .8em; }
+.vp-cert p { margin: 0; font-size: clamp(9px, 1.3vw, 12px); color: #57534e; }
+.vp-cert-seal { position: absolute; right: 12px; bottom: 6px; font-style: normal; font-size: 30px; transform: rotate(-14deg); }
+.vp-cert-by { font-size: 10px; color: #78350f; }
+
+/* 📼 covers made out of the movie's own picture */
+.vs-pict.ko1 { display: block; flex: none; max-width: 70px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent); mask-composite: intersect; }
+.vs-still.pic { display: grid; place-items: center; width: auto; }
+.vs-picstill { display: block; height: 62px; filter: drop-shadow(0 2px 3px #000c); }
+.vs-band.foot { margin-top: auto; text-align: center; padding: 4px 0; border-radius: 0; }
+.vhs-front.l-photo { grid-template-rows: 1fr auto; background: var(--fb); }
+.vf-photo { min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.vf-photo-in { display: block; height: 100%; max-width: 100%; }
+.vhs-back.l-photo { grid-template-rows: auto auto auto auto 1fr; gap: 3px; padding: 6px 7px; background: radial-gradient(circle, #fde68a88 0 .6px, transparent 1px) 0 0 / 9px 11px, radial-gradient(circle, #e9d5ff55 0 .5px, transparent 1px) 4px 5px / 13px 7px, linear-gradient(180deg, #1a0f2e, #2b1750 55%, #160b26); }
+.vb-photo { display: grid; place-items: center; }
+.vb-photo-in { display: block; height: 104px; filter: drop-shadow(0 2px 4px #000c); }
+.vb-promo.rainbow { font: 900 11.5px 'Jua', 'Noto Sans KR', sans-serif; text-shadow: 1px 1px 0 #000, 0 0 6px #0008; letter-spacing: .02em; }
+.vb-promo.rainbow i { font-style: normal; }
+.vhs-back.l-photo .vb-plot { white-space: pre-line; font-size: 9px; line-height: 1.35; background: #0005; text-align: center; color: #fdf4ff; }
+.vhs-back.l-photo .vb-info { font-size: 8.5px; padding-right: 58px; }
+.vhs-back.l-photo .vb-foot { align-self: end; }
+.vb-tilt { position: absolute; right: -2px; bottom: 50px; width: 88px; transform: rotate(45deg); box-shadow: 0 3px 8px #000c; border: 2px solid #fff; border-radius: 3px; background: #fff; }
+.vb-tilt .vstill { border: 0; }

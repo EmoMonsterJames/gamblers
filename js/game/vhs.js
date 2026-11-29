@@ -111,10 +111,12 @@ export function stockPlan() {
     const at = new Map(), count = {};   // "loc#i" → [movie ids] · movie id → { maps, shops }
     for (const m of movies) {
         const r = seeded(`vhs-stock-${n}-${m.id}`);
-        const maps = shuffle(LOCATIONS.map(l => l.id), r).slice(0, m.stock.maps);
-        const spots = [];
-        for (const loc of maps) vhsMap(loc).nodes.forEach((x, i) => { if (fitsShop(m, SHOP_BY_ID[x.kind])) spots.push(`${loc}#${i}`); });
-        const put = shuffle(spots, r).slice(0, m.stock.shops);
+        const fitting = loc => vhsMap(loc).nodes.map((x, i) => fitsShop(m, SHOP_BY_ID[x.kind]) ? `${loc}#${i}` : null).filter(Boolean);
+        // spread: `maps` maps that have a shop which may carry it, one shop in each
+        const all = shuffle(LOCATIONS.map(l => l.id), r);
+        const maps = m.stock.spread ? all.filter(loc => fitting(loc).length).slice(0, m.stock.maps) : all.slice(0, m.stock.maps);
+        const spots = maps.flatMap(fitting);
+        const put = m.stock.spread ? maps.map(loc => shuffle(fitting(loc), r)[0]).slice(0, m.stock.shops) : shuffle(spots, r).slice(0, m.stock.shops);
         for (const s of put) { if (!at.has(s)) at.set(s, []); at.get(s).push(m.id); }
         count[m.id] = { maps: new Set(put.map(s => s.split("#")[0])).size, shops: put.length, room: spots.length };
     }

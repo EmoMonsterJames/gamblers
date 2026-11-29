@@ -345,6 +345,10 @@ function sfx(kind) {
     // 👊 a punch (a dull thud) · 📱 a phone flung away (a whoosh, then a crack)
     else if (kind === "punch") { drum("k"); tone(110, 0.18, { type: "sine", vol: 0.08, glide: -60 }); }
     else if (kind === "throw") { tone(900, 0.3, { type: "sine", vol: 0.03, glide: -700 }); drum("s", 0.32); drum("h", 0.34); }
+    // 💋 '쪽!' a kiss (a quick wet pop) · 🚪 heavy doors swinging · 💡 a light switch
+    else if (kind === "kiss") { tone(1700, 0.06, { type: "sine", vol: 0.09, glide: 900 }); tone(600, 0.09, { type: "sine", vol: 0.06, at: 0.05, glide: -300 }); drum("h", 0.04); }
+    else if (kind === "door") { for (let i = 0; i < 6; i++) tone(140 + i * 18, 0.22, { type: "sawtooth", vol: 0.02, at: i * 0.2, glide: 40 }); drum("k", 1.3); }
+    else if (kind === "switch") { drum("h"); tone(2600, 0.03, { type: "square", vol: 0.03 }); }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
 // ⏸ the film is paused: the synth tunes stop stepping and the music files pause until it plays again
@@ -487,7 +491,10 @@ export function playMovie(m) {
                             : part.style === "storm" ? [h("i.vp-sky"), h("i.vp-moonrise"), h("i.vp-castle-sil"), h("i.vp-bolt.a"), h("i.vp-bolt.b"), h("i.vp-lightning")]
                             // 🌃 "neon": the camera pans along a city at night, stops at a flickering neon sign with the English title · the sign comes forward and becomes the title · then the Korean title
                             : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)] : [];
-                        const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, h("div.vp-en", m.en), ko);
+                        // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
+                        const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", m.en);
+                        if (part.style === "lipscript" && from < 4.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("kiss"); }, (4.6 - from) * 1000);
+                        const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, en, ko);
                         put(screen, titleEl);
                         // the thunder claps with each lightning flash (only while the title is on screen)
                         if (part.style === "storm") for (const t of [0.5, 3.2, 6.6, 10.4].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("thunder"); }, (t - from) * 1000);
@@ -499,6 +506,25 @@ export function playMovie(m) {
                     } else if (part.k === "cast") {
                         // only: just these roles (in this order) · bg: the cast cards over a set (e.g. "jungle")
                         const list = part.only ? part.only.map(r => roleCast(m, r)).filter(Boolean) : m.cast.filter(c => (part.parts || ["lead", "support"]).includes(c.part));
+                        // 🏛️ gate: the doors of an academy (its name on the sign) open · the cast comes out two by two (pairs) · the doors close
+                        if (part.gate) {
+                            const inner = h("div.vp-gate-in");
+                            const gate = h("div.vp-cast.vp-gate", h("div.vp-gate-sign", part.gate), h("div.vp-gate-arch", inner, h("i.vp-gate-door.l"), h("i.vp-gate-door.r")), h("i.vp-gate-step"));
+                            put(screen, gate);
+                            const groups = []; for (let i = 0; i < list.length; i += part.pairs ? 2 : 1) groups.push(list.slice(i, i + (part.pairs ? 2 : 1)));
+                            const OPEN = 1.8, CLOSE = 2, each = Math.max(1, (part.sec - OPEN - CLOSE) / Math.max(1, groups.length));
+                            const big = Math.round(Math.min(190, screen.clientHeight * 0.44));
+                            if (from < OPEN) { sfx("door"); await sleep(60); gate.classList.add("open"); await wait(OPEN - from); } else gate.classList.add("open", "fast");
+                            for (const g of groups.slice(Math.max(0, Math.floor((from - OPEN) / each)))) {
+                                if (skip || jump !== null) return;
+                                put(inner, ...g.map(c => h("div.vp-cast-card", figure(c, { ...(c.look || {}), expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))));
+                                Sound.click(); await wait(each);
+                            }
+                            if (skip || jump !== null) return;
+                            put(inner); gate.classList.remove("open", "fast"); sfx("door");
+                            await wait(Math.min(CLOSE, part.sec - Math.max(from, OPEN + each * groups.length)));
+                            return;
+                        }
                         const box = h("div.vp-cast" + (part.bg ? ".on-" + part.bg : ""));
                         put(screen, box);
                         const each = part.sec / Math.max(1, list.length);
@@ -527,7 +553,7 @@ export function playMovie(m) {
             const people = (sc.who || []).map(r => roleCast(m, r)).filter(Boolean);
             const nude = new Set(sc.nude || []), fullNude = new Set(sc.fullNude || []);   // fullNude: nothing on at all
             // how each actor starts the scene (scene.cast) · topless when the scene says so (a dancer's chest bounces)
-            const base = people.map(c => { const o = { expr: "happy", pose: "down", ...(c.look || {}), ...(sc.cast?.[c.role] || sc.cast?.[c.short] || (c.aka && sc.cast?.[c.aka]) || {}) }; if (fullNude.has(c.role) || fullNude.has(c.short)) o.nude = "full"; else if (nude.has(c.role) || nude.has(c.short)) o.nude = true; if (o.nude) o.jiggle = o.act === "dance"; return o; });
+            const base = people.map(c => { const o = { expr: "happy", pose: "down", ...(c.look || {}), ...(sc.cast?.[c.role] || sc.cast?.[c.short] || (c.aka && sc.cast?.[c.aka]) || {}) }; if (fullNude.has(c.role) || fullNude.has(c.short)) o.nude = "full"; else if (nude.has(c.role) || nude.has(c.short)) o.nude = true; if (o.nude) o.jiggle = o.act === "dance" || o.act === "sway"; return o; });
             const W = screen.clientWidth || 800, H = screen.clientHeight || 450;
             // a crowd (more than 7 on screen) stands in two rows, the back row a little higher
             const rows = people.length > 7 ? 2 : 1, perRow = Math.ceil(people.length / rows);
@@ -561,7 +587,7 @@ export function playMovie(m) {
                 const k = people.findIndex(c => c.role === r || c.short === r);
                 if (k >= 0) putHeld(k, o);
             }
-            const pose = (i, o) => setFigure(figs[i], people[i], { ...o, size, jiggle: (o.nude || o.outfit === "bikini") && o.act === "dance" });
+            const pose = (i, o) => setFigure(figs[i], people[i], { ...o, size, jiggle: (o.nude || o.outfit === "bikini") && (o.act === "dance" || o.act === "sway") });
             const sub = h("div.vp-sub");
             const idxOf = r => people.findIndex(c => c.role === r || c.short === r || c.aka === r || c.role.startsWith(r + ","));
             // a scene's music: a file, a synth style or "stop" (nothing = the music keeps going)
@@ -595,7 +621,10 @@ export function playMovie(m) {
                 curtain: () => h("div.vp-fx.curtain", h("i.vp-curtain", h("i.vp-cshadow"))),       // 🚿 a shower curtain (a shadow on it: "sh-man" · "sh-wolf" · torn: "torn")
                 doorpeek: () => h("div.vp-fx.doorpeek", h("i.vp-door.l"), h("i.vp-door.r"), h("i.vp-gap", h("i.vp-reye"), h("i.vp-reye"), h("i.vp-claws"))),   // 🚪 a red eye and claws in the door gap
                 lens: () => h("div.vp-fx.lens", h("i.vp-vf"), h("b.vp-rec", "● REC"), h("small.vp-batt", "▮▮▮▯"), h("i.vp-blood-lens")),   // 🎥 through the camera
-                gallery: () => h("div.vp-fx.gallery", h("i.vp-torch.a"), h("i.vp-torch.b"))       // 🕯️ torches on the stone walls
+                gallery: () => h("div.vp-fx.gallery", h("i.vp-torch.a"), h("i.vp-torch.b")),      // 🕯️ torches on the stone walls
+                // ---- 모델아카데미
+                dreamy: () => h("div.vp-fx.dreamy", h("i.vp-haze"), rain(12, ["✨", "💜", "🫧"])),    // 💜 a soft purple haze, sparkles drifting
+                solo: () => h("div.vp-fx.solo", h("i.vp-solo-beam"))                              // 🔦 one spotlight in the dark (add "both-lit": it widens over two)
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {
@@ -621,6 +650,15 @@ export function playMovie(m) {
                 const c = r ? D.castOf(m, r) : null;
                 put(winBox, c ? h("div.vp-win", h("div.vp-win-pic", pimg(c.pid) ? h("img", { src: pimg(c.pid), alt: c.ko, draggable: "false" }) : h("span", "👤")), h("b", c.short || c.role), h("small", c.ko), h("i.vp-win-stamp", "WIN")) : null);
             };
+            // 🎓 cert: a certificate held up on screen (meta.cert = { r, skill } · null takes it away)
+            const certBox = h("div.vp-cert-wrap");
+            sceneEl.append(certBox);
+            const showCert = o => {
+                const c = o?.r ? D.castOf(m, o.r) : null;
+                put(certBox, c ? h("div.vp-cert", h("small", m.en), h("b.vp-cert-h", "수 료 증"), h("div.vp-cert-name", `${c.short || c.role}`, h("small", ` (${c.ko})`)),
+                    h("div.vp-cert-skill", h("i", "특기"), o.skill || "-"), h("p", "위 사람은 모델 아카데미의 모든 과정을 훌륭히 마쳤기에 이 수료증을 드립니다."),
+                    h("i.vp-cert-seal", "💋"), h("small.vp-cert-by", `${brandOf(m).name} · Model Academy`)) : null);
+            };
             // add / drop: change the set's looks at a line ("car-in" · "sh-wolf" · "torn" · "bloody" · "tv-off" …)
             const restyle = meta => { for (const c of String(meta.add || "").split(/\s+/).filter(Boolean)) sceneEl.classList.add(c); for (const c of String(meta.drop || "").split(/\s+/).filter(Boolean)) sceneEl.classList.remove(c); };
             put(screen, sceneEl);
@@ -633,7 +671,7 @@ export function playMovie(m) {
             let li = 0, acc = 0;
             while (li < lines.length - 1 && acc + durs[li] <= from) { acc += durs[li]; li++; }
             for (const [, , meta = {}] of lines.slice(0, li)) {
-                restyle(meta); if (meta.win !== undefined) showWin(meta.win);
+                restyle(meta); if (meta.win !== undefined) showWin(meta.win); if (meta.cert !== undefined) showCert(meta.cert);
                 if (call && [].concat(meta.sfx || []).includes("ring")) call.classList.remove("off"); if (call && meta.hangup) call.classList.add("off");
                 if (meta.light) { sceneEl.classList.toggle("dark", meta.light === "off"); sceneEl.classList.toggle("black", meta.light === "black"); }
                 if (meta.music) playM(meta.music);
@@ -651,6 +689,7 @@ export function playMovie(m) {
                 // ⚡ a flash of light · a sound effect (scream, sting, phone ring, applause, ghost laugh …)
                 if (meta.flash) { const fl = h("i.vp-flash" + (meta.flash === "red" ? ".red" : "")); sceneEl.append(fl); setTimeout(() => fl.remove(), 600); }
                 if (meta.claw) clawMarks();
+                if (meta.cert !== undefined) showCert(meta.cert);
                 restyle(meta);
                 if (meta.win !== undefined) { showWin(meta.win); if (meta.win) Sound.click(); }
                 if (meta.sfx) [].concat(meta.sfx).forEach(sfx);
@@ -666,7 +705,7 @@ export function playMovie(m) {
                 const ti = meta.to ? idxOf(meta.to) : -1;
                 actors.forEach((a, i) => { a.classList.toggle("talk", i === ci); a.style.setProperty("--dir", i === ci && ti >= 0 ? Math.sign(ti - ci) || 1 : i < (people.length - 1) / 2 ? 1 : -1); });
                 // the speaker: the line's face / hands / feet (or what the words suggest) · the others go back to how they are
-                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, hangup: _h, ...look } = meta;
+                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, hangup: _h, cert: _ce, ...look } = meta;
                 people.forEach((_, i) => pose(i, i === ci ? { ...base[i], expr: D.lineMood(text), act: D.lineAct(text), ...look } : base[i]));
                 // anon: the name tag under the actor is hidden (the monster nobody knows yet)
                 actors.forEach((a, i) => { a.classList.toggle("gone", !!base[i].gone); a.classList.toggle("hid", !!base[i].hid); a.classList.toggle("anon", !!base[i].anon); const t = a.querySelector(":scope > small"); if (t && t.textContent !== tagOf(i)) t.textContent = tagOf(i); });

@@ -61,10 +61,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
     if (m.cover?.whole) return wholeSpine(m, m.cover.whole, small, onclick);
     const b = brandOf(m), S = D.brandStyle(b.id), r = rateOf(m);
     const SP = m.cover?.spine || {};
-    const showStill = !small && S.still !== "none" && SP.still !== false, showBand = S.band && SP.band !== false;
+    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
@@ -78,6 +78,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
         const T = SP.picTitles, room2 = room + 40;
         title = h("div.vs-title.t-pics", cropEl("i.vs-pict.en", T.src, T.en, { height: room2 + "px", aspectRatio: ratio(T.size, T.en) }),
             cropEl("i.vs-pict.ko", T.src, T.ko, { height: Math.round(room2 * (small ? 0.5 : 0.56)) + "px", aspectRatio: ratio(T.size, T.ko) }));
+    } else if (SP.titlePic) {
+        // titlePic: { src, size, box } — the movie's own vertical Korean title, cut out of its cover picture as one tall strip
+        const T = SP.titlePic, room2 = room + (small ? 40 : 22);
+        title = h("div.vs-title.t-pics", cropEl("i.vs-pict.ko1", T.src, T.box, { height: room2 + "px", aspectRatio: ratio(T.size, T.box) }));
     } else
     if ((SP.main || S.main) === "en" && !artOnly) {
         const enFs = fit(ems(m.en), room, 8, small ? 16 : 22);
@@ -103,8 +107,12 @@ export function spine(m, { onclick = null, small = false } = {}) {
         SP.font === "plain" ? h("div.vs-label", title, sub) : [title, sub],
         // moonHand: instead of a still — the werewolf's hand (cut out of a cover picture) against a full moon
         SP.moonHand ? (small ? null : h("div.vs-moonhand", h("i.vs-moon"), cropEl("i.vs-hand", SP.moonHand.src, SP.moonHand.box)))
+            // picStill: { src, size, box } — the still is a part of the cover picture (e.g. its oval photo), as it is
+            : showStill && SP.picStill ? h("div.vs-still.pic", cropEl("i.vs-picstill", SP.picStill.src, SP.picStill.box, { aspectRatio: ratio(SP.picStill.size, SP.picStill.box) }))
             : showStill && stillSpec ? h("div.vs-still", still(m, stillSpec, { hgt: 58 })) : null,
-        h("div.vs-foot", h("div.vs-vhs", "VHS")));   // (no ★ on the covers)
+        // bandFoot: only the 띠 at the very foot of the spine (instead of the VHS mark)
+        SP.bandFoot ? h("div.vs-band.foot", { style: { background: r.color, color: r.ink } }, small ? r.name.replace(/띠$/, "") : r.name)
+            : h("div.vs-foot", h("div.vs-vhs", "VHS")));   // (no ★ on the covers)
 }
 // ✂️ a part of a picture: box [x0, y0, x1, y1] (0~1 of the picture) drawn over the whole element (CSS background · no image files to cut)
 export const cropStyle = (src, [x0, y0, x1, y1]) => { const w = x1 - x0, hh = y1 - y0; return { backgroundImage: `url("${src}")`, backgroundSize: `${100 / w}% ${100 / hh}%`, backgroundPosition: `${w >= 1 ? 0 : x0 / (1 - w) * 100}% ${hh >= 1 ? 0 : y0 / (1 - hh) * 100}%`, backgroundRepeat: "no-repeat" }; };
@@ -303,6 +311,9 @@ export function front(m) {
         P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }
+    // FR.photo: { src, size, box } — the front is a part of the movie's own picture, as it is (nothing cut off · the sides filled with FR.bg) · only the 띠 under it
+    if (FR.photo) { const P = FR.photo; return h("div.vhs-front.l-photo", { style: { "--fb": FR.bg || "#111" } },
+        h("div.vf-photo", cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -341,6 +352,20 @@ export function back(m) {
         h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
     // BK.leads: only these roles are named as 주연 · BK.minimal: just 줄거리 · 주연 · 제작년월일 (+ the logo)
     const L0 = BK.leads ? BK.leads.map(r => D.castOf(m, r)).filter(Boolean) : leads(m);
+    // BK.photo: { src, size, box } — a part of the movie's own picture as the still (e.g. its oval photo) · BK.rainbow: the promo line in rainbow colours
+    //   · the plot · 주연 (BK.leads, names only) · 제작년월일 · the logo · BK.tilt: one more still, tilted 45° in the bottom-right corner
+    if (BK.photo) {
+        const P = BK.photo, RB = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#38bdf8", "#6366f1", "#a855f7"];
+        let ci = 0;
+        const promo = BK.rainbow ? h("p.vb-promo.rainbow", Array.from(BK.rainbow).map(ch => /\s/.test(ch) ? ch : h("i", { style: { color: RB[ci++ % RB.length] } }, ch))) : BK.promo ? h("p.vb-promo", BK.promo) : null;
+        return h("div.vhs-back.l-photo", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-photo", cropEl("i.vb-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })),
+            promo,
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0, true) || "-"), h("dt", "제작년월일"), h("dd", date)),
+            h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)),
+            BK.tilt ? h("div.vb-tilt", still(m, BK.tilt, { hgt: 62 })) : null);
+    }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)
     if (BACK_ART[BK.art]) {
         const a = h("i.vb-art"); a.innerHTML = BACK_ART[BK.art];

@@ -1887,7 +1887,133 @@ const noSympathy = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 모델아카데미 (Model Academy · the admin's own idea)
+const MA_DIR = "audio/movies/model_academy_";
+const MA_THEME = MA_DIR + "theme.mp3", MA_DREAMY = MA_DIR + "dreamy.mp3", MA_FUNKY = MA_DIR + "funky.mp3", MA_ROCK = MA_DIR + "rock.mp3";
+const MA_COVER = "images/movies/model_academy_cover.jpg", MA_SIZE = [1024, 1024];
+const modelAcademy = () => {
+    const P = n => findPid(n);
+    const OLIVIA = "Olivia", IVY = "Ivy", DEBRA = "Debra", INGA = "Inga", RAYMOND = "Raymond", NATALIE = "Natalie", M1 = "Model #1", M2 = "Model #2";
+    const LINGERIE = { outfit: "bikini", swim: 15 }, BIKINI = { outfit: "bikini" }, SHIRTLESS = { outfit: "bikini" };
+    const SWAY = { act: "sway" }, DANCE = { act: "dance" }, STILL = { act: "" };
+    return {
+        id: "m_model_academy", builtin: true,
+        en: "Model Academy", ko: "모델아카데미",
+        brand: "redlips", nation: "Emo World", date: "1287-03-18", creator: "James", stock: { maps: 3, shops: 3, spread: true }, bodyCount: [],
+        genres: ["성인"], rating: "emobu", stars: 7, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "박하사탕이모", pid: P("박하사탕이모"), role: OLIVIA, part: "lead", nude: true },
+            { ko: "콩찌", pid: P("콩찌"), role: IVY, part: "lead", nude: true },
+            { ko: "바니", pid: P("바니"), role: DEBRA, part: "lead" },
+            { ko: "부비부비덩이", pid: P("부비부비덩이"), role: INGA, part: "lead", nude: true },
+            { ko: "매력철철이모부", pid: P("매력철철이모부"), role: RAYMOND, part: "support", nude: true },
+            { ko: "보돔이", pid: P("보돔이"), role: NATALIE, part: "support", sexy: true },
+            { ko: "올챙이덩이", pid: P("올챙이덩이"), role: M1, part: "extra", nude: true },
+            { ko: "옐로깨비", pid: P("옐로깨비"), role: M2, part: "extra", nude: true }
+        ],
+        plot: "Model Academy 란......?\n: 자신만의 개성과 육체미를 뽐내면서 사랑을 쟁취하는 특별한 장소...!",
+        music: "smooth",
+        cover: {
+            // 중간표지: the logo · the picture's own vertical Korean title (no English title) · the picture's oval photo of the woman · only the 띠 at the foot
+            spine: { titlePic: { src: MA_COVER, size: MA_SIZE, box: [0.438, 0.1, 0.528, 0.738] }, picStill: { src: MA_COVER, size: MA_SIZE, box: [0.437, 0.772, 0.576, 0.988] },
+                bandFoot: true, band: false, bg: "radial-gradient(circle, #fde68a55 0 .6px, transparent 1px) 0 0 / 7px 9px, linear-gradient(180deg, #1c1030, #2a1745 45%, #6b4f1d 78%, #20140b)" },
+            // 앞표지: the admin's picture as it is (the three models · the Korean title big · Model Academy small) — no logo, no cast, no slogan · the 띠 at the foot
+            front: { photo: { src: MA_COVER, size: MA_SIZE, box: [0.588, 0.38, 1, 0.985] }, bg: "#151a2b" },
+            // 뒷표지: the picture's oval photo · the rainbow promo · the plot · 주연 (박하사탕이모, 콩찌) · 제작년월일 · the logo · a still tilted 45° at the bottom right
+            back: { photo: { src: MA_COVER, size: MA_SIZE, box: [0.028, 0.07, 0.395, 0.59] }, leads: [OLIVIA, IVY], rainbow: "섹/色/파/티에 당신을 초대합니다...!",
+                tilt: { bg: "practice", who: [{ r: NATALIE, expr: "wink", pose: "both", ...LINGERIE }, { r: OLIVIA, expr: "love", pose: "wave", ...BIKINI }] } }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: a white screen · "Model Academy" is written out in cursive · '쪽!' a lip print at its end · then the Korean title, slowly
+            { k: "title", sec: 12, style: "lipscript", music: MA_THEME, koAt: 6200 },
+            // 배우 정보: the doors of the Model Academy (a military-academy-like gate) open · the four leads, two by two · the doors close
+            { k: "cast", sec: 13, gate: "MODEL ACADEMY", only: [OLIVIA, IVY, DEBRA, INGA], pairs: true },
+            // Scene 1 · 접수실 (no music)
+            { k: "scene", n: 1, place: "접수실", music: "stop", sec: 18, bg: "office", who: [DEBRA, OLIVIA, IVY], props: ["📋", "🖊️"],
+                cast: { [DEBRA]: { expr: "happy", hold: "book" }, [OLIVIA]: { expr: "shy" }, [IVY]: { gone: true, expr: "happy" } },
+                lines: [
+                    [DEBRA, "어서 오세요~ Model Academy 접수실입니다. 성함이 어떻게 되세요?", { expr: "happy", pose: "wave", to: OLIVIA }],
+                    [OLIVIA, "Olivia예요. 저… 섹시한 포즈 모델에 관심이 있어서요. 꼭 배우고 싶어요!", { expr: "shy", pose: "both", to: DEBRA }],
+                    [DEBRA, "잘 오셨어요! 여기가 바로 그걸 배우는 곳이랍니다~", { expr: "excited", pose: "both", act: "hop" }],
+                    [DEBRA, "마침 잘됐네요. Ivy, 이리 와 볼래?", { expr: "happy", pose: "point", set: { [IVY]: { gone: false, act: "hop" } } }],
+                    [IVY, "안녕~ 난 Ivy야! 반가워, Olivia~", { expr: "wink", pose: "wave", to: OLIVIA, set: { [IVY]: { act: "" } } }],
+                    [IVY, "Debra 선생님, 제가 Olivia한테 다른 모델 친구들 소개해 줄게요!", { expr: "excited", pose: "point", to: DEBRA }],
+                    [DEBRA, "그래, 부탁해~", { expr: "happy", pose: "wave" }]] },
+            // Scene 2 · 모델 연습실 (no music)
+            { k: "scene", n: 2, place: "모델 연습실", music: "stop", sec: 16, bg: "practice", who: [M1, NATALIE, IVY, OLIVIA, INGA, M2],
+                cast: { [M1]: { expr: "happy" }, [M2]: { expr: "happy" }, [NATALIE]: { expr: "cool", pose: "hips" }, [INGA]: { expr: "wink", pose: "hips" }, [OLIVIA]: { expr: "shy" } },
+                lines: [
+                    [IVY, "여기가 우리 연습실이야! 얘는 Inga, 그리고 이쪽은 Natalie야.", { expr: "excited", pose: "point", to: INGA }],
+                    [NATALIE, "Hi~ 신입이구나?", { expr: "cool", pose: "wave", to: OLIVIA }],
+                    ["", "연습실에는 다른 모델들, Model #1과 Model #2도 함께 있다.", { set: { [M1]: { pose: "wave" }, [M2]: { pose: "wave" } } }],
+                    [INGA, "반가워, Olivia! 우리가 연습한 섹시 모델 포즈들, 지금 보여줄게~", { expr: "wink", pose: "both", to: OLIVIA }],
+                    [OLIVIA, "와… 정말요? 너무 기대돼요!", { expr: "excited", pose: "both", act: "hop" }]] },
+            // Scene 3 · 모델 포즈 1 — Inga · Model #2 sway slowly (dreamy.mp3) · tops off · then everything
+            { k: "scene", n: 3, place: "모델 포즈 1", music: MA_DREAMY, sec: 24, bg: "practice", fx: "dreamy", who: [OLIVIA, M2, INGA, IVY],
+                cast: { [OLIVIA]: { expr: "love" }, [IVY]: { expr: "happy" }, [INGA]: { expr: "wink", pose: "both", ...SWAY }, [M2]: { expr: "love", pose: "wave", ...SWAY } },
+                lines: [
+                    ["", "몽환적인 음악이 흐르고… Inga가 섹시한 포즈로 천천히 몸을 흔든다.", { sec: 6 }],
+                    ["", "그 옆에서 Model #2도 함께 천천히 움직인다~", { sec: 5 }],
+                    ["", "이윽고 Inga와 Model #2가 상의를 벗는다…", { sec: 6, set: { [INGA]: { nude: true, expr: "love" }, [M2]: { nude: true, expr: "wink" }, [OLIVIA]: { expr: "shock" } } }],
+                    ["", "그리고 마침내… 모든 것을 드러낸다!", { sec: 7, set: { [INGA]: { nude: "full", expr: "wink", pose: "both" }, [M2]: { nude: "full", expr: "love" }, [OLIVIA]: { expr: "love" }, [IVY]: { expr: "excited" } } }]] },
+            // Scene 4 · 모델 포즈 2 — Ivy · Model #1 to funky music · tops off (funky.mp3)
+            { k: "scene", n: 4, place: "모델 포즈 2", music: MA_FUNKY, sec: 18, bg: "practice", fx: "disco", who: [OLIVIA, IVY, M1, INGA],
+                cast: { [OLIVIA]: { expr: "excited" }, [INGA]: { expr: "happy" }, [IVY]: { expr: "excited", pose: "both", ...SWAY }, [M1]: { expr: "wink", pose: "both", ...SWAY } },
+                lines: [
+                    ["", "음악이 바뀌고… 이번엔 Ivy가 신나는 펑키 음악에 맞춰 천천히 몸을 흔든다!", { sec: 6 }],
+                    [IVY, "Olivia~ 잘 봐! 이게 바로 펑키 포즈야~", { expr: "wink", pose: "both", act: "sway", sec: 5, set: { [M1]: { expr: "love" } } }],
+                    ["", "이윽고 Ivy와 Model #1도 상의를 벗어 던진다!", { sec: 7, set: { [IVY]: { nude: true, expr: "love" }, [M1]: { nude: true, expr: "excited" }, [OLIVIA]: { expr: "shock" } } }]] },
+            // Scene 5 · 모델 포즈 3 — Natalie's rock party · the lingerie · Olivia joins in a bikini · Debra stops the music (Rock.mp3)
+            { k: "scene", n: 5, place: "모델 포즈 3", music: MA_ROCK, sec: 26, bg: "practice", fx: "rock", who: [INGA, NATALIE, IVY, OLIVIA, DEBRA],
+                cast: { [INGA]: { expr: "excited", pose: "both", ...DANCE }, [NATALIE]: { expr: "cool", pose: "both", ...DANCE }, [IVY]: { expr: "excited", pose: "both", ...DANCE }, [OLIVIA]: { expr: "excited" }, [DEBRA]: { gone: true, expr: "annoyed" } },
+                lines: [
+                    ["", "음악이 바뀌고… 락 음악이 쾅쾅! Natalie가 몸을 흔들고, Inga와 Ivy도 신나게 춤을 춘다!", { sec: 5 }],
+                    [NATALIE, "Yeah~ 이 정도는 돼야지!!", { expr: "excited", pose: "both", act: "dance", sec: 3.5 }],
+                    ["", "Natalie가 옷을 훌렁 벗더니, 섹시한 비키니 란제리를 자랑한다!", { sec: 4, set: { [NATALIE]: { ...LINGERIE, expr: "wink", act: "dance" } } }],
+                    [NATALIE, "Olivia! 뭐해? 너도 같이 조인해~!!", { expr: "wink", pose: "point", to: OLIVIA, act: "dance", sec: 3.5 }],
+                    ["", "Olivia도 비키니 차림으로 락 댄스 파티에 합류해 몸을 흔들어 댄다!", { sec: 4.5, set: { [OLIVIA]: { ...BIKINI, expr: "excited", act: "dance", pose: "both" } } }],
+                    ["", "그때— Debra가 들어와 음악을 꺼 버린다.", { music: "stop", sfx: "tvoff", sec: 2.5, set: { [DEBRA]: { gone: false }, [INGA]: STILL, [NATALIE]: { ...STILL, expr: "shock" }, [IVY]: { ...STILL, expr: "shock" }, [OLIVIA]: { ...STILL, expr: "shock" } } }],
+                    [DEBRA, "Olivia, 면회 온 분이 있어요~", { expr: "happy", pose: "point", to: OLIVIA, sec: 3 }]] },
+            // Scene 6 · 마스터룸 — Raymond · the lights go out (no music)
+            { k: "scene", n: 6, place: "마스터룸", music: "stop", sec: 14, bg: "bedroom", who: [RAYMOND, OLIVIA], props: ["🛏️", "🕯️"],
+                cast: { [RAYMOND]: { expr: "happy" }, [OLIVIA]: { expr: "happy" } },
+                lines: [
+                    [OLIVIA, "자기야~ 여기가 내 방이야. 어때?", { expr: "excited", pose: "both", to: RAYMOND }],
+                    [RAYMOND, "멋진데? 그래서… 모델 아카데미 생활은 어때?", { expr: "happy", pose: "point", to: OLIVIA }],
+                    [OLIVIA, "너무 재미있어! 친구들도 많이 사귀었어~", { expr: "excited", act: "hop" }],
+                    [OLIVIA, "자, 이제 내가 배운 걸 보여줄게…", { expr: "wink", pose: "hips", to: RAYMOND }],
+                    ["", "딸깍— Olivia가 방의 불을 끈다.", { light: "black", sfx: "switch", set: { [RAYMOND]: { expr: "love" } } }]] },
+            // Scene 7 · 모델 포즈 4 — the spotlight · Olivia sways, top off, then all · Raymond: shirt off, then all (Theme Song.mp3)
+            { k: "scene", n: 7, place: "모델 포즈 4", music: MA_THEME, sec: 22, bg: "bedroom", dark: true, fx: "solo", who: [RAYMOND, OLIVIA],
+                cast: { [RAYMOND]: { expr: "love" }, [OLIVIA]: { expr: "wink", pose: "both", ...SWAY } },
+                lines: [
+                    ["", "어두운 방, 스포트라이트가 Olivia를 비추고 음악이 시작된다…", { sec: 5 }],
+                    ["", "Olivia가 남자친구 앞에서 천천히 몸을 흔들며 상의를 벗는다.", { sec: 5, set: { [OLIVIA]: { nude: true, expr: "love", act: "sway" } } }],
+                    ["", "이윽고 하의까지 벗어 내린다…", { sec: 4, set: { [OLIVIA]: { nude: "full", expr: "wink", act: "sway" }, [RAYMOND]: { expr: "love", act: "hop" } } }],
+                    ["", "그녀의 매력에 반한 Raymond도 셔츠를 벗고…", { sec: 4, add: "both-lit", set: { [RAYMOND]: { ...SHIRTLESS, expr: "love", act: "" } } }],
+                    ["", "…모든 것을 벗어 던진다!", { sec: 4, set: { [RAYMOND]: { nude: "full", outfit: "", expr: "love" } } }]] },
+            { k: "scene", n: 7, place: "모델 포즈 4", sec: 8, bg: "bedroom", dark: true, fx: "hearts", who: [RAYMOND, OLIVIA], fullNude: [RAYMOND, OLIVIA],
+                cast: { [RAYMOND]: { expr: "love", act: "kiss" }, [OLIVIA]: { expr: "love", act: "kiss" } },
+                lines: [
+                    ["", "그리고 음악 속에서… 둘은 사랑을 나눈다 ♥"],
+                    [OLIVIA, "사랑해, Raymond~", { expr: "love", act: "kiss", to: RAYMOND }]] },
+            // Scene 8 · 졸업식 — the certificates (no music)
+            { k: "scene", n: 8, place: "졸업식 · 모델 아카데미 수료식", music: "stop", sec: 24, bg: "stage", who: [M1, NATALIE, INGA, IVY, DEBRA, OLIVIA, RAYMOND, M2], props: ["🎓", "💐", "🎓"],
+                cast: { [DEBRA]: { expr: "happy", hold: "mic" }, [M1]: { expr: "happy" }, [M2]: { expr: "happy" }, [RAYMOND]: { expr: "happy" }, [OLIVIA]: { expr: "happy" } },
+                lines: [
+                    [DEBRA, "여러분, 그동안 정말 수고 많았어요! 지금부터 수료자를 호명하겠습니다~", { expr: "excited", pose: "wave", hold: "mic", sec: 4 }],
+                    [DEBRA, "Natalie!", { hold: "mic", pose: "point", to: NATALIE, cert: { r: NATALIE, skill: "Punk Rock Sexy Pose" }, sfx: "clap", sec: 3.5, set: { [NATALIE]: { expr: "cool", pose: "both" } } }],
+                    [DEBRA, "Inga!", { hold: "mic", pose: "point", to: INGA, cert: { r: INGA, skill: "Vixen Pose" }, sfx: "clap", sec: 3.5, set: { [INGA]: { expr: "wink", pose: "both" } } }],
+                    [DEBRA, "Ivy!", { hold: "mic", pose: "point", to: IVY, cert: { r: IVY, skill: "Cute and Sexy Pose" }, sfx: "clap", sec: 3.5, set: { [IVY]: { expr: "excited", pose: "both" } } }],
+                    [DEBRA, "그리고… Olivia!", { hold: "mic", pose: "both", to: OLIVIA, cert: { r: OLIVIA, skill: "Seductive Pose" }, sfx: "clap", sec: 4, set: { [OLIVIA]: { expr: "love", pose: "both", act: "hop" } } }],
+                    [RAYMOND, "축하해, Olivia~!!", { expr: "excited", pose: "both", act: "hop", cert: null, sfx: "clap", sec: 2.8, set: { [OLIVIA]: { act: "" } } }],
+                    ["", "Model #1과 Model #2도 함께 축하해 준다 🎉", { sec: 2.7, set: { [M1]: { expr: "excited", pose: "both", act: "hop" }, [M2]: { expr: "excited", pose: "both", act: "hop" }, [RAYMOND]: { act: "hop" } } }]] },
+            { k: "end", sec: 6, text: "The End", credits: true }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?
