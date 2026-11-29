@@ -86,9 +86,13 @@ function analyse(url) {
                 H = { cx: ex, cy: ey + 2 * sc, rx, ry: rx, skin: fillOf(skinEl.el) };
                 H.cy -= 0.03 * H.ry;
             }
+            // 몽이주름 '( - )': the bracket strokes beside the mouth stay when the face is redrawn
+            const noteOf = el => { for (let n = el.previousSibling; n; n = n.previousSibling) if (n.nodeType === 8) return n.data; return el.parentElement && el.parentElement !== svg ? noteOf(el.parentElement) : ""; };
+            const wrinkle = el => el.matches("path") && (el.getAttribute("fill") || el.closest("[fill]")?.getAttribute("fill")) === "none" && /mongi|몽이|wrinkle/i.test(noteOf(el)) && box(el).h > box(el).w * 0.5;
             const feats = [];
             for (const el of shapes) {
                 if (!(head.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) || el.contains(head.el)) continue;
+                if (wrinkle(el)) continue;
                 if (+(el.getAttribute("opacity") ?? el.getAttribute("fill-opacity") ?? 1) < 1) continue; // blush stays
                 const b = box(el), dx = Math.abs(b.x + b.w / 2 - H.cx), dy = b.y + b.h / 2 - H.cy;
                 const pair = dx < H.rx * 0.15 && b.w <= H.rx * 1.9 && b.h <= H.ry * 0.42; // both eyes / brows drawn as one path

@@ -112,11 +112,25 @@ export function stockPlan() {
     for (const m of movies) {
         const r = seeded(`vhs-stock-${n}-${m.id}`);
         const fitting = loc => vhsMap(loc).nodes.map((x, i) => fitsShop(m, SHOP_BY_ID[x.kind]) ? `${loc}#${i}` : null).filter(Boolean);
-        // spread: `maps` maps that have a shop which may carry it, one shop in each
+        // spread: `maps` maps that have a shop which may carry it, one shop in each first — the rest of `shops` spread at random over those maps
         const all = shuffle(LOCATIONS.map(l => l.id), r);
         const maps = m.stock.spread ? all.filter(loc => fitting(loc).length).slice(0, m.stock.maps) : all.slice(0, m.stock.maps);
+        // (spread: if those maps can't hold `shops` copies, the map with the fewest fitting shops is swapped for an unused one with the most, until they can)
+        if (m.stock.spread) {
+            const rest = all.filter(loc => !maps.includes(loc) && fitting(loc).length).sort((a, b) => fitting(b).length - fitting(a).length);
+            const room = () => maps.reduce((a, loc) => a + fitting(loc).length, 0);
+            while (room() < m.stock.shops && rest.length) {
+                const lo = maps.reduce((k, loc, i) => fitting(loc).length < fitting(maps[k]).length ? i : k, 0);
+                if (fitting(rest[0]).length <= fitting(maps[lo]).length) break;
+                maps[lo] = rest.shift();
+            }
+        }
         const spots = maps.flatMap(fitting);
-        const put = m.stock.spread ? maps.map(loc => shuffle(fitting(loc), r)[0]).slice(0, m.stock.shops) : shuffle(spots, r).slice(0, m.stock.shops);
+        let put;
+        if (m.stock.spread) {
+            const first = maps.map(loc => shuffle(fitting(loc), r)[0]).slice(0, m.stock.shops), taken = new Set(first);
+            put = [...first, ...shuffle(spots.filter(s => !taken.has(s)), r).slice(0, Math.max(0, m.stock.shops - first.length))];
+        } else put = shuffle(spots, r).slice(0, m.stock.shops);
         for (const s of put) { if (!at.has(s)) at.set(s, []); at.get(s).push(m.id); }
         count[m.id] = { maps: new Set(put.map(s => s.split("#")[0])).size, shops: put.length, room: spots.length };
     }

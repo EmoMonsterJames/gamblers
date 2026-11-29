@@ -190,6 +190,10 @@ const FRONT = {
     // 늑대인간 (Moonchild 3): the forest under the full moon, a red-eyed werewolf glaring out of the middle · two small stills tilted on both sides (FR.stills)
     wolfglare: (m, FR) => { const a = h("i.va-moonart"); a.innerHTML = WOLF_GLARE;
         return h("div.vf-art.va-moon.va-glare", a, ...(FR.stills || []).slice(0, 2).map((s, i) => h("div.va-tilt" + (i ? ".r" : ".l"), still(m, s, { hgt: 46 })))); },
+    // 뉴저지의 킬러: the lead with his gun in the middle (FR.main) · a still tilted 45° on each side (FR.stills) · a red glow, a crosshair behind
+    gunman: (m, FR) => h("div.vf-art.va-gunman", h("i.va-cross"),
+        ...(FR.stills || []).slice(0, 2).map((s, i) => h("div.va-gtilt" + (i ? ".r" : ".l"), still(m, s, { hgt: 48 }))),
+        h("div.va-gun-hero", F(m, FR.main?.[0] || (leads(m)[0] && spec(leads(m)[0], { expr: "cool", pose: "point", hold: "gun" })), 140))),
     // 헛간: night, the barn's doors ajar on the dark · the leads in front, candles lit, trembling
     barn: (m, FR) => {
         const barn = h("i.va-barnhouse"); barn.innerHTML = BARN;

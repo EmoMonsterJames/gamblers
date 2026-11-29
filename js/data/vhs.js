@@ -186,7 +186,7 @@ export const BRAND_STYLE = {
 export const brandStyle = id => BRAND_STYLE[id] || BRAND_STYLE.hyhg;
 export const FRONT_LAYOUTS = [["", "영화사 기본"], ["lineup", "배우들 일렬"], ["hero", "주연 크게 + 조연"], ["duo", "주연 둘 마주보기"], ["still", "스틸컷 한 장"], ["spotlight", "스포트라이트"],
     ["stage", "무대 위"], ["pyramid", "피라미드"], ["frame", "액자"], ["panels", "만화 칸"], ["split", "대각선 분할"], ["money-burst", "돈뭉치 위 주연 + 뚫고 나온 배우들"], ["rocket", "날아온 로켓 위 주연 + 지켜보는 배우들"],
-    ["concert", "공연장 무대 위 주연 전원"], ["barn", "촛불 들고 헛간 앞에 선 주연"], ["moon", "보름달을 뚫고 째려보는 빨간 눈 + 늑대 실루엣"], ["clawmoon", "보름달 뜬 숲 + 뚫고 나온 늑대손"]];
+    ["concert", "공연장 무대 위 주연 전원"], ["barn", "촛불 들고 헛간 앞에 선 주연"], ["moon", "보름달을 뚫고 째려보는 빨간 눈 + 늑대 실루엣"], ["clawmoon", "보름달 뜬 숲 + 뚫고 나온 늑대손"], ["gunman", "총 든 주연 + 양옆 45° 스틸컷"]];
 export const BACK_LAYOUTS = [["", "영화사 기본"], ["stills4", "스틸컷 4장"], ["stills3", "스틸컷 3장"], ["stills2", "스틸컷 2장"], ["still1", "스틸컷 1장 크게"], ["strip3", "가로 띠 3장"],
     ["filmstrip", "필름 스트립"], ["polaroid", "폴라로이드"], ["side3", "왼쪽 세로 스틸컷 3장"], ["text", "글 위주 (스틸컷 없음)"]];
 export const STILL_N = { stills4: 4, stills3: 3, stills2: 2, still1: 1, strip3: 3, filmstrip: 3, polaroid: 2, side3: 3, text: 0 };
@@ -2014,7 +2014,135 @@ const modelAcademy = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 뉴저지의 킬러 (Killer · the admin's own idea)
+const killer = () => {
+    const P = n => findPid(n);
+    const CALEB = "Caleb", NEILSON = "FBI Neilson", IGOR = "Igor", SANTOS = "FBI Santos", LILY = "Lily", HENCH = "Igor's Henchman";
+    const DEAD = { expr: "dizzy", act: "dead", hold: "" };
+    return {
+        id: "m_killer", builtin: true,
+        en: "Killer", ko: "뉴저지의 킬러",
+        brand: "hyhg", nation: "Dung Town", date: "12-02-17", creator: "James", stock: { maps: 115, shops: 225, spread: true },
+        // 💀 Body Count (in the order they die)
+        bodyCount: [
+            { r: HENCH, scene: "Scene 3 · 마약 소굴 안", how: "무전으로 침입자를 알리려다, Caleb의 총에 머리를 맞고 사망." },
+            { r: SANTOS, scene: "Scene 4 · 보스 아지트", how: "숨어 있던 Igor가 뒤에서 난사한 총에 맞아 즉사." },
+            { r: IGOR, scene: "Scene 4 · 보스 아지트", how: "Caleb의 머리에 총을 겨눈 순간, 뒤에서 FBI Neilson의 총에 맞아 사망." }
+        ],
+        genres: ["액션"], rating: "yellow", stars: 1, quality: 6, lgbtq: false,
+        cast: [
+            { ko: "뉴저지", pid: P("뉴저지"), role: CALEB, part: "lead" },
+            { ko: "거북몽이", pid: P("거북몽이"), role: NEILSON, part: "lead" },
+            { ko: "천사파10호", pid: P("천사파10호"), role: IGOR, part: "lead" },
+            { ko: "칭챙총비", pid: P("칭챙총비"), role: SANTOS, part: "support" },
+            { ko: "꽃나리", pid: P("꽃나리"), role: LILY, part: "support" },
+            { ko: "바바리언", pid: P("바바리언"), role: HENCH, part: "support" }
+        ],
+        plot: "전직 킬러 Caleb이 다시 한 번 FBI 요원의 부탁을 받고 다시 한 번 위험한 사냥에 뛰어든다!",
+        tagline: "전직 킬러의 제대로 된 한 판!",
+        music: "chase",
+        cover: {
+            // 중간표지: the logo · the Korean title big (vertical) · the English title small, sideways beside it · no still
+            spine: { sub: "side", still: false },
+            // 앞표지: the logo · 주연 only · Caleb with his gun in the middle · a still tilted 45° on each side · the titles · the promo line
+            front: { layout: "gunman", bg: "#140a0a",
+                main: [{ r: CALEB, expr: "cool", pose: "point", hold: "gun" }],
+                stills: [
+                    { bg: "hideout", who: [{ r: IGOR, expr: "evil", pose: "point", hold: "gun" }, { r: CALEB, expr: "scared", act: "hit" }] },
+                    { bg: "yacht", props: ["🥂"], who: [{ r: CALEB, expr: "cool", pose: "wave" }, { r: LILY, expr: "love", pose: "both" }] }
+                ] },
+            // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
+            back: { layout: "stills2", minimal: true, noCast: true, stills: [
+                { bg: "night", who: [{ r: SANTOS, expr: "happy", pose: "wave" }, { r: NEILSON, expr: "cool", pose: "point" }, { r: CALEB, expr: "cool", hold: "gun" }] },
+                { bg: "basement", who: [{ r: CALEB, expr: "angry", pose: "point", hold: "gun" }, { r: HENCH, expr: "shock", hold: "gun" }] }
+            ] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: a chase beat · a black screen, bullet holes punched in · the English title · then the Korean title slides in from the side
+            { k: "title", sec: 8, style: "bullets", music: "chase", koAt: 4600, koSfx: "whoosh" },
+            { k: "cast", sec: 6, only: [CALEB, NEILSON, LILY] },
+            // Scene 1 · 하우스 — Caleb & Lily · the call from FBI Neilson (no music)
+            { k: "scene", n: 1, place: "하우스", music: "stop", sec: 24, bg: "house", who: [LILY, CALEB], props: ["🛋️", "🍷"], call: NEILSON, callLate: true,
+                cast: { [CALEB]: { expr: "love" }, [LILY]: { expr: "love" } },
+                lines: [
+                    ["", "멋진 집, 전직 킬러 Caleb이 여자친구 Lily와 오붓한 시간을 보내고 있다.", { sec: 2.6 }],
+                    ["", "그때 전화가 울린다— FBI Neilson이다.", { sfx: "ring", sec: 1.8, set: { [CALEB]: { hold: "phone", expr: "blank" } } }],
+                    [NEILSON, "오랜만이야, Caleb. 감방 생활은 잘 마쳤나?", { expr: "smug", sec: 2 }],
+                    [CALEB, "Neilson…? 갑자기 날 왜 찾는 거지?", { expr: "annoyed", hold: "phone", sec: 2 }],
+                    [NEILSON, "Igor라는 마약 두목이 있어. 엄청나게 위험한 놈이지. 그놈을 처단하는 데 도움을 줬으면 해.", { expr: "blank", sec: 2.8 }],
+                    [NEILSON, "마약을 유통해서 엄청난 돈을 세탁했고, 그 과정에서 많은 사람을 죽였어.", { expr: "angry", sec: 2.4 }],
+                    [CALEB, "…얼마 줄 건데?", { expr: "cool", hold: "phone", sec: 1.6 }],
+                    [NEILSON, "놈의 범죄 수익금, 그 절반을 주지.", { expr: "smug", sec: 1.8 }],
+                    [LILY, "위험한 일이라 걱정되긴 하지만… 엄청 큰 돈이잖아! 우리 한탕 해보자, 자기야~", { expr: "excited", pose: "both", to: CALEB, sec: 2.6 }],
+                    [CALEB, "좋아. 하지.", { expr: "cool", hold: "phone", sec: 1.4 }],
+                    [NEILSON, "내 동료랑 같이 백업해 주지. 만날 정보는 문자로 보내겠네.", { expr: "happy", sec: 2.4 }],
+                    ["", "뚝— 통화가 끊긴다.", { hangup: true, sec: 0.6, set: { [CALEB]: { hold: "", expr: "cool" } } }]] },
+            // Scene 2 · 마약 소굴 근처 — night · Neilson & Santos · the plan (no music)
+            { k: "scene", n: 2, place: "마약 소굴 근처", music: "stop", sec: 12, bg: "night", dark: true, who: [SANTOS, NEILSON, CALEB],
+                cast: { [CALEB]: { expr: "cool" }, [NEILSON]: { expr: "blank" }, [SANTOS]: { expr: "happy" } },
+                lines: [
+                    ["", "어두운 밤, Caleb이 마약 소굴 근처에 도착한다. FBI Neilson과 Santos가 기다리고 있다."],
+                    [SANTOS, "처음 뵙겠습니다. FBI Santos입니다.", { expr: "happy", pose: "wave", to: CALEB }],
+                    [CALEB, "Caleb이야.", { expr: "cool" }],
+                    [NEILSON, "먼저 소굴을 지키는 Igor의 부하를 차단하고, Igor를 체포한다.", { expr: "blank", pose: "point" }],
+                    [NEILSON, "만약 Igor가 우릴 죽이려 들면… Caleb, 그땐 그냥 죽여.", { expr: "angry", pose: "point", to: CALEB }]] },
+            // Scene 3 · 마약 소굴 안 — the henchman · (close-up) the kick · the head shot (no music)
+            { k: "scene", n: 3, place: "마약 소굴 안", music: "stop", sec: 6, bg: "basement", dark: true, who: [CALEB, NEILSON, SANTOS, HENCH],
+                cast: { [CALEB]: { expr: "cool", act: "sneak" }, [NEILSON]: { expr: "blank", act: "sneak" }, [SANTOS]: { expr: "blank", act: "sneak" }, [HENCH]: { expr: "blank", hold: "radio" } },
+                lines: [
+                    ["", "세 사람은 숨어서 소굴 안으로 들어간다… 그리고 Igor의 부하와 맞닥뜨린다!", { sec: 3 }],
+                    [HENCH, "보스! 침입자다—!", { expr: "shock", hold: "radio", pose: "point", sec: 3, set: { [CALEB]: { act: "", expr: "angry" }, [NEILSON]: { act: "" }, [SANTOS]: { act: "" } } }]] },
+            { k: "scene", n: 3, place: "마약 소굴 안 · 클로즈업", sec: 5, bg: "basement", close: true, who: [CALEB, HENCH],
+                cast: { [CALEB]: { expr: "angry" }, [HENCH]: { expr: "shock", hold: "radio" } },
+                lines: [
+                    ["", "퍽! Caleb이 재빨리 발차기로 무전기를 멀리 차 버린다!", { sfx: "punch", sec: 5, pop: { e: "📻", at: HENCH, fly: true }, set: { [CALEB]: { act: "jump", expr: "angry" }, [HENCH]: { hold: "", expr: "dizzy", act: "hit" } } }]] },
+            { k: "scene", n: 3, place: "마약 소굴 안", sec: 7, bg: "basement", dark: true, who: [CALEB, NEILSON, SANTOS, HENCH],
+                cast: { [CALEB]: { expr: "angry" }, [NEILSON]: { expr: "shock" }, [SANTOS]: { expr: "shock" }, [HENCH]: { expr: "angry" } },
+                lines: [
+                    [HENCH, "이 자식이…!", { expr: "angry", hold: "gun", pose: "point", to: CALEB, sec: 2 }],
+                    ["", "탕!— 더 빨리 총을 뽑은 Caleb의 총알이 Henchman의 머리에 명중한다.", { sfx: "shot", flash: "red", sec: 2.6, set: { [CALEB]: { hold: "gun", pose: "point", expr: "cool" }, [HENCH]: DEAD } }],
+                    ["", "일행은 다시 숨을 죽인 채, Igor의 아지트로 향한다.", { sec: 2.4, set: { [CALEB]: { act: "sneak", hold: "gun" }, [NEILSON]: { act: "sneak", expr: "blank" }, [SANTOS]: { act: "sneak", expr: "blank" } } }]] },
+            // Scene 4 · 보스 아지트 — empty · the ambush · Santos dies · Neilson hides · the shoot-out · the gun to Caleb's head · Neilson fires
+            { k: "scene", n: 4, place: "보스 아지트", music: "chase", sec: 22, bg: "hideout", who: [NEILSON, SANTOS, CALEB, IGOR], props: ["🚪", "💊", "💰"],
+                cast: { [CALEB]: { expr: "angry", hold: "gun" }, [NEILSON]: { expr: "blank", hold: "gun" }, [SANTOS]: { expr: "blank", hold: "gun" }, [IGOR]: { gone: true, expr: "evil", hold: "gun" } },
+                lines: [
+                    ["", "쾅!— 문을 부수고 들어간다. 그런데… 아무도 없다.", { sfx: "punch", flash: "white", sec: 2.2, set: { [CALEB]: { act: "jump" } } }],
+                    [CALEB, "…어디 갔지?", { expr: "shock", hold: "gun", sec: 1.4, set: { [CALEB]: { act: "" } } }],
+                    ["", "이미 눈치채고 숨어 있던 Igor가 뒤에서 총을 난사한다!", { sfx: "burst", flash: "red", sec: 2.4, set: { [IGOR]: { gone: false, act: "stomp", pose: "point" }, [SANTOS]: DEAD, [NEILSON]: { expr: "cry", act: "hit" } } }],
+                    ["", "Santos는 즉사, 부상을 입은 Neilson은 장롱 속으로 몸을 숨긴다.", { sec: 2.2, set: { [NEILSON]: { hid: true } } }],
+                    ["", "탕! 탕! 탕!— Caleb과 Igor의 총격전!", { sfx: ["shot", "burst"], flash: "white", sec: 2.4, set: { [CALEB]: { act: "shake", expr: "angry", pose: "point" }, [IGOR]: { act: "shake", pose: "point" } } }],
+                    ["", "윽— Caleb이 팔에 총을 맞고 급히 도망치려 하지만…", { sfx: "shot", sec: 2.2, pop: { e: "🩸", at: CALEB }, set: { [CALEB]: { act: "run", expr: "sweat", hold: "" }, [IGOR]: { act: "" } } }],
+                    ["", "Igor가 그를 붙잡아 머리에 총을 겨눈다.", { sec: 1.8, set: { [CALEB]: { act: "shake", expr: "scared" }, [IGOR]: { pose: "point", act: "push", expr: "evil" } } }],
+                    [IGOR, "너 따위가 그렇게 대단한 킬러라고 들었는데, 막상 상대해 보니 별거 아닌걸…?", { expr: "evil", pose: "point", to: CALEB, sec: 3.8 }],
+                    ["", "방아쇠를 당기려는 찰나— 탕! 뒤에서 Neilson이 Igor를 쏜다!", { sfx: "shot", flash: "red", music: "stop", sec: 2.6, set: { [NEILSON]: { hid: false, act: "", expr: "angry", pose: "point" }, [IGOR]: DEAD, [CALEB]: { act: "", expr: "shock" } } }]] },
+            { k: "scene", n: 4, place: "보스 아지트", sec: 9, bg: "hideout", who: [NEILSON, CALEB, IGOR], props: ["🚪", "💊", "💰"],
+                cast: { [NEILSON]: { expr: "sad", hold: "gun" }, [CALEB]: { expr: "sweat" }, [IGOR]: DEAD },
+                lines: [
+                    [NEILSON, "체포하고 싶었을 뿐인데… 죽이고 싶진 않았어.", { expr: "sad", hold: "gun", sec: 3 }],
+                    [CALEB, "도와줘서 고마워. 이러다 우리 같이 감방 가야겠는걸?", { expr: "smug", pose: "shrug", to: NEILSON, sec: 3.2 }],
+                    [NEILSON, "…하하, 농담도.", { expr: "tongue", act: "laugh", sec: 2.8 }]] },
+            { k: "scene", n: 4, place: "보스 아지트 밖", sec: 7, bg: "night", who: [CALEB, LILY],
+                cast: { [CALEB]: { expr: "sweat" }, [LILY]: { gone: true, expr: "cry" } },
+                lines: [
+                    ["", "아지트 밖, Caleb을 걱정하던 Lily가 마중 나와 그를 꼭 껴안는다.", { sec: 3, set: { [LILY]: { gone: false, act: "kiss" }, [CALEB]: { act: "kiss", expr: "love" } } }],
+                    [LILY, "너무 걱정했어… 살아 돌아와서 정말 기뻐!", { expr: "cry", act: "kiss", to: CALEB, sec: 4 }]] },
+            // Scene 5 · 고급 요트 — caviar and wine · Neilson calls again (an easy yacht tune)
+            { k: "scene", n: 5, place: "고급 요트", music: "yacht", sec: 18, bg: "yacht", who: [CALEB, LILY], props: ["🍷", "🐟", "🥂"], call: NEILSON, callLate: true,
+                cast: { [CALEB]: { expr: "cool" }, [LILY]: { expr: "love" } },
+                lines: [
+                    ["", "바닷가의 고급 요트. Igor 소탕의 대가로 FBI에게 받은 큰 보상금으로, Caleb과 Lily는 캐비어와 와인을 즐긴다.", { sec: 3 }],
+                    ["", "그때 또다시 걸려온 Neilson의 전화.", { sfx: "ring", sec: 1.4, set: { [CALEB]: { hold: "phone", expr: "blank" } } }],
+                    [CALEB, "무슨 일이야? 미리 말해 두지만, 킬러 일은 다시는 안 해.", { expr: "annoyed", hold: "phone", sec: 2.6 }],
+                    [NEILSON, "하하, 그게 아냐. Igor 아지트에서 어마어마한 숨겨진 자산이 더 나왔어. 나도 그 돈으로 FBI를 은퇴할 거야!", { expr: "excited", sec: 3.6 }],
+                    [CALEB, "축하해! 같은 일을 하고도 FBI라 보상금도 얼마 못 받았잖아. 이제 당신도 킬러 못지않은 부자군.", { expr: "happy", hold: "phone", sec: 3.6 }],
+                    [CALEB, "나중에 내 요트에서 술이나 한잔하자고.", { expr: "cool", hold: "phone", sec: 2.4, set: { [LILY]: { expr: "excited", act: "hop" } } }],
+                    ["", "", { hangup: true, sec: 1.4, set: { [CALEB]: { hold: "", expr: "love" }, [LILY]: { act: "" } } }]] },
+            { k: "end", sec: 6, text: "The End", credits: true, music: "yacht" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

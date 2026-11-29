@@ -251,7 +251,7 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     agency: "탐정사무소", bedroom: "침실", camp: "숲속 파티", lake: "숲속 호숫가", hospital: "병원",
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
-    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실" };
+    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트" };
 const NOTE = n => 220 * Math.pow(2, n / 12);
 // 🥁 a short noise hit (snare / hi-hat) and a kick
 let noiseBuf = null;
@@ -315,6 +315,9 @@ const STYLES = {
     castle: { ko: "🏰 저주받은 고성", bpm: 58, wave: "sine", mel: [12, _, 15, _, 19, _, 18, _, 15, _, 14, _, 11, _, _, _, 12, _, 15, _, 20, _, 19, _, 15, _, 13, _, 12, _, _, _], bass: [0, 0, 8, 7, 0, 0, 5, 7], drums: "k_______", low: true },
     // 동정없는 세상: a calm city night that never feels safe — a slow minor arpeggio with a creeping half-step, a soft pulse (title) · the same tune settling into the major at the end
     nosympathy: { ko: "🌃 동정없는 도시 (잔잔한 스릴러)", bpm: 78, wave: "triangle", mel: [12, 15, 19, 15, 12, 15, 20, 15, 11, 14, 19, 14, 11, 14, 18, _, 12, 15, 19, 24, 22, 19, 20, _, 19, _, 17, 15, 14, _, _, _], bass: [0, 0, 8, 8, 7, 7, 6, 7], drums: "k___h_k_", low: true },
+    // 뉴저지의 킬러: a driving car-chase riff (minor, fast, pounding drums) · a laid-back yacht tune (swinging, sunny)
+    chase: { ko: "🚓 추격전", bpm: 152, wave: "square", mel: [12, _, 12, 15, _, 12, 17, _, 15, _, 12, _, 10, 11, 12, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, _, 13, _, 12, _], bass: [0, 0, 3, 5, 0, 0, 8, 7], drums: "kshkkshs", vol: 0.02 },
+    yacht: { ko: "🛥️ 여유로운 요트", bpm: 92, wave: "sine", mel: [16, _, 19, 21, _, 23, _, 21, 19, _, 16, _, 14, _, _, _, 16, _, 19, 21, _, 26, _, 23, 21, _, 19, _, 21, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "h_h_s_h_", swing: true },
     nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" }
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -349,6 +352,9 @@ function sfx(kind) {
     else if (kind === "kiss") { tone(1700, 0.06, { type: "sine", vol: 0.09, glide: 900 }); tone(600, 0.09, { type: "sine", vol: 0.06, at: 0.05, glide: -300 }); drum("h", 0.04); }
     else if (kind === "door") { for (let i = 0; i < 6; i++) tone(140 + i * 18, 0.22, { type: "sawtooth", vol: 0.02, at: i * 0.2, glide: 40 }); drum("k", 1.3); }
     else if (kind === "switch") { drum("h"); tone(2600, 0.03, { type: "square", vol: 0.03 }); }
+    // 💨 something sliding in fast · 🔫 a burst of gunfire (a machine-gun spray)
+    else if (kind === "whoosh") { tone(300, 0.45, { type: "sawtooth", vol: 0.02, glide: 900 }); drum("h", 0.05); drum("h", 0.2); }
+    else if (kind === "burst") { for (let i = 0; i < 7; i++) { drum("k", i * 0.09); drum("s", i * 0.09); tone(110, 0.08, { type: "sawtooth", vol: 0.04, at: i * 0.09, glide: -60 }); } }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
 // ⏸ the film is paused: the synth tunes stop stepping and the music files pause until it plays again
@@ -493,6 +499,12 @@ export function playMovie(m) {
                             : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", m.en);
+                        // 🔫 "bullets": a black screen — bullet holes punched in one by one (a shot each) · the English title · the Korean title slides in from the side
+                        if (part.style === "bullets") {
+                            const HOLES = [[14, 22, 0.3], [78, 16, 0.6], [30, 70, 0.9], [62, 78, 1.2], [88, 56, 1.5], [8, 50, 1.8], [50, 12, 2.1]];
+                            deco.push(...HOLES.map(([x, y, t]) => h("i.vp-hole", { style: { "--x": x + "%", "--y": y + "%", "--d": t + "s" } })));
+                            for (const [, , t] of HOLES) if (t >= from) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("shot"); }, (t - from) * 1000);
+                        }
                         if (part.style === "lipscript" && from < 4.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("kiss"); }, (4.6 - from) * 1000);
                         const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, en, ko);
                         put(screen, titleEl);

@@ -1198,3 +1198,34 @@
 .vf-stage-title .vs-gold { flex-direction: row; font-size: 29px; line-height: 1.05; letter-spacing: -.01em; }
 .vf-stage-title .vs-gold i { filter: drop-shadow(0 0 3px #f59e0baa) drop-shadow(1px 2px 1px #000) drop-shadow(0 0 6px #000c); }
 .vf-stage-title small { margin-top: -3px; font: 400 17px/1.1 'Yellowtail', cursive; background: linear-gradient(170deg, #fff7d6, #f5d27a 30%, #c9952e 55%, #fbe3a1 75%, #b07a1e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(1px 1px 1px #000) drop-shadow(0 0 4px #000c); }
+
+/* ================= 뉴저지의 킬러 (Killer) ================= */
+/* 🔫 title "bullets": a black screen, bullet holes punched in one by one · the English title · the Korean title slides in from the side */
+.vp-title.s-bullets { background: radial-gradient(ellipse at 50% 50%, #1a1a1a, #000 75%); overflow: hidden; }
+.vp-hole { position: absolute; left: var(--x); top: var(--y); width: clamp(26px, 4.4vw, 44px); aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: scale(1.8);
+    background: radial-gradient(circle, #000 0 22%, #3f3f46 26%, #a1a1aa 32%, #27272a 42%, transparent 62%), conic-gradient(from 10deg, transparent 0 8%, #d4d4d855 9% 10%, transparent 11% 30%, #d4d4d844 31% 32%, transparent 33% 55%, #d4d4d855 56% 57%, transparent 58% 80%, #d4d4d844 81% 82%, transparent 83%);
+    animation: vpHole .12s ease-out var(--d) forwards; }
+@keyframes vpHole { to { opacity: 1; transform: scale(1); } }
+.vp-title.s-bullets .vp-en { position: relative; z-index: 2; font: 900 clamp(46px, 10vw, 110px)/1 'Black Han Sans', 'Lilita One', sans-serif; letter-spacing: .08em; color: #f5f5f4; text-shadow: 0 0 18px #dc2626aa, 4px 4px 0 #7f1d1d; animation: vpShot .5s steps(2) 2.3s both; }
+@keyframes vpShot { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: scale(1); } }
+.vp-title.s-bullets .vp-ko { position: relative; z-index: 2; color: #fde047; text-shadow: 3px 3px 0 #000, 0 0 12px #dc262688; transform: translateX(120vw) skewX(-14deg); transition: transform .55s cubic-bezier(.2, .9, .3, 1.05), opacity .1s; }
+.vp-title.s-bullets .vp-ko.show { transform: translateX(0) skewX(-8deg); }
+
+/* 🛥️ the yacht deck: a sunny sky, the sea, a white rail, a teak deck */
+.bg-yacht { background:
+    radial-gradient(circle at 82% 18%, #fef9c3 0 4%, #fde04788 5%, transparent 9%),
+    linear-gradient(180deg, #7dd3fc 0 40%, #38bdf8 40% 44%, #0284c7 44% 58%, transparent 58%),
+    repeating-linear-gradient(90deg, #f8fafc 0 3px, transparent 3px 46px) 0 58% / 100% 10% no-repeat,
+    linear-gradient(180deg, transparent 0 58%, #f8fafc 58% 59.5%, transparent 59.5% 68%, #f8fafc 68% 70%, transparent 70%),
+    repeating-linear-gradient(90deg, #b45309 0 38px, #92400e 38px 40px) 0 100% / 100% 30% no-repeat,
+    #0284c7; }
+
+/* 🎯 front "gunman": the lead with a gun in the middle · a still tilted 45° on each side · a red glow, a crosshair */
+.va-gunman { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #7f1d1d, #1c0a0a 65%, #0a0505); display: grid; place-items: end center; }
+.va-cross { position: absolute; left: 50%; top: 46%; width: 120px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid #ef444466; box-shadow: inset 0 0 0 18px #0000, inset 0 0 0 19px #ef444433; }
+.va-cross::before, .va-cross::after { content: ""; position: absolute; background: #ef444455; }
+.va-cross::before { left: 50%; top: -12px; bottom: -12px; width: 2px; transform: translateX(-50%); } .va-cross::after { top: 50%; left: -12px; right: -12px; height: 2px; transform: translateY(-50%); }
+.va-gun-hero { position: relative; z-index: 2; margin-bottom: -4px; filter: drop-shadow(0 0 10px #000); }
+.va-gtilt { position: absolute; top: 6%; width: 66px; z-index: 3; border: 2px solid #fff; border-radius: 3px; background: #fff; box-shadow: 0 3px 8px #000c; }
+.va-gtilt .vstill { border: 0; }
+.va-gtilt.l { left: -14px; transform: rotate(-45deg); } .va-gtilt.r { right: -14px; transform: rotate(45deg); }
