@@ -221,7 +221,7 @@ const fortuneSwindlers = () => {
     return {
         id: "m_fortune_swindlers", builtin: true,
         en: "Fortune Swindlers", ko: "복덩이 사기단",
-        brand: "hyhg", nation: "Emo World", date: "0-02-14", creator: "James", stock: { maps: 105, shops: 195 }, bodyCount: [],
+        brand: "hyhg", nation: "Emo World", date: "0-02-14", creator: "James", stock: { maps: 105, shops: 195, spread: true }, bodyCount: [],
         genres: ["코미디"], rating: "water", stars: 1, quality: 6, lgbtq: false,
         cast: [
             { ko: "짱구", pid: P("짱구"), role: HENRY, part: "lead" },
@@ -1809,7 +1809,7 @@ const noSympathy = () => {
                     { at: [0.9, 0.29, 1, 0.725], filter: "blur(9px) brightness(.4) grayscale(.6)", grain: .7, bg: "#0e0c0c", fade: "left" },
                     // the red streak left over beside his jacket: painted over with a piece of the jacket itself (fading into the dark on its left)
                     { at: [0, 0.17, 0.125, 0.72], from: [0.14, 0.4, 0.2, 0.62], bg: "#141112", fade: "left" }] }, bg: "#140606" },
-            // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
+            // 뒷표지: the logo · 3 stills · the plot · 제작년월일 · a red "액션 대작" stamp (no titles · no cast · no promo)
             back: { layout: "stills2", minimal: true, noCast: true, stills: [
                 { bg: "cafe", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
                 { bg: "basement", who: [{ r: ANNA, expr: "scared", act: "shake", ...LINGERIE }, { r: JASON, expr: "evil", pose: "point" }] }
@@ -2040,7 +2040,7 @@ const killer = () => {
             { ko: "꽃나리", pid: P("꽃나리"), role: LILY, part: "support" },
             { ko: "바바리언", pid: P("바바리언"), role: HENCH, part: "support" }
         ],
-        plot: "전직 킬러 Caleb이 다시 한 번 FBI 요원의 부탁을 받고 다시 한 번 위험한 사냥에 뛰어든다!",
+        plot: "전직 킬러 Caleb이 FBI 요원의 부탁을 받고 다시 한 번 위험한 사냥에 뛰어든다!",
         tagline: "전직 킬러의 제대로 된 한 판!",
         music: "chase",
         cover: {
@@ -2053,10 +2053,11 @@ const killer = () => {
                     { bg: "hideout", who: [{ r: IGOR, expr: "evil", pose: "point", hold: "gun" }, { r: CALEB, expr: "scared", act: "hit" }] },
                     { bg: "yacht", props: ["🥂"], who: [{ r: CALEB, expr: "cool", pose: "wave" }, { r: LILY, expr: "love", pose: "both" }] }
                 ] },
-            // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
-            back: { layout: "stills2", minimal: true, noCast: true, stills: [
+            // 뒷표지: the logo · 3 stills · the plot · 제작년월일 · a red "액션 대작" stamp (no titles · no cast · no promo)
+            back: { layout: "stills3", minimal: true, noCast: true, stamp: "액션 대작", stills: [
                 { bg: "night", who: [{ r: SANTOS, expr: "happy", pose: "wave" }, { r: NEILSON, expr: "cool", pose: "point" }, { r: CALEB, expr: "cool", hold: "gun" }] },
-                { bg: "basement", who: [{ r: CALEB, expr: "angry", pose: "point", hold: "gun" }, { r: HENCH, expr: "shock", hold: "gun" }] }
+                { bg: "basement", who: [{ r: CALEB, expr: "angry", pose: "point", hold: "gun" }, { r: HENCH, expr: "shock", hold: "gun" }] },
+                { bg: "yacht", who: [{ r: CALEB, expr: "cool", pose: "wave" }, { r: LILY, expr: "love", pose: "hips" }] }
             ] }
         },
         script: [
@@ -2144,7 +2145,178 @@ const killer = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer()];
+
+// ---------------------------------------------------------------- ⭐ built-in movie: 문차일드 5 (Moonchild 5: The Legend · the admin's own idea · 뽀리)
+//   cover: images/movies/moonchild5_cover.jpg (the dagger in the skull book · the werewolf behind) · the title letters cut out of it:
+//   moonchild5_title.png ("문차일드 5", red ink, clear ground) · moonchild5_title_en.png (the gold English title)
+//   new here: title style "book" (an ancient skull-bound book · pages turn · the English title bleeds onto a blank page · the Korean title fades in and out)
+//   · music "legend" · sfx page · sets labfront / dnalab · fx arm (the hairy arm close-up: add "hairy" · "nails") · cls photoframe (a framed family photo)
+const MC5_COVER = "images/movies/moonchild5_cover.jpg", MC5_TITLE = "images/movies/moonchild5_title.png", MC5_EN = "images/movies/moonchild5_title_en.png";
+const moonchild5 = () => {
+    const P = n => findPid(n);
+    const PHIL = "Phil", NANCY = "Nancy", ALAN = "Dr. Alan", ROSE = "Rose", TEACHER = "School Teacher", SWAT1 = "S.W.A.T #1", SWAT2 = "S.W.A.T #2", RECEPT = "Receptionist";
+    const CLAWS = { wolf: "claws" };   // Phil's nails grown sharp (from the shower on)
+    return {
+        id: "m_moonchild5", builtin: true,
+        en: "Moonchild 5: The Legend", ko: "문차일드 5",
+        brand: "ppori", nation: "Emo World", date: "1678-05-10", creator: "James", stock: { maps: 36, shops: 50, spread: true },
+        bodyCount: [
+            { r: PHIL, scene: "Scene 5 · 하우스", how: "늑대인간의 저주를 끝내기 위해 스스로 방아쇠를 당김." }
+        ],
+        genres: ["공포"], rating: "fire", stars: 3, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "하이스트이모부", pid: P("하이스트이모부"), role: PHIL, part: "lead", nude: true },
+            { ko: "부엉이이모", pid: P("부엉이이모"), role: NANCY, part: "lead" },
+            { ko: "파란눈동자세모", pid: P("파란눈동자세모"), role: ALAN, part: "lead" },
+            { ko: "베이비연노랑스마일", pid: P("베이비연노랑스마일"), role: ROSE, part: "support" },
+            { ko: "왕날라리토댕이", pid: P("왕날라리토댕이"), role: TEACHER, part: "support" },
+            { ko: "우걱곰", pid: P("우걱곰"), role: SWAT1, part: "support" },
+            { ko: "스포츠카개미", pid: P("스포츠카개미"), role: SWAT2, part: "support" },
+            { ko: "프린세스직사각형", pid: P("프린세스직사각형"), role: RECEPT, part: "extra" }
+        ],
+        plot: "지난 날의 기억을 잊은 채, 가족을 이루고 평범한 삶을 살고 있는 전직 탐정 Phil은 어느 날, 자신의 몸에서 괴물의 털이 자라는 것을 보고 소스라치게 놀란다. 그는 황급히 DNA 센터 연구 소장인 Dr. Alan에게 도움을 요청하는데...",
+        tagline: "보름달이 뜨는 밤이면 총성보다 더 날카로운 늑대의 울음소리가 들린다!",
+        music: "legend",
+        cover: {
+            // 중간표지: logo · "문차일드 5" in the cover's own bleeding red letters, one under another (big) · no English title · the werewolf's face in a circle at the foot
+            spine: { glyphs: { src: MC5_TITLE, size: [636, 213], boxes: [[0.02, 0, 0.24, 1], [0.23, 0, 0.445, 1], [0.435, 0, 0.635, 1], [0.615, 0, 0.83, 1], [0.855, 0, 1, 1]] },
+                picStill: { src: MC5_COVER, size: [1024, 1024], box: [0.415, 0.09, 0.61, 0.285], round: true }, bandFoot: true, band: false,
+                bg: "linear-gradient(180deg, #05080c, #0b1820 55%, #04070a)" },
+            // 앞표지: the admin's picture · its old title (with "더 레겐드") hidden under the dark · "문차일드 5" (red, big) + the English title (gold, small) · the logo
+            //   (no cast · no stills · no plot · no slogan)
+            front: { cutout: { src: MC5_COVER, size: [1024, 1024], box: [0.117, 0, 0.883, 1], title: MC5_TITLE, en: MC5_EN }, bg: "#05080c" },
+            // 뒷표지: left — the same title as the front · the plot · 주연 · 제작년월일 / right — 3 stills / under them — the promo line in a horror style · the logo
+            back: { side: { title: MC5_TITLE, en: MC5_EN }, leads: [PHIL], stills: [
+                { bg: "shower", fx: "steam", who: [{ r: PHIL, expr: "shock", pose: "shrug", nude: true, ...CLAWS }] },
+                { bg: "dnalab", props: ["🧬", "💉"], who: [{ r: ALAN, expr: "blank", pose: "point" }, { r: PHIL, expr: "scared", pose: "shrug", ...CLAWS }] },
+                { bg: "moonhouse", who: [{ r: SWAT1, expr: "angry", pose: "point", hold: "gun" }, { r: PHIL, expr: "redeye", pose: "both", ...CLAWS }, { r: SWAT2, expr: "angry", pose: "point", hold: "gun" }] }
+            ] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: the skull-bound ancient book · its pages turn · the English title bleeds onto a blank page in red ink · then the Korean title fades in and out
+            { k: "title", sec: 12, style: "book", koImg: MC5_TITLE, koAt: 8600, koSfx: "howl", music: "legend" },
+            // Scene 1 · 학교 앞 — birdsong · Phil and Nancy drive up for Rose (no music)
+            { k: "scene", n: 1, place: "학교 앞", music: "stop", amb: ["birds"], sec: 17, bg: "school", fx: "sportscar", who: [TEACHER, ROSE, NANCY, PHIL],
+                cast: { [TEACHER]: { expr: "happy" }, [ROSE]: { expr: "blank" }, [NANCY]: { gone: true }, [PHIL]: { gone: true } },
+                lines: [
+                    [TEACHER, "Rose, 엄마 아빠 곧 오실 거야. 조금만 더 기다리자~", { expr: "happy", pose: "wave", to: ROSE }],
+                    ["", "부릉— 차 한 대가 학교 앞에 멈춰 선다.", { add: "car-in", sfx: "engine" }],
+                    [NANCY, "Rose~! 우리 딸, 오늘 재밌었어?", { expr: "excited", pose: "both", act: "hop", set: { [NANCY]: { gone: false, expr: "happy" }, [PHIL]: { gone: false, expr: "happy" } } }],
+                    [ROSE, "엄마! 아빠!", { expr: "excited", act: "hop", set: { [ROSE]: { expr: "happy" } } }],
+                    [PHIL, "선생님, 오늘 우리 Rose는 어땠나요?", { expr: "happy", pose: "wave", to: TEACHER }],
+                    [TEACHER, "수업에 아주 잘 따라왔어요. 그럼 다음 주에 봬요~!", { expr: "happy", pose: "wave", to: PHIL }],
+                    ["", "세 사람은 Rose를 차에 태우고 집으로 향한다.", { sfx: "engine" }]] },
+            // Scene 2 · 하우스 — the happy family photo (close-up)
+            { k: "scene", n: 2, place: "하우스 · 가족사진", sec: 4, bg: "house", cls: "photoframe", amb: [], who: [NANCY, ROSE, PHIL],
+                cast: { [NANCY]: { expr: "happy", pose: "wave" }, [ROSE]: { expr: "excited", pose: "both" }, [PHIL]: { expr: "happy", pose: "wave" } },
+                lines: [["", "Phil, Nancy, Rose의 행복한 가족사진.", {}]] },
+            // the badge in the drawer
+            { k: "scene", n: 2, place: "하우스", sec: 13, bg: "house", props: ["🗄️"], who: [PHIL, NANCY],
+                cast: { [PHIL]: { expr: "blank" }, [NANCY]: { expr: "happy" } },
+                lines: [
+                    ["", "서랍을 정리하던 Phil이 무언가를 발견한다. 낡은 탐정 뱃지다.", { pop: { e: "🪪", at: PHIL } }],
+                    [PHIL, "(…다시는 떠올리고 싶지 않은데.)", { expr: "sad" }],
+                    [NANCY, "여보, 당신은 왜 탐정으로 일했던 걸 자랑스러워하지 않아?", { expr: "blank", pose: "point", to: PHIL }],
+                    [PHIL, "…그 일에 대해서는 이야기하고 싶지 않아. 나 샤워 좀 할게.", { expr: "annoyed", pose: "shrug" }]] },
+            // Scene 3 · 샤워실 — the shower on · he undresses · something feels wrong
+            { k: "scene", n: 3, place: "샤워실", sec: 11, bg: "shower", fx: "steam", who: [PHIL],
+                cast: { [PHIL]: { expr: "blank" } },
+                lines: [
+                    ["", "쏴아아— Phil이 샤워기를 틀고 셔츠를 벗는다.", { set: { [PHIL]: { nude: true } } }],
+                    ["", "이어서 하의까지 모두 벗어 던지고 샤워를 시작한다.", { set: { [PHIL]: { nude: "full", expr: "happy" } } }],
+                    ["", "…그런데 어딘가 이상한 느낌이 든다.", { expr: "shock", set: { [PHIL]: { expr: "shock" } } }]] },
+            // the arm close-up: long fur grows · the nails sharpen
+            { k: "scene", n: 3, place: "샤워실 · 클로즈업", sec: 8, bg: "shower", fx: "arm", who: [],
+                lines: [
+                    ["", "Phil이 자신의 팔을 유심히 바라본다…"],
+                    ["", "놀랍게도, 팔에 짐승 같은 털이 길게 자라 있다!", { add: "hairy", sfx: "sting" }],
+                    ["", "손톱 몇 개도 뾰족하게 자라나 있다…!", { add: "nails", sfx: "growl" }]] },
+            // he bursts out and calls the DNA center
+            { k: "scene", n: 3, place: "하우스", sec: 17, bg: "house", who: [PHIL], call: ALAN, callLate: true,
+                cast: { [PHIL]: { nude: true, expr: "scared", hold: "phone", ...CLAWS } },
+                lines: [
+                    ["", "Phil이 샤워실 문을 박차고 뛰쳐나와 DNA 연구센터에 곧장 전화를 건다!", { act: "run", hold: "phone", sfx: "ring" }],
+                    [ALAN, "네, DNA 연구센터입니다. 검사 예약 도와드릴까요?"],
+                    [PHIL, "예약이 아니라… 제 DNA 분석에 도움이 필요합니다. 급해요!", { expr: "scared", hold: "phone" }],
+                    [PHIL, "Dr. Alan, 저는 지난날의 늑대인간 사건에 대해 알고 있습니다.", { expr: "blank", hold: "phone" }],
+                    [ALAN, "…! 내일 당장 스케줄을 비워 두겠습니다. 바로 오세요.", { expr: "shock" }],
+                    ["", "뚝—", { hangup: true }]] },
+            // Scene 4 · DNA 연구소 — the receptionist
+            { k: "scene", n: 4, place: "DNA 연구센터 · 리셉션", sec: 6, bg: "labfront", who: [RECEPT, PHIL],
+                cast: { [RECEPT]: { expr: "happy" }, [PHIL]: { expr: "blank", ...CLAWS } },
+                lines: [
+                    [RECEPT, "어서 오세요, Phil 님! Dr. Alan께서 기다리고 계세요.", { expr: "happy", pose: "wave", to: PHIL }],
+                    [PHIL, "감사합니다.", { expr: "blank" }]] },
+            // Alan's lab — the blood test · the werewolf gene · the pills · the call to S.W.A.T
+            { k: "scene", n: 4, place: "Dr. Alan의 연구실", sec: 28, bg: "dnalab", props: ["🧬", "🔬"], who: [PHIL, ALAN],
+                cast: { [PHIL]: { expr: "scared", pose: "both", ...CLAWS }, [ALAN]: { expr: "blank" } },
+                lines: [
+                    [PHIL, "박사님, 이 팔과 손톱 좀 보세요. 이게 대체 무슨 일입니까?", { expr: "scared", pose: "both", to: ALAN }],
+                    [PHIL, "전 늑대인간 사건과 더는 엮이고 싶지 않아요. 제발 도와주세요!", { expr: "cry", pose: "shrug" }],
+                    [ALAN, "진정하세요. 우선 피를 좀 뽑겠습니다.", { expr: "blank", pose: "point", pop: { e: "💉", at: PHIL } }],
+                    ["", "Alan이 Phil의 피를 뽑아 DNA 분석을 시작한다…", { pop: { e: "🧬", at: ALAN } }],
+                    [ALAN, "결과가 나왔습니다. Phil… 당신에게서 늑대인간으로 변하는 유전자가 발견됐어요.", { expr: "sad", sfx: "sting" }],
+                    [PHIL, "마, 말도 안 돼…!", { expr: "shock", act: "shake" }],
+                    [ALAN, "보름달이 뜬 뒤 이상한 증세를 느껴도, 우선 이 안정제를 먹고 아무 행동도 하지 마세요.", { expr: "blank", pose: "point", pop: { e: "💊", at: PHIL } }],
+                    ["", "Phil이 약을 받아 들고 연구실을 떠난다.", { set: { [PHIL]: { gone: true } } }],
+                    [ALAN, "S.W.A.T 로봇콜센터죠? 긴급 상황입니다! 당장 인원들을 Phil의 집으로 보내 주세요!", { hold: "phone", expr: "angry", sfx: "ring" }],
+                    [ALAN, "…어쩔 수 없어. 이 저주는 반드시 막아야 해.", { expr: "sad", hold: "phone" }]] },
+            // Scene 5 · 하우스 — the full moon · cold sweat · red eyes
+            { k: "scene", n: 5, place: "하우스 · 보름달 뜬 밤", sec: 15, bg: "livingroom", dark: true, fx: "moon", amb: ["crickets", "wind"], who: [PHIL, NANCY, ROSE],
+                cast: { [PHIL]: { expr: "sweat", ...CLAWS }, [NANCY]: { expr: "happy" }, [ROSE]: { expr: "sleepy" } },
+                lines: [
+                    ["", "보름달이 뜬 밤. Phil이 식은땀을 흘리며 불안해한다.", { sfx: "howl" }],
+                    ["", "Nancy가 Rose를 방에 재운다.", { set: { [ROSE]: { gone: true } } }],
+                    [NANCY, "여보, 괜찮아? 얼굴이 너무 창백해.", { expr: "sad", to: PHIL }],
+                    [PHIL, "…추워. 너무 추워.", { expr: "scared", act: "shake" }],
+                    [NANCY, "여보…! 눈이 왜 그래?! 당장 병원에 가야겠어!", { expr: "shock", pose: "shrug", flash: "red", sfx: "sting", set: { [PHIL]: { expr: "redeye" } } }]] },
+            // S.W.A.T outside
+            { k: "scene", n: 5, place: "하우스 밖", sec: 7, bg: "moonhouse", fx: "moon", who: [SWAT1, ALAN, SWAT2],
+                cast: { [SWAT1]: { expr: "angry", hold: "gun", pose: "point" }, [ALAN]: { expr: "sad" }, [SWAT2]: { expr: "angry", hold: "gun", pose: "point" } },
+                lines: [
+                    [SWAT1, "Phil! 당신은 포위되었다!", { hold: "gun", pose: "point", flash: "red" }],
+                    [SWAT2, "당장 밖으로 나오지 않으면 사살하겠다!", { hold: "gun", pose: "point" }]] },
+            // the confession · Rose wakes · the last warning · the gun from the drawer
+            { k: "scene", n: 5, place: "하우스 · 보름달 뜬 밤", sec: 22, bg: "livingroom", dark: true, fx: "moon", amb: ["wind"], who: [PHIL, NANCY, ROSE],
+                cast: { [PHIL]: { expr: "redeye", ...CLAWS }, [NANCY]: { expr: "shock" }, [ROSE]: { gone: true, expr: "cry" } },
+                lines: [
+                    [NANCY, "이게 다 무슨 일이야?!", { expr: "shock", pose: "shrug", to: PHIL }],
+                    [PHIL, "정말 미안해… 탐정 시절, 난 늑대인간에 의한 살인사건을 조사하다가 늑대인간 혈통을 지닌 자들에 대해 알게 됐어.", { expr: "sad", sec: 5.5 }],
+                    [PHIL, "그 뒤로 주변 사람들이 계속 죽어 나갔고… 그게 트라우마가 됐어. 그런데 왜 내가 늑대인간이 되어가는지 모르겠어!", { expr: "cry", sec: 5.5 }],
+                    ["", "갑작스러운 소동에 Rose가 울면서 방에서 나오고, Nancy가 그녀를 달랜다.", { sfx: "sob", set: { [ROSE]: { gone: false, expr: "cry" }, [NANCY]: { expr: "sad" } } }],
+                    [SWAT1, "Phil! 마지막 경고다! 당장 나와라!!", { flash: "red" }],
+                    ["", "다급해진 Phil이 서랍 속에 숨겨 둔 권총 한 자루를 꺼낸다…", { sfx: "sting" }]] },
+            // the gun (close-up)
+            { k: "scene", n: 5, place: "하우스 · 클로즈업", sec: 4, bg: "livingroom", dark: true, close: true, who: [PHIL],
+                cast: { [PHIL]: { expr: "redeye", hold: "gun", pose: "shrug", ...CLAWS } },
+                lines: [["", "서랍 속의 권총.", {}]] },
+            { k: "scene", n: 5, place: "하우스 · 보름달 뜬 밤", sec: 10, bg: "livingroom", dark: true, fx: "moon", amb: ["wind"], who: [PHIL, NANCY, ROSE],
+                cast: { [PHIL]: { expr: "sad", hold: "gun", pose: "wave", ...CLAWS }, [NANCY]: { expr: "cry" }, [ROSE]: { expr: "cry" } },
+                lines: [
+                    ["", "Phil이 권총을 자신의 머리에 갖다 댄다.", { hold: "gun", pose: "wave" }],
+                    [NANCY, "안 돼, 여보!! 제발 이러지 마!!", { expr: "cry", pose: "both", act: "shake", to: PHIL }],
+                    [PHIL, "나만 없어지면… 이 모든 저주가 끝나.", { expr: "sad", hold: "gun", pose: "wave" }]] },
+            // the end of Phil (close-up) — the screen goes black at the shot
+            { k: "scene", n: 5, place: "하우스 · 클로즈업", sec: 5, bg: "livingroom", dark: true, close: true, who: [PHIL],
+                cast: { [PHIL]: { expr: "sad", hold: "gun", pose: "wave", ...CLAWS } },
+                lines: [
+                    ["", "…", { sec: 2.2 }],
+                    ["", "탕—!!", { light: "black", sfx: "shot", flash: "red" }]] },
+            // S.W.A.T and Alan burst in · the last truth
+            { k: "scene", n: 5, place: "하우스", sec: 20, bg: "livingroom", dark: true, fx: "moon", amb: ["wind"], who: [ALAN, SWAT1, PHIL, NANCY, ROSE, SWAT2],
+                cast: { [PHIL]: { expr: "dizzy", act: "dead", ...CLAWS }, [NANCY]: { expr: "cry" }, [ROSE]: { expr: "cry" }, [ALAN]: { gone: true, expr: "shock" }, [SWAT1]: { gone: true, hold: "gun", expr: "shock" }, [SWAT2]: { gone: true, hold: "gun", expr: "shock" } },
+                lines: [
+                    ["", "총소리가 울리자 S.W.A.T 팀과 Alan이 집 안으로 들이닥친다.", { sfx: "door", set: { [ALAN]: { gone: false }, [SWAT1]: { gone: false }, [SWAT2]: { gone: false } } }],
+                    ["", "그들은 바닥에 쓰러져 있는 Phil을 발견한다.", { set: { [SWAT1]: { expr: "sad", pose: "down" }, [SWAT2]: { expr: "sad", pose: "down" } } }],
+                    [ALAN, "Nancy 씨, Rose… 정말 유감입니다.", { expr: "sad", to: NANCY }],
+                    [ALAN, "Phil에게 미처 전하지 못한 사실이 있어요. 최근 연구에서… 이 늑대 유전자가 전염된다는 결과가 나왔습니다.", { expr: "blank", sec: 6 }],
+                    [ALAN, "부디… 이번이 마지막이기를.", { expr: "sad", sfx: "howl" }]] },
+            { k: "end", sec: 5, music: "legend" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

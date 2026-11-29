@@ -251,7 +251,26 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     agency: "탐정사무소", bedroom: "침실", camp: "숲속 파티", lake: "숲속 호숫가", hospital: "병원",
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
-    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트" };
+    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실" };
+// 💪 문차일드 5 · the arm close-up (fx "arm"): a forearm across the screen, the hand open at the right
+//   .vp-hair — long dark fur along it (shows with "hairy") · .vp-nail — three nails grown into claws (show with "nails")
+const ARM_SVG = (() => {
+    const SK = "#fde3cf", LN = "#3b2a22";
+    const hairs = Array.from({ length: 64 }, (_, i) => {
+        const x = 40 + i * 7.6 + (i % 3) * 2, top = i % 2 === 0;
+        const y = top ? 206 + (i % 5) * 4 : 262 - (i % 4) * 4, len = 16 + (i * 7) % 14, lean = 10 + (i % 4) * 3;
+        return `<path class="vp-hair" style="--d:${(i % 9) * 0.07}s" d="M${x} ${y}q${lean / 2} ${top ? -len / 2 : len / 2} ${lean} ${top ? -len : len}"/>`;
+    }).join("");
+    const fingers = [[612, 186, -16], [640, 196, -6], [662, 214, 6], [672, 240, 18]];
+    const nail = ([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><path class="vp-nail" d="M${x - 6} ${y - 34}Q${x} ${y - 70} ${x + 4} ${y - 78}Q${x + 6} ${y - 56} ${x + 7} ${y - 34}Z"/></g>`;
+    return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">` +
+        `<path d="M-20 214Q300 196 560 208L600 200Q640 196 676 226Q700 252 688 276Q664 300 600 286L560 280Q300 290 -20 282Z" fill="${SK}" stroke="${LN}" stroke-width="5" stroke-linejoin="round"/>` +
+        fingers.map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><rect x="${x - 9}" y="${y - 40}" width="18" height="48" rx="9" fill="${SK}" stroke="${LN}" stroke-width="4"/><path d="M${x - 6} ${y - 34}Q${x} ${y - 42} ${x + 6} ${y - 34}" fill="#fff6ee" stroke="${LN}" stroke-width="2"/></g>`).join("") +
+        `<path d="M600 252Q632 300 600 320" fill="none" stroke="${LN}" stroke-width="4" stroke-linecap="round"/>` +
+        `<path d="M180 244Q300 238 420 246M260 260Q360 256 470 262" fill="none" stroke="#e8b89a" stroke-width="3" stroke-linecap="round" opacity=".7"/>` +
+        `<g fill="none" stroke="#2b1a10" stroke-width="3" stroke-linecap="round">${hairs}</g>` +
+        `<g fill="#f5f5f4" stroke="#1c0f06" stroke-width="2" stroke-linejoin="round">${[fingers[0], fingers[1], fingers[3]].map(nail).join("")}</g></svg>`;
+})();
 const NOTE = n => 220 * Math.pow(2, n / 12);
 // 🥁 a short noise hit (snare / hi-hat) and a kick
 let noiseBuf = null;
@@ -318,6 +337,8 @@ const STYLES = {
     // 뉴저지의 킬러: a driving car-chase riff (minor, fast, pounding drums) · a laid-back yacht tune (swinging, sunny)
     chase: { ko: "🚓 추격전", bpm: 152, wave: "square", mel: [12, _, 12, 15, _, 12, 17, _, 15, _, 12, _, 10, 11, 12, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, _, 13, _, 12, _], bass: [0, 0, 3, 5, 0, 0, 8, 7], drums: "kshkkshs", vol: 0.02 },
     yacht: { ko: "🛥️ 여유로운 요트", bpm: 92, wave: "sine", mel: [16, _, 19, 21, _, 23, _, 21, 19, _, 16, _, 14, _, _, _, 16, _, 19, 21, _, 26, _, 23, 21, _, 19, _, 21, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "h_h_s_h_", swing: true },
+    // 문차일드 5: an ancient curse — a slow, low tolling line with a creeping half-step and a tritone, the deep bass dragging under it
+    legend: { ko: "📜 고대의 저주 (문차일드 5)", bpm: 56, wave: "triangle", mel: [12, _, _, 13, 12, _, 6, _, 7, _, _, _, 8, 7, 6, _, 12, _, 15, _, 13, _, 12, _, 18, _, 17, _, 12, _, _, _], bass: [0, 0, 1, 1, 6, 6, 1, 0], drums: "k_______", low: true },
     nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" }
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -354,6 +375,8 @@ function sfx(kind) {
     else if (kind === "switch") { drum("h"); tone(2600, 0.03, { type: "square", vol: 0.03 }); }
     // 💨 something sliding in fast · 🔫 a burst of gunfire (a machine-gun spray)
     else if (kind === "whoosh") { tone(300, 0.45, { type: "sawtooth", vol: 0.02, glide: 900 }); drum("h", 0.05); drum("h", 0.2); }
+    // 📜 a page of an old book turned over (a dry rustle)
+    else if (kind === "page") { for (let i = 0; i < 5; i++) drum("h", i * 0.035); tone(1600, 0.22, { type: "triangle", vol: 0.012, glide: -900 }); }
     else if (kind === "burst") { for (let i = 0; i < 7; i++) { drum("k", i * 0.09); drum("s", i * 0.09); tone(110, 0.08, { type: "sawtooth", vol: 0.04, at: i * 0.09, glide: -60 }); } }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
@@ -506,7 +529,18 @@ export function playMovie(m) {
                             for (const [, , t] of HOLES) if (t >= from) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("shot"); }, (t - from) * 1000);
                         }
                         if (part.style === "lipscript" && from < 4.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("kiss"); }, (4.6 - from) * 1000);
-                        const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, en, ko);
+                        // 📜 "book": an ancient book bound in cracked leather, a skull on its cover · the cover opens, the pages turn (a rustle each)
+                        //   · on a blank page the English title bleeds out in red ink, running down · then the Korean title fades in over it and away
+                        if (part.style === "book") {
+                            en.classList.add("vp-ink-title");
+                            en.append(...Array.from({ length: 9 }, (_, i) => h("i.vp-ink-drip", { style: { "--x": (6 + i * 11) + "%", "--h": (10 + (i * 37) % 26) + "px", "--d": (5.6 + (i % 5) * 0.25).toFixed(2) + "s" } })));
+                            deco.push(h("i.vp-tome-fog"), h("div.vp-tome",
+                                h("div.vp-tome-page.l", h("i.vp-tome-scrawl")), h("div.vp-tome-page.r", en),
+                                ...[0, 1, 2].map(i => h("i.vp-tome-leaf", { style: { "--d": (2.7 + i * 0.6) + "s" } })),
+                                h("div.vp-tome-cover", h("i.vp-tome-skull"), h("i.vp-tome-back"))));
+                            for (const t of [1.6, 2.7, 3.3, 3.9].filter(t => t >= from)) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("page"); }, (t - from) * 1000);
+                        }
+                        const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, part.style === "book" ? null : en, ko);
                         put(screen, titleEl);
                         // the thunder claps with each lightning flash (only while the title is on screen)
                         if (part.style === "storm") for (const t of [0.5, 3.2, 6.6, 10.4].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("thunder"); }, (t - from) * 1000);
@@ -636,7 +670,9 @@ export function playMovie(m) {
                 gallery: () => h("div.vp-fx.gallery", h("i.vp-torch.a"), h("i.vp-torch.b")),      // 🕯️ torches on the stone walls
                 // ---- 모델아카데미
                 dreamy: () => h("div.vp-fx.dreamy", h("i.vp-haze"), rain(12, ["✨", "💜", "🫧"])),    // 💜 a soft purple haze, sparkles drifting
-                solo: () => h("div.vp-fx.solo", h("i.vp-solo-beam"))                              // 🔦 one spotlight in the dark (add "both-lit": it widens over two)
+                solo: () => h("div.vp-fx.solo", h("i.vp-solo-beam")),                             // 🔦 one spotlight in the dark (add "both-lit": it widens over two)
+                // ---- 문차일드 5: 💪 an arm close-up — add "hairy": long fur grows over it · "nails": the nails sharpen into claws
+                arm: () => { const a = h("div.vp-fx.armfx"); a.innerHTML = ARM_SVG; return a; }
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {

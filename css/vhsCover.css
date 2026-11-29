@@ -1239,3 +1239,111 @@
 .vhs-front.l-picture .vf-title { margin-top: -18px; }
 .vhs-front.l-picture .vf-title b { text-shadow: 2px 2px 0 #000, 0 0 12px #000, 0 0 4px #000; }
 .vhs-front.l-picture .vf-tag { white-space: nowrap; font-size: 9px; letter-spacing: -.02em; padding: 3px 4px; margin: 0 6px 4px; background: #000a; }
+
+/* ================= 문차일드 5 (Moonchild 5: The Legend) ================= */
+/* 📜 title "book": an ancient skull-bound book in the fog · the cover opens · pages turn · the English title bleeds onto the blank page · the Korean title fades in and away */
+.vp-title.s-book { background: radial-gradient(ellipse at 50% 58%, #1b2a33, #070b10 62%, #020304); overflow: hidden; }
+.vp-tome-fog { position: absolute; inset: -20%; background: radial-gradient(ellipse 40% 30% at 28% 72%, #7b8b9530, transparent 70%), radial-gradient(ellipse 45% 30% at 72% 30%, #7b8b9524, transparent 70%), radial-gradient(ellipse 60% 25% at 50% 95%, #7b8b9530, transparent 70%); animation: vpTomeFog 14s ease-in-out infinite alternate; }
+@keyframes vpTomeFog { to { transform: translate(6%, -4%) scale(1.08); } }
+.vp-tome { position: absolute; left: 50%; top: 52%; width: min(72%, 560px); aspect-ratio: 1.5; translate: -50% -50%; animation: vpTomeIn 1.4s ease both, vpTomeSlide .9s ease-in-out 1.5s both; transition: filter 1.2s; }
+@keyframes vpTomeIn { from { opacity: 0; scale: .82; filter: blur(8px); } to { opacity: 1; scale: 1; filter: none; } }
+@keyframes vpTomeSlide { from { transform: translateX(-25%); } to { transform: none; } }
+.vp-title.s-book::after { content: ""; position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+.vp-title.s-book.ko-in::after { opacity: .68; }
+.vp-tome-page { position: absolute; top: 0; bottom: 0; width: 50%; background: radial-gradient(ellipse at 50% 45%, #ecdcb4, #d1b37a 62%, #8f6b3a); }
+.vp-tome-page.l { left: 0; z-index: 1; border-radius: 8px 2px 2px 8px; box-shadow: inset -22px 0 26px -12px #4a3418, 0 8px 26px #000c; opacity: 0; animation: vpTomeShow .01s linear 2.05s forwards; }
+.vp-tome-page.r { right: 0; z-index: 1; border-radius: 2px 8px 8px 2px; box-shadow: inset 22px 0 26px -12px #4a3418, 0 8px 26px #000c; display: grid; place-items: center; padding: 6%; }
+@keyframes vpTomeShow { to { opacity: 1; } }
+/* the faded old writing and a red sigil on the left page */
+.vp-tome-scrawl { position: absolute; inset: 10% 12%; background: radial-gradient(circle at 50% 62%, transparent 0 16%, #7f1d1d66 17% 18%, transparent 19% 23%, #7f1d1d55 24% 25%, transparent 26%),
+    repeating-linear-gradient(180deg, transparent 0 9px, #5a3a1a40 9px 10px); -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.vp-tome-leaf { position: absolute; right: 1%; top: 2%; bottom: 2%; width: 48%; z-index: 2; border-radius: 2px 7px 7px 2px; transform-origin: left center; background: linear-gradient(90deg, #c9a86a, #ead8ae 30%, #e2cb98); box-shadow: inset 10px 0 14px -8px #6b4a22;
+    animation: vpLeaf .62s ease-in-out var(--d) both; }
+@keyframes vpLeaf { from { transform: perspective(1300px) rotateY(0); } 99% { opacity: 1; } to { transform: perspective(1300px) rotateY(-178deg); opacity: 0; } }
+.vp-tome-cover { position: absolute; right: -1%; top: -2%; bottom: -2%; width: 52%; z-index: 3; transform-origin: left center; border: 3px solid #120804; border-radius: 3px 12px 12px 3px;
+    background: radial-gradient(ellipse at 50% 42%, #6b4428, #3a2213 62%, #1a0d06), #2e1a0e; box-shadow: 0 14px 34px #000d, inset 0 0 0 9px #0000, inset 0 0 0 11px #a0783c55;
+    animation: vpCover 1s ease-in-out 1.5s both; }
+.vp-tome-cover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(118deg, transparent 0 22px, #00000038 22px 24px), repeating-linear-gradient(32deg, transparent 0 30px, #0000002e 30px 31px); }
+@keyframes vpCover { 0% { transform: perspective(1300px) rotateY(0); z-index: 3; } 99% { z-index: 3; } 100% { transform: perspective(1300px) rotateY(-180deg); z-index: 0; } }
+.vp-tome-skull { position: absolute; left: 50%; top: 46%; translate: -50% -50%; font-style: normal; font-size: clamp(54px, 10vw, 110px); line-height: 1; filter: grayscale(1) sepia(.9) brightness(.82) contrast(1.25) drop-shadow(0 4px 6px #000);
+    animation: vpTomeHide .01s linear 2s forwards; }
+.vp-tome-skull::before { content: "💀"; }
+.vp-tome-back { position: absolute; inset: 6px; border-radius: 3px 10px 10px 3px; background: #24140a; opacity: 0; animation: vpTomeShow .01s linear 2s forwards; }
+@keyframes vpTomeHide { to { opacity: 0; } }
+/* the English title written in red ink, running down */
+.vp-title.s-book .vp-en.vp-ink-title { position: relative; z-index: 1; animation: vpInkWrite 2.2s ease-in-out 4.3s both; font: 400 clamp(20px, 3.6vw, 40px)/1.08 'UnifrakturMaguntia', 'Creepster', serif; color: #8e0b0b;
+    text-shadow: 0 0 1px #4a0000, 0 1px 0 #5a0000aa; letter-spacing: .02em; transform: rotate(-3deg); }
+@keyframes vpInkWrite { from { clip-path: inset(-10% 100% -80% -5%); } to { clip-path: inset(-10% -5% -80% -5%); } }
+.vp-ink-drip { position: absolute; top: 94%; left: var(--x); width: 3px; height: 0; border-radius: 0 0 3px 3px; background: linear-gradient(180deg, #8e0b0b, #5a0000); animation: vpInkDrip 1.8s ease-in var(--d) forwards; }
+.vp-ink-drip::after { content: ""; position: absolute; left: -1.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: #6a0000; }
+@keyframes vpInkDrip { to { height: var(--h); } }
+/* the Korean title (the cover's own bleeding letters) fades in over the dimmed book, then away */
+.vp-title.s-book .vp-ko { position: absolute; z-index: 5; left: 50%; top: 50%; translate: -50% -50%; transform: none; opacity: 0; transition: none; }
+.vp-title.s-book .vp-ko.img img { width: min(70vw, 560px); mix-blend-mode: normal; filter: drop-shadow(0 0 14px #000) drop-shadow(0 0 4px #7f1d1d); }
+.vp-title.s-book .vp-ko.show { animation: vpKoGhost 4.3s ease forwards; }
+@keyframes vpKoGhost { 0% { opacity: 0; filter: blur(10px); scale: 1.12; } 32% { opacity: 1; filter: none; scale: 1; } 72% { opacity: 1; filter: none; } 100% { opacity: 0; filter: blur(6px); scale: .96; } }
+
+/* 💪 fx "arm": the forearm close-up in the shower — the fur grows ("hairy"), the nails sharpen ("nails") */
+.vp-fx.armfx { position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse 70% 60% at 55% 55%, transparent 30%, #0009); }
+.vp-fx.armfx svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: vpArmIn 1.2s ease both; }
+@keyframes vpArmIn { from { transform: scale(1.25) translateX(-6%); filter: blur(4px); } to { transform: none; filter: none; } }
+.vp-hair { stroke-dasharray: 60; stroke-dashoffset: 60; transition: stroke-dashoffset 1.4s ease var(--d); }
+.vp-scene.hairy .vp-hair { stroke-dashoffset: 0; }
+.vp-nail { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); transition: transform .9s cubic-bezier(.3, 1.4, .5, 1), opacity .3s; }
+.vp-scene.nails .vp-nail { opacity: 1; transform: none; }
+.vp-scene.hairy .vp-fx.armfx { animation: vpArmShake .09s linear 1.4s 8 alternate; }
+@keyframes vpArmShake { from { translate: -2px 0; } to { translate: 2px 1px; } }
+
+/* 🖼️ cls "photoframe": the scene is a framed family photo on the wall (close-up) */
+.vp-scene.photoframe { background: repeating-linear-gradient(90deg, #f5e6c8 0 26px, #efdcb8 26px 52px); }
+.vp-scene.photoframe .vp-actors { left: 50%; right: auto; bottom: 10%; translate: -50% 0; width: max-content; padding: 18px 34px 0; gap: 0;
+    background: linear-gradient(180deg, #bae6fd 0 62%, #86efac 62%); border: 18px solid #6b3f1d; box-shadow: inset 0 0 0 3px #d4a24c, 0 14px 30px #0009; filter: sepia(.3) saturate(1.15); }
+.vp-scene.photoframe .vp-actor > small, .vp-scene.photoframe .vp-place { display: none; }
+
+/* 🧬 sets: the DNA research center (a reception desk under the logo) · Dr. Alan's lab (a DNA helix screen, shelves of samples) */
+.bg-labfront { background:
+    radial-gradient(circle at 50% 18%, #22d3ee 0 5%, #0891b2 5.4% 6.2%, transparent 6.6%),
+    linear-gradient(180deg, #0e7490 0 100%) 50% 30% / 34% 5% no-repeat,
+    linear-gradient(180deg, #f8fafc 0 30%, #cbd5e1 30% 32%, #e2e8f0 32%) 50% 82% / 70% 22% no-repeat,
+    linear-gradient(90deg, #cffafe 0 100%) 6% 20% / 14% 42% no-repeat,
+    linear-gradient(90deg, #cffafe 0 100%) 94% 20% / 14% 42% no-repeat,
+    linear-gradient(180deg, #f0fdfa 0 68%, #94a3b8 68% 69%, #e2e8f0 69%); }
+.vp-scene.bg-labfront .vp-deco::after { content: "🧬 DNA RESEARCH CENTER"; position: absolute; left: 50%; top: 27%; translate: -50% 0; font: 900 clamp(10px, 1.8vw, 18px)/1 'Lilita One', sans-serif; letter-spacing: .1em; color: #ecfeff; white-space: nowrap; }
+.bg-dnalab { background:
+    linear-gradient(180deg, #020617 0 100%) 50% 14% / 36% 34% no-repeat,
+    repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 60px) 4% 16% / 20% 40% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 34px, #475569 34px 38px) 4% 16% / 20% 40% no-repeat,
+    repeating-linear-gradient(90deg, #64748b 0 4px, transparent 4px 60px) 96% 16% / 20% 40% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 34px, #475569 34px 38px) 96% 16% / 20% 40% no-repeat,
+    linear-gradient(180deg, #e2e8f0 0 100%) 50% 84% / 64% 8% no-repeat,
+    linear-gradient(180deg, #cbd5e1 0 66%, #64748b 66% 67%, #94a3b8 67%); }
+.vp-scene.bg-dnalab .vp-deco::before { content: "🧬"; position: absolute; left: 50%; top: 16%; translate: -50% 0; font-size: clamp(30px, 7vw, 72px); filter: drop-shadow(0 0 10px #22d3ee) hue-rotate(140deg); animation: vpHelix 3s linear infinite; }
+.vp-scene.bg-dnalab .vp-deco::after { content: "🧪 🧫 🧪 🧫"; position: absolute; left: 4%; right: 4%; top: 20%; display: flex; justify-content: space-between; font-size: clamp(12px, 2.4vw, 22px); letter-spacing: 1.6em; opacity: .85; }
+@keyframes vpHelix { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+
+/* 🐺 the covers — spine: the werewolf's face in a circle at the foot */
+.vs-picstill.round { height: 58px; width: 58px; border-radius: 50%; border: 2px solid #7f1d1d; box-shadow: 0 0 10px #000, 0 0 0 1px #000 inset; }
+/* front "cutout": the admin's picture fills it · its own title is hidden under the dark at the foot · the title letters (cut out) over it */
+.vhs-front.l-cutout { display: block; background: var(--fb); }
+.vf-cut-art { position: absolute; inset: 0; }
+.vf-cut-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0000 0 64%, #05080cee 77%, #05080c 82%); }
+.vf-cut-logo { position: absolute; left: 6px; top: 6px; z-index: 2; filter: drop-shadow(0 2px 4px #000); }
+.vf-cut-title { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 2; display: grid; justify-items: center; gap: 1px; }
+.vf-cut-title .ko { width: 92%; filter: drop-shadow(0 2px 3px #000); }
+.vf-cut-title .en { width: 68%; filter: drop-shadow(0 1px 2px #000); }
+.vhs-front.l-cutout .vc-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; }
+/* back "side": left — the title · the plot · 주연 · 제작년월일 / right — 3 stills / under — the promo line (bleeding red) · the logo */
+.vhs-back.l-side { grid-template-columns: 1fr 76px; grid-template-rows: 1fr auto auto; gap: 4px 6px; padding: 8px; background: radial-gradient(ellipse at 30% 20%, #13222b, #05080c 70%); color: #e7e5e4; }
+.vb-side-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.vb-side-text .ko { width: 100%; filter: drop-shadow(0 2px 3px #000); }
+.vb-side-text .en { width: 78%; margin: -2px 0 2px; }
+.vb-side-text .vb-plot { margin: 0; font-size: 8.5px; line-height: 1.45; color: #d6d3d1; }
+.vb-side-text .vb-info { margin: 2px 0 0; font-size: 8px; }
+.vb-side-stills { display: flex; flex-direction: column; gap: 5px; }
+.vb-side-stills .vstill { border: 1px solid #7f1d1d; box-shadow: 0 2px 6px #000; }
+.vb-promo.horror { grid-column: 1 / -1; margin: 0; text-align: center; font: 400 12.5px/1.2 'Creepster', 'Black Han Sans', serif; letter-spacing: .02em; color: #dc2626; text-shadow: 0 0 6px #7f1d1d, 1px 1px 0 #000;
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, #000c); }
+.vhs-back.l-side .vb-foot { grid-column: 1 / -1; }
+
+/* 🔴 back "stamp": a red rubber-stamp mark (e.g. 액션 대작), a little tilted, on an empty spot of the back cover */
+.vb-stamp { position: absolute; right: 16px; bottom: 62px; z-index: 3; padding: 3px 8px; font: 400 15px/1 'Black Han Sans', sans-serif; font-style: normal; letter-spacing: .06em; color: #dc2626; border: 2.5px solid #dc2626; border-radius: 5px; transform: rotate(-12deg); box-shadow: inset 0 0 0 1.5px #0000, 0 0 0 1px #dc262633; background: #fff1; opacity: .92; pointer-events: none; }

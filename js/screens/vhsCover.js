@@ -112,7 +112,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // moonHand: instead of a still — the werewolf's hand (cut out of a cover picture) against a full moon
         SP.moonHand ? (small ? null : h("div.vs-moonhand", h("i.vs-moon"), cropEl("i.vs-hand", SP.moonHand.src, SP.moonHand.box)))
             // picStill: { src, size, box } — the still is a part of the cover picture (e.g. its oval photo), as it is
-            : showStill && SP.picStill ? h("div.vs-still.pic", cropEl("i.vs-picstill", SP.picStill.src, SP.picStill.box, { aspectRatio: ratio(SP.picStill.size, SP.picStill.box) }))
+            : showStill && SP.picStill ? h("div.vs-still.pic", cropEl("i.vs-picstill" + (SP.picStill.round ? ".round" : ""), SP.picStill.src, SP.picStill.box, { aspectRatio: ratio(SP.picStill.size, SP.picStill.box) }))
             : showStill && stillSpec ? h("div.vs-still", still(m, stillSpec, { hgt: 58 })) : null,
         // bandFoot: only the 띠 at the very foot of the spine (instead of the VHS mark)
         SP.bandFoot ? h("div.vs-band.foot", { style: { background: r.color, color: r.ink } }, small ? r.name.replace(/띠$/, "") : r.name)
@@ -365,6 +365,12 @@ export function front(m) {
         if (set) back.innerHTML = set;
         return h("div.vhs-front.l-photo", { style: { "--fb": FR.bg || "#111" } },
         h("div.vf-photo" + (set ? ".melt" : ""), back, cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
+    // FR.cutout: { src, box, title, en } — the movie's own picture fills the front · its foot (where its own title was) sinks into the dark
+    //   · the title letters cut out of it (title: the Korean title, big · en: the English title, small) over it · the logo top-left (no cast)
+    if (FR.cutout) { const C = FR.cutout; return h("div.vhs-front.l-cutout", { style: { "--fb": FR.bg || "#05080c" } },
+        cropEl("div.vf-cut-art", C.src, C.box), h("div.vf-cut-logo", brandLogo(b, 28)),
+        h("div.vf-cut-title", h("img.ko", { src: C.title, alt: m.ko, draggable: "false" }), C.en ? h("img.en", { src: C.en, alt: m.en, draggable: "false" }) : null),
+        ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -417,6 +423,18 @@ export function back(m) {
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)),
             BK.tilt ? h("div.vb-tilt", still(m, BK.tilt, { hgt: 62 })) : null);
     }
+    // BK.side: { title, en } — left: the title art (as on the front) · the plot · 주연 (BK.leads) · 제작년월일 / right: 3 stills (BK.stills)
+    //   · under them: the promo line (m.tagline) in a horror style · the logo
+    if (BK.side) {
+        const T = BK.side;
+        return h("div.vhs-back.l-side", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-side-text", h("img.ko", { src: T.title, alt: m.ko, draggable: "false" }), T.en ? h("img.en", { src: T.en, alt: m.en, draggable: "false" }) : null,
+                h("p.vb-plot", m.plot),
+                h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), h("dt", "제작년월일"), h("dd", date))),
+            h("div.vb-side-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 62 }))),
+            m.tagline ? h("p.vb-promo.horror", m.tagline) : null,
+            h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)
     if (BACK_ART[BK.art]) {
         const a = h("i.vb-art"); a.innerHTML = BACK_ART[BK.art];
@@ -437,7 +455,9 @@ export function back(m) {
                 h("dt", BK.minimal ? "제작년월일" : "제작"), h("dd", BK.minimal ? date : `${m.nation} · ${date}`),
                 BK.minimal ? null : [h("dt", "장르"), h("dd", m.genres.join(" · ")),
                     h("dt", "상영시간"), h("dd", D.filmLengthText(m))])),
-        h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+        h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)),
+        // BK.stamp: a red mark (e.g. "액션 대작") stamped a little tilted on an empty spot
+        BK.stamp ? h("i.vb-stamp", BK.stamp) : null);
 }
 // 뒷표지 | 중간표지 | 앞표지
 export const vhsBox = m => h("div.vhs-box", back(m), spine(m), front(m));
