@@ -91,7 +91,7 @@ export const CRASH_PER_PAX = 0.1, CRASH_CAP = 0.6; // +10% of the odds per passe
 // who survives a crash (Air monster owners: +10% to be spared — never a guarantee)
 export const CRASH_FATE = [
     { id: "all_dead", w: 10, label: "전원 바로 사망" },
-    { id: "half", w: 60, label: "탑승객의 절반 생존 (홀수면 반올림 · 4명 전원 탑승이면 3명 생존)" },
+    { id: "half", w: 60, label: "탑승객의 절반 생존 (홀수면 반올림 · 4명 전원 탑승이면 2명 생존)" },
     { id: "all_live", w: 10, label: "탑승객 전원 생존" },
     { id: "one", w: 10, label: "탑승객 중 1명만 생존" },
     { id: "two", w: 10, label: "탑승객 중 2명만 생존" }
@@ -396,7 +396,7 @@ export function crashFate() {
     let x = rnd() * CRASH_FATE.reduce((a, f) => a + f.w, 0), fate = CRASH_FATE[1];
     for (const f of CRASH_FATE) { if ((x -= f.w) < 0) { fate = f; break; } }
     const keep = fate.id === "all_dead" ? 0 : fate.id === "all_live" ? n : fate.id === "one" ? Math.min(1, n) : fate.id === "two" ? Math.min(2, n)
-        : (n === PAX_MAX && onBoard().length === PAX_MAX ? PAX_MAX - 1 : Math.ceil(n / 2));
+        : Math.ceil(n / 2); // 4 on board → 2 live
     const order = shuffle(live);
     let survivors = order.slice(0, keep), victims = order.slice(keep);
     const spared = victims.filter(pid => ownsTypes(pid, ["Air"]) && rnd() < AIR_BONUS);
