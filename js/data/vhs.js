@@ -1798,14 +1798,15 @@ const noSympathy = () => {
         plot: "아들의 양육권을 두고 전남편과 갈등하던 Anna. 까페에서 다정하게 다가온 낯선 남자 Ethan에게 마음을 열지만, 그날 밤 그녀의 집에서 끔찍한 진실이 드러난다.",
         music: "nosympathy",
         cover: {
-            // 중간표지: the logo · the poster's own vertical titles (English big, Korean small beside it) · no still
-            spine: { picTitles: { src: NS_POSTER, size: NS_SIZE, en: [0.905, 0.315, 0.995, 0.705], ko: [0.004, 0.296, 0.112, 0.698] }, still: false, band: false,
-                bg: "radial-gradient(ellipse at 50% 42%, #6a0e0e, #2a0606 55%, #120303 90%)" },
+            // 중간표지 (like 앙클베리): the logo · the 띠 · the Korean title big on a plain label · the English title small, sideways beside it · no still
+            spine: { font: "plain", sub: "side", still: false },
             // 앞표지: the whole poster (the Korean title big, the English title small — both printed on it) · the logo · the actors' names only
             front: { poster: { src: NS_POSTER, size: NS_SIZE, logo: true, cast: true,
                 // the vertical Korean (left) and English (right) titles melted away: the same spots blurred + darkened, film grain over them
                 patch: [{ at: [0, 0.275, 0.115, 0.715], filter: "blur(7px) brightness(.55) saturate(.8)", grain: .35, bg: "#1f0707", fade: "right" },
-                    { at: [0.9, 0.29, 1, 0.725], filter: "blur(9px) brightness(.4) grayscale(.6)", grain: .7, bg: "#0e0c0c", fade: "left" }] }, bg: "#140606" },
+                    { at: [0.9, 0.29, 1, 0.725], filter: "blur(9px) brightness(.4) grayscale(.6)", grain: .7, bg: "#0e0c0c", fade: "left" },
+                    // the red streak left over beside his jacket: painted over with a piece of the jacket itself (fading into the dark on its left)
+                    { at: [0, 0.17, 0.125, 0.72], from: [0.14, 0.4, 0.2, 0.62], bg: "#141112", fade: "left" }] }, bg: "#140606" },
             // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
             back: { layout: "stills2", minimal: true, noCast: true, stills: [
                 { bg: "cafe", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
