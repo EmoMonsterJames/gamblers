@@ -100,7 +100,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
         title = h("div.vs-title.t-glyphs", G.boxes.map(bx => cropEl("i.vs-glyph", G.src, bx, { height: each + "px", aspectRatio: ratio(G.size, bx) })));
     } else if (SP.img) title = h("div.vs-title.t-img" + (SP.contain ? ".contain" : ""), h("img", { src: SP.img, alt: m.ko, draggable: "false", style: { maxHeight: room + "px" } }));   // the movie's own title art
     else title = h("div.vs-title.t-ko", vKo(m.ko, fit(ems(m.ko), room, 9, small ? 16 : 24)), subMode === "side" && !small ? h("span.vs-v.vs-en-side", m.en) : null);
-    const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enText || m.en)   // enText: a shorter English title on the spine
+    const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enFs && !small ? { style: { fontSize: SP.enFs + "px", fontWeight: 800 } } : null, SP.enText || m.en)   // enText: a shorter English title on the spine · enFs: its size
         : subMode === "row" ? h("div.vs-sub.vs-row", { style: { fontSize: fit(ems(m.ko), small ? 40 : 64, 5, 11) + "px" } }, m.ko) : null;
     const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
     return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
@@ -162,6 +162,9 @@ const FRONT = {
     frame: m => h("div.vf-art.va-frame", h("div.va-pic", leads(m)[0] ? F(m, spec(leads(m)[0], { expr: "blank" }), 124) : null), h("div.va-minis", sups(m).slice(0, 3).map(c => F(m, spec(c), 42, { upper: true })))),
     panels: m => h("div.vf-art.va-panels", [...leads(m), ...sups(m)].slice(0, 3).map((c, i) => h("div.va-panel.bg-" + ["street", "home", "office"][i], F(m, spec(c, { expr: ["shock", "dizzy", "tongue"][i], pose: ["shrug", "both", "point"][i] }), 92)))),
     split: m => { const a = leads(m)[0], b = sups(m)[0] || leads(m)[1]; return h("div.vf-art.va-split", h("div.va-half.a", a ? F(m, spec(a, { expr: "angry", pose: "point" }), 140) : null), h("div.va-half.b", b ? h("div.va-flip", F(m, spec(b, { expr: "evil", pose: "point" }), 140)) : null)); },
+    // picture: the movie's own picture fills the front from the top (whole width) and melts into the background
+    //   under it, where the Korean title sits a little over its foot (FR.picture: src · FR.picPos: background-position)
+    picture: (m, FR) => h("div.vf-art.va-picture", h("i.va-pic", { style: { backgroundImage: `url("${FR.picture}")`, ...(FR.picPos ? { backgroundPosition: FR.picPos } : {}) } })),
     // 복덩이 사기단: the leads on a bed of money bundles · the others burst out of the money (face and chest only)
     "money-burst": (m, FR) => h("div.vf-art.va-money",
         h("div.va-burst", (FR.back || []).map(s => h("div.va-burster", F(m, s, 118, { upper: true }), h("i.va-pile")))),

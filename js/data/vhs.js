@@ -234,12 +234,14 @@ const fortuneSwindlers = () => {
             { ko: "똥멜론", pid: P("똥멜론"), role: BANKER, part: "extra" }
         ],
         plot: "사고만 치고 다니는 두 친구 Henry와 Justin이 우연히 범죄에 휘말리게 되면서 벌어지는 대소동.",
-        tagline: "이들이 나타나면 온 세상의 배꼽이 뒤집어 진다!!",
+        tagline: "이들이 나타나면 온 세상 배꼽이 뒤집어 진다!!",
         music: "comic",
         cover: {
-            spine: { font: "comic", still: { bg: "money", who: [{ r: HENRY, expr: "excited", pose: "both" }] } },
-            // 앞표지: Henry · Justin on a bed of money bundles (통쾌) — Paul · Jack · Lily burst out of the money, face and chest only (못마땅) · Jack and Paul hold guns
-            front: { layout: "money-burst", bg: "#38bdf8",
+            // 중간표지 · 앞표지: the movie's own picture (Henry · Justin run off with bags of money · Paul · Lily · Jack burst out of the pile behind)
+            spine: { font: "comic", picStill: { src: "images/movies/fortune_swindlers_front.jpg", size: [1024, 1024], box: [0.06, 0.12, 0.98, 0.96] } },
+            front: { layout: "picture", picture: "images/movies/fortune_swindlers_front.jpg", bg: "#1f3a1c",
+                // (before: Henry · Justin on a bed of money bundles — Paul · Jack · Lily bursting out of the money)
+                was: "money-burst",
                 main: [{ r: HENRY, expr: "excited", pose: "both", hold: "money" }, { r: JUSTIN, expr: "excited", pose: "wave", hold: "money" }],
                 back: [{ r: PAUL, expr: "annoyed", pose: "point", hold: "gun" }, { r: LILY, expr: "annoyed", pose: "hips" }, { r: JACK, expr: "angry", pose: "point", hold: "gun" }] },
             // 뒷표지: 4 stills made again for the cover
@@ -2043,7 +2045,7 @@ const killer = () => {
         music: "chase",
         cover: {
             // 중간표지: the logo · the Korean title big (vertical) · the English title small, sideways beside it · no still
-            spine: { sub: "side", still: false },
+            spine: { sub: "en", enFs: 12, still: false },
             // 앞표지: the logo · 주연 only · Caleb with his gun in the middle · a still tilted 45° on each side · the titles · the promo line
             front: { layout: "gunman", bg: "#140a0a",
                 main: [{ r: CALEB, expr: "cool", pose: "point", hold: "gun" }],

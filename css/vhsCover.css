@@ -1229,3 +1229,13 @@
 .va-gtilt { position: absolute; top: 6%; width: 66px; z-index: 3; border: 2px solid #fff; border-radius: 3px; background: #fff; box-shadow: 0 3px 8px #000c; }
 .va-gtilt .vstill { border: 0; }
 .va-gtilt.l { left: -14px; transform: rotate(-45deg); } .va-gtilt.r { right: -14px; transform: rotate(45deg); }
+
+/* 🖼️ front "picture": the movie's own picture across the top (whole width), melting into the background under it · the title a little over its foot */
+.vhs-front.l-picture .vf-art { position: static; overflow: visible; }
+.va-pic { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; background: center top / cover no-repeat; z-index: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 0 72%, transparent 97%); mask-image: linear-gradient(180deg, #000 0 72%, transparent 97%); }
+.vhs-front.l-picture::before { content: ""; position: absolute; inset: 0 0 auto; height: 40px; background: linear-gradient(180deg, #000a, transparent); z-index: 1; pointer-events: none; }
+.vhs-front.l-picture > :not(.vf-art) { position: relative; z-index: 2; }
+.vhs-front.l-picture .vf-title { margin-top: -18px; }
+.vhs-front.l-picture .vf-title b { text-shadow: 2px 2px 0 #000, 0 0 12px #000, 0 0 4px #000; }
+.vhs-front.l-picture .vf-tag { white-space: nowrap; font-size: 9px; letter-spacing: -.02em; padding: 3px 4px; margin: 0 6px 4px; background: #000a; }
