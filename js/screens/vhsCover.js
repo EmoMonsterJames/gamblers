@@ -297,7 +297,9 @@ export function front(m) {
     //   patch: [{ at, from }] — boxes (0~1 of the poster): a clean bit of the poster (from) painted over something printed on it (at), with soft edges
     if (FR.poster) { const P = FR.poster; return h("div.vhs-front.l-poster", { style: { "--fb": FR.bg || "#140606" } },
         h("div.vf-poster", { style: { backgroundImage: `url("${P.src}")`, ...(P.size ? { aspectRatio: `${P.size[0]} / ${P.size[1]}` } : {}) } },
-            (P.patch || []).map(p => cropEl("i.vf-patch", P.src, p.from, { left: (p.at[0] * 100) + "%", top: (p.at[1] * 100) + "%", width: ((p.at[2] - p.at[0]) * 100) + "%", height: ((p.at[3] - p.at[1]) * 100) + "%" }))),
+            //   (from left out: the same spot, blurred — filter: a CSS filter · grain: film grain over it, 0~1 · bg: the colour under the blur · fade: "left" / "right" = only that side fades into the poster)
+            (P.patch || []).map(p => h("i.vf-patch" + (p.fade ? ".fade-" + p.fade : ""), { style: { ...(p.bg ? { background: p.bg } : {}), left: (p.at[0] * 100) + "%", top: (p.at[1] * 100) + "%", width: ((p.at[2] - p.at[0]) * 100) + "%", height: ((p.at[3] - p.at[1]) * 100) + "%" } },
+                cropEl("i.vf-patch-in", P.src, p.from || p.at, p.filter ? { filter: p.filter } : {}), p.grain ? h("i.vf-grain", { style: { opacity: p.grain } }) : null))),
         P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }

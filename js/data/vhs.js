@@ -1803,8 +1803,9 @@ const noSympathy = () => {
                 bg: "radial-gradient(ellipse at 50% 42%, #6a0e0e, #2a0606 55%, #120303 90%)" },
             // 앞표지: the whole poster (the Korean title big, the English title small — both printed on it) · the logo · the actors' names only
             front: { poster: { src: NS_POSTER, size: NS_SIZE, logo: true, cast: true,
-                // the vertical Korean (left) and English (right) titles painted out with clean dark bits from the poster's top corners
-                patch: [{ at: [0, 0.285, 0.1, 0.71], from: [0, 0.005, 0.075, 0.125] }, { at: [0.922, 0.3, 1, 0.715], from: [0.93, 0.005, 1, 0.13] }] }, bg: "#140606" },
+                // the vertical Korean (left) and English (right) titles melted away: the same spots blurred + darkened, film grain over them
+                patch: [{ at: [0, 0.275, 0.115, 0.715], filter: "blur(7px) brightness(.55) saturate(.8)", grain: .35, bg: "#1f0707", fade: "right" },
+                    { at: [0.9, 0.29, 1, 0.725], filter: "blur(9px) brightness(.4) grayscale(.6)", grain: .7, bg: "#0e0c0c", fade: "left" }] }, bg: "#140606" },
             // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
             back: { layout: "stills2", minimal: true, noCast: true, stills: [
                 { bg: "cafe", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
