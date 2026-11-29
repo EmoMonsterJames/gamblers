@@ -251,7 +251,32 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     agency: "탐정사무소", bedroom: "침실", camp: "숲속 파티", lake: "숲속 호숫가", hospital: "병원",
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
-    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실" };
+    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실",
+    planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석" };
+// 🚀 핫건즈 · the spaceship (side view, flying right) · 👾 the little one-eyed green monster · 🌳 the strange alien tree · 🧪 the sample tube marked 'Steel'
+const SHIP_SVG = `<svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6bec8"/><stop offset=".5" stop-color="#55606e"/><stop offset="1" stop-color="#1f2937"/></linearGradient><radialGradient id="hgJet"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0ea5e900"/></radialGradient></defs>
+<ellipse class="jet" cx="20" cy="47" rx="26" ry="15" fill="url(#hgJet)"/><path d="M60 27L104 8h34l-18 20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/><path d="M60 67l44 19h32l-18-20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/>
+<path d="M28 34L170 25q46 4 66 22-20 18-66 22L28 61Z" fill="url(#hgHull)" stroke="#0f172a" stroke-width="2.4"/><path d="M168 31q36 4 54 15h-52Z" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2"/>
+<path d="M40 54h126" stroke="#1f2937" stroke-width="1.6"/><g fill="#fde68a"><circle cx="78" cy="45" r="2.6"/><circle cx="94" cy="45" r="2.6"/><circle cx="110" cy="45" r="2.6"/><circle cx="126" cy="45" r="2.6"/><circle cx="142" cy="45" r="2.6"/></g><rect x="22" y="37" width="10" height="21" rx="3" fill="#0f172a"/></svg>`;
+// 🦶 B-Movie Entertainment's yeti: a big white furry bigfoot, red eyes, fangs · both fists raised (they slam down: .arm)
+const YETI_SVG = `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg"><g stroke="#64748b" stroke-width="3" stroke-linejoin="round">
+<g class="arm l"><path d="M56 118L22 70 10 42l14-10 18 22 28 46Z" fill="#e2e8f0"/><circle cx="17" cy="35" r="16" fill="#cbd5e1"/></g>
+<g class="arm r"><path d="M144 118l34-48 12-28-14-10-18 22-28 46Z" fill="#e2e8f0"/><circle cx="183" cy="35" r="16" fill="#cbd5e1"/></g>
+<path d="M40 220c-6-70 10-116 30-132-4-28 10-54 30-56 20 2 34 28 30 56 20 16 36 62 30 132Z" fill="#f8fafc"/>
+<path d="M58 132q12 10 0 24M142 132q-12 10 0 24M84 120q6 12 0 22M116 120q-6 12 0 22M70 180q8 8 0 18M130 180q-8 8 0 18" stroke="#cbd5e1" fill="none"/>
+<path d="M76 68q24-22 48 0 3 30-24 36-27-6-24-36Z" fill="#94a3b8"/><path d="M80 66l15 7M120 66l-15 7" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="90" cy="79" r="4.2" fill="#dc2626" stroke="none"/><circle cx="110" cy="79" r="4.2" fill="#dc2626" stroke="none"/>
+<path d="M86 90q14 14 28 0Z" fill="#450a0a"/><path d="M89 91l3 6 3-5M111 91l-3 6-3-5" fill="#fff" stroke="none"/></g></svg>`;
+const CRITTER_SVG =`<svg viewBox="0 0 100 92" xmlns="http://www.w3.org/2000/svg"><g stroke-linecap="round"><path d="M20 66q-12 6-16 18M28 74q-6 6-6 14M72 74q6 6 6 14M80 66q12 6 16 18" stroke="#1c1917" stroke-width="4" fill="none"/>
+<ellipse cx="50" cy="54" rx="34" ry="28" fill="#a3c418" stroke="#3f5208" stroke-width="3"/><path d="M24 44q4-10 12-14M76 44q-4-10-12-14" stroke="#65800f" stroke-width="3" fill="none"/>
+<circle cx="50" cy="42" r="13" fill="#fef9c3" stroke="#3f5208" stroke-width="2.5"/><circle cx="50" cy="42" r="6.5" fill="#65a30d"/><circle cx="50" cy="42" r="3" fill="#111"/><path d="M34 31q16-9 32 0" stroke="#3f5208" stroke-width="4.5" fill="none"/>
+<path d="M30 61q20 22 40 0Z" fill="#7f1d1d" stroke="#3f5208" stroke-width="2.5"/><path d="M32 62l4 7 4-6 4 8 4-8 4 8 4-8 4 7 4-6 3 4" fill="#fefce8" stroke="#a16207" stroke-width="1"/></g></svg>`;
+const ALIEN_TREE_SVG = `<svg viewBox="0 0 160 260" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linecap="round"><path d="M72 260c2-60-12-90 2-130 8-26-8-46 6-70" stroke="#2e1065" stroke-width="22"/>
+<path d="M76 120C50 100 30 104 14 80M78 90c26-14 42-10 68-36M80 62C70 36 84 20 96 8M74 150c26-10 48 0 66-18M70 190c-20-8-40 0-56-14" stroke="#4c1d95" stroke-width="9"/></g>
+<g class="pods" fill="#a3e635"><circle cx="14" cy="80" r="7"/><circle cx="146" cy="54" r="7"/><circle cx="96" cy="8" r="6"/><circle cx="140" cy="132" r="6"/><circle cx="14" cy="176" r="6"/></g></svg>`;
+const TUBE_SVG = `<svg viewBox="0 0 120 300" xmlns="http://www.w3.org/2000/svg"><rect x="33" y="8" width="54" height="26" rx="5" fill="#475569" stroke="#1e293b" stroke-width="3"/><path d="M40 34h40v214a20 20 0 0 1-40 0Z" fill="#e0f2fe40" stroke="#cbd5e1" stroke-width="3"/>
+<path d="M42 120h36v128a18 18 0 0 1-36 0Z" fill="#7f1d1d"/><path d="M42 120q18 8 36 0" stroke="#b91c1c" stroke-width="3" fill="none"/><path d="M48 44v196" stroke="#ffffff70" stroke-width="4" stroke-linecap="round"/>
+<g class="label"><rect x="30" y="150" width="60" height="42" rx="3" fill="#fefce8" stroke="#a8a29e" stroke-width="2" transform="rotate(-4 60 171)"/><text x="60" y="179" text-anchor="middle" transform="rotate(-4 60 171)" font-family="'Permanent Marker','Comic Sans MS',cursive" font-size="21" font-weight="700" fill="#111">Steel</text></g></svg>`;
 // 💪 문차일드 5 · the arm close-up (fx "arm"): a forearm across the screen, the hand open at the right
 //   .vp-hair — long dark fur along it (shows with "hairy") · .vp-nail — three nails grown into claws (show with "nails")
 const ARM_SVG = (() => {
@@ -339,7 +364,10 @@ const STYLES = {
     yacht: { ko: "🛥️ 여유로운 요트", bpm: 92, wave: "sine", mel: [16, _, 19, 21, _, 23, _, 21, 19, _, 16, _, 14, _, _, _, 16, _, 19, 21, _, 26, _, 23, 21, _, 19, _, 21, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "h_h_s_h_", swing: true },
     // 문차일드 5: an ancient curse — a slow, low tolling line with a creeping half-step and a tritone, the deep bass dragging under it
     legend: { ko: "📜 고대의 저주 (문차일드 5)", bpm: 56, wave: "triangle", mel: [12, _, _, 13, 12, _, 6, _, 7, _, _, _, 8, 7, 6, _, 12, _, 15, _, 13, _, 12, _, 18, _, 17, _, 12, _, _, _], bass: [0, 0, 1, 1, 6, 6, 1, 0], drums: "k_______", low: true },
-    nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" }
+    nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" },
+    // 핫건즈: a driving space-action riff (low, minor, a tritone stab, pounding drums) · a slinky, swinging sax jazz for the gym
+    hotguns: { ko: "🔫 핫건즈 (우주 액션 호러)", bpm: 138, wave: "sawtooth", mel: [12, _, 12, 15, _, 12, 18, _, 17, _, 15, _, 12, _, 11, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, 13, 12, _, _, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
+    spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
 function sfx(kind) {
@@ -378,6 +406,11 @@ function sfx(kind) {
     // 📜 a page of an old book turned over (a dry rustle)
     else if (kind === "page") { for (let i = 0; i < 5; i++) drum("h", i * 0.035); tone(1600, 0.22, { type: "triangle", vol: 0.012, glide: -900 }); }
     else if (kind === "burst") { for (let i = 0; i < 7; i++) { drum("k", i * 0.09); drum("s", i * 0.09); tone(110, 0.08, { type: "sawtooth", vol: 0.04, at: i * 0.09, glide: -60 }); } }
+    // 🚨 the ship's SOS alarm (two-tone beeps) · 💥 an explosion (a deep boom, a rumble falling away) · ☣️ gas hissing out · ✨ a light beam from the ship
+    else if (kind === "alarm") { for (let i = 0; i < 6; i++) tone(i % 2 ? 660 : 880, 0.22, { type: "square", vol: 0.03, at: i * 0.26 }); }
+    else if (kind === "boom") { drum("k"); drum("s"); drum("k", 0.05); tone(70, 1.6, { type: "sawtooth", vol: 0.08, glide: -45 }); for (let i = 0; i < 12; i++) tone(40 + Math.random() * 40, 0.3, { type: "sawtooth", vol: 0.05 * (1 - i / 13), at: 0.1 + i * 0.11 }); }
+    else if (kind === "hiss") { for (let i = 0; i < 16; i++) drum("h", i * 0.09); tone(5200, 1.4, { type: "sawtooth", vol: 0.006, glide: -800 }); }
+    else if (kind === "beam") { tone(NOTE(24), 1.2, { type: "sine", vol: 0.04, glide: 400 }); tone(NOTE(31), 1.2, { type: "sine", vol: 0.03, at: 0.1, glide: 300 }); }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
 // ⏸ the film is paused: the synth tunes stop stepping and the music files pause until it plays again
@@ -493,8 +526,17 @@ export function playMovie(m) {
                 {
                     if (part.k !== "scene") setAmb([]); // titles · cast · The End: just the music
                     if (part.k === "brand") {
-                        put(screen, h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents")));
-                        tone(NOTE(12), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(19), 0.6, { type: "sine", vol: 0.05, at: 0.35 });
+                        // 🦶 B-Movie Entertainment: a huge glacier hill · a yeti (bigfoot) rises up behind it · pounds it — 쿵! — and the logo slams in
+                        if (b.id === "bmovie") {
+                            const yeti = h("i.vp-yeti"); yeti.innerHTML = YETI_SVG;
+                            const el = h("div.vp-brand.yeti", h("i.vp-glacier.back"), yeti, h("i.vp-glacier"), h("i.vp-snowfall"), h("div.vp-yeti-logo", brandLogo(b, 84), h("b", b.name), h("small", "presents")));
+                            put(screen, el);
+                            if (from < 0.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("growl"); }, (0.3 - from) * 1000);
+                            if (from < 1.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("boom"); }, (1.3 - from) * 1000);
+                        } else {
+                            put(screen, h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents")));
+                            tone(NOTE(12), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(19), 0.6, { type: "sine", vol: 0.05, at: 0.35 });
+                        }
                     } else if (part.k === "title") {
                         playM(part.music || m.music);
                         // koImg: the Korean title is a picture (the movie's own title art)
@@ -519,7 +561,9 @@ export function playMovie(m) {
                             // ⛈️ "storm": a night of thunder and lightning · the full moon rises behind a castle on a hill · the English title, then the Korean title art slowly appears
                             : part.style === "storm" ? [h("i.vp-sky"), h("i.vp-moonrise"), h("i.vp-castle-sil"), h("i.vp-bolt.a"), h("i.vp-bolt.b"), h("i.vp-lightning")]
                             // 🌃 "neon": the camera pans along a city at night, stops at a flickering neon sign with the English title · the sign comes forward and becomes the title · then the Korean title
-                            : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)] : [];
+                            : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)]
+                            // 🚀 "space": deep space, stars drifting · a spaceship flies past · claws tear the screen · the English title, then (once it is gone) the Korean title
+                            : part.style === "space" ? [h("i.vp-nebula"), h("i.vp-stars"), h("i.vp-stars.far"), (() => { const s = h("i.vp-ship.pass"); s.innerHTML = SHIP_SVG; return s; })()] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", m.en);
                         // 🔫 "bullets": a black screen — bullet holes punched in one by one (a shot each) · the English title · the Korean title slides in from the side
@@ -542,6 +586,10 @@ export function playMovie(m) {
                         }
                         const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, part.style === "book" ? null : en, ko);
                         put(screen, titleEl);
+                        if (part.style === "space") {
+                            if (from < 0.8) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (0.8 - from) * 1000);
+                            if (from < 3.4) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("slash"); sfx("growl"); titleEl.append(h("div.vp-claw", h("i"), h("i"), h("i"), h("i"))); } }, (3.4 - from) * 1000);
+                        }
                         // the thunder claps with each lightning flash (only while the title is on screen)
                         if (part.style === "storm") for (const t of [0.5, 3.2, 6.6, 10.4].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("thunder"); }, (t - from) * 1000);
                         // koClaw: a wolf's claw tears across the screen as the Korean title comes in
@@ -672,7 +720,17 @@ export function playMovie(m) {
                 dreamy: () => h("div.vp-fx.dreamy", h("i.vp-haze"), rain(12, ["✨", "💜", "🫧"])),    // 💜 a soft purple haze, sparkles drifting
                 solo: () => h("div.vp-fx.solo", h("i.vp-solo-beam")),                             // 🔦 one spotlight in the dark (add "both-lit": it widens over two)
                 // ---- 문차일드 5: 💪 an arm close-up — add "hairy": long fur grows over it · "nails": the nails sharpen into claws
-                arm: () => { const a = h("div.vp-fx.armfx"); a.innerHTML = ARM_SVG; return a; }
+                arm: () => { const a = h("div.vp-fx.armfx"); a.innerHTML = ARM_SVG; return a; },
+                // ---- 핫건즈
+                ship: () => { const s = h("i.vp-ship"); s.innerHTML = SHIP_SVG; return h("div.vp-fx.shipfx", h("i.vp-ship-beam"), s); },   // 🚀 lands ("ship-land") · flies off ("ship-off")
+                bug: () => { const b = h("i.vp-bug"); b.innerHTML = CRITTER_SVG; return h("div.vp-fx.bugfx", b, h("i.vp-splat")); },       // 🐛 a little bug ("bug-on") grows its teeth ("bug-big") · shot ("bug-dead")
+                tree: () => { const t = h("i.vp-atree"); t.innerHTML = ALIEN_TREE_SVG; return h("div.vp-fx.treefx", t); },                // 🌳 the strange lone tree (its pods glow: "tree-glow")
+                jar: () => h("div.vp-fx.jarfx", h("i.vp-jar"), ...Array.from({ length: 6 }, (_, i) => h("i.vp-bub", { style: { "--x": (30 + i * 8) + "%", "--d": (i * 0.5) + "s" } }))),   // 🫙 the monster in the jar (close-up · "jar-hit")
+                critter: () => { const c = h("i.vp-crit"); c.innerHTML = CRITTER_SVG; return h("div.vp-fx.critfx", c, h("i.vp-gas"), h("b.vp-sealed", "☣ SEALED ☣")); },   // 👾 "crit-on" · "crit-held" · "crit-fly" · "gas-on" · "sealed"
+                cabin: () => h("div.vp-fx.cabinfx", h("i.vp-mirror"), h("i.vp-bed"), h("i.vp-cdoor", h("i.vp-cdoor-light", h("i.vp-wolfshade")))),   // 🚪 "door-open" · "door-shadow"
+                redeyes: () => h("div.vp-fx.redeyes", h("i.vp-reye2"), h("i.vp-reye2"), h("i.vp-fur")),                                 // 👁️ two red eyes in the dark ("eyes-on")
+                wreck: () => { const s = h("i.vp-ship.crashed"); s.innerHTML = SHIP_SVG; return h("div.vp-fx.wreckfx", s, h("i.vp-smoke"), h("i.vp-fireball"), h("i.vp-sosring")); },   // 💥 "warn" · "boom"
+                sample: () => { const t = h("i.vp-tube"); t.innerHTML = TUBE_SVG; return h("div.vp-fx.samplefx", t); }                  // 🧪 the sample in Kel's hand (close-up · "label")
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {

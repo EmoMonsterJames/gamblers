@@ -97,7 +97,9 @@ export function spine(m, { onclick = null, small = false } = {}) {
     } else if (SP.glyphs) {
         // glyphs: the letters of the movie's own title art, cut out one by one and stacked down the spine
         const G = SP.glyphs, room2 = room + (SP.moonHand && !small ? 0 : 40), each = Math.floor(room2 / G.boxes.length);
-        title = h("div.vs-title.t-glyphs", G.boxes.map(bx => cropEl("i.vs-glyph", G.src, bx, { height: each + "px", aspectRatio: ratio(G.size, bx) })));
+        // bullets: [[x%, y%]] — bullet holes punched through the letters here and there
+        title = h("div.vs-title.t-glyphs" + (SP.bullets ? ".shot" : ""), G.boxes.map(bx => cropEl("i.vs-glyph", G.src, bx, { height: each + "px", aspectRatio: ratio(G.size, bx) })),
+            (SP.bullets || []).map(([x, y], i) => h("i.vs-bullet", { style: { left: x + "%", top: y + "%", "--r": (i * 67) % 360 + "deg", "--s": [1, 0.8, 1.1, 0.9, 1][i % 5] } })));
     } else if (SP.img) title = h("div.vs-title.t-img" + (SP.contain ? ".contain" : ""), h("img", { src: SP.img, alt: m.ko, draggable: "false", style: { maxHeight: room + "px" } }));   // the movie's own title art
     else title = h("div.vs-title.t-ko", vKo(m.ko, fit(ems(m.ko), room, 9, small ? 16 : 24)), subMode === "side" && !small ? h("span.vs-v.vs-en-side", m.en) : null);
     const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enFs && !small ? { style: { fontSize: SP.enFs + "px", fontWeight: 800 } } : null, SP.enText || m.en)   // enText: a shorter English title on the spine · enFs: its size
@@ -371,6 +373,11 @@ export function front(m) {
         cropEl("div.vf-cut-art", C.src, C.box), h("div.vf-cut-logo", brandLogo(b, 28)),
         h("div.vf-cut-title", h("img.ko", { src: C.title, alt: m.ko, draggable: "false" }), C.en ? h("img.en", { src: C.en, alt: m.en, draggable: "false" }) : null),
         ratingBand(m)); }
+    // FR.blast: { src, size, promo } — the movie's own picture (its title printed on it) under a strip of space at the top
+    //   · the slogan (promo) across that strip in a tough metal letter · no logo · no cast
+    if (FR.blast) { const B = FR.blast; return h("div.vhs-front.l-blast", { style: { "--fb": FR.bg || "#02040b" } },
+        h("i.vf-blast-sky"), h("div.vf-blast-art", { style: { backgroundImage: `url("${B.src}")` } }),
+        h("div.vf-blast-promo", h("b", { "data-t": B.promo }, B.promo)), ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -433,6 +440,19 @@ export function back(m) {
                 h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), h("dt", "제작년월일"), h("dd", date))),
             h("div.vb-side-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 62 }))),
             m.tagline ? h("p.vb-promo.horror", m.tagline) : null,
+            h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
+    // BK.jar: { src, size, box } — a picture cut out in the shape of a jar (the monster in it), tilted in the bottom-right corner
+    //   · top: 3 stills down the left · beside them the plot, then 주연 (BK.star: a headline over the names) · 제작년월일
+    //   · the promo line (m.tagline) in one line, left of the jar · the logo (no title)
+    if (BK.jar) {
+        const J = BK.jar;
+        return h("div.vhs-back.l-jar", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-jar-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 58, narrow: true }))),
+            h("div.vb-jar-text", h("p.vb-plot", m.plot),
+                h("div.vb-jar-cast", BK.star ? h("b.vb-star", BK.star) : null, h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0, true) || "-"), h("dt", "제작년월일"), h("dd", date)))),
+            h("div.vb-jar", cropEl("i.vb-jar-in", J.src, J.box, { aspectRatio: ratio(J.size, J.box) })),
+            m.tagline ? h("p.vb-promo.vb-jar-promo", m.tagline) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
     }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)

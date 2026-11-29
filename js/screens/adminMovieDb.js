@@ -47,7 +47,7 @@ export function adminMovieDbPage() {
     const sessionBar = h("div.mdb-session");
     function drawSession() {
         put(sessionBar, opened.size ? [h("small.muted", "🔓 로그인된 Creator: "), [...opened].map(who => [h("button.btn.ghost.small.mdb-logout", { onclick: () => {
-            opened.delete(who); saveOpened(); drawSession();
+            opened.delete(who); saveOpened(); drawSession(); draw();
             toast(`🔒 ${who} Creator 코드에서 로그아웃했습니다 — 다른 Creator 코드를 입력할 수 있습니다`, "ok", 3500);
         } }, `🔒 ${who} Creator 코드 로그아웃`), h("button.btn.ghost.small.mdb-logout", { onclick: () => changeCode(who) }, `🔁 ${who} 코드 변경하기`)])] : null);
     }
@@ -73,34 +73,42 @@ export function adminMovieDbPage() {
             catch (e) { toast(`코드 저장 실패: ${e?.message || e}`, "warn", 4000); }
         }
     }
-    function checkMovie(m) {
-        const who = D.creatorOf(m), code = codeOf(who);
-        const show = () => {
-            const pm = modal(h("div.mdb-box", vhsBox(m), h("button.btn.gold", { onclick: () => { pm.close(); playMovie(m); } }, "▶ 비디오 감상")), { title: `📼 ${D.titleText(m)}`, wide: true, cls: "vhs-modal" });
-        };
-        if (opened.has(who)) return show();
+    // the creator's code asked once (then this session stays logged in) · then(): what opens after
+    function askCode(who, then, note, title) {
+        const code = codeOf(who);
+        if (opened.has(who)) return then();
         if (!code) return toast(`${who}의 Creator Code가 아직 정해지지 않았습니다`, "warn");
         const inp = h("input.input", { type: "password", inputmode: "numeric", autocomplete: "off", placeholder: "Creator Code", onkeydown: e => { if (e.key === "Enter") ok(); } });
-        const pm = modal(h("div.mdb-code", h("p", `Creator: `, h("b", who)), h("p.muted.small", "Creator Code를 입력해야 비디오 표지와 영화를 볼 수 있습니다."), inp,
-            h("div.row.end", h("button.btn.ghost", { onclick: () => pm.close() }, "취소"), h("button.btn.gold", { onclick: () => ok() }, "확인"))), { title: "🔑 영화확인" });
+        const pm = modal(h("div.mdb-code", h("p", `Creator: `, h("b", who)), h("p.muted.small", note), inp,
+            h("div.row.end", h("button.btn.ghost", { onclick: () => pm.close() }, "취소"), h("button.btn.gold", { onclick: () => ok() }, "확인"))), { title });
         setTimeout(() => inp.focus(), 50);
         function ok() {
             if (inp.value.trim() !== code) { toast("Creator Code가 맞지 않습니다", "warn"); inp.select(); return; }
-            opened.add(who); saveOpened(); drawSession(); pm.close(); show();
+            opened.add(who); saveOpened(); drawSession(); pm.close(); draw(); then();
         }
     }
+    function checkMovie(m) {
+        askCode(D.creatorOf(m), () => {
+            const pm = modal(h("div.mdb-box", vhsBox(m), h("button.btn.gold", { onclick: () => { pm.close(); playMovie(m); } }, "▶ 비디오 감상")), { title: `📼 ${D.titleText(m)}`, wide: true, cls: "vhs-modal" });
+        }, "Creator Code를 입력해야 비디오 표지와 영화를 볼 수 있습니다.", "🔑 영화확인");
+    }
+    // 🔒 한글 출시명: hidden behind a button until the movie's Creator Code is typed in (the English title stands in for it everywhere else)
+    const koOpen = m => opened.has(D.creatorOf(m));
+    const koTitle = m => koOpen(m) ? m.ko : h("button.btn.ghost.small.mdb-kolock", { onclick: () => askCode(D.creatorOf(m), () => { }, "Creator Code를 입력해야 한글 출시명을 볼 수 있습니다.", "🔑 한글 출시명") }, "🔑 Creator 코드를 입력하세요");
+    // a title link: the Korean title (once opened) with the English title beside it · else the English title alone
+    const titleLink = m => [link(koOpen(m) ? m.ko : m.en, { k: "movie", id: m.id }), koOpen(m) ? h("small.muted", ` ${m.en}`) : null];
     const placed = m => { const c = stockPlan().count[m.id]; return c ? `${c.maps}개 맵 · ${c.shops}곳${c.shops < m.stock.shops ? ` (목표 ${m.stock.maps}개 맵 · ${m.stock.shops}곳 — 비치 가능한 가게가 ${c.room}곳뿐)` : ""}` : "모든 맞는 가게 (무작위)"; };
     // 💀 Body Count: how many die in the film, and who (actor — role)
     const bodyCount = m => { const dead = D.bodyCountOf(m); return dead.length ? [`💀 총 ${dead.length}명 — `, dead.map((c, i) => [i ? ", " : null, c.pid != null ? link(actorName(c), { k: "actor", pid: c.pid }) : actorName(c), ` (${c.role})`])] : "0명"; };
     const card = m => h("div.vhs-db-card.mdb-card",
-        h("h4", link(m.ko, { k: "movie", id: m.id }), h("small", ` ${m.en}`), m.off ? h("span.mdb-tag", "판매 중지") : null,
+        h("h4", titleLink(m), m.off ? h("span.mdb-tag", "판매 중지") : null,
             h("button.btn.ghost.small.mdb-check", { onclick: () => checkMovie(m) }, "🎬 영화확인")),
         h("dl",
             h("dt", "희귀도"), h("dd.st", facetLinks("stars", m)),
             h("dt", "장르"), h("dd", facetLinks("genre", m)),
             h("dt", "작품성"), h("dd.st", facetLinks("quality", m)),
             h("dt", "영화 원제"), h("dd", m.en),
-            h("dt", "한글 출시명"), h("dd", m.ko),
+            h("dt", "한글 출시명"), h("dd", koTitle(m)),
             h("dt", "제작년월일"), h("dd", dateKo(m.date)),
             h("dt", "제작국가"), h("dd", facetLinks("nation", m)),
             h("dt", "영화사"), h("dd", facetLinks("brand", m)),
@@ -117,16 +125,16 @@ export function adminMovieDbPage() {
 
     // the rightmost stars: 작품성 (quality)
     const qStars = m => h("span.mdb-q", { title: `작품성 ★${m.quality || 0}` }, stars(m.quality || 0));
-    const row = m => h("div.mdb-row", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en}`), h("span.mdb-meta", `${dateKo(m.date)} · ${brandName(m.brand)} · `, qStars(m)));
+    const row = m => h("div.mdb-row", titleLink(m), h("span.mdb-meta", `${dateKo(m.date)} · ${brandName(m.brand)} · `, qStars(m)));
 
     function searchView() {
         const out = h("div.mdb-out");
         const run = () => {
             const s = q.trim().toLowerCase(), movies = allMovies();
-            const hit = movies.filter(m => m.en.toLowerCase().includes(s) || m.ko.toLowerCase().includes(s) || brandName(m.brand).toLowerCase().includes(s) || m.cast.some(c => actorName(c).toLowerCase().includes(s)));
+            const hit = movies.filter(m => m.en.toLowerCase().includes(s) || brandName(m.brand).toLowerCase().includes(s) || m.cast.some(c => actorName(c).toLowerCase().includes(s)));
             put(out, !s ? h("p.muted.small", "검색어를 입력하면 영화가 나옵니다.") : !hit.length ? h("p.notice", "검색 결과가 없습니다.") : hit.map(card));
         };
-        const inp = h("input.input", { value: q, placeholder: "영어 원제 · 한글 출시명 · 배우 · 영화사 검색 (예: Fortune Swindlers / 복덩이 사기단 / 짱구)", oninput: e => { q = e.target.value; run(); } });
+        const inp = h("input.input", { value: q, placeholder: "영어 원제 · 배우 · 영화사 검색 (예: Fortune Swindlers / 짱구) — 한글 출시명으로는 검색되지 않습니다", oninput: e => { q = e.target.value; run(); } });
         const browse = h("div.mdb-browse", Object.entries(FACETS).map(([k, [label]]) => link(`${label}별 보기`, { k: "list", facet: k }, ".sq")));
         run();
         return [inp, browse, out];
@@ -161,7 +169,7 @@ export function adminMovieDbPage() {
                 return fs.length ? h("div.mdb-part", h("h4", h("span.mdb-part-tag.p-" + part, PART_KO[part]), ` (${fs.length})`),
                     h("table.mdb-films", h("tbody", fs.map(({ m, c }) => h("tr",
                         h("td.muted", dateKo(m.date)),
-                        h("td", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en} `), qStars(m)),
+                        h("td", titleLink(m), " ", qStars(m)),
                         h("td", c.role),
                         h("td", ...tags(c), D.bodyCountOf(m).includes(c) ? h("span.mdb-tag.dead", "💀 Body Count") : null)))))) : null;
             }),

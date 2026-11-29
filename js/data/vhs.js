@@ -2316,7 +2316,277 @@ const moonchild5 = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5()];
+
+// ---------------------------------------------------------------- ⭐ built-in movie: 핫건즈 (Moonchild 6: A Werewolf in Space · the admin's own idea · B-Movie Entertainment)
+//   pictures: images/movies/hotguns_front.jpg (the blue bear with his gun · the spaceship · one screaming bunny and the claw in its broken window · "핫건즈")
+//   · hotguns_title.png (the chrome letters "핫건즈" cut out of it, clear ground) · hotguns_jar.webp (the one-eyed monster in a jar, in a lab)
+//   new here: title style "space" · music "hotguns" · "spacejazz" · sfx alarm / boom / hiss / beam
+//   · sets planet / planetfar / shipdeck / gym / cabin / shiplab / cockpit
+//   · fx ship (add "ship-land" · "ship-off") · bug ("bug-on" · "bug-big" · "bug-dead") · tree · jar ("jar-hit") · critter ("crit-on" · "crit-held" · "crit-fly")
+//     · gas ("gas-on" · "sealed") · cabin ("door-open" · "door-shadow") · redeyes ("eyes-on") · wreck ("warn" · "boom") · sample ("label") · cockpit sets: "sos" · "crash"
+const HG_FRONT = "images/movies/hotguns_front.jpg", HG_TITLE = "images/movies/hotguns_title.png", HG_JAR = "images/movies/hotguns_jar.webp";
+const hotGuns = () => {
+    const P = n => findPid(n);
+    const STEEL = "Steel", KEL = "Sergeant Kel", GERALD = "Gerald", LORI = "Lori", ODONG = "O'dong",
+        SP1 = "Space Patrol #1", SP2 = "Space Patrol #2", SP3 = "Space Patrol #3", KELLY = "Dr. Kelly", PILOT = "Spaceship Pilot";
+    // the werewolf (nobody knows yet that it is Steel: no name tag)
+    const WOLF = { wolf: "full", expr: "beast", pose: "both", anon: true };
+    const DEAD = { expr: "dizzy", act: "dead", hold: "" };
+    const GUN = { hold: "gun" };
+    return {
+        id: "m_hotguns", builtin: true,
+        en: "Moonchild 6: A Werewolf in Space", ko: "핫건즈",
+        brand: "bmovie", nation: "MJ World", date: "1992-02-11", creator: "James", stock: { maps: 2, shops: 2, spread: true },
+        // 💀 Body Count (in the order they die)
+        bodyCount: [
+            { r: SP1, scene: "Scene 3 · 미지의 행성", how: "수색 중 갑자기 나타난 늑대인간에게 여러 번 할퀴어 사망." },
+            { r: SP2, scene: "Scene 4 · 행성 반대편", how: "옷이 찢긴 채 도망치다 늑대인간에게 붙잡혀 최후를 맞이함." },
+            { r: SP3, scene: "Scene 5 · 미지의 행성", how: "픽업 호출이 끊긴 사이 등 뒤에서 다가온 무언가에게 습격당함." },
+            { r: GERALD, scene: "Scene 7 · 우주선 헬스장", how: "운동 중 뒤에 나타난 거대한 늑대인간에게 목이 꺾여 사망." },
+            { r: LORI, scene: "Scene 7 · 우주선 헬스장", how: "도망치려다 늑대인간이 던진 아령에 맞아 즉사." },
+            { r: ODONG, scene: "Scene 8 · 우주선 객실", how: "불을 켜자 바로 옆에 있던 늑대인간에게 공격당해 사망." },
+            { r: KELLY, scene: "Scene 10 · 우주선 연구소", how: "냉동고 앞에서 작은 녹색 우주괴물에게 공격당해 죽은 채 발견됨.", off: true },
+            { r: PILOT, scene: "Scene 11 · 우주선 조종석", how: "조종석 문을 뚫고 들어온 늑대인간에게 할퀴어 사망." },
+            { r: STEEL, scene: "Scene 11 · 미지의 행성", how: "늑대인간이 된 채 SOS 경고음과 함께 폭발하는 우주선 안에서 최후를 맞이함." }
+        ],
+        genres: ["공포"], rating: "flower", stars: 7, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "감옥곰", pid: P("감옥곰"), role: STEEL, part: "lead" },
+            { ko: "칼리스토333호", pid: P("칼리스토333호"), role: KEL, part: "lead" },
+            { ko: "블루곰", pid: P("블루곰"), role: GERALD, part: "lead" },
+            { ko: "요니토토", pid: P("요니토토"), role: LORI, part: "lead", nude: true },
+            { ko: "콩찌", pid: P("콩찌"), role: ODONG, part: "lead", sexy: true },
+            { ko: "두두곰", pid: P("두두곰"), role: SP1, part: "support" },
+            { ko: "굴리스댕이", pid: P("굴리스댕이"), role: SP2, part: "support", nude: true },
+            { ko: "온돌이모부", pid: P("온돌이모부"), role: SP3, part: "support" },
+            { ko: "홍디나", pid: P("홍디나"), role: KELLY, part: "support" },
+            { ko: "금색조랑말", pid: P("금색조랑말"), role: PILOT, part: "extra" }
+        ],
+        plot: "우주순찰대원들이 펼치는 무궁무진한 액션!",
+        tagline: "긴장감 넘치는 액션과 강렬한 에로티시즘!!",
+        music: "hotguns",
+        cover: {
+            // 중간표지: logo · "핫건즈" — the cover's own chrome letters, one under another (big), bullet holes punched through them
+            //   · no English title · the blue bear (a square still out of the cover) at the foot
+            spine: { glyphs: { src: HG_TITLE, size: [590, 200], boxes: [[0.025, 0.03, 0.372, 1], [0.392, 0.03, 0.664, 1], [0.676, 0.03, 1, 1]] },
+                bullets: [[24, 12], [72, 27], [30, 47], [70, 63], [36, 84]],
+                picStill: { src: HG_FRONT, size: [1024, 1024], box: [0.02, 0.215, 0.51, 0.705] },
+                bg: "linear-gradient(180deg, #02040b, #0b1430 55%, #03050c)" },
+            // 앞표지: the admin's picture (one screaming bunny left in the window · the claw) — its own title "핫건즈" (big, across)
+            //   · the slogan at the very top in a tough metal letter (no logo · no cast · no plot · no still)
+            front: { blast: { src: HG_FRONT, size: [1024, 1024], promo: "액.션.대.폭.발..!!" }, bg: "#02040b" },
+            // 뒷표지: 3 stills down the left · the plot and 주연 beside them · the monster in the jar (cut out, tilted) at the bottom right
+            //   · the slogan in one line to its left · 제작년월일 · the logo (no title)
+            back: { jar: { src: HG_JAR, size: [1024, 1536], box: [0.155, 0.083, 0.835, 0.82] }, star: "액션 배우 '블루곰' 주연!", stills: [
+                { bg: "gym", who: [{ r: GERALD, expr: "cool", pose: "both", nude: true }, { r: LORI, expr: "love", pose: "hips", nude: true }] },
+                { bg: "cabin", who: [{ r: ODONG, expr: "scared", pose: "shrug", outfit: "bikini" }, { r: STEEL, ...WOLF }] },
+                { bg: "shiplab", who: [{ r: KEL, expr: "angry", pose: "point", hold: "gun" }, { r: STEEL, ...WOLF }] }
+            ] }
+        },
+        script: [
+            { k: "brand", sec: 5 },
+            // Scene 1 · 미지의 행성 — a light among the dim planets · the ship comes down and lets Space Patrol #1~3 off (no music)
+            { k: "scene", n: 1, place: "미지의 행성", music: "stop", amb: ["wind"], sec: 12, bg: "planet", fx: "ship", who: [SP1, SP2, SP3],
+                cast: { [SP1]: { gone: true, expr: "cool", ...GUN }, [SP2]: { gone: true, expr: "blank", ...GUN }, [SP3]: { gone: true, expr: "smug", ...GUN } },
+                lines: [
+                    ["", "침침한 행성들 사이로 한 줄기 빛이 보인다…", { sfx: "beam" }],
+                    ["", "우주선 한 대가 행성 위로 천천히 내려앉는다.", { add: "ship-land", sfx: "engine" }],
+                    ["", "빛줄기 속에서 우주순찰대원 세 명이 내린다.", { sfx: "beam", set: { [SP1]: { gone: false }, [SP2]: { gone: false }, [SP3]: { gone: false } } }]] },
+            // Kel's orders over the radio · the ship leaves · #1 splits them up
+            { k: "scene", n: 1, place: "미지의 행성", sec: 26, bg: "planet", fx: "ship", cls: "ship-land landed", amb: ["wind"], who: [SP1, SP2, SP3], call: KEL,
+                cast: { [SP1]: { expr: "cool", ...GUN }, [SP2]: { expr: "blank", ...GUN }, [SP3]: { expr: "smug", ...GUN } },
+                lines: [
+                    [KEL, "여기는 Kel 상사. 이 행성에서 이상한 움직임이 포착됐다. 샅샅이 조사하도록!", { sec: 5 }],
+                    [SP1, "알겠습니다, 상사님!", { expr: "cool", pose: "point", hold: "gun" }],
+                    [KEL, "우리는 우주를 한 바퀴 돈 후에 다시 픽업하러 오겠다. 무운을 빈다.", { sec: 5 }],
+                    ["", "우주선이 대원들을 남겨 둔 채 멀리 떠나간다.", { add: "ship-off", hangup: true, sfx: "engine" }],
+                    [SP1, "난 먼저 여기를 둘러볼 테니, 너희 둘은 반대편을 둘러봐.", { expr: "cool", pose: "point", hold: "gun", to: SP2 }],
+                    [SP3, "오케이~ 금방 끝내고 오자고.", { expr: "smug", pose: "wave", hold: "gun" }]] },
+            // Scene 2 · 행성 반대편 — the space bug grows its teeth · #2 runs · #3 shoots it (no music)
+            { k: "scene", n: 2, place: "행성 반대편", sec: 26, bg: "planetfar", fx: "bug", amb: ["wind"], who: [SP2, SP3],
+                cast: { [SP2]: { expr: "blank", ...GUN }, [SP3]: { expr: "smug", ...GUN } },
+                lines: [
+                    ["", "Patrol #2와 #3이 행성 반대편을 둘러본다."],
+                    [SP2, "어…? 저기 뭔가 꿈틀거리는데?", { expr: "shock", pose: "point", hold: "gun", add: "bug-on" }],
+                    ["", "작은 외계 벌레 한 마리가 바닥을 기어다닌다."],
+                    [SP2, "귀엽게 생겼네~ 이리 와 봐.", { expr: "happy", act: "sneak", hold: "gun" }],
+                    ["", "그 순간— 벌레가 순식간에 커지더니 무시무시한 이빨을 드러낸다!", { add: "bug-big", sfx: ["growl", "sting"], flash: true, set: { [SP2]: { expr: "scared" } } }],
+                    [SP2, "꺄아아아악!!!", { expr: "scared", act: "run", sfx: "scream", set: { [SP2]: { gone: true } } }],
+                    [SP3, "쳇, 별것도 아닌 우주벌레잖아.", { expr: "smug", pose: "point", hold: "gun" }],
+                    ["", "탕!", { sfx: "shot", flash: true, add: "bug-dead" }],
+                    [SP3, "어이, 같이 가자고!", { expr: "happy", act: "run", hold: "gun", set: { [SP3]: { gone: true } } }]] },
+            // Scene 3 · 미지의 행성 — something passes behind #1 · the werewolf (no music)
+            { k: "scene", n: 3, place: "미지의 행성", sec: 20, bg: "planet", fx: "shadow", amb: ["wind"], who: [SP1, STEEL],
+                cast: { [SP1]: { expr: "cool", act: "sneak", ...GUN }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    ["", "Patrol #1이 홀로 수색을 벌인다."],
+                    ["", "…그의 뒤로 무언가가 휙 지나간다.", { sfx: "whoosh" }],
+                    [SP1, "…누구야?! (뒤를 돌아본다)", { expr: "shock", pose: "point", hold: "gun", set: { [SP1]: { act: "" } } }],
+                    [SP1, "…아무것도 없잖아. 착각인가.", { expr: "blank", hold: "gun" }],
+                    ["", "그 순간— 늑대인간이 나타난다!", { sfx: "growl", flash: "red", set: { [STEEL]: { gone: false, act: "jump" }, [SP1]: { expr: "scared" } } }],
+                    ["", "늑대인간이 Patrol #1을 여러 번 할퀸다!", { claw: true, sfx: ["slash", "scream"], set: { [SP1]: { expr: "scared", act: "shake" }, [STEEL]: { act: "" } } }],
+                    ["", "…", { claw: true, sfx: "slash", flash: "red", light: "black", set: { [SP1]: DEAD } }]] },
+            // Scene 4 · 행성 반대편 — #2 alone · the strange tree · the claw tears her suit · she runs, half naked · caught (no music)
+            { k: "scene", n: 4, place: "행성 반대편", sec: 34, bg: "planetfar", fx: "tree", amb: ["wind"], who: [SP2, STEEL],
+                cast: { [SP2]: { expr: "scared", ...GUN }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    [SP2, "얘들아…? 다들 어디 있어?", { expr: "scared", act: "sneak", hold: "gun" }],
+                    ["", "아무도 없다. 혼자 남은 Patrol #2는 불길한 기운을 느낀다."],
+                    ["", "그때, 처음 보는 이상한 형체의 나무 한 그루가 홀로 서 있다.", { add: "tree-glow" }],
+                    [SP2, "휴… 잠깐만 쉬었다 가자.", { expr: "sweat", pose: "shrug", hold: "gun" }],
+                    ["", "나무에 등을 기대는 순간— 늑대인간의 손이 그녀의 옷자락을 움켜쥔다!", { sfx: "growl", flash: "red", set: { [STEEL]: { gone: false, act: "jump" }, [SP2]: { expr: "shock" } } }],
+                    ["", "찌이익—! 날카로운 손톱이 옷을 찢어 버린다!", { claw: true, sfx: "slash", set: { [SP2]: { nude: true, hold: "", expr: "scared" }, [STEEL]: { act: "" } } }],
+                    [SP2, "꺄아아아아악!!!", { expr: "scared", pose: "both", act: "shake", sfx: "scream" }],
+                    ["", "Patrol #2가 몸부림치며 간신히 빠져나온다!", { set: { [SP2]: { act: "run" } } }],
+                    [SP2, "헉… 헉… 누가 좀 살려 줘…!", { expr: "cry", act: "run" }],
+                    ["", "그러나 결국— 늑대인간에게 붙잡히고 만다.", { sfx: ["growl", "scream"], claw: true, flash: "red", light: "black", set: { [SP2]: DEAD, [STEEL]: { act: "jump" } } }]] },
+            // Scene 5 · 미지의 행성 — #3 finds #1's body · the pickup call won't go through · something behind him (no music)
+            { k: "scene", n: 5, place: "미지의 행성", sec: 22, bg: "planet", amb: ["wind"], who: [SP1, SP3, STEEL],
+                cast: { [SP1]: DEAD, [SP3]: { expr: "blank", act: "sneak", ...GUN }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    ["", "Patrol #3이 동료들을 찾아 이쪽으로 넘어온다."],
+                    [SP3, "……!!! 이, 이게 뭐야…?!", { expr: "shock", pose: "shrug", act: "shake", sfx: "sting", set: { [SP3]: { act: "" } } }],
+                    [SP3, "본부! 본부! 여기는 Patrol #3! 당장 픽업 바란다!", { expr: "scared", hold: "phone" }],
+                    ["", "치지직…… 통신이 연결되지 않는다.", { sfx: "tvoff" }],
+                    [SP3, "젠장, 왜 안 되는 거야…! 제발…!", { expr: "sweat", hold: "phone", act: "shake" }],
+                    ["", "…그의 뒤로 무언가가 천천히 다가온다.", { sfx: "growl", set: { [STEEL]: { gone: false, act: "sneak" } } }],
+                    [SP3, "으아아아아악!!!", { expr: "scared", pose: "both", sfx: "scream", flash: "red", light: "black" }]] },
+            // 제목: deep space · the spaceship flies past · claws tear the screen · the English title · then (as it goes) the chrome Korean title
+            { k: "title", sec: 15, style: "space", koImg: HG_TITLE, koAt: 9400, koSfx: "shot", music: "hotguns" },
+            // Scene 6 · 우주선 — Dr. Kelly's sample · the jar (close-up) · the others back from training (no music)
+            { k: "scene", n: 6, place: "우주선", music: "stop", amb: [], sec: 12, bg: "shipdeck", who: [KELLY, KEL],
+                cast: { [KELLY]: { expr: "excited" }, [KEL]: { expr: "cool" } },
+                lines: [
+                    ["", "우주선 안. 연구소에서 Dr. Kelly가 나온다.", { sfx: "door" }],
+                    [KELLY, "상사님! 이것 좀 보세요. 행성에서 채집한 우주괴물 샘플이에요.", { expr: "excited", pose: "both", to: KEL, pop: { e: "🫙", at: KELLY } }],
+                    [KEL, "…움직이고 있군.", { expr: "blank" }]] },
+            { k: "scene", n: 6, place: "우주선 · 클로즈업", sec: 7, bg: "shiplab", fx: "jar", who: [],
+                lines: [
+                    ["", "유리병 속, 눈동자가 하나뿐인 작은 녹색 괴물이 꿈틀거린다…", { sfx: "growl" }],
+                    ["", "쾅! 괴물이 유리벽에 달려든다!", { add: "jar-hit", sfx: "punch", flash: true }]] },
+            { k: "scene", n: 6, place: "우주선", sec: 30, bg: "shipdeck", who: [KELLY, KEL, STEEL, LORI, ODONG],
+                cast: { [KELLY]: { expr: "happy" }, [KEL]: { expr: "cool" }, [STEEL]: { gone: true, expr: "excited" }, [LORI]: { gone: true, expr: "happy" }, [ODONG]: { gone: true, expr: "happy" } },
+                lines: [
+                    [KEL, "냉동창고에 넣어서 얼려 둬. 나중에 실험할 때 쓰도록 하지.", { expr: "cool", pose: "point", to: KELLY }],
+                    [KELLY, "알겠습니다, 상사님.", { expr: "happy", pose: "wave" }],
+                    ["", "그때— 시끌벅적 소란을 피우며 훈련을 마친 대원들이 돌아온다.", { sfx: "laugh", set: { [STEEL]: { gone: false, act: "hop" }, [LORI]: { gone: false, act: "hop" }, [ODONG]: { gone: false } } }],
+                    [STEEL, "우하하! 오늘 훈련도 내가 1등이야!", { expr: "excited", pose: "both", set: { [STEEL]: { act: "" }, [LORI]: { act: "" } } }],
+                    [LORI, "흥, 다음엔 안 질 거야!", { expr: "smug", pose: "hips" }],
+                    [ODONG, "(Kel을 몰래 바라보며) …상사님, 오늘도 멋있으시다♡", { expr: "love", to: KEL }],
+                    [KEL, "다들 수고했다. 그런데 Gerald는 어디 있나?", { expr: "blank", to: STEEL }],
+                    [STEEL, "Gerald는 헬스장에서 운동 중입니다!", { expr: "happy", pose: "point" }]] },
+            // Scene 7 · 헬스장 — Gerald working out · Lori · the sexy workout (jazz) · the ship shakes · the werewolf behind him
+            { k: "scene", n: 7, place: "우주선 헬스장", sec: 14, bg: "gym", who: [GERALD, LORI], nude: [GERALD],
+                cast: { [GERALD]: { expr: "cool", pose: "both" }, [LORI]: { gone: true, expr: "love" } },
+                lines: [
+                    ["", "Gerald가 상의를 벗은 채 열심히 운동하고 있다.", { pop: { e: "🏋️", at: GERALD } }],
+                    ["", "헬스장에 들어온 Lori가 그의 탄탄한 상반신을 보고 반한다.", { set: { [LORI]: { gone: false, expr: "love" } } }],
+                    [LORI, "어머… Gerald, 몸이 정말 멋지다…", { expr: "love", pose: "both", to: GERALD }],
+                    [GERALD, "Lori, 나랑 같이 섹시한 운동 한번 해 볼래?", { expr: "wink", pose: "wave", to: LORI }]] },
+            { k: "scene", n: 7, place: "우주선 헬스장", music: "spacejazz", sec: 20, bg: "gym", fx: "hearts", who: [GERALD, LORI], nude: [GERALD, LORI],
+                cast: { [GERALD]: { expr: "love", act: "sway" }, [LORI]: { expr: "love", act: "sway" } },
+                lines: [
+                    ["", "♪ 섹시한 재즈 음악이 흘러나오고…"],
+                    ["", "Lori와 Gerald가 상의를 벗은 채 서로의 운동을 돕는다.", { set: { [LORI]: { act: "dance" }, [GERALD]: { act: "dance" } } }],
+                    [LORI, "하나… 둘… 하나… 둘…♡", { expr: "love", act: "dance" }],
+                    [GERALD, "좋아, 아주 잘하고 있어.", { expr: "cool", act: "dance" }]] },
+            { k: "scene", n: 7, place: "우주선 헬스장", sec: 18, bg: "gym", who: [LORI, GERALD, STEEL], nude: [GERALD, LORI],
+                cast: { [LORI]: { expr: "love" }, [GERALD]: { expr: "happy" }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    ["", "쿠궁—! 갑자기 우주선이 크게 흔들린다!", { music: "stop", sfx: "thunder", add: "quake", set: { [LORI]: { act: "fall", expr: "dizzy" } } }],
+                    [LORI, "아야야… (Gerald 쪽을 바라본다)", { expr: "sad", drop: "quake", set: { [LORI]: { act: "" } } }],
+                    ["", "Gerald의 뒤에— 무시무시한 거대한 늑대인간이 서 있다!", { music: "hotguns", sfx: "sting", flash: "red", set: { [STEEL]: { gone: false }, [LORI]: { expr: "shock" } } }],
+                    ["", "우두둑—! 늑대인간이 Gerald의 목을 꺾는다!", { sfx: ["punch", "growl"], set: { [GERALD]: DEAD } }],
+                    [LORI, "꺄아아아아악!!!", { expr: "scared", act: "run", sfx: "scream" }],
+                    ["", "늑대인간이 아령을 집어 도망치는 Lori에게 던진다!", { sfx: "throw", pop: { e: "●━●", at: LORI, fly: true, cls: "dumbbell" } }],
+                    ["", "퍽—!", { sfx: "punch", flash: "red", light: "black", music: "stop", set: { [LORI]: DEAD } }]] },
+            // Scene 8 · 우주선 객실 — O'dong in her bikini at the mirror · the door · the shadow · lights off · the red eyes (close-up) · lights on (no music)
+            { k: "scene", n: 8, place: "우주선 객실", music: "stop", sec: 24, bg: "cabin", fx: "cabin", who: [ODONG, STEEL],
+                cast: { [ODONG]: { outfit: "bikini", expr: "smug", pose: "hips" }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    ["", "O'dong이 비키니를 입은 채 거울 앞에 서 있다.", { pop: { e: "🪞", at: ODONG } }],
+                    [ODONG, "음~ 역시 이 몸매는 우주 최고야♡", { expr: "wink", pose: "hips", act: "wiggle" }],
+                    [ODONG, "아… 이런 날엔 누군가의 손길이 필요한데… Kel 상사님…♡", { expr: "love", pose: "both" }],
+                    ["", "철컥— 문이 열리는 소리가 들린다.", { sfx: "door", add: "door-open" }],
+                    [ODONG, "…Kel 상사님? 상사님이세요?", { expr: "happy" }],
+                    ["", "대답이 없다. 문틈으로 거대한 늑대인간의 그림자가 비친다…", { add: "door-shadow", sfx: "growl" }],
+                    [ODONG, "(불을 끄며) 후훗… 부끄러워하지 마세요~", { light: "off", sfx: "switch", expr: "wink" }],
+                    [ODONG, "(침대에 누워) 당신을… 기다리고 있었어요♡", { expr: "love", pose: "both", act: "sleep" }]] },
+            { k: "scene", n: 8, place: "우주선 객실 · 클로즈업", sec: 7, bg: "cabin", fx: "redeyes", close: true, dark: true, who: [ODONG],
+                cast: { [ODONG]: { outfit: "bikini", expr: "love" } },
+                lines: [
+                    ["", "어둠 속… O'dong의 바로 옆에서 빨간 눈이 번뜩인다.", { add: "eyes-on", sfx: "sting" }],
+                    [ODONG, "(팔을 더듬으며) 상사님… 팔에 털이 왜 이렇게 많아요…?", { expr: "blank" }]] },
+            { k: "scene", n: 8, place: "우주선 객실", sec: 10, bg: "cabin", fx: "cabin", cls: "door-open", dark: true, who: [ODONG, STEEL],
+                cast: { [ODONG]: { outfit: "bikini", expr: "blank" }, [STEEL]: { ...WOLF } },
+                lines: [
+                    ["", "이상한 느낌에 O'dong이 불을 켠다.", { light: "on", sfx: "switch" }],
+                    [ODONG, "꺄아아아아악!!!", { expr: "scared", pose: "both", act: "shake", sfx: "scream", flash: true }],
+                    ["", "늑대인간이 O'dong을 덮친다!", { claw: true, sfx: ["growl", "slash"], flash: "red", light: "black", set: { [ODONG]: DEAD, [STEEL]: { act: "jump" } } }]] },
+            // Scene 9 · 우주선 — Steel drooling, red-eyed · Kel shoots his leg and runs to the lab (no music)
+            { k: "scene", n: 9, place: "우주선", sec: 20, bg: "shipdeck", who: [KEL, STEEL],
+                cast: { [KEL]: { expr: "blank" }, [STEEL]: { expr: "blank" } },
+                lines: [
+                    [KEL, "Steel, 나머지 대원들은 다 어디 있나? 아무도 연락이 안 되는군.", { expr: "blank", to: STEEL }],
+                    ["", "Steel이 침을 줄줄 흘리며… 빨간 눈으로 Kel을 응시한다.", { pop: { e: "💧", at: STEEL, stay: true, cls: "drool" }, sfx: "growl", set: { [STEEL]: { expr: "redeye" } } }],
+                    [KEL, "(…이 녀석, 뭔가 이상해.)", { expr: "shock" }],
+                    ["", "Kel이 재빨리 총을 꺼내 Steel의 다리를 겨눈다!", { sfx: "sting", set: { [KEL]: { hold: "gun", pose: "point", expr: "angry" } } }],
+                    ["", "탕!!", { sfx: "shot", flash: "red", set: { [STEEL]: { expr: "redeye", act: "fall" } } }],
+                    [STEEL, "크아아아아악!!!", { expr: "redeye", sfx: "growl" }],
+                    ["", "Kel은 그 틈에 연구소 쪽으로 도망친다.", { set: { [KEL]: { act: "run", gone: true } } }]] },
+            // Scene 10 · 우주선 연구소 — Dr. Kelly dead at the freezer, the little green monster on her · Kel grabs it · throws it at the werewolf's face
+            //   · takes a sample · the poison gas · the door sealed (no music)
+            { k: "scene", n: 10, place: "우주선 연구소", sec: 18, bg: "shiplab", fx: "critter", who: [KEL, KELLY],
+                cast: { [KEL]: { expr: "sweat", act: "sneak", ...GUN }, [KELLY]: { ...DEAD, hid: true } },
+                lines: [
+                    [KEL, "Dr. Kelly! 어디 있나?!", { expr: "sweat", hold: "gun" }],
+                    ["", "Kel이 냉동고 쪽으로 다가간다…", { set: { [KEL]: { act: "" } } }],
+                    ["", "……!! 작은 녹색 우주괴물에게 공격당한 채 죽어 있는 Dr. Kelly!", { add: "crit-on", sfx: "sting", flash: "red", set: { [KELLY]: { hid: false } } }],
+                    [KEL, "젠장…! 저 녀석이 냉동고에서 빠져나왔군.", { expr: "angry", hold: "gun" }],
+                    [KEL, "…좋아. 네 녀석을 이용해 주마.", { expr: "smug", hold: "gun" }],
+                    ["", "Kel이 우주괴물을 덥석 붙잡는다.", { add: "crit-held", sfx: "growl" }]] },
+            { k: "scene", n: 10, place: "우주선 연구소", sec: 22, bg: "shiplab", fx: "critter", cls: "crit-on crit-held", who: [KEL, KELLY, STEEL],
+                cast: { [KEL]: { expr: "angry", ...GUN }, [KELLY]: DEAD, [STEEL]: { ...WOLF, anon: false, gone: true } },
+                lines: [
+                    ["", "쾅!! 늑대인간으로 변한 Steel이 연구소로 들이닥친다!", { sfx: ["door", "growl"], flash: "red", set: { [STEEL]: { gone: false, act: "jump" } } }],
+                    [KEL, "Steel… 결국 너였구나! 이거나 먹어라!!", { expr: "angry", pose: "point", hold: "gun", to: STEEL, set: { [STEEL]: { act: "" } } }],
+                    ["", "Kel이 우주괴물을 늑대인간의 얼굴에 던진다!", { add: "crit-fly", sfx: "throw" }],
+                    ["", "우주괴물이 늑대인간의 얼굴을 마구 물어뜯는다!", { sfx: ["growl", "slash"], claw: true, set: { [STEEL]: { act: "shake" } } }],
+                    ["", "그 틈에 Kel이 연구실에서 이상한 샘플 하나를 챙긴다.", { pop: { e: "🧪", at: KEL } }],
+                    ["", "Kel이 유독 가스 밸브를 열고, 연구소 문을 봉쇄한다!", { add: "gas-on sealed", sfx: ["hiss", "door"], set: { [KEL]: { gone: true } } }],
+                    ["", "아우우우우— 가스 속에서 늑대인간 Steel이 울부짖는다.", { sfx: "howl", set: { [STEEL]: { act: "wolfing" } } }]] },
+            // Scene 11 · 우주선 조종석 — to the planet · the SOS button · the werewolf through the door · the pilot · Kel's gun · the crash landing (music)
+            { k: "scene", n: 11, place: "우주선 조종석", music: "hotguns", sec: 32, bg: "cockpit", who: [PILOT, KEL, STEEL],
+                cast: { [PILOT]: { expr: "blank" }, [KEL]: { expr: "sweat", act: "run", ...GUN }, [STEEL]: { ...WOLF, anon: false, gone: true } },
+                lines: [
+                    [KEL, "조종사! 당장 착륙한다! 지난번에 대원 3명을 내려 줬던 그 행성으로 가!", { expr: "angry", pose: "point", hold: "gun", to: PILOT, set: { [KEL]: { act: "" } } }],
+                    [PILOT, "네?! 하, 하지만 상사님…!", { expr: "shock", pose: "shrug" }],
+                    [KEL, "잔말 말고 서둘러! 그리고… 이 우주선은 폭파시킨다.", { expr: "angry", hold: "gun" }],
+                    ["", "Kel이 SOS 버튼을 누른다. 삐— 삐— 경고음이 울리기 시작한다.", { add: "sos", sfx: "alarm" }],
+                    ["", "콰직—!! 조종석 문을 뚫고 늑대인간이 나타난다!", { sfx: ["punch", "growl"], flash: "red", set: { [STEEL]: { gone: false, act: "jump" }, [PILOT]: { expr: "scared" } } }],
+                    ["", "늑대인간이 조종사를 할퀴어 버린다!", { claw: true, sfx: ["slash", "scream"], set: { [PILOT]: DEAD, [STEEL]: { act: "" } } }],
+                    [KEL, "덤벼라, 이 괴물아!!", { expr: "angry", hold: "gun", pose: "point", to: STEEL }],
+                    ["", "탕! 탕! 탕!", { sfx: ["shot", "alarm"], flash: true }],
+                    ["", "하지만 늑대인간의 힘은 너무나도 세다…!", { sfx: "growl", set: { [KEL]: { act: "fall", expr: "scared" }, [STEEL]: { act: "jump" } } }],
+                    ["", "우주선이 행성을 향해 비상착륙한다!", { add: "crash", sfx: ["thunder", "alarm"], flash: true, set: { [STEEL]: { act: "" } } }]] },
+            // the planet — out through the cockpit window · the ship blows up · the sample: 'Steel' (close-up)
+            { k: "scene", n: 11, place: "미지의 행성", sec: 18, bg: "planet", fx: "wreck", amb: ["wind"], who: [KEL],
+                cast: { [KEL]: { expr: "scared", act: "fall", hold: "" } },
+                lines: [
+                    ["", "Kel이 있는 힘껏 조종실 창문을 깨고 밖으로 빠져나온다!", { sfx: "punch", set: { [KEL]: { act: "run" } } }],
+                    ["", "삐— 삐— 삐—", { sfx: "alarm", add: "warn" }],
+                    ["", "콰쾅—!!! 우주선이 폭발한다!", { add: "boom", drop: "warn", sfx: "boom", flash: true, set: { [KEL]: { act: "fall", expr: "shock" } } }],
+                    [KEL, "하아… 하아… 살았다…", { expr: "sweat", set: { [KEL]: { act: "" } } }],
+                    ["", "Kel이 연구실에서 챙긴 샘플을 바라보며 안도의 한숨을 내쉰다.", { pop: { e: "🧪", at: KEL, stay: true }, set: { [KEL]: { expr: "smug" } } }]] },
+            { k: "scene", n: 11, place: "미지의 행성 · 클로즈업", sec: 8, bg: "planet", fx: "sample", who: [],
+                lines: [
+                    ["", "샘플에 적힌 이름은… 'Steel'.", { add: "label", sfx: "sting" }],
+                    ["", "……", { sfx: "howl" }]] },
+            { k: "end", sec: 6, music: "hotguns" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

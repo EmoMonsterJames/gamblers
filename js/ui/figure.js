@@ -136,7 +136,10 @@ async function drawnFull(url, o, female) {
         }
     }
     let body = [...root.childNodes].map(n => new XMLSerializer().serializeToString(n)).join("");
+    // the round frame (a circle filling the picture) goes — and so does every clip to a round frame (its circle is gone too, so it would hide everything)
+    const frameClips = [...body.matchAll(/<clipPath[^>]*id="([^"]+)"[^>]*>\s*<circle[^>]*cx="128"[^>]*cy="128"[^>]*r="12\d(?:\.\d+)?"/g)].map(x => x[1]);
     body = body.replace(/<circle[^>]*cx="128"[^>]*cy="128"[^>]*r="12\d(?:\.\d+)?"[^>]*\/>/g, "").replace(/\sclip-path="url\(#cc\)"/g, "");
+    for (const id of frameClips) body = body.split(` clip-path="url(#${id})"`).join("");
     const O = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
     const legs = `<path d="M100 166H156L158 186H98Z" fill="#374151" ${O}/>` +
         `<path d="M101 184L103 232H123L127 190Z" fill="#374151" ${O}/><path d="M155 184L153 232H133L129 190Z" fill="#374151" ${O}/>` +
