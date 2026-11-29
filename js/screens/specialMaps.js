@@ -11,14 +11,15 @@ import { Sound, tone, noise } from "../core/sound.js";
 import { toast, confetti, banner, confirmBox, modal, Activity } from "../core/fx.js";
 import { Store } from "../core/store.js";
 import { CONFIG } from "../config.js";
-import { LOC_BY_ID, ITEM_BY_ID, SHOPS, WEAPON_BY_ID, PET_BY_ID, NPCS } from "../data/catalog.js";
+import { LOC_BY_ID, ITEM_BY_ID, SHOPS, WEAPON_BY_ID, PET_BY_ID, NPCS, REGIONS, LOCATIONS } from "../data/catalog.js";
+import { worldMap, regionMap } from "../ui/map.js";
 import * as G from "../game/season.js";
 import * as TR from "../game/travel.js";
 import * as SO from "../game/social.js";
 import * as LF from "../game/life.js";
 import * as LD from "../data/life.js";
 import * as M from "../emomon/game.js";
-import { applyHarm, extraLocks, stayWaivers } from "../game/extra.js";
+import { applyHarm, extraLocks, stayWaivers, diseasesOf, DISEASES } from "../game/extra.js";
 import { account } from "../game/bank.js";
 import { avatar, displayName, playerCard } from "../ui/profile.js";
 import { customNpc } from "./corners2.js";
@@ -59,7 +60,7 @@ export function tabs(loc, t, pid) {
     const out = [];
     if (loc.gate) {
         out.push(["x:ticket", "🎫 티켓 카운터"], ["x:reports", "📋 사고 접수"]);
-        out.push(["x:service", "🛎️ 공항 서비스"]);
+        out.push(["x:service", "🛎️ 공항 서비스"], ["x:clinic", "🏥 병원 상점"]);
         if (loc.gate === 3) out.push(["x:lounge", "🛋️ 공항 라운지"]);
     }
     if (loc.plane) out.push(["x:planesvc", "🛎️ 기내 서비스"]);
@@ -91,6 +92,7 @@ export function corner(id, c) {
         case "x:ticket": return ticketView(c);
         case "x:reports": return reportsView();
         case "x:service": return serviceView(c);
+        case "x:clinic": return clinicView(c);
         case "x:lounge": return loungeView(c);
         case "x:planesvc": return planeServiceView(c);
         case "x:panel": return panelView(c);
@@ -159,7 +161,7 @@ function crashInfo() {
     return alertPop("ℹ️ 비행기 추락 확률", h("div.sm-info",
         h("table.sm-table", h("tr", h("th", "날씨"), h("th", "추락 확률")),
             Object.entries(TR.CRASH_WX).map(([w, p]) => h("tr", h("td", `${LD.WEATHERS?.[w]?.emoji || ""} ${{ sun: "해", rain: "비", storm: "폭우", snow: "눈", blizzard: "폭설", heat: "폭염", hail: "우박" }[w]}`), h("td", `${Math.round(p * 100)}%`)))),
-        h("p", `+ 날씨와 상관없는 비행기 결함 ${Math.round(TR.CRASH_FAULT * 100)}% · 탑승객이 많을수록 추락 확률이 높아집니다: 2번째 탑승객부터 1명당 +${Math.round(TR.CRASH_PER_PAX * 100)}% (6명 탑승 = 확률 ×${(1 + TR.CRASH_PER_PAX * (TR.PAX_MAX - 1)).toFixed(1)}) · 최대 ${Math.round(TR.CRASH_CAP * 100)}% — 100% 추락은 없습니다`),
+        h("p", `+ 날씨와 상관없는 비행기 결함 ${Math.round(TR.CRASH_FAULT * 100)}% · 탑승객이 많을수록 추락 확률이 높아집니다: 2번째 탑승객부터 1명당 +${Math.round(TR.CRASH_PER_PAX * 100)}% (${TR.PAX_MAX}명 탑승 = 확률 ×${(1 + TR.CRASH_PER_PAX * (TR.PAX_MAX - 1)).toFixed(1)}) · 최대 ${Math.round(TR.CRASH_CAP * 100)}% — 100% 추락은 없습니다`),
         h("table.sm-table", h("tr", h("th", "추락 시 결과"), h("th", "확률")), TR.CRASH_FATE.map(f => h("tr", h("td", f.label), h("td", `${f.w}%`)))),
         h("p", `🌪️ Air 타입 이모몬스터 보유: 생존 확률 +${Math.round(TR.AIR_BONUS * 100)}% · 생존자: HP 절반, 목적지 → 🏝️ Island (콤보랜드)`),
         h("p.muted", "사망 순서(순위): 다음 도착지가 경유지인 사람 → 최종 목적지인 사람 순, 같으면 도착 맵 번호가 낮은 사람 → 플레이 순서가 빠른 사람이 먼저(낮은 순위)")));
@@ -213,6 +215,47 @@ async function rollCards(cards, at) {
 const svcCards = (list, ART) => list.map(l => h("div.sm-lcard.l-" + l.id,
     h("div.sm-lcard-art", h("span.a", ART[l.id]?.[0] || l.emoji), h("span.b", ART[l.id]?.[1] || "✨")),
     h("b", l.name), h("small", l.desc)));
+// 🏥 airport clinic: all diseases · HP FULL · food gauge up to 30 — the season's first visit is free, then 20,000G
+function clinicView(c) {
+    const { pid } = c, wrap = h("div.sm-clinic");
+    const render = () => {
+        const ps = ps_(pid), dis = diseasesOf(pid), food = LF.foodOf(pid), fee = TR.clinicFee(pid), uses = TR.clinicUses(pid);
+        const hp = Math.round(ps.hp || 0), hpPct = Math.max(0, Math.min(100, hp));
+        const needs = dis.length || hp < TR.CLINIC_HP || food < TR.CLINIC_FOOD;
+        const row = (ico, label, now, after, ok) => h("div.sm-cl-row" + (ok ? ".ok" : ""), h("span.sm-cl-ico", ico), h("b", label), h("span.sm-cl-now", now), h("span.sm-cl-arrow", "→"), h("span.sm-cl-after", after));
+        const btn = h("button.btn.gold.big", { onclick: async () => {
+            if (!needs && !(await confirmBox("치료할 곳이 없습니다. 그래도 진료를 받을까요?", "진료 받기", "취소"))) return;
+            if (fee && !(await confirmBox(`🏥 진료비 ${fmt(fee)}G를 내고 치료를 받을까요?\n(시즌 무료 진료는 이미 사용했습니다)`, "치료 받기", "취소"))) return;
+            const r = TR.clinicTreat(pid);
+            if (!r.ok) return toast(r.why, "warn");
+            btn.disabled = true;
+            const hold = Activity.hold();
+            try {
+                wrap.classList.add("healing"); Sound.bonus();
+                await sleep(1400);
+                wrap.classList.remove("healing");
+                const lines = [r.cured.length ? `💊 ${r.cured.map(k => DISEASES[k].name).join(" · ")} 완치` : null, `❤️ HP FULL${r.hp ? ` (+${Math.round(r.hp)})` : ""}`, r.food ? `🍚 식량 +${r.food} → ${LF.foodOf(pid)}` : null].filter(Boolean);
+                await alertPop("🏥 진료 완료", h("div.sm-clinic-done", h("div.sm-cl-big", "💚"), h("h3", "건강해졌습니다!"), h("ul", lines.map(l => h("li", l))), h("small", r.fee ? `진료비 ${fmt(r.fee)}G` : "이번 시즌 무료 진료 사용")), { ms: 3000 });
+            } finally { hold(); }
+            c.refresh(); render();
+        } }, fee ? `🏥 치료 받기 (${fmt(fee)}G)` : "🏥 무료 치료 받기 (시즌 1회)");
+        if (fee && (ps.money || 0) + (ps.loanGold || 0) < fee) btn.disabled = true;
+        wrap.replaceChildren(
+            h("div.sm-cl-head", h("div.sm-cl-cross", "✚"), h("div", h("h3", "🏥 Airport Clinic · 병원 상점"), h("small", `질병 전부 치료 · HP FULL · 식량 게이지 ${TR.CLINIC_FOOD} 미만이면 ${TR.CLINIC_FOOD}으로 · 시즌당 첫 1회 무료, 이후 ${fmt(TR.CLINIC_FEE)}G`))),
+            h("div.sm-cl-patient",
+                h("div.sm-cl-pic", pic(pid, 72)),
+                h("div.sm-cl-chart",
+                    h("b", `🩺 진료 차트 — ${nm(pid)}`),
+                    h("div.sm-cl-hpbar", h("i", { style: { width: hpPct + "%" } }), h("span", `❤️ HP ${hp} / ${TR.CLINIC_HP}`)),
+                    row("💊", "질병", dis.length ? dis.map(k => `${DISEASES[k].emoji} ${DISEASES[k].name}`).join(" · ") : "없음", "완치", !dis.length),
+                    row("❤️", "HP", String(hp), String(Math.max(hp, TR.CLINIC_HP)), hp >= TR.CLINIC_HP),
+                    row("🍚", "식량", String(food), String(Math.max(food, TR.CLINIC_FOOD)), food >= TR.CLINIC_FOOD))),
+            h("div.sm-cl-bill", h("span", "🧾 진료비"), h("b", fee ? `${fmt(fee)}G` : "무료"), h("small", `이번 시즌 이용 ${uses}회${uses ? "" : " · 첫 진료 무료"}`)),
+            h("div.row.center", btn));
+    };
+    render();
+    return wrap;
+}
 function loungeView(c) {
     const { pid } = c;
     const cards = svcCards(TR.LOUNGE, { massage: ["💆", "🕯️"], food: ["🍱", "🥢"], drink: ["🥤", "🧊"], spa: ["🐾", "♨️"] });
@@ -261,7 +304,7 @@ async function sandboxGateBots() {
         a.waiting[id] = gate;
         G.log(`🤖 ${G.name(id)} ${TR.ticketLabel(tk)} 티켓 구입 → Gate ${gate} 대기`);
     });
-    const crash = await confirmBox("🧪 테스트: 테스트봇 5명이 티켓을 사서 게이트에 도착했습니다.\n탑승객 6명으로 비행기가 출발합니다.\n\n다음 라운드 비행에서 ✈️ 추락을 체험할까요?", "💥 추락 체험", "✈️ 정상 비행");
+    const crash = await confirmBox(`🧪 테스트: 테스트봇이 티켓을 사서 게이트에 도착했습니다.\n탑승객 ${TR.PAX_MAX}명으로 비행기가 출발합니다.\n\n다음 라운드 비행에서 ✈️ 추락을 체험할까요?`, "💥 추락 체험", "✈️ 정상 비행");
     a.forceCrash = !!crash;
     G.log(`🧪 테스트 비행: ${crash ? "💥 추락 체험" : "✈️ 정상 비행"}`);
     Store.saveSeason(true);
@@ -1199,6 +1242,27 @@ export async function arriveHook(s, loc) {
     if (loc.campsite && !t.camp) return await campsiteIntro(pid, t);
     return loc;
 }
+// ✈️ auto-placed at a gate: show the draw itself — the region roulette lands on ✈️ Airport, then the map roulette on Gate N
+async function gatePlacedRoulette(gate) {
+    const stage = h("div.sm-autoplace");
+    const step = h("p.center.sm-autoplace-step", "🎲 Airport 자동 배치 — 지역을 뽑는 중…");
+    const m = modal(h("div", h("p.notice.center", "✈️ 탑승객이 부족해 이번 턴에 Airport로 자동 배치됩니다"), step, stage), { title: "✈️ Airport 자동 배치", wide: true, closable: false });
+    try {
+        const rmap = regionMap();
+        stage.replaceChildren(rmap.el);
+        const regs = REGIONS.filter(r => !r.off && rmap.el.querySelector(`.rtile[data-id="${r.id}"]`));
+        await sleep(400);
+        await rmap.roulette(regs, "airport");
+        step.textContent = "✈️ Airport 지역 당첨! 이제 게이트를 뽑습니다…";
+        const gmap = worldMap({ region: "airport" });
+        stage.replaceChildren(gmap.el);
+        const gates = LOCATIONS.filter(l => l.region === "airport" && !l.off);
+        await sleep(300);
+        await gmap.roulette(gates, "gate" + gate);
+        step.textContent = `🛫 Airport Gate ${gate} 배정!`;
+        await sleep(700);
+    } finally { m.close(); }
+}
 // popups the turn start left behind (t.xArrive) — run once when the map screen is first shown
 let xBusy = false;
 export async function afterRender(s, c) {
@@ -1223,8 +1287,9 @@ export async function afterRender(s, c) {
         } else if (x.kind === "gateWait") {
             await alertPop("🛫 게이트 대기", h("div.sm-wait", h("div.sm-wait-ico", "🧳"), h("p", h("b", "탑승객이 모두 도착할때까지 게이트에서 대기해주세요")), h("small", `탑승객 ${TR.waitingList().length} / ${TR.PAX_MAX}명 · 이번 라운드도 Gate ${x.gate}에서 플레이합니다`)), { ms: 3200 });
         } else if (x.kind === "gatePlaced") {
+            await gatePlacedRoulette(x.gate);
             Sound.chime();
-            await alertPop("✈️ Airport", h("div.sm-wait", h("div.sm-wait-ico", "🛫"), h("h3", `Airport Gate ${x.gate}에 배치되었습니다!`), h("p", "🎫 티켓 카운터에서 티켓을 사세요. 탑승객 6명이 모이면 비행기가 출발합니다."), h("small", "티켓 없이 턴이 끝나면 이 게이트의 무료 티켓이 자동 적용됩니다")));
+            await alertPop("✈️ Airport", h("div.sm-wait", h("div.sm-wait-ico", "🛫"), h("h3", `Airport Gate ${x.gate}에 배치되었습니다!`), h("p", `🎫 티켓 카운터에서 티켓을 사세요. 탑승객 ${TR.PAX_MAX}명이 모이면 비행기가 출발합니다.`), h("small", "티켓 없이 턴이 끝나면 이 게이트의 무료 티켓이 자동 적용됩니다")));
         } else if (x.kind === "elevTrapped") {
             Sound.boom();
             await alertPop("🛗 Elevator", h("div.sm-trapped", h("div.sm-elev-ico", "🛗"), h("h3", `아직 엘리베이터에 갇혀 있습니다 — ${TR.floorLabel(t.loc)}`), h("p", "이번 라운드도 5분 안에 7층 출구를 찾으세요!")), { ms: 3200 });

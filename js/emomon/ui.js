@@ -170,7 +170,7 @@ export function monDetail(pid, u, onChange = () => { }) {
 export const weaponLine = w => [h("b", w.name), h("small", ` ${w.attribute} · 위력 ${w.power || 0} · 명중 ${w.accuracy ?? "-"}%${w.effect_type && w.effect_type !== "none" ? ` · ${E.cfg.WEAPON_EFFECTS[w.effect_type]?.label || w.effect_type}` : ""}`)];
 
 // ---------------------------------------------------------------- ⚔ battle arena (plays BattleEngine events)
-export async function arena({ title, A, B, sim, aLabel, bLabel }) {
+export async function arena({ title, A, B, sim, aLabel, bLabel, skip = false }) {
     const done = Activity.hold();
     const stage = h("div.emo-arena");
     const fx = h("div.emo-fx");
@@ -184,8 +184,11 @@ export async function arena({ title, A, B, sim, aLabel, bLabel }) {
     const btn = h("button.btn.gold", { disabled: true }, "닫기");
     let speed = 1;
     const fast = h("button.btn.small.ghost", { onclick: () => { speed = speed === 1 ? 3 : 1; fast.textContent = speed > 1 ? "⏩ 빠르게" : "▶ 보통"; } }, "▶ 보통");
+    // ⏭️ NPC battler: jump straight to the end — the result was decided before the show
+    let skipped = false;
+    const skipBtn = skip ? h("button.btn.small.gold.emo-skip", { onclick: () => { skipped = true; skipBtn.disabled = true; } }, "⏭️ 배틀 바로 종료 후 결과 보기") : null;
     stage.append(a.el, h("div.emo-vs", "VS"), b.el, fx);
-    const m = modal(h("div.emo-battle", stage, h("div.row.center", fast), logEl, h("div.row.center", btn)), { title, wide: true, closable: false, cls: "emo-modal" });
+    const m = modal(h("div.emo-battle", stage, h("div.row.center", fast, skipBtn), logEl, h("div.row.center", btn)), { title, wide: true, closable: false, cls: "emo-modal" });
     btn.onclick = () => m.close();
     const setHp = (s, v) => { const pct = Math.max(0, Math.min(100, v / s.max * 100)); s.bar.querySelector("i").style.width = pct + "%"; s.bar.querySelector("small").textContent = `${Math.max(0, Math.round(v))} / ${s.max}`; s.bar.classList.toggle("low", pct < 35); };
     setHp(a, A.hp); setHp(b, B.hp);
@@ -194,6 +197,7 @@ export async function arena({ title, A, B, sim, aLabel, bLabel }) {
     Sound.whoosh();
     await W(500);
     for (const ev of sim.events.slice(0, 700)) {
+        if (skipped) break;
         if (ev.hpA !== undefined) { setHp(a, ev.hpA); setHp(b, ev.hpB); }
         const line = evText(ev);
         if (line) { logEl.append(h("div", line)); logEl.scrollTop = logEl.scrollHeight; }
@@ -209,6 +213,16 @@ export async function arena({ title, A, B, sim, aLabel, bLabel }) {
         else if (line) await W(240);
     }
     const won = sim.winner === "A";
+    skipBtn?.remove();
+    if (skipped) {
+        // the final HP of both sides (the loser at 0) · the fainted picture · the battle's last lines
+        const fa = sim.final?.A?.hp, fb = sim.final?.B?.hp;
+        setHp(a, sim.winner === "B" ? 0 : fa ?? A.hp); setHp(b, sim.winner === "A" ? 0 : fb ?? B.hp);
+        if (sim.winner === "B") a.pic.classList.add("fainted"); else if (sim.winner === "A") b.pic.classList.add("fainted");
+        logEl.append(h("div", "⏭️ 배틀을 바로 종료했습니다 — 결과만 표시합니다"));
+        const endEv = sim.events.find(e => e.t === "end"); if (endEv) logEl.append(h("div", evText(endEv)));
+        logEl.scrollTop = logEl.scrollHeight;
+    }
     logEl.after(h("div.emo-a-result" + (won ? ".win" : sim.winner ? ".lose" : ""), sim.winner ? (won ? `🏆 ${aLabel} 승리!` : `💥 ${bLabel} 승리!`) : "🤝 무승부"));
     won ? Sound.fanfare() : Sound.lose();
     btn.disabled = false;

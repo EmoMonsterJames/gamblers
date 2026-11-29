@@ -515,8 +515,10 @@ function payOne(pid, x, why = "급여") {
     if (ps && !ps.out) ps.jobGold = (ps.jobGold || 0) + x.pay; // "직업과 취업으로 번 돈" missions
 }
 function paySalaries(s) {
-    for (const [pid, x] of Object.entries(EM().staff)) payOne(+pid, x);
-    if (Object.keys(EM().staff).length) log(`💼 급여일 — 직원 ${Object.keys(EM().staff).length}명에게 이번 라운드 급여 지급 (계좌 입금)`);
+    // 💼 the round salary is only for staff playing in this season (in the roster and not eliminated) — never off-season
+    const paid = Object.entries(EM().staff).filter(([pid]) => (s?.roster || []).map(Number).includes(+pid) && !away(+pid));
+    for (const [pid, x] of paid) payOne(+pid, x);
+    if (paid.length) log(`💼 급여일 — 시즌 참가 중인 직원 ${paid.length}명에게 이번 라운드 급여 지급 (계좌 입금)`);
 }
 // ⚠️ a warning (사내 경고) — WARN_MAX of them and the player is fired on the spot
 export function warn(pid, why) {

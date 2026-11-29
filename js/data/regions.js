@@ -467,14 +467,14 @@ export const NEW_MAPS = [
       casinos: [cg("dice", "Swamp Dice", "🦟", "늪지 주사위! 6-6 이면 x30"), cg("pick", "Egg Hunt", "🥚", "알 4개 중 하나… 모기알 주의!", { n: 4, closed: "🥚", prize: "💰", miss: "🦟" })] },
 
     // =========================================================== ✈️ Airport (game/travel.js — open until the plane leaves, once per season)
-    //   every gate: 🎫 ticket counter · 📋 accident reports (+ gate 1/2: 🛎️ airport service · gate 3: 🛋️ lounge)
-    { id: "gate1", region: "airport", name: "Airport Gate 1", emoji: "🛫", color: "#0ea5e9", x: 22, y: 44, shops: ["general"], gate: 1, noPass: true, npcList: ["beggar", "granny", "peddler"], food: [{ k: "marshall" }, { k: "carrot_rest" }], lodge: [],
+    //   gates are indoors: weather shows but never hurts (wxNoHarm) · every gate: 🎫 ticket counter · 📋 accident reports (+ gate 1/2: 🛎️ airport service · gate 3: 🛋️ lounge)
+    { id: "gate1", region: "airport", name: "Airport Gate 1", emoji: "🛫", color: "#0ea5e9", x: 22, y: 44, shops: ["general"], gate: 1, noPass: true, wxNoHarm: true, npcList: ["beggar", "granny", "peddler"], food: [{ k: "marshall" }, { k: "carrot_rest" }], lodge: [],
       slots: [sl("Jet Set Jackpot", "CLOUD GAMING", "pearl", "✈️ 🧳 🛂", "🎫 🗺️", "🌍", "🛫", "#0c4a6e", "#020617", "#38bdf8")],
       casinos: [cg("coinflip", "Boarding Flip", "🎫", "탑승권 동전 던지기! x1.9")] },
-    { id: "gate2", region: "airport", name: "Airport Gate 2", emoji: "🛬", color: "#38bdf8", x: 50, y: 28, shops: ["general"], gate: 2, noPass: true, npcList: ["beggar", "granny", "peddler"], food: [{ k: "mini_deli" }], lodge: [],
+    { id: "gate2", region: "airport", name: "Airport Gate 2", emoji: "🛬", color: "#38bdf8", x: 50, y: 28, shops: ["general"], gate: 2, noPass: true, wxNoHarm: true, npcList: ["beggar", "granny", "peddler"], food: [{ k: "mini_deli" }], lodge: [],
       slots: [sl("Duty Free Fortune", "HYHG GAMING", "rabbit", "🛍️ 💼 🕶️", "🎫 🧳", "💎", "🛬", "#075985", "#020617", "#7dd3fc")],
       casinos: [cg("dice", "Baggage Dice", "🧳", "수하물 주사위! 6-6 이면 x30")] },
-    { id: "gate3", region: "airport", name: "Airport Gate 3", emoji: "🛩️", color: "#0284c7", x: 78, y: 44, shops: ["general"], gate: 3, noPass: true, npcList: ["beggar", "granny", "peddler"], food: [], lodge: [],
+    { id: "gate3", region: "airport", name: "Airport Gate 3", emoji: "🛩️", color: "#0284c7", x: 78, y: 44, shops: ["general"], gate: 3, noPass: true, wxNoHarm: true, npcList: ["beggar", "granny", "peddler"], food: [], lodge: [],
       slots: [sl("Runway Riches", "IPEX", "dragon", "🛩️ 🗼 🧭", "🎫 ☁️", "🌐", "👁️", "#0c4a6e", "#030712", "#0ea5e9")],
       casinos: [cg("pick", "Lost & Found", "🧳", "가방 4개 중 내 가방은?", { n: 4, closed: "🧳", prize: "💰", miss: "🧦" })] },
 

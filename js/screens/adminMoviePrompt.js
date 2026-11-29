@@ -232,6 +232,7 @@ export function adminMoviePromptPage() {
         h("h2.page-title", "📝 영화 프롬트 생성기"),
         h("p.muted.small", "Claude에게 영화를 만들어 달라고 할 때 쓰는 프롬트를 만듭니다. 쓰는 중인 내용은 이 브라우저에 저장됩니다. 음악 · 이미지는 파일 이름만 프롬트에 들어가니, 만든 프롬트와 함께 Claude에게 첨부해주세요."),
         h("p.row", h("a.btn.ghost.small", { href: "#/admin" }, "← 관리자 페이지"), h("a.btn.ghost.small", { href: "#/admin-moviedb" }, "🎞️ 영화DB"),
+            h("a.btn.ghost.small", { href: "#/admin-vhsshops" }, "📼 VHS 가게 비치 관리"), h("a.btn.ghost.small", { href: "#/movie-release" }, "🔎 영화 출시 검색"),
             h("button.btn.ghost.small", { onclick: async () => { if (await confirmBox("지금까지 쓴 내용을 지우고 새로 쓸까요?", "새로 쓰기", "취소")) { st = blank(); save(); out.value = ""; draw(); } } }, "🗑️ 새로 쓰기")),
         body,
         h("section.mp-sec.mp-result", h("h3", "⑥ 프롬트"),

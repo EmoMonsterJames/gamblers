@@ -8,6 +8,7 @@ import * as D from "../data/vhs.js";
 import { PART_KO, stockPlan, viewerPay } from "../game/vhs.js";
 import { modal, toast } from "../core/fx.js";
 import { vhsBox, playMovie } from "./vhs.js";
+import { releaseBox } from "./vhsManage.js";
 
 const stars = n => "★".repeat(n) + "☆".repeat(Math.max(0, 7 - n));
 const dateKo = d => String(d || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, dd) => `${+y}년 ${+mo}월 ${+dd}일`);
@@ -121,7 +122,8 @@ export function adminMovieDbPage() {
             h("dt", "Creator"), h("dd", D.creatorOf(m)),
             h("dt", "관람 보상"), h("dd", `${viewerPay(m).toLocaleString()}G`),
             h("dt", "가격"), h("dd", `표지 꺼내기 ${D.coverFeeOf(m).toLocaleString()}G · 구입 ${D.buyPriceOf(m).toLocaleString()}G`),
-            h("dt", "비디오 가게 비치"), h("dd", placed(m))));
+            h("dt", "비디오 가게 비치"), h("dd", placed(m)),
+            h("dt", "영화 출시 검색"), h("dd", releaseBox(m, () => draw()))));
 
     // the rightmost stars: 작품성 (quality)
     const qStars = m => h("span.mdb-q", { title: `작품성 ★${m.quality || 0}` }, stars(m.quality || 0));
@@ -186,7 +188,8 @@ export function adminMovieDbPage() {
     return h("div.page.admin-mdb",
         h("h2.page-title", "🎞️ 영화DB"),
         h("p.muted.small", "영화를 검색합니다 (검색어를 입력해야 결과가 나옵니다). 영화사 · 제작국가 · 장르 · 등급 · 희귀도 · 작품성 · 출연 배우를 누르면 모아진 정보를 볼 수 있습니다."),
-        h("p", h("a.btn.ghost.small", { href: "#/admin" }, "← 관리자 페이지")),
+        h("p.row", h("a.btn.ghost.small", { href: "#/admin" }, "← 관리자 페이지"), h("a.btn.ghost.small", { href: "#/admin-movieprompt" }, "📝 영화 프롬트 생성기"),
+            h("a.btn.ghost.small", { href: "#/admin-vhsshops", title: "Creator 코드 입력 후 VHS 가게마다 판매할 비디오 지정" }, "📼 VHS 가게 비치 관리"), h("a.btn.ghost.small", { href: "#/movie-release" }, "🔎 영화 출시 검색")),
         sessionBar,
         body);
 }

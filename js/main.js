@@ -20,6 +20,7 @@ import { adminBankPage } from "./screens/adminBank.js";
 import { adminEmoPage } from "./screens/adminEmo.js";
 import { adminMovieDbPage } from "./screens/adminMovieDb.js";
 import { adminMoviePromptPage } from "./screens/adminMoviePrompt.js";
+import { adminVhsShopsPage, movieReleasePage } from "./screens/vhsManage.js";
 import { rankingPage } from "./screens/ranking.js";
 import { applyMaps } from "./data/mapAdmin.js";
 import { fillEmptyBizCorners } from "./data/business.js";
@@ -33,7 +34,7 @@ const ROUTES = {
     "": homePage, "season": seasonScreen, "players": playersPage, "hall": hallPage, "ranking": rankingPage, "summary": seasonSummaryPage,
     "map": mapPage, "practice": practicePage, "guide": guidePage, "admin": adminPage,
     "admin-catalog": adminCatalogPage, "slotgen": slotGenPage, "admin-players": adminPlayersPage, "admin-stats": adminStatsPage, "admin-games": adminGamesPage,
-    "slotdex": slotdexPage, "admin-maps": adminMapsPage, "admin-sim": adminSimPage, "admin-test": adminTestPage, "admin-resources": adminResourcesPage, "admin-bank": adminBankPage, "admin-emo": adminEmoPage, "admin-moviedb": adminMovieDbPage, "admin-movieprompt": adminMoviePromptPage
+    "slotdex": slotdexPage, "admin-maps": adminMapsPage, "admin-sim": adminSimPage, "admin-test": adminTestPage, "admin-resources": adminResourcesPage, "admin-bank": adminBankPage, "admin-emo": adminEmoPage, "admin-moviedb": adminMovieDbPage, "admin-movieprompt": adminMoviePromptPage, "admin-vhsshops": adminVhsShopsPage, "movie-release": movieReleasePage
 };
 
 function nav(active) {

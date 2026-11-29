@@ -75,6 +75,6 @@ Workers & Pages → Create → Pages → Connect to Git → 이 저장소 선택
 ## ✈️ 공항 · 🛗 엘리베이터 · 🏕️ 캠프장 외 신규 맵 (2026-11)
 - 상태: `js/game/travel.js` · 화면: `js/screens/specialMaps.js` · 💎 Point Mania: `js/screens/pointMania.js` · 스타일: `css/travel.css`
 - ☀️ Sunny Town (사막 · 항상 해) · 🍀 Good Luck Casino (판타지 · 전용 알바 5종 · 💎 Point Slots "Point Mania" — 포인트 베팅 1~5P, RTP 85%: 콘솔에서 `pmRtpSim(200000)`)
-- ✈️ Airport (Gate 1~3): 3라운드 안에 6명 배치 → 티켓 구입(미구입 시 게이트 무료 티켓) → 6명 모이면 이륙, 시즌 동안 폐쇄. 비행 라운드는 `plane` 서브 맵 (난기류 · 날씨별 추락 확률 · 사고 접수 코너)
+- ✈️ Airport (Gate 1~3): 3라운드 안에 4명 배치 (자동 배치는 지역 룰렛 → 게이트 룰렛으로 보여줌) → 티켓 구입(미구입 시 게이트 무료 티켓) → 4명 모이면 이륙, 시즌 동안 폐쇄. 게이트는 실내라 날씨 피해 없음 (`wxNoHarm`) · 🏥 병원 상점 (질병 · HP FULL · 식량 30, 시즌 첫 1회 무료 · 이후 20,000G). 비행 라운드는 `plane` 서브 맵 (난기류 · 날씨별 추락 확률 · 사고 접수 코너)
 - 💻 Cyber Town (글리치 최대 70%) · 🛗 Elevator (서브 맵 `elev_*`, 최대 6명, 7층 출구) · 🪆 Doll Factory · 🏕️ Campsite (서브 맵 `camp_*`, Masked Killer 2명 이상 살해 후 턴 종료)
 - 맵 전용 NPC 동작(해킹 · 저주 · 파리)은 `corners2.customNpc` 에 등록됩니다

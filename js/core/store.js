@@ -289,8 +289,22 @@ export const Store = {
         if (!this.cloud) return;
         if (!this.user) { if (!this._warned) { toast("관리자 로그인 전이라 클라우드에 저장되지 않습니다 (이 브라우저에만 저장)", "warn", 4000); this._warned = true; } return; }
         this.io.writes++; this.io.log.push(Date.now()); if (this.io.log.length > 500) this.io.log.shift();
-        try { const r = await fn(sb); if (r?.error) throw r.error; return r?.data; }
-        catch (e) { this.io.errors++; console.error(e); toast("저장 실패: " + (e.message || e), "error"); }
+        // 🌐 a network blip ("TypeError: Failed to fetch") used to drop the write for good — then a page reload
+        // brought back the older cloud copy (e.g. a 🤲 Voluntary Inc. pass vanished and became 탈락).
+        // Network errors are retried (1s · 3s · 8s · 15s) and leaving the page is guarded while one is pending.
+        const NET = e => /fetch|network|load failed|timeout|timed out|ECONN|503|502|504/i.test(String(e?.message || e?.details || e || ""));
+        const WAIT = [1000, 3000, 8000, 15000];
+        this.io.pending = (this.io.pending || 0) + 1;
+        try {
+            for (let i = 0; ; i++) {
+                try { const r = await fn(sb); if (r?.error) throw r.error; if (i) toast("✅ 재시도로 저장되었습니다", "ok", 2000); return r?.data; }
+                catch (e) {
+                    if (NET(e) && i < WAIT.length) { console.warn("save retry", i + 1, e); if (!i) toast("🌐 네트워크 오류 — 저장을 다시 시도합니다 (새로고침하지 마세요)", "warn", 3000); await new Promise(r => setTimeout(r, WAIT[i])); continue; }
+                    this.io.errors++; console.error(e); toast("저장 실패: " + (e.message || e) + " — 새로고침하면 마지막 변경이 사라질 수 있습니다", "error", 6000);
+                    return;
+                }
+            }
+        } finally { this.io.pending--; }
     },
     // cloud writes made by this browser since the page loaded (resource dashboard)
     io: { writes: 0, errors: 0, log: [], since: Date.now() },
@@ -578,8 +592,10 @@ export const Store = {
     async pushSeason() {
         const s = this.season;
         if (!s || !this.cloud || !this.user) return;
-        const row = { number: s.number, status: s.status, state: { ...s, dbId: undefined }, started_at: s.startedAt, ended_at: s.endedAt || null, winner_id: s.winnerId ?? null };
-        if (s.dbId) await this.write(sb => sb.from("seasons").update(row).eq("id", s.dbId));
+        const mk = () => ({ number: s.number, status: s.status, state: { ...s, dbId: undefined }, started_at: s.startedAt, ended_at: s.endedAt || null, winner_id: s.winnerId ?? null });
+        const row = mk();
+        // the update row is built when the request is (re)sent, so a retried save never writes an older state
+        if (s.dbId) await this.write(sb => sb.from("seasons").update(mk()).eq("id", s.dbId));
         else {
             const data = await this.write(sb => sb.from("seasons").insert(row).select("id").single());
             if (data?.id) { s.dbId = data.id; this.saveLocal(); }
@@ -737,3 +753,5 @@ export const Store = {
 
     resetAllLocal() { localStorage.removeItem(LS); location.reload(); }
 };
+// 🌐 a save is still being sent (or retried after a network error): ask before the page is closed / reloaded
+try { window.addEventListener("beforeunload", e => { if (Store.io.pending > 0) { e.preventDefault(); e.returnValue = ""; } }); } catch { }

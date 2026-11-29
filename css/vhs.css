@@ -150,3 +150,33 @@
 .mdb-check { margin-left: 8px; padding: 2px 8px; font-size: 11px; vertical-align: middle; }
 .mdb-code { display: grid; gap: 8px; min-width: 240px; } .mdb-code p { margin: 0; }
 .mdb-tag.dead { background: #44403c; color: #fafaf9; }
+/* 📼 how many videos a shop has on its shelf (0 = red) · 🎲 random-pick shops */
+.vm-node .vm-count { font-size: 10px; font-weight: 800; color: #bbf7d0; }
+.vm-node .vm-count.zero { color: #fca5a5; }
+.vhs-mystery-shelf { gap: 8px; }
+.vhs-mystery { width: 74px; height: 300px; border-radius: 4px; display: grid; place-items: center; align-content: center; gap: 6px; color: #fde68a; background: repeating-linear-gradient(180deg, #1f2937 0 14px, #111827 14px 28px); border: 2px solid #374151; box-shadow: inset 0 0 10px #000a; transition: transform .1s; }
+.vhs-mystery span { font-size: 26px; font-weight: 900; }
+.vhs-mystery.hot, .vhs-mystery-wrap.hot { transform: translateY(-12px); border-color: #facc15; box-shadow: 0 0 0 3px #facc1588, 0 0 20px #facc15; }
+.vhs-mystery-wrap { transition: transform .1s; border-radius: 4px; }
+/* 👤 a cast member's picture (영화관 보상 list): always the box size — the player SVGs used to show at their natural (huge) size */
+.vc-face { flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #ffffff14; }
+.vc-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vc-face .vc-noimg { font-size: 18px; }
+/* 📼 VHS 가게 비치 관리 · 🔎 영화 출시 검색 */
+.vm-login { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.vm-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.vm-kind { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: #ffffff0d; border: 1px solid #ffffff22; }
+.vm-kind small { font-size: 10px; opacity: .7; }
+.vm-kind.on { border-color: var(--gold, #facc15); background: #facc1522; }
+.vm-kind-n { font-size: 11px; font-weight: 800; color: #86efac; } .vm-kind-n.zero { color: #94a3b8; }
+.vm-detail { margin-top: 12px; display: grid; gap: 8px; }
+.vm-movies { display: grid; gap: 4px; }
+.vm-movie { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: center; padding: 6px 10px; border-radius: 8px; background: #ffffff08; cursor: pointer; }
+.vm-movie small { grid-column: 2 / -1; }
+.vm-movie.on { background: #22c55e1f; outline: 1px solid #22c55e66; }
+.vm-release { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; cursor: pointer; }
+.vm-rel-bar { display: flex; gap: 8px; } .vm-rel-bar .input { flex: 1; min-width: 0; }
+.vm-rel { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.vm-rel th, .vm-rel td { padding: 8px 10px; border-bottom: 1px solid #ffffff1a; text-align: left; }
+.vm-rel th { font-size: 12px; opacity: .75; }
+@media (max-width: 560px) { .vm-rel th:nth-child(4), .vm-rel td:nth-child(4) { font-size: 12px; } }

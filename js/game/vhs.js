@@ -13,7 +13,8 @@ import { SHOP_KINDS, SHOP_BY_ID, RATING_BY_ID, ageIndex, seeded, allMovies, fits
 const ps_ = pid => S()?.ps?.[pid];
 const round = () => S()?.round || 0;
 export const LEG_SECONDS = [10, 10, 10, 20, 20, 40];
-export const CINEMA_PER_SEASON = 2;
+export const CINEMA_PER_SEASON = 3;
+export const CINEMA_EVERY = 3;      // one showing every 3 rounds (after a showing in round r, the next one opens in round r + 3)
 // the viewer's pay: 5,000G (★1 rarity · ★7 quality) … 100,000G (★7 rarity · ★1 quality) — rarer and worse films pay more
 export const VIEWER_PAY = [5000, 100000];
 export function viewerPay(m) {
@@ -141,11 +142,19 @@ export function stockPlan() {
 export function shelf(locId, i) {
     const node = vhsMap(locId).nodes[i], k = SHOP_BY_ID[node.kind];
     const placed = new Set(stockPlan().at.get(`${locId}#${i}`) || []);
-    const mine = allMovies().filter(m => placed.has(m.id) && fitsShop(m, k));
-    const fit = allMovies().filter(m => !m.stock && fitsShop(m, k));
+    // 🗂️ the Creator's own picks for this kind of shop (영화DB → 📼 VHS 가게 비치 관리) — always on the shelf
+    const picked = new Set(shopPicks(node.kind));
+    const chosen = allMovies().filter(m => picked.has(m.id));
+    const mine = allMovies().filter(m => placed.has(m.id) && !picked.has(m.id) && fitsShop(m, k));
+    const fit = allMovies().filter(m => !m.stock && !picked.has(m.id) && fitsShop(m, k));
     const r = seeded(`vhs-shelf-${S()?.number}-${round()}-${locId}-${i}`);
-    return [...mine, ...shuffle(fit, r)].slice(0, Math.max(8, mine.length));
+    const base = [...mine, ...shuffle(fit, r)].slice(0, Math.max(8, mine.length));
+    return [...chosen, ...base];
 }
+export const shopPicks = kindId => (Store.vhs?.shopPick?.[kindId] || []);
+// 🎲 some shops don't let the player choose: the spines are hidden and a random one is pulled (fixed per season · map · shop)
+export const RANDOM_SHOP_ODDS = 0.35;
+export const randomShop = (locId, i) => seeded(`vhs-rand-${S()?.number || 0}-${locId}-${i}`)() < RANDOM_SHOP_ODDS;
 
 // ---------------------------------------------------------------- 🔞 age (띠)
 export const passId = ratingId => "vhs_pass_" + ratingId;
@@ -198,12 +207,15 @@ export function buy(pid, m) {
 
 // ---------------------------------------------------------------- 🎬 영화관
 export const cinemaLeft = pid => Math.max(0, CINEMA_PER_SEASON - (ps_(pid)?.cinemaN || 0));
+// rounds to wait until the next showing (0 = open now)
+export const cinemaWait = pid => { const at = ps_(pid)?.cinemaAt; return at == null ? 0 : Math.max(0, at + CINEMA_EVERY - round()); };
 // the money, decided before the film starts (the show can't lose it) · actors outside the running season get it in their 👛 wallet
 export function cinemaPay(pid, m) {
     const ps = ps_(pid);
     if (cinemaLeft(pid) <= 0) return { ok: false, why: `영화관은 시즌당 ${CINEMA_PER_SEASON}회까지입니다` };
+    if (cinemaWait(pid) > 0) return { ok: false, why: `영화 감상은 ${CINEMA_EVERY}라운드마다 1회입니다 — ${round() + cinemaWait(pid)}라운드부터 다시 감상할 수 있습니다` };
     if (!owns(pid, m.id)) return { ok: false, why: "VHS Collection에 있는 비디오만 재생할 수 있습니다" };
-    ps.cinemaN = (ps.cinemaN || 0) + 1;
+    ps.cinemaN = (ps.cinemaN || 0) + 1; ps.cinemaAt = round();
     const viewer = viewerPay(m);
     ps.money += viewer;
     const roster = new Set((S()?.roster || []).map(Number));

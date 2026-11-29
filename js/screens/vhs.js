@@ -65,11 +65,11 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         const nodes = map.nodes.map((n, i) => {
             const [x, y] = pos(n), k = D.SHOP_BY_ID[n.kind];
             return h("button.vm-node.k-" + n.kind + (here?.i === i ? ".here" : ""), { style: { left: (x / W * 100) + "%", top: (y / H * 100) + "%" }, disabled: !!v, title: `${D.shopRule(k)}\n${D.shopDoor(k)}`, onclick: () => go(i) },
-                h("b", `${n.n}. ${n.name}`), h("small", `🕒 ${n.total}초`), h("i.vm-ico", k.gear ? { wings: "🪽", oxygen: "🤿", space_suit: "🧑‍🚀" }[k.gear] : k.fee || k.feePts ? "💰" : k.battle ? "⚔" : k.resident ? "🛂" : k.chance ? "🎲" : "📼"));
+                h("b", `${n.n}. ${n.name}`), h("small", `🕒 ${n.total}초`), h("small.vm-count" + (V.shelf(loc.id, i).length ? "" : ".zero"), `📼 ${V.shelf(loc.id, i).length}개${V.randomShop(loc.id, i) ? " · 🎲" : ""}`), h("i.vm-ico", k.gear ? { wings: "🪽", oxygen: "🤿", space_suit: "🧑‍🚀" }[k.gear] : k.fee || k.feePts ? "💰" : k.battle ? "⚔" : k.resident ? "🛂" : k.chance ? "🎲" : "📼"));
         });
         if (here) { const [x, y] = pos(here); place(x, y); } else place(X(0), Y(0));
         const board = h("div.vhs-map-scroll", h("div.vhs-map", { style: { aspectRatio: `${W} / ${H}`, minWidth: `${Math.min(W, 1200)}px` } }, svg, start, ...nodes, pin));
-        const legend = h("div.vhs-legend", map.nodes.slice().sort((a, b) => a.n - b.n).map(n => { const k = D.SHOP_BY_ID[n.kind]; return h("div.vl-row", h("b", `${n.n}. ${n.name}`), h("small", `${D.shopRule(k)} · ${D.shopDoor(k)} · 🕒 ${n.total}초`)); }));
+        const legend = h("div.vhs-legend", map.nodes.slice().sort((a, b) => a.n - b.n).map(n => { const k = D.SHOP_BY_ID[n.kind]; return h("div.vl-row", h("b", `${n.n}. ${n.name}`), h("small", `📼 비치 ${V.shelf(loc.id, n.i).length}개${V.randomShop(loc.id, n.i) ? " · 🎲 랜덤 선택 가게" : ""} · ${D.shopRule(k)} · ${D.shopDoor(k)} · 🕒 ${n.total}초`)); }));
         put(wrap,
             h("div.vhs-head", h("div.big", "📼"), h("div", h("h3", `동행 · ${loc.name}의 VHS 비디오 가게`), h("p.muted.small", "가게를 누르면 프로필 PIN이 그 가게로 이동합니다. 가는 길의 시간(초)만큼 플레이 시간이 줄어듭니다 · 라운드당 1곳만 선택해서 입장할 수 있습니다."))),
             v ? h("p.notice" + (v.status === "no" ? ".warn" : ""), v.status === "no" ? `🚫 이번 라운드에 ${map.nodes[v.i]?.name || "비디오 가게"} 입장에 실패했습니다. 다음 라운드에 다시 오세요.` : v.loc !== loc.id ? `이번 라운드에는 이미 ${V.locName(v.loc)}의 ${vhsMapName(v)}에 다녀왔습니다.` : "가게 앞입니다.") : null,
@@ -107,16 +107,54 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
     }
     function shopInside(n) {
         const k = D.SHOP_BY_ID[n.kind], list = V.shelf(loc.id, n.i);
+        // 🎲 random-pick shop: the spines are turned around — '랜덤 고르기' pulls one, the player pays to look at it
+        if (V.randomShop(loc.id, n.i)) {
+            const seen = new Set(V.visitOf(pid)?.pulled || []);
+            const backs = list.map(m => seen.has(m.id) || V.owns(pid, m.id) ? h("div.vhs-mystery-wrap.seen", spine(m, { onclick: () => pull(m) })) : h("div.vhs-mystery", h("span", "?"), h("small", "📼")));
+            const pickBtn = h("button.btn.gold.big", { disabled: !list.length, onclick: async () => {
+                pickBtn.disabled = true;
+                const done = Activity.hold();
+                let at = 0;
+                try {
+                    at = Math.floor(Math.random() * list.length);
+                    const steps = 14 + Math.floor(Math.random() * 6), total = steps + ((at - steps % list.length) + list.length) % list.length;
+                    for (let s = 0; s <= total; s++) { backs.forEach(b => b.classList.remove("hot")); backs[s % list.length].classList.add("hot"); Sound.tick(); await sleep(55 + Math.max(0, s - total + 7) * 50); }
+                    Sound.tease(); await sleep(500);
+                } finally { done(); }
+                const m = list[at];
+                await pullRandom(m);
+                pickBtn.disabled = false;
+                draw();
+            } }, "🎲 랜덤 고르기");
+            return h("div.vhs-shop.k-" + n.kind,
+                h("div.vhs-shop-sign", h("span", "📼"), h("b", n.name), h("small", D.shopRule(k))),
+                h("p.notice", `🎲 이 가게는 비디오를 직접 고를 수 없습니다 — '랜덤 고르기'를 누르면 진열대의 중간 표지 하나가 랜덤으로 뽑힙니다. 꺼내서 확인하려면 표지 꺼내기 비용(과 필요하면 VHS 띠 이용권)을 내야 합니다. · 진열 ${list.length}개`),
+                list.length ? h("div.vhs-shelf.vhs-mystery-shelf", backs) : h("p.notice", "오늘은 진열된 비디오가 없습니다 (0개)."),
+                h("div.row.center", pickBtn),
+                h("p.muted.small", `💰 보유 ${fmt(G.S().ps[pid].money)}G`));
+        }
         return h("div.vhs-shop.k-" + n.kind,
             h("div.vhs-shop-sign", h("span", "📼"), h("b", n.name), h("small", D.shopRule(k))),
             h("p.muted.small", `진열대에서 비디오를 꺼내 보세요 (표지 꺼내기 ${fmt(D.COVER_FEE[0])}~${fmt(D.COVER_FEE[1])}G · 구입 ${fmt(D.BUY_PRICE[0])}~${fmt(D.BUY_PRICE[1])}G — 희귀도가 높을수록 · 작품성이 낮을수록 · 코미디/공포/성인 장르일수록 · 높은 등급일수록 비쌉니다). 연령에 맞지 않는 비디오는 표지를 보기 전에 VHS 띠 이용권이 필요합니다.`),
             list.length ? h("div.vhs-shelf", list.map(m => spine(m, { onclick: () => pull(m) }))) : h("p.notice", "오늘은 진열된 비디오가 없습니다."),
             h("p.muted.small", `💰 보유 ${fmt(G.S().ps[pid].money)}G`));
     }
-    async function pull(m) {
+    // 🎲 the randomly drawn video: ask first (fee · rating only — no title), then 띠 이용권 + fee, then the cover
+    async function pullRandom(m) {
+        const paid = V.coverPaid(pid, m), fee = paid ? 0 : V.coverFee(m), r = D.RATING_BY_ID[m.rating];
+        const needPass = !V.unlocked(pid, m);
+        if (!(await confirmBox(`🎲 비디오 하나가 뽑혔습니다!\n선택된 비디오를 꺼내서 확인하시겠습니까?\n\n등급: ${D.ratingText(m.rating)}${needPass ? ` — VHS ${r?.name || ""} 이용권 1장 필요` : ""}\n표지 꺼내기 비용: ${paid ? "무료 (이미 꺼내 본 비디오)" : `${fmt(fee)}G`}\n💰 보유 ${fmt(G.S().ps[pid].money)}G`, paid ? "꺼내서 확인" : `💰 ${fmt(fee)}G 내고 꺼내기`, "그냥 두기"))) return;
+        return pull(m, { asked: true });
+    }
+    async function pull(m, { asked = false } = {}) {
         // 🔞 first the age (or a 띠 이용권) · then the fee to pull the cover off the shelf
         if (!(await ageGate(pid, m, "shop"))) return;
-        if (!V.coverPaid(pid, m)) {
+        if (asked && !V.coverPaid(pid, m)) {
+            const r = V.payCover(pid, m);
+            if (!r.ok) return toast(r.why, "warn");
+            Sound.cash();
+            onChange();
+        } else if (!V.coverPaid(pid, m)) {
             const fee = V.coverFee(m);
             if (!(await confirmBox(`📼 ${m.ko} — 비디오 표지를 꺼내 볼까요?\n표지 꺼내기 비용 ${fmt(fee)}G (이번 방문 동안 다시 볼 때는 무료)\n💰 보유 ${fmt(G.S().ps[pid].money)}G`, `💰 ${fmt(fee)}G 내고 꺼내기`, "취소"))) return;
             const r = V.payCover(pid, m);
@@ -192,12 +230,12 @@ export function cinemaView(pid, { turn = null, onChange = () => { } } = {}) {
     const wrap = h("div.vhs-cinema");
     let sel = null;
     const draw = () => {
-        const own = V.collection(pid).map(x => x.m), left = V.cinemaLeft(pid);
+        const own = V.collection(pid).map(x => x.m), left = V.cinemaLeft(pid), wait = V.cinemaWait(pid);
         const m = own.find(x => x.id === sel) || null;
         put(wrap,
-            h("div.vhs-head", h("div.big", "🎬"), h("div", h("h3", "영화관"), h("p.muted.small", `내 VHS를 넣어 재생합니다 (시즌당 ${V.CINEMA_PER_SEASON}회 · 남은 상영 ${left}회). 감상하는 동안 플레이 시간은 멈춥니다. 끝나면 관람 보상 ${fmt(V.VIEWER_PAY[0])}~${fmt(V.VIEWER_PAY[1])}G (희귀도가 높을수록 · 작품성이 낮을수록 큼) + 출연 배우들도 보상을 받습니다 (🔞 Nudity +${fmt(V.ROLE_BONUS.nude)}G · 💋 Sexy +${fmt(V.ROLE_BONUS.sexy)}G · 💀 Body Count +${fmt(V.ROLE_BONUS.body)}G 추가). 재생 중 ⏸ 일시정지를 눌러도 플레이 시간에는 영향이 없습니다.`))),
+            h("div.vhs-head", h("div.big", "🎬"), h("div", h("h3", "영화관"), h("p.muted.small", `내 VHS를 넣어 재생합니다 (시즌당 최대 ${V.CINEMA_PER_SEASON}회 · ${V.CINEMA_EVERY}라운드마다 1회 · 남은 상영 ${left}회${wait ? ` · 다음 감상은 ${(G.S()?.round || 0) + wait}라운드부터` : ""}). 감상하는 동안 플레이 시간은 멈춥니다. 끝나면 관람 보상 ${fmt(V.VIEWER_PAY[0])}~${fmt(V.VIEWER_PAY[1])}G (희귀도가 높을수록 · 작품성이 낮을수록 큼) + 출연 배우들도 보상을 받습니다 (🔞 Nudity +${fmt(V.ROLE_BONUS.nude)}G · 💋 Sexy +${fmt(V.ROLE_BONUS.sexy)}G · 💀 Body Count +${fmt(V.ROLE_BONUS.body)}G 추가). 재생 중 ⏸ 일시정지를 눌러도 플레이 시간에는 영향이 없습니다.`))),
             h("div.vhs-player-deck", h("div.vhs-slot" + (m ? ".in" : ""), m ? spine(m, { small: true }) : h("span", "📼 비디오를 넣어 주세요")),
-                h("button.btn.gold.big", { disabled: !m || left <= 0, onclick: () => play(m) }, left <= 0 ? "이번 시즌 상영을 모두 썼습니다" : "▶ 재생")),
+                h("button.btn.gold.big", { disabled: !m || left <= 0 || wait > 0, onclick: () => play(m) }, left <= 0 ? "이번 시즌 상영을 모두 썼습니다" : wait > 0 ? `⏳ ${wait}라운드 뒤에 감상 가능` : "▶ 재생")),
             own.length ? h("div.vhs-shelf", own.map(x => spine(x, { onclick: () => { sel = x.id; Sound.click(); draw(); } }))) : h("p.notice", "VHS Collection에 비디오가 없습니다."));
     };
     async function play(m) {

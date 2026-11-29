@@ -9,8 +9,8 @@
 import { Store } from "../core/store.js";
 import { LOC_BY_ID, LOCATIONS, ITEMS, ITEM_BY_ID } from "../data/catalog.js";
 import * as G from "./season.js";
-import { weatherAt } from "./life.js";
-import { ownsTypes } from "./extra.js";
+import { weatherAt, foodOf, addFood } from "./life.js";
+import { ownsTypes, diseasesOf, cure, DISEASES } from "./extra.js";
 import { mapNo } from "../data/mapAdmin.js";
 import { hasPassport } from "./passport.js";
 
@@ -26,7 +26,7 @@ const payGold = (ps, g) => { const fromLoan = Math.min(ps.loanGold || 0, g); ps.
 
 // ================================================================ ✈️ AIRPORT
 export const GATES = ["gate1", "gate2", "gate3"];
-export const PAX_MAX = 6;            // the plane leaves with 6 passengers
+export const PAX_MAX = 4;            // the plane leaves with 4 passengers (was 6 until 2026-11-29)
 export const FILL_ROUNDS = 3;        // … gathered within the first 3 rounds (players are placed at the gates)
 export const VIP_FEE = 12000, CHANGE_FEE = 10000, UPGRADE_FEE = 12000; // 👑 VIP 1등석: every gate, only through 🛎️ 공항 서비스 (seat upgrade)
 export const PLANE_SECONDS = 300, PLANE_MIN_STAY = 120;
@@ -91,7 +91,7 @@ export const CRASH_PER_PAX = 0.1, CRASH_CAP = 0.6; // +10% of the odds per passe
 // who survives a crash (Air monster owners: +10% to be spared — never a guarantee)
 export const CRASH_FATE = [
     { id: "all_dead", w: 10, label: "전원 바로 사망" },
-    { id: "half", w: 60, label: "탑승객의 절반 생존 (홀수면 반올림 · 6명 전원 탑승이면 4명 생존)" },
+    { id: "half", w: 60, label: "탑승객의 절반 생존 (홀수면 반올림 · 4명 전원 탑승이면 3명 생존)" },
     { id: "all_live", w: 10, label: "탑승객 전원 생존" },
     { id: "one", w: 10, label: "탑승객 중 1명만 생존" },
     { id: "two", w: 10, label: "탑승객 중 2명만 생존" }
@@ -132,10 +132,13 @@ function assignOne(why = "") {
     G.log(`✈️ ${G.name(pid)} → 다음 턴에 Airport Gate ${a.assigned[pid]}(으)로 배치${why ? ` (${why})` : ""}`, [pid]);
     return pid;
 }
-// every round start: enough players are placed at the gates that 6 have gathered by round `since + 2`
+// every round start: enough players are placed at the gates that PAX_MAX have gathered by round `since + 2`
 export function airRoundStart(s) {
     const a = air(s); if (!a || !airportOpen()) return;
     airSync();
+    // ✈️ already PAX_MAX (or more) waiting at the gates (e.g. gathered under the old 6-seat rule) → the plane leaves now
+    const ready = waitingList().filter(pid => a.tickets[pid]);
+    if (ready.length >= paxTarget()) { G.log(`✈️ 게이트에 탑승객 ${ready.length}명이 모여 있어 이번 라운드에 비행기가 출발합니다 (새 규칙: ${PAX_MAX}명이 모이면 출발)`); depart(ready); return; }
     const have = Object.keys(a.waiting).length + Object.keys(a.assigned).length;
     const need = Math.max(0, paxTarget() - have);
     if (!need) return;
@@ -235,6 +238,30 @@ export function planeServiceTry(pid) {
     return out;
 }
 
+// 🏥 airport clinic (every gate, under 🛎️ 공항 서비스): every disease cured · HP FULL · food gauge up to 30 if below
+//   the first visit of the season is free, then 20,000G a visit
+export const CLINIC_FEE = 20000, CLINIC_FOOD = 30, CLINIC_HP = 100;
+const clinicLog = () => { const a = air(); a.clinic ||= {}; return a.clinic; };
+export const clinicUses = pid => clinicLog()[pid] || 0;
+export const clinicFee = pid => clinicUses(pid) ? CLINIC_FEE : 0;
+export function clinicTreat(pid) {
+    const ps = ps_(pid);
+    if (!ps || ps.out) return { ok: false, why: "치료할 수 없습니다" };
+    const fee = clinicFee(pid);
+    if (fee && wallet(ps) < fee) return { ok: false, why: `골드 부족 (${fee.toLocaleString()}G)` };
+    if (fee) payGold(ps, fee);
+    const dis = diseasesOf(pid);
+    for (const k of dis) cure(pid, k, "🏥 공항 병원");
+    const hpBefore = ps.hp || 0;
+    ps.hp = Math.max(hpBefore, CLINIC_HP);
+    const foodBefore = foodOf(pid);
+    const food = foodBefore < CLINIC_FOOD ? addFood(pid, CLINIC_FOOD - foodBefore) : 0;
+    clinicLog()[pid] = clinicUses(pid) + 1;
+    G.log(`🏥 ${G.name(pid)} 공항 병원 치료${fee ? ` (${fee.toLocaleString()}G)` : " (시즌 1회 무료)"} → ${dis.length ? `${dis.map(k => DISEASES[k].name).join(" · ")} 치료 · ` : ""}HP FULL${food ? ` · 식량 +${food}` : ""}`);
+    Store.saveSeason(true);
+    return { ok: true, fee, cured: dis, hp: ps.hp - hpBefore, food };
+}
+
 // ---- the turn at a gate ends: buy-or-default → wait → (6th) take-off
 // → { waited: n, target } or { depart: [pids] }
 export function gateTurnEnd(pid, gate) {
@@ -248,7 +275,7 @@ export function gateTurnEnd(pid, gate) {
     a.waiting[pid] = gate;
     delete a.assigned[pid];
     const list = waitingList();
-    if (list.length >= paxTarget()) return { depart: depart(list.slice(0, PAX_MAX)) };
+    if (list.length >= paxTarget()) return { depart: depart(list) }; // everybody waiting boards (more than 4 only when they gathered under the old 6-seat rule)
     Store.saveSeason(true);
     return { waited: list.length, target: paxTarget() };
 }
@@ -336,7 +363,7 @@ export function crashOdds(locId = "plane") {
     const pw = CRASH_WX[w.id] ?? 0.08;
     const onboard = passengers().filter(inPlaneNow).length;
     const base = 1 - (1 - pw) * (1 - CRASH_FAULT);
-    const occ = 1 + CRASH_PER_PAX * Math.max(0, Math.min(PAX_MAX, onboard) - 1); // 🧍 the fuller the plane, the likelier (6 on board = ×1.5) — never a sure crash
+    const occ = 1 + CRASH_PER_PAX * Math.max(0, Math.min(PAX_MAX, onboard) - 1); // 🧍 the fuller the plane, the likelier (4 on board = ×1.3) — never a sure crash
     return { w, pw, fault: CRASH_FAULT, onboard, p: Math.min(CRASH_CAP, base * occ), base };
 }
 function decideFlight(pid) {
@@ -369,7 +396,7 @@ export function crashFate() {
     let x = rnd() * CRASH_FATE.reduce((a, f) => a + f.w, 0), fate = CRASH_FATE[1];
     for (const f of CRASH_FATE) { if ((x -= f.w) < 0) { fate = f; break; } }
     const keep = fate.id === "all_dead" ? 0 : fate.id === "all_live" ? n : fate.id === "one" ? Math.min(1, n) : fate.id === "two" ? Math.min(2, n)
-        : (n === PAX_MAX && onBoard().length === PAX_MAX ? 4 : Math.ceil(n / 2));
+        : (n === PAX_MAX && onBoard().length === PAX_MAX ? PAX_MAX - 1 : Math.ceil(n / 2));
     const order = shuffle(live);
     let survivors = order.slice(0, keep), victims = order.slice(keep);
     const spared = victims.filter(pid => ownsTypes(pid, ["Air"]) && rnd() < AIR_BONUS);

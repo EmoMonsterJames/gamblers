@@ -54,10 +54,13 @@ async function buyFlow(pid, name, price, kind, give) {
 }
 
 // ---------------------------------------------------------------- shared: a fight shown in the arena
-export async function emoFight(pid, foe, { title, foeLabel, foeMon }) {
+// skip: ⏭️ '배틀 바로 종료 후 결과 보기' (NPC battlers only — the result is already decided by the simulation)
+export async function emoFight(pid, foe, { title, foeLabel, foeMon, skip = foe?.pid == null }) {
     const r = M.fight(pid, foe);
+    // 💥 a lost battle leaves the player's monster at HP 0 (its status effects from the battle stay) — also when the fight ran out of time
+    if (foe?.pid == null && !r.won && r.sim.winner === "B" && r.a.mon && r.a.mon.hp > 0) r.a.mon.hp = 0;
     const A = arenaSide(r.a.c, r.a.mon), B = arenaSide(r.b.c, foeMon || r.b.mon);
-    await arena({ title, A, B, sim: r.sim, aLabel: pname(pid) + (r.a.bot ? " (Battlebot)" : ""), bLabel: foeLabel });
+    await arena({ title, A, B, sim: r.sim, aLabel: pname(pid) + (r.a.bot ? " (Battlebot)" : ""), bLabel: foeLabel, skip });
     Store.saveSeason(true);
     return r;
 }
