@@ -159,6 +159,9 @@ async function drawnFull(url, o, female) {
 //   the shirt is cut away (only the head part of the picture stays) and the body is drawn: bare skin with a chest,
 //   a bikini (hot pink with yellow dots + bikini bottoms over bare legs) or a gown down to the floor
 const BIKINI = "#ec4899", DOT = "#fde047", GOWN = "#be123c";
+// 🩲 men's briefs: navy, a white waistband, leg openings cut up at the sides
+const BRIEFS = O => `<path d="M99 166H157L156 180Q146 182 138 192Q128 196 118 192Q110 182 100 180Z" fill="#1e3a8a" ${O}/>` +
+    `<path d="M99 166H157L157 171H99Z" fill="#f8fafc" ${O}/><path d="M128 174V190" stroke="#0003" stroke-width="2"/>`;
 function wardrobe(A, o, female, body, skin, wear, bare, O) {
     const top = A.shirtTop != null ? Math.max(104, Math.min(128, A.shirtTop * 168 / 256 + 4)) : 122;
     const torso = `M84 ${top}Q128 ${top - 8} 172 ${top}Q182 ${top + 4} 180 ${top + 18}L160 170H96L76 ${top + 18}Q74 ${top + 4} 84 ${top}Z`;
@@ -185,7 +188,8 @@ function wardrobe(A, o, female, body, skin, wear, bare, O) {
         legs = `<path d="M100 166H156L158 186H98Z" fill="${lc}" ${O}/>` +
             `<path d="M101 184L103 232H123L127 190Z" fill="${lc}" ${O}/><path d="M155 184L153 232H133L129 190Z" fill="${lc}" ${O}/>` +
             `<ellipse cx="110" cy="236" rx="${full ? 12 : 15}" ry="${full ? 6 : 7.5}" fill="${full ? skin : "#1f2937"}" ${O}/><ellipse cx="146" cy="236" rx="${full ? 12 : 15}" ry="${full ? 6 : 7.5}" fill="${full ? skin : "#1f2937"}" ${O}/>` +
-            (wear === "bikini" ? `<path d="M99 168H157L150 184Q128 196 106 184Z" fill="${BIKINI}" ${O}/>${dots(122, 176)}${dots(138, 178)}` : "");
+            (wear === "bikini" && !female ? BRIEFS(O)   // 🩲 a man: bare chest + men's briefs (no bikini)
+                : wear === "bikini" ? `<path d="M99 168H157L150 184Q128 196 106 184Z" fill="${BIKINI}" ${O}/>${dots(122, 176)}${dots(138, 178)}` : "");
     }
     const bodyFill = wear === "dress" ? GOWN : skin;
     const neck = wear === "dress" ? `<path d="M90 ${top + 10}Q108 ${top + 2} 128 ${top + 14}Q148 ${top + 2} 166 ${top + 10}V${top - 2}H90Z" fill="${skin}"/>` : "";
@@ -193,7 +197,7 @@ function wardrobe(A, o, female, body, skin, wear, bare, O) {
     return toDataUri(`<svg xmlns="${SVGNS}" viewBox="0 0 256 256" width="256" height="256"><defs><clipPath id="${cid}"><rect x="0" y="0" width="256" height="${top - 2}"/></clipPath></defs>` +
         `${legs}<path d="${torso}" fill="${bodyFill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${neck}` +
         `<g clip-path="url(#${cid})"><svg x="44" y="0" width="168" height="168" viewBox="0 0 256 256" overflow="hidden">${body}</svg></g>` +
-        (bare ? chest + navel : "") + (wear === "bikini" ? bikiniTop : "") +
+        (bare ? chest + navel : "") + (wear === "bikini" && female ? bikiniTop : "") +
         (wear === "nude" && o.nude === "full" ? nudeBits(!female, 128, 174, skin, INK) : "") +
         armsSvg(sleeve, skin, o.pose, o.hold) + `</svg>`);
 }

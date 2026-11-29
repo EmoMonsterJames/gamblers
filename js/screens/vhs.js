@@ -655,7 +655,10 @@ export function playMovie(m) {
             sceneEl.append(certBox);
             const showCert = o => {
                 const c = o?.r ? D.castOf(m, o.r) : null;
-                put(certBox, c ? h("div.vp-cert", h("small", m.en), h("b.vp-cert-h", "수 료 증"), h("div.vp-cert-name", `${c.short || c.role}`, h("small", ` (${c.ko})`)),
+                // the actor's profile picture on the certificate · only the role's name (not the actor's real name)
+                put(certBox, c ? h("div.vp-cert", h("small", m.en), h("b.vp-cert-h", "수 료 증"),
+                    h("div.vp-cert-pic", pimg(c.pid) ? h("img", { src: pimg(c.pid), alt: c.short || c.role, draggable: "false" }) : h("span", "👤")),
+                    h("div.vp-cert-name", `${c.short || c.role}`),
                     h("div.vp-cert-skill", h("i", "특기"), o.skill || "-"), h("p", "위 사람은 모델 아카데미의 모든 과정을 훌륭히 마쳤기에 이 수료증을 드립니다."),
                     h("i.vp-cert-seal", "💋"), h("small.vp-cert-by", `${brandOf(m).name} · Model Academy`)) : null);
             };
