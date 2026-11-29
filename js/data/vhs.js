@@ -2340,7 +2340,7 @@ const hotGuns = () => {
         // 💀 Body Count (in the order they die)
         bodyCount: [
             { r: SP1, scene: "Scene 3 · 미지의 행성", how: "수색 중 갑자기 나타난 늑대인간에게 여러 번 할퀴어 사망." },
-            { r: SP2, scene: "Scene 4 · 행성 반대편", how: "옷이 찢긴 채 도망치다 늑대인간에게 붙잡혀 최후를 맞이함." },
+            { r: SP2, scene: "Scene 4 · 붉은 행성", how: "옷이 찢긴 채 붉은 행성까지 도망쳤지만 끝내 늑대인간에게 붙잡혀 최후를 맞이함." },
             { r: SP3, scene: "Scene 5 · 미지의 행성", how: "픽업 호출이 끊긴 사이 등 뒤에서 다가온 무언가에게 습격당함." },
             { r: GERALD, scene: "Scene 7 · 우주선 헬스장", how: "운동 중 뒤에 나타난 거대한 늑대인간에게 목이 꺾여 사망." },
             { r: LORI, scene: "Scene 7 · 우주선 헬스장", how: "도망치려다 늑대인간이 던진 아령에 맞아 즉사." },
@@ -2371,13 +2371,13 @@ const hotGuns = () => {
             spine: { glyphs: { src: HG_TITLE, size: [590, 200], boxes: [[0.025, 0.03, 0.372, 1], [0.392, 0.03, 0.664, 1], [0.676, 0.03, 1, 1]] },
                 bullets: [[24, 12], [72, 27], [30, 47], [70, 63], [36, 84]],
                 picStill: { src: HG_FRONT, size: [1024, 1024], box: [0.02, 0.215, 0.51, 0.705] },
-                bg: "linear-gradient(180deg, #02040b, #0b1430 55%, #03050c)" },
+                bg: "linear-gradient(180deg, #02040b, #0b1430 55%, #03050c)", brandName: "B-Movie ENT" },
             // 앞표지: the admin's picture (one screaming bunny left in the window · the claw) — its own title "핫건즈" (big, across)
             //   · the slogan at the very top in a tough metal letter (no logo · no cast · no plot · no still)
-            front: { blast: { src: HG_FRONT, size: [1024, 1024], promo: "액.션.대.폭.발..!!" }, bg: "#02040b" },
+            front: { blast: { src: HG_FRONT, size: [1024, 1024], promo: "액.션.대.폭.발..!!", eyes: [692, 352] }, bg: "#02040b" },
             // 뒷표지: 3 stills down the left · the plot and 주연 beside them · the monster in the jar (cut out, tilted) at the bottom right
             //   · the slogan in one line to its left · 제작년월일 · the logo (no title)
-            back: { jar: { src: HG_JAR, size: [1024, 1536], box: [0.155, 0.083, 0.835, 0.82] }, star: "액션 배우 '블루곰' 주연!", stills: [
+            back: { jar: { src: HG_JAR, size: [1024, 1536], box: [0.155, 0.083, 0.835, 0.82] }, star: "액션 배우 '블루곰' 주연!", leads: [GERALD, LORI], promoLines: ["긴장감 넘치는 액션과", "강렬한 에로티시즘!!"], stills: [
                 { bg: "gym", who: [{ r: GERALD, expr: "cool", pose: "both", nude: true }, { r: LORI, expr: "love", pose: "hips", nude: true }] },
                 { bg: "cabin", who: [{ r: ODONG, expr: "scared", pose: "shrug", outfit: "bikini" }, { r: STEEL, ...WOLF }] },
                 { bg: "shiplab", who: [{ r: KEL, expr: "angry", pose: "point", hold: "gun" }, { r: STEEL, ...WOLF }] }
@@ -2437,9 +2437,19 @@ const hotGuns = () => {
                     ["", "나무에 등을 기대는 순간— 늑대인간의 손이 그녀의 옷자락을 움켜쥔다!", { sfx: "growl", flash: "red", set: { [STEEL]: { gone: false, act: "jump" }, [SP2]: { expr: "shock" } } }],
                     ["", "찌이익—! 날카로운 손톱이 옷을 찢어 버린다!", { claw: true, sfx: "slash", set: { [SP2]: { nude: true, hold: "", expr: "scared" }, [STEEL]: { act: "" } } }],
                     [SP2, "꺄아아아아악!!!", { expr: "scared", pose: "both", act: "shake", sfx: "scream" }],
-                    ["", "Patrol #2가 몸부림치며 간신히 빠져나온다!", { set: { [SP2]: { act: "run" } } }],
-                    [SP2, "헉… 헉… 누가 좀 살려 줘…!", { expr: "cry", act: "run" }],
-                    ["", "그러나 결국— 늑대인간에게 붙잡히고 만다.", { sfx: ["growl", "scream"], claw: true, flash: "red", light: "black", set: { [SP2]: DEAD, [STEEL]: { act: "jump" } } }]] },
+                    ["", "Patrol #2가 몸부림치다가 늑대인간의 손아귀에서 간신히 빠져나온다!", { sfx: "punch", set: { [SP2]: { act: "run", expr: "cry" }, [STEEL]: { act: "fall" } } }],
+                    [SP2, "헉… 헉… 누가 좀 살려 줘…!", { expr: "cry", act: "run", set: { [SP2]: { gone: true } } }]] },
+            // · the red planet — she runs on and on across another planet, the werewolf right behind her · caught at last (no music)
+            { k: "scene", n: 4, place: "붉은 행성", sec: 26, bg: "planetred", amb: ["wind"], who: [STEEL, SP2],
+                cast: { [SP2]: { nude: true, expr: "cry", act: "run", hold: "" }, [STEEL]: { ...WOLF, gone: true } },
+                lines: [
+                    ["", "정신없이 도망친 Patrol #2는 어느새 붉은 모래로 뒤덮인 다른 행성에 다다른다.", { sfx: "whoosh" }],
+                    [SP2, "헉… 헉… 여기까진… 못 쫓아오겠지…?", { expr: "sweat", set: { [SP2]: { act: "" } } }],
+                    ["", "크르르르… 붉은 모래 언덕 너머에서 늑대인간이 모습을 드러낸다!", { sfx: "growl", flash: "red", set: { [STEEL]: { gone: false, act: "jump" }, [SP2]: { expr: "scared" } } }],
+                    [SP2, "꺄아아악!! 오지 마!!", { expr: "scared", act: "run", sfx: "scream", set: { [STEEL]: { act: "run" } } }],
+                    ["", "쿵! 쿵! 쿵! 늑대인간이 무서운 속도로 그녀의 뒤를 쫓는다!", { sfx: ["thunder", "growl"], add: "chase" }],
+                    [SP2, "누가 좀… 제발 살려 줘…!!", { expr: "cry", act: "run" }],
+                    ["", "그러나 결국— 늑대인간에게 붙잡히고 만다.", { sfx: ["growl", "scream"], claw: true, flash: "red", light: "black", drop: "chase", set: { [SP2]: DEAD, [STEEL]: { act: "jump" } } }]] },
             // Scene 5 · 미지의 행성 — #3 finds #1's body · the pickup call won't go through · something behind him (no music)
             { k: "scene", n: 5, place: "미지의 행성", sec: 22, bg: "planet", amb: ["wind"], who: [SP1, SP3, STEEL],
                 cast: { [SP1]: DEAD, [SP3]: { expr: "blank", act: "sneak", ...GUN }, [STEEL]: { ...WOLF, gone: true } },
@@ -2452,7 +2462,7 @@ const hotGuns = () => {
                     ["", "…그의 뒤로 무언가가 천천히 다가온다.", { sfx: "growl", set: { [STEEL]: { gone: false, act: "sneak" } } }],
                     [SP3, "으아아아아악!!!", { expr: "scared", pose: "both", sfx: "scream", flash: "red", light: "black" }]] },
             // 제목: deep space · the spaceship flies past · claws tear the screen · the English title · then (as it goes) the chrome Korean title
-            { k: "title", sec: 15, style: "space", koImg: HG_TITLE, koAt: 9400, koSfx: "shot", music: "hotguns" },
+            { k: "title", sec: 12, style: "space", koImg: HG_TITLE, koAt: 9400, koSfx: "shot", music: "hotguns", enLines: ["Moonchild 6", "A Werewolf in Space"] },
             // Scene 6 · 우주선 — Dr. Kelly's sample · the jar (close-up) · the others back from training (no music)
             { k: "scene", n: 6, place: "우주선", music: "stop", amb: [], sec: 12, bg: "shipdeck", who: [KELLY, KEL],
                 cast: { [KELLY]: { expr: "excited" }, [KEL]: { expr: "cool" } },
@@ -2517,10 +2527,13 @@ const hotGuns = () => {
                 lines: [
                     ["", "어둠 속… O'dong의 바로 옆에서 빨간 눈이 번뜩인다.", { add: "eyes-on", sfx: "sting" }],
                     [ODONG, "(팔을 더듬으며) 상사님… 팔에 털이 왜 이렇게 많아요…?", { expr: "blank" }]] },
-            { k: "scene", n: 8, place: "우주선 객실", sec: 10, bg: "cabin", fx: "cabin", cls: "door-open", dark: true, who: [ODONG, STEEL],
-                cast: { [ODONG]: { outfit: "bikini", expr: "blank" }, [STEEL]: { ...WOLF } },
+            // (close-up) she switches the light on — the werewolf right beside her · her scream · attacked
+            { k: "scene", n: 8, place: "우주선 객실 · 클로즈업", sec: 12, bg: "cabin", close: true, dark: true, who: [ODONG, STEEL],
+                cast: { [ODONG]: { outfit: "bikini", expr: "blank", pose: "point" }, [STEEL]: { ...WOLF, hid: true } },
                 lines: [
-                    ["", "이상한 느낌에 O'dong이 불을 켠다.", { light: "on", sfx: "switch" }],
+                    ["", "이상한 느낌에… O'dong이 손을 뻗어 불을 켠다.", { sec: 3 }],
+                    ["", "탁—", { light: "on", sfx: "switch", set: { [STEEL]: { hid: false } } }],
+                    ["", "바로 옆에— 침을 흘리는 거대한 늑대인간이 그녀를 내려다보고 있다!", { sfx: "sting", flash: "red", set: { [ODONG]: { expr: "shock", pose: "down" } } }],
                     [ODONG, "꺄아아아아악!!!", { expr: "scared", pose: "both", act: "shake", sfx: "scream", flash: true }],
                     ["", "늑대인간이 O'dong을 덮친다!", { claw: true, sfx: ["growl", "slash"], flash: "red", light: "black", set: { [ODONG]: DEAD, [STEEL]: { act: "jump" } } }]] },
             // Scene 9 · 우주선 — Steel drooling, red-eyed · Kel shoots his leg and runs to the lab (no music)
@@ -2582,7 +2595,9 @@ const hotGuns = () => {
                 lines: [
                     ["", "샘플에 적힌 이름은… 'Steel'.", { add: "label", sfx: "sting" }],
                     ["", "……", { sfx: "howl" }]] },
-            { k: "end", sec: 6, music: "hotguns" }
+            { k: "end", sec: 6, music: "hotguns" },
+            // after The End: the cast as a list — role ····· actor (leads, supporting, extras)
+            { k: "credits", sec: 12, parts: ["lead", "support", "extra"] }
         ]
     };
 };

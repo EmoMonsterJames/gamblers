@@ -1402,7 +1402,18 @@
 .vb-jar { position: absolute; right: -6px; bottom: 25px; z-index: 1; width: 70px; rotate: 13deg; filter: drop-shadow(0 4px 6px #000) drop-shadow(0 0 8px #a3e63588); }
 .vb-jar-in { display: block; width: 100%;
     clip-path: polygon(12.5% 1.2%, 14% 0, 86% 0, 87.5% 1.2%, 87.5% 13.5%, 93% 16%, 97% 20%, 99.3% 27%, 99.6% 90%, 98% 95%, 94% 98.5%, 85% 100%, 15% 100%, 6% 98.5%, 2% 95%, 0.4% 90%, 0.7% 27%, 3% 20%, 7% 16%, 12.5% 13.5%); }
-.vb-jar-promo { position: absolute; left: 7px; bottom: 58px; z-index: 2; margin: 0; white-space: nowrap; text-align: left; font: 400 9px/1 'Black Han Sans', sans-serif; letter-spacing: 0; color: #fecaca; text-shadow: 0 0 6px #dc2626, 1px 1px 0 #000; }
+.vb-jar-promo { position: absolute; left: 7px; right: 72px; bottom: 62px; z-index: 2; }
+.vb-jar-promo .vb-promo { margin: 0; text-align: left; font: 400 15px/1.08 'Black And White Picture', 'Black Han Sans', sans-serif; letter-spacing: .02em; transform: skewX(-8deg); color: #f8fafc;
+    -webkit-text-stroke: .5px #450a0a; text-shadow: 0 0 6px #dc2626, 1.5px 1.5px 0 #000, 0 0 2px #000; }
+.vb-jar-promo .vb-promo span { display: block; white-space: nowrap; }
+.vb-jar-promo .vb-promo span + span { color: #fca5a5; }
+.vb-jar-promo .vs-bullet { width: 13px; height: 13px; }
+/* 앞표지: red eyes glowing in the dark fur beside the screaming bunny */
+.vf-blast-art { container-type: size; }
+.vf-blast-eyes { position: absolute; translate: -50% -50%; display: flex; gap: calc(var(--u) * 3.2); pointer-events: none; }
+.vf-blast-eyes b { width: calc(var(--u) * 2.6); height: calc(var(--u) * 1.5); border-radius: 50% 50% 45% 45% / 70% 70% 35% 35%; rotate: 8deg;
+    background: radial-gradient(ellipse at 50% 55%, #fff 0 12%, #fecaca 20%, #ef4444 42%, #991b1b 75%); box-shadow: 0 0 4px 1px #ef4444, 0 0 10px 3px #dc2626aa; }
+.vf-blast-eyes b + b { rotate: -8deg; }
 .vhs-back.l-jar .vb-foot { grid-column: 1 / -1; grid-row: 3; position: relative; z-index: 2; }
 
 /* 🎬 the film — 제목 "space": stars · a spaceship flies past · claws · the English title (then gone) · the chrome Korean title */
@@ -1455,7 +1466,7 @@
     linear-gradient(180deg, #e2e8f0, #94a3b8) 92% 22% / 14% 46% no-repeat,
     linear-gradient(180deg, #0e7490 0 100%) 50% 14% / 30% 22% no-repeat,
     linear-gradient(180deg, #0b2530 0 64%, #164e63 64% 66%, #0f3340 66%); }
-.vp-scene.bg-shiplab .vp-deco::before { content: "❄ FREEZER"; position: absolute; right: 4%; top: 25%; font: 900 clamp(8px, 1.3vw, 13px)/1 'Lilita One', sans-serif; color: #0369a1; }
+.vp-scene.bg-shiplab .vp-deco::before { content: "❄\A FREEZER"; position: absolute; left: 92%; top: 45%; translate: -50% -50%; white-space: pre; text-align: center; font: 900 clamp(9px, 1.6vw, 16px)/1.15 'Lilita One', sans-serif; color: #0369a1; text-shadow: 0 1px 0 #fff; }
 .vp-scene.bg-shiplab .vp-deco::after { content: "🧪 🧫 🧬 🧫 🧪"; position: absolute; left: 50%; top: 18%; translate: -50% 0; font-size: clamp(12px, 2.2vw, 20px); white-space: nowrap; }
 .bg-cockpit { background: linear-gradient(180deg, #111827 0 7%, #020617 7% 52%, #1f2937 52% 56%, #374151 56% 64%, #111827 64%); }
 .vp-scene.bg-cockpit .vp-deco::before { content: ""; position: absolute; left: 8%; right: 8%; top: 7%; height: 44%; border: 6px solid #6b7280; border-radius: 40% 40% 6px 6px / 30% 30% 6px 6px;
@@ -1561,3 +1572,34 @@
 .vp-pop.dumbbell { font: 900 clamp(18px, 3vw, 30px)/1 sans-serif; color: #9ca3af; text-shadow: 1px 1px 0 #111; letter-spacing: -.12em; }
 .vp-pop.drool { left: 46%; bottom: 60%; font-size: clamp(12px, 2vw, 20px); animation: vpDrool 1.2s ease-in infinite; }
 @keyframes vpDrool { from { transform: translateY(0); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
+
+/* 🎬 핫건즈: the English title on two lines (Moonchild 6 / A Werewolf in Space) */
+.vp-en .vp-en-line { display: block; }
+.vp-en .vp-en-line + .vp-en-line { font-size: .62em; margin-top: .15em; }
+/* set: 붉은 행성 — red sand dunes under a burning sky, two moons · "chase": the ground races past (someone running for their life) */
+.bg-planetred { background:
+    radial-gradient(circle at 74% 18%, #fde68a 0 6%, #f59e0b 6.5% 7.2%, transparent 7.6%),
+    radial-gradient(circle at 86% 30%, #fecaca 0 2.6%, transparent 3%),
+    radial-gradient(circle at 30% 40%, #fff 0 1px, transparent 1.6px) 0 0 / 59px 43px,
+    linear-gradient(180deg, #2a0707 0, #7f1d1d 40%, #c2410c 60%, #9a3412 60% 63%, #7c2d12 63%); }
+.vp-scene.bg-planetred .vp-deco::before { content: ""; position: absolute; left: 0; right: 0; top: 44%; height: 20%;
+    background: radial-gradient(ellipse 22% 60% at 15% 100%, #9a3412 98%, transparent), radial-gradient(ellipse 28% 75% at 55% 100%, #b45309 98%, transparent), radial-gradient(ellipse 20% 55% at 92% 100%, #9a3412 98%, transparent);
+    background-size: 100% 100%; background-repeat: repeat-x; }
+.vp-scene.bg-planetred .vp-deco::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 37%;
+    background: radial-gradient(ellipse 7% 9% at 10% 40%, #451a03 80%, transparent), radial-gradient(ellipse 5% 7% at 46% 70%, #451a03 80%, transparent), radial-gradient(ellipse 8% 10% at 80% 30%, #451a03 80%, transparent);
+    background-size: 50% 100%; }
+.vp-scene.bg-planetred.chase .vp-deco::after { right: auto; width: 200%; background-size: 25% 100%; animation: vpChase .5s linear infinite; }
+.vp-scene.bg-planetred.chase .vp-deco::before { right: auto; width: 200%; background-size: 50% 100%; animation: vpChase 2.4s linear infinite; }
+.vp-scene.chase .vp-actors { animation: vpChaseShake .25s steps(2) infinite; }
+@keyframes vpChase { to { translate: -50% 0; } }
+@keyframes vpChaseShake { 50% { translate: 0 2px; } }
+
+/* 📜 the cast list after The End (role ····· actor, grouped by 주연 · 조연 · 엑스트라) */
+.vp-castlist > b { font: 400 clamp(22px, 4.4vw, 40px)/1 'Lilita One', serif; letter-spacing: .12em; color: #f8fafc; animation: none; }
+.vp-cl-list { display: grid; gap: 3px; min-width: min(88%, 460px); font-size: clamp(11px, 1.7vw, 15px); color: #e4e4e7; }
+.vp-cl-head, .vp-cl-row { opacity: 0; animation: vpClIn .5s ease forwards; animation-delay: var(--d); }
+.vp-cl-head { margin-top: 6px; font: 400 clamp(11px, 1.6vw, 14px)/1.2 'Black Han Sans', sans-serif; color: #fbbf24; letter-spacing: .1em; }
+.vp-cl-row { display: flex; justify-content: center; align-items: baseline; gap: 4px; }
+.vp-cl-row .vp-cl-role { color: #a1a1aa; }
+.vp-cl-row b { color: #fff; }
+@keyframes vpClIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }

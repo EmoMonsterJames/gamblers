@@ -25,7 +25,10 @@ const MARK = { beast: "🐺", redeye: "🔴", angry: "💢", annoyed: "💢", sw
 const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴" };
 
 const cache = new Map();
-const imgOf = pid => (pid != null ? Store.player(pid)?.profile_image : "") || "";
+// a cleaner picture the full-body figure is drawn from, for a profile picture the redrawer can't read well
+//   (요니토토: her sparkles, waving hand, bag and rainbow skirt came out as floating bits and rainbow arms)
+const FIG_SRC = { "images/players/yoni_dungi.svg": "images/players/yoni_toto_fig.svg" };
+const imgOf = pid => { const s = (pid != null ? Store.player(pid)?.profile_image : "") || ""; return FIG_SRC[s] || s; };
 const SVGNS = "http://www.w3.org/2000/svg";
 const INK = "#2a1a1e";
 

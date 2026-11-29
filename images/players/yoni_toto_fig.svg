@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #269 요니토토 Yoni ToTo — film figure source (made from yoni_dungi.svg): head, heart ears, star clip, heart earrings, the pink sweetheart top as the shirt
+     (no sparkles · no waving hand · no LUX bag · no skirt, so the figure redrawer gets clean shoulders and pink sleeves) -->
+<defs>
+<radialGradient id="yt-bg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff4fd"/><stop offset="1" stop-color="#f3c9ff"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="url(#yt-bg)"/>
+<!-- body (neck and shoulders) -->
+<path d="M84 172 Q128 154 172 172 L180 262 L76 262 Z" fill="#a8e85c" stroke="#2f3a1e" stroke-width="4" stroke-linejoin="round"/>
+<!-- strapless sweetheart top (the shirt) -->
+<path d="M78 180 Q104 166 128 180 Q152 166 178 180 L188 262 L68 262 Z" fill="#ec4899" stroke="#2f3a1e" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="#ffe6f4"><circle cx="100" cy="194" r="2"/><circle cx="116" cy="202" r="2"/><circle cx="140" cy="202" r="2"/><circle cx="156" cy="194" r="2"/><circle cx="128" cy="196" r="2.4"/><circle cx="108" cy="214" r="1.6"/><circle cx="148" cy="214" r="1.6"/></g>
+<path d="M120 186 l8 5 l8 -5 l-3 8 l-5 -2 l-5 2 Z" fill="#fff3a0" stroke="#c98a00" stroke-width="1.2"/>
+<!-- heart ears -->
+<path d="M90 80 C62 64 40 34 44 6 C72 12 104 36 118 66 Z" fill="#a8e85c" stroke="#2f3a1e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M166 80 C194 64 216 34 212 6 C184 12 152 36 138 66 Z" fill="#a8e85c" stroke="#2f3a1e" stroke-width="4" stroke-linejoin="round"/>
+<path d="M92 70 C72 58 56 36 56 18 C76 24 98 42 108 62 Z" fill="#d6f7a8"/>
+<path d="M164 70 C184 58 200 36 200 18 C180 24 158 42 148 62 Z" fill="#d6f7a8"/>
+<path d="M0 3 C0 -3 -9 -3 -9 3 C-9 8 -2 11 0 15 C2 11 9 8 9 3 C9 -3 0 -3 0 3 Z" transform="translate(76 38) rotate(-30)" fill="#ff4f9a" stroke="#2f3a1e" stroke-width="2"/>
+<path d="M0 3 C0 -3 -9 -3 -9 3 C-9 8 -2 11 0 15 C2 11 9 8 9 3 C9 -3 0 -3 0 3 Z" transform="translate(180 38) rotate(30)" fill="#ff4f9a" stroke="#2f3a1e" stroke-width="2"/>
+<!-- head -->
+<ellipse cx="128" cy="114" rx="64" ry="56" fill="#a8e85c" stroke="#2f3a1e" stroke-width="4"/>
+<path d="M84 92 Q96 74 118 72" fill="none" stroke="#e6ffc4" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<!-- star hair clip -->
+<path d="M160 70 l3.4 7.6 l8.2 .8 l-6.2 5.4 l1.9 8 l-7.3 -4.3 l-7.3 4.3 l1.9 -8 l-6.2 -5.4 l8.2 -.8 Z" fill="#ffe14a" stroke="#2f3a1e" stroke-width="2"/>
+<!-- face -->
+<ellipse cx="96" cy="132" rx="12" ry="7" fill="#ff7aa8" opacity=".5"/><ellipse cx="160" cy="132" rx="12" ry="7" fill="#ff7aa8" opacity=".5"/>
+<rect x="104" y="104" width="8" height="18" rx="4" fill="#1a1a22"/><rect x="144" y="104" width="8" height="18" rx="4" fill="#1a1a22"/>
+<circle cx="109.5" cy="108" r="2" fill="#fff"/><circle cx="149.5" cy="108" r="2" fill="#fff"/>
+<path d="M102 104 l-6 -5 M106 101 l-3 -7 M154 104 l6 -5 M150 101 l3 -7" stroke="#1a1a22" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M116 138 Q128 144 140 138" fill="none" stroke="#3a1a22" stroke-width="4" stroke-linecap="round"/>
+<!-- heart earrings -->
+<path d="M0 3 C0 -2 -7 -2 -7 3 C-7 6 -2 9 0 12 C2 9 7 6 7 3 C7 -2 0 -2 0 3 Z" transform="translate(66 146)" fill="#ff4f9a" stroke="#ffd23f" stroke-width="2"/>
+<path d="M0 3 C0 -2 -7 -2 -7 3 C-7 6 -2 9 0 12 C2 9 7 6 7 3 C7 -2 0 -2 0 3 Z" transform="translate(190 146)" fill="#ff4f9a" stroke="#ffd23f" stroke-width="2"/>
+</svg>

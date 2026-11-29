@@ -107,7 +107,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
     return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
         { style: { "--sc": b.color, "--si": b.ink, ...(SP.bg ? { background: SP.bg, color: "#f5f5f4" } : {}) }, title: D.titleText(m), ...(onclick ? { onclick } : {}) },
-        h("div.vs-top", brandLogo(b, small ? 22 : 30), small ? null : h("small", b.name)),
+        h("div.vs-top", brandLogo(b, small ? 22 : 30), small ? null : h("small", SP.brandName || b.name)),
         showBand ? h("div.vs-band", { style: { background: r.color, color: r.ink } }, small ? r.name.replace(/띠$/, "") : r.name) : null,
         // font "plain": the titles sit on a plain label (black, ordinary letters)
         SP.font === "plain" ? h("div.vs-label", title, sub) : [title, sub],
@@ -376,7 +376,10 @@ export function front(m) {
     // FR.blast: { src, size, promo } — the movie's own picture (its title printed on it) under a strip of space at the top
     //   · the slogan (promo) across that strip in a tough metal letter · no logo · no cast
     if (FR.blast) { const B = FR.blast; return h("div.vhs-front.l-blast", { style: { "--fb": FR.bg || "#02040b" } },
-        h("i.vf-blast-sky"), h("div.vf-blast-art", { style: { backgroundImage: `url("${B.src}")` } }),
+        h("i.vf-blast-sky"), h("div.vf-blast-art", { style: { backgroundImage: `url("${B.src}")` } },
+            // eyes: [x, y] in picture pixels — a pair of glowing red eyes there (placed with the same cover/bottom crop as the picture)
+            B.eyes ? (() => { const [iw, ih] = B.size, W = `max(100cqw, ${100 * ih / iw}cqh * ${iw / ih})`, H = `max(${100 * ih / iw}cqw, 100cqh)`;
+                return h("i.vf-blast-eyes", { style: { left: `calc(50% + (${B.eyes[0] / iw} - .5) * ${W})`, top: `calc(100cqh - ${H} + ${B.eyes[1] / ih} * ${H})`, "--u": `calc(${H} / 100)` } }, h("b"), h("b")); })() : null),
         h("div.vf-blast-promo", h("b", { "data-t": B.promo }, B.promo)), ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
@@ -452,7 +455,9 @@ export function back(m) {
             h("div.vb-jar-text", h("p.vb-plot", m.plot),
                 h("div.vb-jar-cast", BK.star ? h("b.vb-star", BK.star) : null, h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0, true) || "-"), h("dt", "제작년월일"), h("dd", date)))),
             h("div.vb-jar", cropEl("i.vb-jar-in", J.src, J.box, { aspectRatio: ratio(J.size, J.box) })),
-            m.tagline ? h("p.vb-promo.vb-jar-promo", m.tagline) : null,
+            // the promo line (two lines at most — BK.promoLines gives the break) with bullet holes shot above it
+            m.tagline ? h("div.vb-jar-promo", [[12, -9], [40, -12], [68, -8]].map(([x, y], i) => h("i.vs-bullet", { style: { left: x + "%", top: y + "px", "--r": i * 77 + "deg", "--s": [0.9, 1.1, 0.8][i] } })),
+                h("p.vb-promo", (BK.promoLines || [m.tagline]).map(t => h("span", t)))) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
     }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)

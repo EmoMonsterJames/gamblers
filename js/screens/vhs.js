@@ -252,7 +252,7 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
     park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실",
-    planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석" };
+    planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석", planetred: "붉은 행성" };
 // 🚀 핫건즈 · the spaceship (side view, flying right) · 👾 the little one-eyed green monster · 🌳 the strange alien tree · 🧪 the sample tube marked 'Steel'
 const SHIP_SVG = `<svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6bec8"/><stop offset=".5" stop-color="#55606e"/><stop offset="1" stop-color="#1f2937"/></linearGradient><radialGradient id="hgJet"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0ea5e900"/></radialGradient></defs>
 <ellipse class="jet" cx="20" cy="47" rx="26" ry="15" fill="url(#hgJet)"/><path d="M60 27L104 8h34l-18 20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/><path d="M60 67l44 19h32l-18-20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/>
@@ -565,7 +565,7 @@ export function playMovie(m) {
                             // 🚀 "space": deep space, stars drifting · a spaceship flies past · claws tear the screen · the English title, then (once it is gone) the Korean title
                             : part.style === "space" ? [h("i.vp-nebula"), h("i.vp-stars"), h("i.vp-stars.far"), (() => { const s = h("i.vp-ship.pass"); s.innerHTML = SHIP_SVG; return s; })()] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
-                        const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", m.en);
+                        const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
                         // 🔫 "bullets": a black screen — bullet holes punched in one by one (a shot each) · the English title · the Korean title slides in from the side
                         if (part.style === "bullets") {
                             const HOLES = [[14, 22, 0.3], [78, 16, 0.6], [30, 70, 0.9], [62, 78, 1.2], [88, 56, 1.5], [8, 50, 1.8], [50, 12, 2.1]];
@@ -632,6 +632,13 @@ export function playMovie(m) {
                         if (part.music) playM(part.music);
                         put(screen, h("div.vp-end", h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null));
                         tone(NOTE(12), 0.5, { type: "sine", vol: 0.05 }); tone(NOTE(7), 0.5, { type: "sine", vol: 0.05, at: 0.4 }); tone(NOTE(0), 0.9, { type: "sine", vol: 0.05, at: 0.8 });
+                    } else if (part.k === "credits") {
+                        // 📜 the cast as a list (after The End): a heading per part (주연 · 조연 · 엑스트라), then "role ····· actor", one line after another
+                        let i = 0;
+                        const groups = (part.parts || ["lead", "support", "extra"]).map(p => [p, m.cast.filter(c => c.part === p)]).filter(([, l]) => l.length);
+                        put(screen, h("div.vp-end.vp-castlist", h("b", "CAST"), h("div.vp-cl-list", groups.map(([p, l]) => [
+                            h("div.vp-cl-head", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, V.PART_KO[p] || p),
+                            l.map(c => h("div.vp-cl-row", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, h("span.vp-cl-role", c.role), h("span.vp-bc-dots", " ······· "), h("b", c.ko)))]))));
                     } else if (part.k === "bodycount") {
                         // 💀 after The End and the credits: the Body Count, in the order they died
                         put(screen, h("div.vp-end.vp-bodycount", h("b", "💀 Body Count"), h("div.vp-bc-total", `Body Count: 총 ${deaths.length}명`),
