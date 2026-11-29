@@ -428,3 +428,8 @@ button.sb-hint { cursor: pointer; } button.sb-hint:disabled { opacity: .5; curso
 .bl-food { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; border-radius: 12px; background: #facc1514; border: 1px solid #facc1544; min-width: 110px; }
 .bl-fe { font-size: 30px; }
 @media (max-width: 560px) { .bl-rooms { grid-template-columns: repeat(3, 1fr); } .wc-input { max-width: 170px; font-size: 17px; } }
+/* 🚫 No Image 프레임: the placeholder flips away when clicked */
+.fr-noimage { box-shadow: 0 0 0 .04em #adb5bd, 0 0 0 .07em #868e96, 0 6px 16px #0007; }
+.reveal-cover.noimage { transition: opacity .55s, transform .6s cubic-bezier(.5, 0, .7, .4); }
+.reveal-cover.noimage svg { display: block; width: 100%; height: 100%; }
+.avatar.revealed .reveal-cover.noimage { opacity: 0; transform: rotateY(90deg) scale(.7); }

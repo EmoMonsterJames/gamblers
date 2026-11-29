@@ -140,7 +140,7 @@
 
 /* ================================================================ 🏷️ 24 영화사 — each brand its own cover look */
 /* HYHG Film — gold & black, crown */
-.vt-hyhg.vhs-spine { background: linear-gradient(180deg, #111 0 14%, #facc15 14% 86%, #111 86%); color: #111; }
+.vt-hyhg.vhs-spine { background: linear-gradient(180deg, #111 0 17.5%, #facc15 17.5% 91%, #111 91%); color: #111; }   /* the black top holds the logo + "HYHG Film" · the yellow reaches down past the English title */
 .vt-hyhg .vs-top small { color: #facc15; }
 .vt-hyhg.vhs-front { border: 3px solid #facc15; }
 .vt-hyhg.vhs-back { background: linear-gradient(180deg, #111, #3b2f00); border: 3px solid #facc15; }
@@ -1093,8 +1093,12 @@
 /* covers: the vertical titles cut out of the poster (spine) · the whole poster as the front, logo + names over it */
 .vs-title.t-pics { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; flex: 1; min-height: 0; }
 .vs-pict { display: block; flex: none; max-width: 36px; filter: drop-shadow(0 1px 2px #000c); }
+/* the English title (white script on black grain) melts into the red jacket: the black drops out (screen), the edges fade */
+.vs-pict.en { filter: grayscale(1) contrast(1.8) brightness(.9); mix-blend-mode: screen; -webkit-mask-image: radial-gradient(ellipse 60% 52% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 60% 52% at 50% 50%, #000 70%, transparent 100%); }
 .vs-pict.ko { max-width: 20px; }
-.vhs-front.l-poster { display: block; background-color: var(--fb); background-position: center top; background-size: auto calc(100% - 18px); background-repeat: no-repeat; }
+.vhs-front.l-poster { display: block; background: var(--fb); }
+.vf-poster { position: absolute; left: 50%; top: 0; height: calc(100% - 18px); translate: -50% 0; background-size: 100% 100%; overflow: hidden; }
+.vf-patch { position: absolute; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent); mask-composite: intersect; }
 .vhs-front.l-poster .vc-band { position: absolute; left: 0; right: 0; bottom: 0; }
 .vf-plogo { position: absolute; left: 6px; top: 6px; z-index: 2; filter: drop-shadow(0 1px 3px #000); }
 .vf-pcast { position: absolute; right: 6px; top: 5px; z-index: 2; display: grid; justify-items: end; gap: 1px; font: 800 7.5px/1.15 'Noto Sans KR', sans-serif; color: #fde2e2; text-shadow: 0 1px 2px #000, 0 0 4px #000; letter-spacing: .02em; }

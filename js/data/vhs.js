@@ -1800,13 +1800,15 @@ const noSympathy = () => {
         cover: {
             // 중간표지: the logo · the poster's own vertical titles (English big, Korean small beside it) · no still
             spine: { picTitles: { src: NS_POSTER, size: NS_SIZE, en: [0.905, 0.315, 0.995, 0.705], ko: [0.004, 0.296, 0.112, 0.698] }, still: false, band: false,
-                bg: "radial-gradient(ellipse at 50% 30%, #3a0a0a, #120404 70%)" },
+                bg: "radial-gradient(ellipse at 50% 42%, #6a0e0e, #2a0606 55%, #120303 90%)" },
             // 앞표지: the whole poster (the Korean title big, the English title small — both printed on it) · the logo · the actors' names only
-            front: { poster: { src: NS_POSTER, logo: true, cast: true }, bg: "#140606" },
+            front: { poster: { src: NS_POSTER, size: NS_SIZE, logo: true, cast: true,
+                // the vertical Korean (left) and English (right) titles painted out with clean dark bits from the poster's top corners
+                patch: [{ at: [0, 0.285, 0.1, 0.71], from: [0, 0.005, 0.075, 0.125] }, { at: [0.922, 0.3, 1, 0.715], from: [0.93, 0.005, 1, 0.13] }] }, bg: "#140606" },
             // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
             back: { layout: "stills2", minimal: true, noCast: true, stills: [
-                { bg: "cafe", cap: "다정한 낯선 남자, Ethan", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
-                { bg: "basement", cap: "모든 것이 거짓이었다", who: [{ r: ANNA, expr: "scared", act: "shake", ...LINGERIE }, { r: JASON, expr: "evil", pose: "point" }] }
+                { bg: "cafe", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
+                { bg: "basement", who: [{ r: ANNA, expr: "scared", act: "shake", ...LINGERIE }, { r: JASON, expr: "evil", pose: "point" }] }
             ] }
         },
         script: [

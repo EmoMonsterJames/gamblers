@@ -6,6 +6,7 @@
 // reveal frames (mosaic / leaves / door) cover the picture until clicked.
 // =====================================================================
 import { h } from "../core/util.js";
+import { noImageSvg } from "./avatarGen.js";
 
 const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 const ring = (n, ch, cls) => many(n, i => h("i." + cls, { style: { "--a": `${i * 360 / n}deg`, "--i": i } }, ch));
@@ -16,6 +17,8 @@ const BUILD = {
     blood: () => [h("div.dp-clip", many(6, i => h("i.blood-drop", { style: { "--i": i, "--x": `${12 + i * 15}%` } })), h("i.blood-top"))],
     mosaic: () => [h("div.reveal-cover.mosaic", many(36, i => h("i", { style: { "--h": (i * 47) % 360, "--l": 45 + (i * 13) % 30 } }))), h("span.reveal-hint", "👆")],
     leafy: () => [h("div.reveal-cover.leafy", many(9, i => h("i", { style: { "--i": i, "--r": `${(i * 67) % 360}deg` } }, i % 3 ? "🍃" : "🌿"))), h("span.reveal-hint", "👆")],
+    // 🚫 No Image: the grey "NO IMAGE" placeholder over the picture (the same drawing the player generator uses)
+    noimage: () => [h("div.reveal-cover.noimage", { html: noImageSvg() }), h("span.reveal-hint", "👆")],
     door: () => [h("div.reveal-cover.door", h("i.door-l", h("b")), h("i.door-r", h("b"))), h("span.reveal-hint", "👆")],
     antenna: () => [h("i.ant.l"), h("i.ant.r")],
     angel: () => [h("i.halo"), h("i.wing.l", "🪽"), h("i.wing.r", "🪽")],

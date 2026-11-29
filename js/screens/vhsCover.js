@@ -293,8 +293,11 @@ const ROCKET = `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><p
 export function front(m) {
     if (m.cover?.whole) return h("div.vhs-front.photo", { style: cropStyle(m.cover.whole.src, m.cover.whole.front) }, fixes(m.cover.whole, m.cover.whole.front));
     const b = brandOf(m), S = D.brandStyle(b.id), FR = m.cover?.front || {}, layout = FRONT[FR.layout] ? FR.layout : S.front;
-    // FR.poster: { src, logo, cast } — the whole poster (letterboxed, nothing cut off) · the studio logo top-left · the actors' names top-right (names only)
-    if (FR.poster) { const P = FR.poster; return h("div.vhs-front.l-poster", { style: { "--fb": FR.bg || "#140606", backgroundImage: `url("${P.src}")` } },
+    // FR.poster: { src, size, logo, cast, patch } — the whole poster (letterboxed, nothing cut off) · the studio logo top-left · the actors' names top-right (names only)
+    //   patch: [{ at, from }] — boxes (0~1 of the poster): a clean bit of the poster (from) painted over something printed on it (at), with soft edges
+    if (FR.poster) { const P = FR.poster; return h("div.vhs-front.l-poster", { style: { "--fb": FR.bg || "#140606" } },
+        h("div.vf-poster", { style: { backgroundImage: `url("${P.src}")`, ...(P.size ? { aspectRatio: `${P.size[0]} / ${P.size[1]}` } : {}) } },
+            (P.patch || []).map(p => cropEl("i.vf-patch", P.src, p.from, { left: (p.at[0] * 100) + "%", top: (p.at[1] * 100) + "%", width: ((p.at[2] - p.at[0]) * 100) + "%", height: ((p.at[3] - p.at[1]) * 100) + "%" }))),
         P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }

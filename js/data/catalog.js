@@ -711,6 +711,22 @@ export const TURN_END_GOLD = 25000, TURN_END_PTS = 40, TURN_END_MAPS = 20;
     if (pts.length) SHOPS.point.list.push({ cat: "item", id: "turn_end", price: TURN_END_PTS, locs: pts, ...(gold.length ? { alt: true } : {}) });
 }
 
+// 🚫 No Image 프레임: the picture is hidden under the "NO IMAGE" placeholder until clicked (like 나뭇잎프레임)
+//   75,000G (5,000G under 나뭇잎프레임) · sold at 30 random maps that have a 프레임/효과 상점 *now* (seeded · worked out live like the shields)
+FRAMES.push({ id: "frame_noimage", name: "No Image 프레임", cls: "fr-noimage", deco: "noimage", reveal: true });
+{
+    let cache = null;
+    const noImageLocs = () => {
+        const pool = LOCATIONS.filter(l => !l.kidnap && !l.sub && !l.v2 && !l.off && l.region !== "survival" && (l.shops || []).includes("decor")), key = pool.map(l => l.id).join(",");
+        if (cache?.key === key) return cache.locs;
+        let hh = 2166136261; for (const c of "gamblers-frame-noimage") { hh ^= c.charCodeAt(0); hh = Math.imul(hh, 16777619); }
+        const r = () => { hh ^= hh << 13; hh ^= hh >>> 17; hh ^= hh << 5; return ((hh >>> 0) % 100000) / 100000; };
+        const a = [...pool].sort((x, y) => x.id < y.id ? -1 : 1); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        cache = { key, locs: a.slice(0, 30).map(l => l.id) };
+        return cache.locs;
+    };
+    SHOPS.decor.list.push({ cat: "frame", id: "frame_noimage", price: 75000, gold: 0, get locs() { return noImageLocs(); } });
+}
 // the map that sells a new frame / effect must have that shop (adds 💠 포인트+골드 상점 where needed)
 for (const [shopId, shop] of Object.entries(SHOPS)) for (const it of shop.list) for (const lid of it.locs || []) {
     const l = LOCATIONS.find(x => x.id === lid);
