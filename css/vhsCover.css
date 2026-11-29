@@ -1187,3 +1187,6 @@
 .vf-photo-in { position: relative; box-shadow: 0 0 12px #000a; }
 .vp-cert-pic { width: clamp(54px, 9vw, 84px); aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #fff; border: 3px solid #d4a017; box-shadow: 0 2px 6px #0004; display: grid; place-items: center; font-size: 34px; }
 .vp-cert-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 🏛️ front "photo" over a drawn set: the set fills the cover · the picture melts into it at the sides and the foot */
+.vf-photo-set { position: absolute; inset: 0; display: block; } .vf-photo-set svg { display: block; width: 100%; height: 100%; }
+.vf-photo.melt .vf-photo-in { box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 82%, transparent); mask-composite: intersect; }

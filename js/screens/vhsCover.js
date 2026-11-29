@@ -297,6 +297,35 @@ const CLAW_SHADOW = `<svg viewBox="0 0 230 190" preserveAspectRatio="xMidYMid me
     `<path d="M70 116l-8 -2l7 -4ZM160 140l8 2l-7 4ZM98 150l-6 4l2 -7Z"/></g>` +
     `<g fill="#7f1d1d"><circle cx="40" cy="50" r="1.6"/><circle cx="92" cy="14" r="1.6"/><circle cx="132" cy="8" r="1.6"/></g></svg>`;
 const BACK_ART = { clawshadow: CLAW_SHADOW };
+// 🏛️ 모델아카데미: the academy at night — a deep violet sky, a full moon, stars · a grand military-academy hall with a tower on each side,
+//   columns and warm lit windows · lamp posts glowing on the forecourt (the middle is left dark: the cover picture sits there)
+const ACADEMY_NIGHT = `<svg viewBox="0 0 230 284" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">` +
+    `<defs><linearGradient id="anS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a1f"/><stop offset=".55" stop-color="#1b1440"/><stop offset="1" stop-color="#3a1f4d"/></linearGradient>` +
+    `<radialGradient id="anM" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbeb"/><stop offset=".75" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>` +
+    `<radialGradient id="anG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fde68a" stop-opacity=".5"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="anB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2547"/><stop offset="1" stop-color="#141026"/></linearGradient>` +
+    `<radialGradient id="anL" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fcd34d" stop-opacity=".8"/><stop offset="1" stop-color="#fcd34d" stop-opacity="0"/></radialGradient></defs>` +
+    `<rect width="230" height="284" fill="url(#anS)"/>` +
+    [[8, 14], [30, 34], [18, 70], [44, 8], [196, 12], [214, 40], [204, 76], [184, 30], [10, 110], [222, 104], [36, 56], [192, 56]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.8 : 1.2}" fill="#fff" opacity="${i % 2 ? 0.6 : 0.9}"/>`).join("") +
+    `<circle cx="26" cy="36" r="26" fill="url(#anG)"/><circle cx="26" cy="36" r="13" fill="url(#anM)"/><g fill="#f59e0b33"><circle cx="22" cy="32" r="3"/><circle cx="30" cy="41" r="2.4"/></g>` +
+    // the two towers (pointed roofs, a flag on each) and the long hall between them
+    `<g fill="url(#anB)" stroke="#0b0918" stroke-width="1.2">` +
+    `<path d="M0 150H230V244H0Z"/>` +
+    `<path d="M4 92H46V244H4Z"/><path d="M184 92H226V244H184Z"/>` +
+    `<path d="M0 92L25 52L50 92Z" fill="#3b1d4a"/><path d="M180 92L205 52L230 92Z" fill="#3b1d4a"/>` +
+    `<path d="M0 150L115 112L230 150Z" fill="#2e1a45"/></g>` +
+    `<path d="M25 52V38M205 52V38" stroke="#d4a017" stroke-width="1.2"/><path d="M25 38h10l-3 3l3 3h-10ZM205 38h-10l3 3l-3 3h10Z" fill="#be123c"/>` +
+    // gold trim · columns along the hall · lit windows (warm, a few dark)
+    `<path d="M0 150H230M4 92H46M184 92H226" stroke="#d4a017" stroke-width="1.4" opacity=".8"/>` +
+    `<g fill="#3f3866" stroke="#0b0918" stroke-width=".8">` + [52, 66, 80, 150, 164, 178].map(x => `<rect x="${x}" y="156" width="6" height="84"/>`).join("") + `</g>` +
+    `<g>` + [[14, 104], [32, 104], [14, 128], [32, 128], [14, 160], [32, 160], [14, 190], [32, 190], [192, 104], [210, 104], [192, 128], [210, 128], [192, 160], [210, 160], [192, 190], [210, 190]]
+        .map(([x, y], i) => `<rect x="${x - 4}" y="${y}" width="8" height="13" rx="4" fill="${[3, 9, 12].includes(i) ? "#1e1b3a" : "#fbbf24"}" opacity="${[3, 9, 12].includes(i) ? 1 : 0.85}"/>`).join("") + `</g>` +
+    `<g fill="#fbbf24" opacity=".55">` + [59, 73, 157, 171].map(x => `<rect x="${x + 1}" y="170" width="4" height="22" rx="2"/>`).join("") + `</g>` +
+    // the forecourt: stone steps, lamp posts glowing
+    `<path d="M0 240H230V284H0Z" fill="#100c1f"/><path d="M0 240H230M0 248H230M0 256H230" stroke="#2a2547" stroke-width="1"/>` +
+    [16, 214].map(x => `<circle cx="${x}" cy="214" r="16" fill="url(#anL)"/><path d="M${x} 214V252" stroke="#111" stroke-width="2.4"/><circle cx="${x}" cy="213" r="3.6" fill="#fde68a"/>`).join("") +
+    `</svg>`;
+const FRONT_SETS = { academy: ACADEMY_NIGHT };
 const ROCKET = `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><path d="M10 55Q-6 40 6 30L34 44Q20 55 34 66L6 80Q-6 70 10 55Z" fill="#f97316"/><path d="M0 55Q14 46 30 50V60Q14 64 0 55Z" fill="#fde047"/>` +
     `<path d="M30 34H150Q204 34 216 55Q204 76 150 76H30Z" fill="#f8fafc" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>` +
     `<path d="M150 34Q204 34 216 55Q204 76 150 76Q162 55 150 34Z" fill="#ec4899" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>` +
@@ -316,8 +345,12 @@ export function front(m) {
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }
     // FR.photo: { src, size, box } — the front is a part of the movie's own picture, as it is (nothing cut off · the sides filled with FR.bg) · only the 띠 under it
-    if (FR.photo) { const P = FR.photo; return h("div.vhs-front.l-photo", { style: { "--fb": FR.bg || "#111" } },
-        h("div.vf-photo", P.blur ? cropEl("i.vf-photo-blur", P.src, P.box) : null, cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
+    //   P.scene: a drawn set behind it (e.g. "academy": the Model Academy at night) and the picture's edges melt into it · P.blur: the picture itself, blurred, behind it
+    if (FR.photo) { const P = FR.photo, set = FRONT_SETS[P.scene];
+        const back = set ? h("i.vf-photo-set") : P.blur ? cropEl("i.vf-photo-blur", P.src, P.box) : null;
+        if (set) back.innerHTML = set;
+        return h("div.vhs-front.l-photo", { style: { "--fb": FR.bg || "#111" } },
+        h("div.vf-photo" + (set ? ".melt" : ""), back, cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
