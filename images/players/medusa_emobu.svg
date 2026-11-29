@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #753 메두사이모부 — a muscular man with short blond hair and golden snakes rising from it, pink eyes, a black sleeveless tank -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<g id="snk">
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#6b4a10" stroke-width="12" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#f2c84b" stroke-width="7.6" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#fff2b0" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<path d="M0 -45v-6m0 0l-2.4 -2.6m2.4 2.6l2.4 -2.6" fill="none" stroke="#e2463f" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="0" cy="-39" rx="7.6" ry="6.2" fill="#f2c84b" stroke="#6b4a10" stroke-width="2.4"/>
+<circle cx="-3" cy="-40.5" r="1.6" fill="#1c1a1e"/><circle cx="3" cy="-40.5" r="1.6" fill="#1c1a1e"/>
+</g>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#e6f4ff"/>
+<g clip-path="url(#cc)">
+<!-- big muscular shoulders + arms -->
+<path d="M10 262C12 214 48 188 96 182L160 182C208 188 244 214 246 262Z" fill="#e8b98a" stroke="#3a2a24" stroke-width="4"/>
+<path d="M30 236Q40 208 66 200M226 236Q216 208 190 200" fill="none" stroke="#c48f5e" stroke-width="3" stroke-linecap="round"/>
+<path d="M44 262Q48 236 62 224M212 262Q208 236 194 224" fill="none" stroke="#c48f5e" stroke-width="2.4" stroke-linecap="round"/>
+<!-- thick neck -->
+<path d="M106 150L104 190Q128 198 152 190L150 150Z" fill="#e8b98a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M112 172Q118 184 124 186M144 172Q138 184 132 186" fill="none" stroke="#c48f5e" stroke-width="2" stroke-linecap="round"/>
+<!-- black tank top (deep armholes) -->
+<path d="M78 262L82 214Q86 196 98 190Q112 212 128 212Q144 212 158 190Q170 196 174 214L178 262Z" fill="#25232a" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M98 190Q112 212 128 212Q144 212 158 190" fill="none" stroke="#4a4d55" stroke-width="2.4"/>
+<path d="M106 228Q117 236 127 228M129 228Q139 236 150 228" fill="none" stroke="#4a4d55" stroke-width="2.2" stroke-linecap="round"/>
+<!-- golden snakes -->
+<use href="#snk" transform="translate(88 70) rotate(-46)"/>
+<use href="#snk" transform="translate(102 58) rotate(-24) scale(1.1)"/>
+<use href="#snk" transform="translate(120 52) rotate(-6) scale(1.2)"/>
+<use href="#snk" transform="translate(138 52) rotate(8) scale(-1.2 1.2)"/>
+<use href="#snk" transform="translate(156 58) rotate(26) scale(-1.1 1.1)"/>
+<use href="#snk" transform="translate(170 70) rotate(46) scale(-1 1)"/>
+<!-- face: square jaw -->
+<path d="M78 104C78 64 102 50 128 50C154 50 178 64 178 104L176 140Q170 166 146 172H110Q86 166 80 140Z" fill="#f0c9a0" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="76" cy="118" rx="7" ry="10" fill="#f0c9a0" stroke="#3a2a24" stroke-width="3"/><ellipse cx="180" cy="118" rx="7" ry="10" fill="#f0c9a0" stroke="#3a2a24" stroke-width="3"/>
+<!-- short blond crop -->
+<path d="M78 100C72 62 100 46 128 46C156 46 184 62 178 100C172 84 164 78 150 76L146 84L138 74L128 82L118 74L110 84L106 76C92 78 84 84 78 100Z" fill="#f2c84b" stroke="#6b4a10" stroke-width="4" stroke-linejoin="round"/>
+<!-- pink eyes, strong brows -->
+<path d="M94 100L118 104M162 100L138 104" stroke="#a8802a" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="106" cy="116" rx="9" ry="7" fill="#fff" stroke="#2a1a1e" stroke-width="2"/><circle cx="106" cy="116" r="5" fill="#ff5fa8"/><circle cx="106" cy="116" r="2.4" fill="#1a1a22"/><circle cx="108" cy="114" r="1.4" fill="#fff"/>
+<ellipse cx="150" cy="116" rx="9" ry="7" fill="#fff" stroke="#2a1a1e" stroke-width="2"/><circle cx="150" cy="116" r="5" fill="#ff5fa8"/><circle cx="150" cy="116" r="2.4" fill="#1a1a22"/><circle cx="152" cy="114" r="1.4" fill="#fff"/>
+<path d="M126 120Q132 136 124 138" fill="none" stroke="#b07a50" stroke-width="2.4" stroke-linecap="round"/>
+<!-- confident smirk + jaw lines + stubble -->
+<path d="M112 150Q128 156 146 146" fill="none" stroke="#3a2a24" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M88 140L100 160M168 140L156 160" stroke="#c48f5e" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<g fill="#b8935a" opacity=".55"><circle cx="112" cy="162" r="1"/><circle cx="120" cy="164" r="1"/><circle cx="128" cy="165" r="1"/><circle cx="136" cy="164" r="1"/><circle cx="144" cy="162" r="1"/><circle cx="116" cy="158" r="1"/><circle cx="140" cy="158" r="1"/></g>
+</g>
+</svg>

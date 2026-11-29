@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #745 카이홀맨 — a short cream figure with a huge round head whose face is one big grey oval hole (no eyes, no mouth),
+     stubby arms and feet, in a plain blue shirt and navy pants -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="head" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fbf0dc"/><stop offset="1" stop-color="#e6d2b0"/></radialGradient>
+<radialGradient id="hole" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#8f8a84"/><stop offset=".8" stop-color="#6f6a64"/><stop offset="1" stop-color="#55504a"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#e9eef3"/>
+<g clip-path="url(#cc)">
+<ellipse cx="128" cy="244" rx="62" ry="8" fill="#000" opacity=".08"/>
+<!-- stubby legs in navy pants + cream feet -->
+<path d="M100 196L98 232H122L124 200ZM132 200L134 232H158L156 196Z" fill="#2c3f6b" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M111 204V230M145 204V230" stroke="#1d2c4e" stroke-width="1.6"/>
+<ellipse cx="108" cy="238" rx="17" ry="9" fill="#f0e2c6" stroke="#3a2a24" stroke-width="3.6"/>
+<ellipse cx="148" cy="238" rx="17" ry="9" fill="#f0e2c6" stroke="#3a2a24" stroke-width="3.6"/>
+<!-- stubby arms -->
+<path d="M90 160Q72 172 70 196" fill="none" stroke="#3a2a24" stroke-width="20" stroke-linecap="round"/><path d="M90 160Q72 172 70 196" fill="none" stroke="#f0e2c6" stroke-width="13" stroke-linecap="round"/>
+<path d="M166 160Q184 172 186 196" fill="none" stroke="#3a2a24" stroke-width="20" stroke-linecap="round"/><path d="M166 160Q184 172 186 196" fill="none" stroke="#f0e2c6" stroke-width="13" stroke-linecap="round"/>
+<path d="M90 160Q76 168 74 180" fill="none" stroke="#3a2a24" stroke-width="24" stroke-dasharray="14 400"/><path d="M90 160Q76 168 74 180" fill="none" stroke="#5a8fd8" stroke-width="18" stroke-dasharray="13 400"/>
+<path d="M166 160Q180 168 182 180" fill="none" stroke="#3a2a24" stroke-width="24" stroke-dasharray="14 400"/><path d="M166 160Q180 168 182 180" fill="none" stroke="#5a8fd8" stroke-width="18" stroke-dasharray="13 400"/>
+<!-- small body in a plain blue shirt -->
+<path d="M92 154Q128 146 164 154L162 204Q128 210 94 204Z" fill="#5a8fd8" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M128 160V204" stroke="#3f72b8" stroke-width="2"/><g fill="#fff" stroke="#3a2a24" stroke-width="1"><circle cx="128" cy="172" r="2.2"/><circle cx="128" cy="186" r="2.2"/></g>
+<path d="M128 160L116 150L112 162L122 166ZM128 160L140 150L144 162L134 166Z" fill="#8ab4ee" stroke="#3a2a24" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M94 196H162" stroke="#1d2c4e" stroke-width="6"/>
+<!-- the huge round head + the grey face hole -->
+<circle cx="128" cy="92" r="70" fill="url(#head)" stroke="#3a2a24" stroke-width="4"/>
+<ellipse cx="130" cy="98" rx="46" ry="44" fill="url(#hole)" stroke="#4a4540" stroke-width="3"/>
+<path d="M94 82Q104 62 126 56" fill="none" stroke="#a9a39b" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+<ellipse cx="92" cy="40" rx="20" ry="8" fill="#fff" opacity=".45" transform="rotate(-24 92 40)"/>
+</g>
+</svg>

@@ -61,7 +61,22 @@ export const PLAYER_ART = {
     453: "images/players/mos.svg",                  // 모스
     454: "images/players/shiro.svg",                // 흰둥이 — white curly puppy
     498: "images/players/oopsy_daisy.svg",          // 웁시데이지 — bald baby doll in a blue dress
-    512: "images/players/siamese_jiangshi.svg"      // 샴강시 — two jiangshi faces on one body (hat · talisman)
+    512: "images/players/siamese_jiangshi.svg",     // 샴강시 — two jiangshi faces on one body (hat · talisman)
+    703: "images/players/medusa_rabbit.svg",        // 메두사토끼 — sky-blue rabbit, snakes for ears, one-piece swimsuit
+    744: "images/players/gizmo.svg",                // 기즈모 — chubby big-eared furball, a little scared
+    745: "images/players/kaihole_man.svg",          // 카이홀맨 — big round head with a grey face hole, pants
+    746: "images/players/cleft_lip_bear.svg",       // 구개순열곰돌이 — gloomy pale bear, cleft lip, shabby sweater
+    747: "images/players/cleft_lip_rabbit.svg",     // 구개순열토끼 — gloomy pale rabbit, cleft lip, shabby dress
+    748: "images/players/fattie.svg",               // 지방이 — chubby white plush in a sleeveless tank
+    749: "images/players/pikachu.svg",              // 피카츄 — yellow electric mouse
+    750: "images/players/ddongkachu.svg",           // 똥카츄 — brown electric mouse
+    751: "images/players/medusa_bear.svg",          // 메두사곰돌이 — sky-blue bear, snakes for ears
+    752: "images/players/medusa_emo.svg",           // 메두사이모 — blond bob + golden snakes, sexy make-up
+    753: "images/players/medusa_emobu.svg",         // 메두사이모부 — short blond hair + golden snakes, muscles, tank top
+    754: "images/players/polka_rabbit.svg",         // 점박이토끼 — spotted white rabbit, soft make-up, flower pin
+    755: "images/players/polka_bear.svg",           // 점박이곰돌이 — spotted white bear
+    756: "images/players/polka_dungi.svg",          // 점박덩이 — spotted yellow Dungi, heavy make-up, lingerie
+    757: "images/players/kaihole_woman.svg"         // 카이홀우먼 — big round head with a grey face hole, skirt
 };
 // 🎨 extras added on top of a generated picture (generator options — see extrasBack / extrasFront in ui/avatarGen.js)
 export const PLAYER_EXTRAS = {
@@ -73,7 +88,7 @@ export const PLAYER_EXTRAS = {
 };
 // 🚫 "No Image" (admin → 플레이어 관리) wins over the hand-drawn pictures too
 // 📦 ordered pictures that have been delivered: these players were saved as "No Image" while waiting, their art wins now
-const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512]);
+const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512, 703, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757]);
 const playerImage = p => isNoImage(p.profile_image) && !ART_DELIVERED.has(p.id) ? p.profile_image : ART_DELIVERED.has(p.id) && isNoImage(p.profile_image) ? PLAYER_ART[p.id] : PLAYER_ART[p.id] && (!p.profile_image || String(p.profile_image).startsWith("data:")) ? PLAYER_ART[p.id] : freshAvatar(p.profile_image, p.ethnicity, { ...(PLAYER_EXTRAS[p.id] || {}), baby: String(p.age_group || "").trim().toLowerCase() === "baby" }); // 👶 Baby players are drawn smaller
 
 const LS = "gamblers.v1";

@@ -35,6 +35,13 @@
 <path d="M64 106 q4 6 0 12 M192 106 q-4 6 0 12" fill="none" stroke="#9a5e34" stroke-width="2"/>
 <!-- vinyl shine on the scalp -->
 <ellipse cx="108" cy="58" rx="22" ry="10" fill="#fff" opacity=".35" transform="rotate(-16 108 58)"/>
+<!-- pink ribbon on the upper right of the bald head -->
+<g transform="translate(162 50) rotate(22) scale(1.45)">
+<path d="M0 2L-7 20L-2 17L0 23Z M0 2L8 19L3 17L1 23Z" fill="#f06a9a" stroke="#3a2a24" stroke-width="2" stroke-linejoin="round"/>
+<path d="M0 0C-20 -18 -28 6 -4 5Z M0 0C20 -18 28 6 4 5Z" fill="#ff8fbf" stroke="#3a2a24" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M-6 -1C-12 -6 -16 -2 -14 2M6 -1C12 -6 16 -2 14 2" fill="none" stroke="#d84a80" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="0" cy="2" r="4.6" fill="#ffb3d1" stroke="#3a2a24" stroke-width="2"/>
+</g>
 <!-- heavy frowning brow ridge -->
 <path d="M80 96 Q100 84 122 100" fill="none" stroke="#a8683a" stroke-width="7" stroke-linecap="round" opacity=".7"/>
 <path d="M176 96 Q156 84 134 100" fill="none" stroke="#a8683a" stroke-width="7" stroke-linecap="round" opacity=".7"/>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #744 기즈모 — a chubby little furball: huge peach ears with brown outsides, white face with brown patches,
+     big round brown eyes, a peach beak-like mouth, a little scared (worried brows, a tiny wobbly mouth, a sweat drop),
+     in a plain striped tee -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="iris" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#4a2410"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#f3efe6"/>
+<g clip-path="url(#cc)">
+<!-- chubby body in a plain striped tee -->
+<path d="M44 262C46 212 82 186 128 186C174 186 210 212 212 262Z" fill="#f7f7f5" stroke="#3a2a24" stroke-width="4"/>
+<g stroke="#5a82b8" stroke-width="7" opacity=".85"><path d="M40 222H216M38 244H218"/></g>
+<path d="M44 262C46 212 82 186 128 186C174 186 210 212 212 262" fill="none" stroke="#3a2a24" stroke-width="4"/>
+<path d="M108 190Q128 204 148 190" fill="#fff" stroke="#3a2a24" stroke-width="3"/>
+<!-- little peach paws clasped nervously in front -->
+<ellipse cx="112" cy="214" rx="12" ry="9" fill="#f2b27a" stroke="#3a2a24" stroke-width="3"/><ellipse cx="144" cy="214" rx="12" ry="9" fill="#f2b27a" stroke="#3a2a24" stroke-width="3"/>
+<path d="M106 212v5M112 211v6M150 212v5M144 211v6" stroke="#b97a48" stroke-width="1.6" stroke-linecap="round"/>
+<!-- big ears: brown fur outside, peach inside -->
+<path d="M84 98C60 78 30 62 6 70C14 92 38 122 80 126Z" fill="#f2b27a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M78 104C60 92 38 82 20 82C30 98 48 114 78 118Z" fill="#e89a62" opacity=".8"/>
+<path d="M172 98C196 78 226 62 250 70C242 92 218 122 176 126Z" fill="#f2b27a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M178 104C196 92 218 82 236 82C226 98 208 114 178 118Z" fill="#e89a62" opacity=".8"/>
+<!-- head: white fur with brown patches -->
+<path d="M66 112C64 70 94 50 128 50C162 50 192 70 190 112C190 150 164 178 128 178C92 178 66 150 66 112Z" fill="#fbf7f0" stroke="#3a2a24" stroke-width="4"/>
+<path d="M70 100C72 72 96 54 122 52C114 70 112 84 104 96C92 100 80 98 70 100Z" fill="#7a4a2a"/>
+<path d="M186 100C184 72 160 54 136 52C148 64 150 80 152 92C164 98 176 98 186 100Z" fill="#7a4a2a"/>
+<path d="M128 52C122 62 122 76 128 86C134 76 134 62 128 52Z" fill="#fbf7f0"/>
+<path d="M66 112C64 70 94 50 128 50C162 50 192 70 190 112" fill="none" stroke="#3a2a24" stroke-width="4"/>
+<path d="M76 140q-6 4 -4 10M180 140q6 4 4 10M92 166q-2 6 2 10M164 166q2 6 -2 10" fill="none" stroke="#c9bfae" stroke-width="2" stroke-linecap="round"/>
+<!-- big round scared eyes (peach rims) -->
+<circle cx="102" cy="114" r="17" fill="#f2b27a" stroke="#3a2a24" stroke-width="3"/><circle cx="154" cy="114" r="17" fill="#f2b27a" stroke="#3a2a24" stroke-width="3"/>
+<circle cx="102" cy="114" r="13" fill="#fff"/><circle cx="154" cy="114" r="13" fill="#fff"/>
+<circle cx="102" cy="116" r="10" fill="url(#iris)"/><circle cx="154" cy="116" r="10" fill="url(#iris)"/>
+<circle cx="102" cy="116" r="4.6" fill="#1a0e08"/><circle cx="154" cy="116" r="4.6" fill="#1a0e08"/>
+<circle cx="106" cy="111" r="3.4" fill="#fff"/><circle cx="158" cy="111" r="3.4" fill="#fff"/><circle cx="98" cy="120" r="1.4" fill="#fff"/><circle cx="150" cy="120" r="1.4" fill="#fff"/>
+<!-- worried brows -->
+<path d="M88 92Q98 88 112 96M168 92Q158 88 144 96" fill="none" stroke="#4a2a14" stroke-width="3.4" stroke-linecap="round"/>
+<!-- peach beak-ish muzzle with a tiny wobbly mouth -->
+<path d="M110 140Q128 132 146 140Q148 156 128 160Q108 156 110 140Z" fill="#f2b27a" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M122 138q6 -3 12 0" fill="none" stroke="#b97a48" stroke-width="2" stroke-linecap="round"/>
+<path d="M118 151q3 -3 5 0q3 3 5 0q3 -3 5 0q3 3 5 0" fill="none" stroke="#3a2a24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- sweat drop + nervous lines -->
+<path d="M176 70q-6 10 0 13q6 -3 0 -13Z" fill="#8fd3f5" stroke="#3a7aa8" stroke-width="1.6"/>
+<path d="M194 120l8 -3M195 128l8 1M60 120l-8 -3M59 128l-8 1" stroke="#3a2a24" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+</g>
+</svg>

@@ -11,7 +11,7 @@ import {
     buildAvatar, toDataUri, parseGen, DEFAULTS, HUMAN_TYPES, SKIN_COLORS, HAIR_COLORS, SEASONS,
     HAIR_STYLES, HATS, GLASSES, SUNGLASSES, MAKEUPS, ACCS, outfitNames, NO_IMAGE_URI, isNoImage,
     EAR_SHAPES, EAR_SIZES, EAR_INNERS, JS_EARS, JS_FANGS, HALOS, ANGEL_WINGS, DEVIL_HORNS, DEVIL_TAILS, GOB_HORNS, GOB_TEETH, ANT_STYLES, WING_PATS, FUR_RACES, BEARDS, MUSTACHES, SMILE_HAIRS, EXPRESSIONS, SWIM_SEASON,
-    swimOk, EAR_RACES, PINS, PIN_POS, TATTOOS, TAT_AREAS
+    swimOk, EAR_RACES, PINS, PIN_POS, TATTOOS, TAT_AREAS, HUMAN_FORM, MOLES, MOLE_POS
 } from "../ui/avatarGen.js";
 import { RACE_CATEGORIES, RACE_CAT, subsOf, categoryOf, drawRace, addCustomSub } from "../data/races.js";
 import { EAR_DEFAULT, BUGS } from "../ui/avatarRaces.js";
@@ -256,8 +256,9 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
         el.classList.toggle("off", !on);
         const g = o.gender === "female" ? "female" : "male";
         const human = o.race === "human", black = human && o.human === "black";
-        // 👙 swimwear / lingerie: every race but Smile · Ghost · Shape · Other Shape · Fruit · Veggie, never a baby
-        const swimCan = swimOk(o.race) && !o.baby;
+        // 👙 swimwear / lingerie: every race but Smile · Ghost · Shape · Other Shape · Fruit · Veggie (babies too)
+        const swimCan = swimOk(o.race);
+        const hform = HUMAN_FORM.includes(o.race), babyHF = hform && o.baby;
         if (o.season === "swim" && !swimCan) o.season = "summer";
         // the swimwear list follows the profile (gender + Trans-Curious / Gay preference), else the picture's gender
         const sg = o.swimAs === "female" || o.swimAs === "male" ? o.swimAs : g;
@@ -294,7 +295,7 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
                     human ? L("인간 종류", sel("human", HUMAN_TYPES)) : null),
                 L(black ? "피부색 — 흑인은 자동으로 검은색" : o.race === "flower" ? "꽃잎 색" : "피부색", swatches("skin", SKIN_COLORS, black), ".wide"),
                 FUR_RACES.includes(o.race) ? L("피부 스타일", chk("curly", "🐑 곱슬털 (귀·얼굴·몸 전체가 살짝 곱슬)")) : null),
-            h("div.row.wrap", chk("baby", "👶 아기 크기 (연령대 Baby면 자동으로 켜짐)")),
+            h("div.row.wrap", chk("baby", "👶 아기 크기 (연령대 Baby면 자동으로 켜짐)"), babyHF ? h("small.muted", "Human Form 아기: 오동비네아가 · 총총비네아가처럼 큰 머리 + 머리 한 가닥으로 그립니다") : null),
             styles.length || bfly ? h("div.gen-sec", h("h5", "종족 스타일"), h("div.gen-grid", styles),
                 bfly ? L("나비 날개 색", swatches("wings", SKIN_COLORS.filter(c => c[0].startsWith("#"))), ".wide") : null) : null,
             o.race === "smile" ? h("div.gen-sec", h("h5", "😊 가닥털 (머리 위 2~3가닥)"),
@@ -304,11 +305,13 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
                 o.smileHair >= 0 ? L("가닥털 색", swatches("smileHairColor", HAIR_COLORS.filter(c => c[0].startsWith("#"))), ".wide") : null) : null,
             human
                 ? h("div.gen-sec", h("h5", "머리"),
-                    L("머리색", swatches("hair", HAIR_COLORS), ".wide"),
-                    h("div.gen-grid", L(`머리 스타일 (${g === "female" ? "여" : "남"} 15종)`, sel("hairStyle", HAIR_STYLES[g], { num: true }))))
+                    h("div.row.wrap", chk("bald", "🧑‍🦲 대머리 (머리털 없음)")),
+                    o.bald ? null : L(babyHF ? "머리색 (아기 머리 한 가닥)" : "머리색", swatches("hair", HAIR_COLORS), ".wide"),
+                    o.bald || babyHF ? null : h("div.gen-grid", L(`머리 스타일 (${g === "female" ? "여" : "남"} 15종)`, sel("hairStyle", HAIR_STYLES[g], { num: true }))))
                 : h("div.gen-sec", h("h5", "가발"),
-                    h("div.gen-grid", L(`가발 스타일 (${g === "female" ? "여" : "남"} 15종)`, sel("wig", HAIR_STYLES[g], { none: "가발 없음", num: true }))),
-                    o.wig >= 0 ? L("가발색", swatches("wigColor", HAIR_COLORS), ".wide") : null),
+                    hform ? h("div.row.wrap", chk("bald", "🧑‍🦲 대머리 (머리털 없음 · 가발도 안 씀)")) : null,
+                    hform && o.bald ? null : h("div.gen-grid", L(`가발 스타일 (${g === "female" ? "여" : "남"} 15종)`, sel("wig", HAIR_STYLES[g], { none: babyHF ? "가발 없음 (아기 머리 한 가닥)" : "가발 없음", num: true }))),
+                    (o.wig >= 0 || babyHF) && !(hform && o.bald) ? L("가발색", swatches("wigColor", HAIR_COLORS), ".wide") : null),
             h("div.gen-sec", h("h5", "얼굴"),
                 h("div.gen-grid",
                     L(`😀 표정 (${EXPRESSIONS.length}종)`, sel("expr", EXPRESSIONS, { none: "랜덤 (다시 생성마다 바뀜)", num: true })),
@@ -317,7 +320,10 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
                     L(`화장 (${MAKEUPS.length}종)`, sel("makeup", MAKEUPS, { none: "없음", num: true })),
                     // 🧔 beard / mustache: every race, any gender
                     L(`🧔 턱수염 (${BEARDS.length}종)`, sel("beard", BEARDS, { none: "없음", num: true })),
-                    L(`👨 콧수염 (${MUSTACHES.length}종)`, sel("mustache", MUSTACHES, { none: "없음", num: true }))),
+                    L(`👨 콧수염 (${MUSTACHES.length}종)`, sel("mustache", MUSTACHES, { none: "없음", num: true })),
+                    // 🔵 점 (every race): 일반점 · 왕점 · 미운점 + position
+                    L("🔵 점", sel("mole", [["", "없음"], ...MOLES])),
+                    o.mole ? L("점 위치", sel("molePos", MOLE_POS)) : null),
                 o.beard >= 0 || o.mustache >= 0 ? L(`수염 색 (기본 = ${human ? "머리색" : "가발색 · 가발 없으면 검정"})`, swatches("beardColor", [["auto", "기본"], ...HAIR_COLORS.filter(c => c[0].startsWith("#"))]), ".wide") : null,
                 h("div.row.wrap", chk("mouthLines", "몽이주름 ( - )"), chk("eyeWrinkle", "눈 주름"), chk("leprosy", "나병"))),
             h("div.gen-sec", h("h5", "착용"),

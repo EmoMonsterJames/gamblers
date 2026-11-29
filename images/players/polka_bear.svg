@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #755 점박이곰돌이 — a white bear with dark blotchy spots on his fur (one patch around an eye), in a plain navy tee -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<clipPath id="hd"><ellipse cx="128" cy="126" rx="66" ry="60"/></clipPath>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#eef3f8"/>
+<g clip-path="url(#cc)">
+<!-- plain navy tee -->
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#243a66" stroke="#3a2a24" stroke-width="4"/>
+<path d="M106 190Q128 206 150 190" fill="#ffffff" stroke="#3a2a24" stroke-width="3.4"/>
+<path d="M66 222L72 262M190 222L184 262" stroke="#3a5288" stroke-width="2.4"/>
+<!-- ears (one spotted) -->
+<circle cx="74" cy="78" r="19" fill="#ffffff" stroke="#3a2a24" stroke-width="4"/><circle cx="74" cy="78" r="9" fill="#ffc8d6"/>
+<circle cx="182" cy="78" r="19" fill="#3a3436" stroke="#3a2a24" stroke-width="4"/><circle cx="182" cy="78" r="9" fill="#ffc8d6"/>
+<!-- head + spots -->
+<ellipse cx="128" cy="126" rx="66" ry="60" fill="#ffffff" stroke="#3a2a24" stroke-width="4"/>
+<g clip-path="url(#hd)" fill="#3a3436">
+<path d="M138 98q12 -14 30 -6q10 14 0 30q-16 8 -28 -4q-8 -10 -2 -20Z"/>
+<path d="M60 128q12 -6 20 4q2 12 -10 14q-10 0 -10 -18Z"/>
+<path d="M98 72q10 -6 18 2q-2 10 -12 10q-8 -2 -6 -12Z"/>
+<path d="M174 160q10 -2 14 8q-6 10 -14 4Z"/>
+<circle cx="92" cy="168" r="4.5"/>
+</g>
+<ellipse cx="128" cy="126" rx="66" ry="60" fill="none" stroke="#3a2a24" stroke-width="4"/>
+<!-- muzzle -->
+<ellipse cx="128" cy="152" rx="26" ry="19" fill="#f2f0ee"/>
+<ellipse cx="128" cy="140" rx="10" ry="7" fill="#2a1a1e"/><ellipse cx="125" cy="138" rx="3" ry="1.6" fill="#fff" opacity=".6"/>
+<!-- eyes (the right one sits in the dark patch, so it gets a white ring) -->
+<ellipse cx="102" cy="116" rx="7" ry="8.5" fill="#1c1a1e"/><circle cx="104.5" cy="113" r="2.6" fill="#fff"/>
+<ellipse cx="154" cy="116" rx="10" ry="11.5" fill="#fff"/><ellipse cx="154" cy="116" rx="7" ry="8.5" fill="#1c1a1e"/><circle cx="156.5" cy="113" r="2.6" fill="#fff"/>
+<path d="M92 100Q102 96 112 100" fill="none" stroke="#3a2a24" stroke-width="2.6" stroke-linecap="round"/>
+<!-- mouth -->
+<path d="M128 147V154M118 158Q128 164 138 158" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="86" cy="142" rx="9" ry="5" fill="#ff9aa0" opacity=".4"/>
+</g>
+</svg>

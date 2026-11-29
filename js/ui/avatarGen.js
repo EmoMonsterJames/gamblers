@@ -55,11 +55,17 @@ export const RACES = [
 const RACE = Object.fromEntries(RACES.map(r => [r[0], { id: r[0], ko: r[1], kind: r[2], skin: r[3] }]));
 const ETH = { dungi: "dungi", "덩이": "dungi", rabbit: "rabbit", bunny: "bunny", bear: "bear", teddy: "teddy", rat: "rat", cat: "cat", goblin: "goblin", human: "human", ant: "ant", smile: "smile", cloud: "cloud", kalisto: "kalisto", devil: "devil", angel: "angel", ghost: "ghost", invisible: "invisible", jiangshi: "jiangshi", donglee: "donglee", triangle: "triangle", square: "square", rectangle: "rectangle", trapezoid: "trapezoid", trepezoid: "trapezoid", rhombus: "rhombus", diamond: "rhombus" };
 // 👙 swimwear / lingerie: every race with a humanoid body — i.e. all but Smile · Ghost · Shape · Other Shape · Fruit · Veggie
-// (those are drawn as "shape" bodies) — never a baby
+// (those are drawn as "shape" bodies) — babies too
 export const swimOk = id => RACE[id]?.kind === "h" && id !== "noimage";
 // 👂 races whose ears can be taken off (귀 없음)
 export const EAR_RACES = ["rabbit", "bunny", "bear", "teddy", "rat", "cat", "dungi", "kalisto", "human", "other", "devil", "angel", "jiangshi", "goblin", "dog", "hippo", "tiger", "horse", "pig", "panda", "kangaroo", "fox"];
-export const raceFromEthnicity =e => ETH[String(e || "").trim().toLowerCase()] || "other";
+// 🧑 Human Form races (data/races.js "Human Form": Human · Emo · Emobu · Angel · Devil · Goblin · Jiangshi · Invisible)
+//   → 🧑‍🦲 대머리 can be picked · 👶 a Baby is drawn like 오동비네아가 / 총총비네아가 (big round head, dot eyes, rosy cheeks, one curl on top)
+export const HUMAN_FORM = ["human", "other", "angel", "devil", "goblin", "jiangshi", "invisible"];
+// 🔵 점 (mole · every race): type + where on the face (left / right = as seen in the picture)
+export const MOLES = [["normal", "일반점"], ["big", "왕점"], ["ugly", "미운점 (털 한 가닥)"]];
+export const MOLE_POS = [["eyeL", "왼쪽 눈밑"], ["eyeR", "오른쪽 눈밑"], ["lipTopL", "왼쪽 입술 위"], ["lipTopR", "오른쪽 입술 위"], ["lipBotL", "왼쪽 입술 밑"], ["lipBotR", "오른쪽 입술 밑"]];
+export const raceFromEthnicity = e => ETH[String(e || "").trim().toLowerCase()] || "other";
 
 export const HUMAN_TYPES = [["asian", "동양인"], ["western", "서양인"], ["black", "흑인 (피부색 자동)"]];
 export const SKIN_COLORS = [["auto", "인종 기본"], ["#fde0cf", "밝은 살구"], ["#f6d3b0", "살구"], ["#e0ac69", "구릿빛"], ["#a86b3c", "갈색"], ["#5b3a26", "흑갈색"], ["#2b1b14", "검정"], ["#ffffff", "하양"], ["#ffc2d4", "분홍"], ["#e2463f", "빨강"], ["#ff9f43", "주황"], ["#ffd83b", "노랑"], ["#a8e070", "연두"], ["#5cc469", "초록"], ["#7ad7ff", "하늘"], ["#5f8bff", "파랑"], ["#b388ff", "보라"], ["#9aa3ad", "회색"], ["rainbow", "레인보우"]];
@@ -211,7 +217,9 @@ export const DEFAULTS = {
     // 👙 swimwear gender set by the profile (male / trans + Trans-Curious or Gay → women's · female + those → men's), "" = the picture's gender
     swimAs: "",
     // 👂 no ears at all (like 외계덩이) · 📌 hair pin (20, −1 none) + where on the head · 🖋️ tattoo (20, −1 none) + body area
-    noEars: false, pin: -1, pinPos: "center", tattoo: -1, tatArea: "face"
+    noEars: false, pin: -1, pinPos: "center", tattoo: -1, tatArea: "face",
+    // 🧑‍🦲 대머리 (Human Form races: no hair / wig at all) · 🔵 점: "" none / normal / big / ugly + position (MOLE_POS)
+    bald: false, mole: "", molePos: "eyeL"
 };
 // 🚫 No Image: a plain placeholder (still carries its options so the generator can reopen it)
 export function noImageSvg(meta = "") {
@@ -540,6 +548,7 @@ export function buildAvatar(opts = {}) {
     const female = o.gender === "female";
     const human = race.id === "human", inv = race.id === "invisible";
     const humanoid = race.kind === "h";
+    const hform = HUMAN_FORM.includes(race.id), babyHF = !!o.baby && hform; // 👶 Human Form baby: the 오동비네아가 look
     // 🧬 presets picked by the subcategory (data/races.js): bug · flower · fruit · veggie
     const bugP = race.id === "bug" ? AR.BUGS[o.sub] || AR.BUGS._ : null;
     const flowerP = race.id === "flower" ? AR.FLOWERS[o.sub] || AR.FLOWERS._ : null;
@@ -552,6 +561,8 @@ export function buildAvatar(opts = {}) {
     const rainbow = skin === "rainbow";
     const skinG = rainbow ? "url(#rb)" : skin, skinL = rainbow ? "url(#rbh)" : skin;
     const dark = !rainbow && lum(skin) < 0.36;
+    // 👻 Invisible: the see-through body takes the chosen skin colour (default: light blue)
+    const invC = !rainbow && isHex(o.skin) ? o.skin : "#9fd0f5", invS = invC === "#9fd0f5" ? "#5b9fd0" : shade(invC, lum(invC) < 0.3 ? 0.35 : -0.4);
     const ink = dark ? "#fbefe6" : "#2a1a1e";
     const line = dark ? shade(skin, 0.45) : OUT; // outline that stays visible on dark skin
     // 🖋️ tattoo: one design (20) on one area — "full" = face + neck/upper body + both arms
@@ -571,7 +582,7 @@ export function buildAvatar(opts = {}) {
     const manBody = { muscle: "muscle", fat: "fat", chubby: "belly", skinny: "slim" }[o.bt] || "normal";
     const swim = topless ? ["", "topless", "#000", "#000", o.jiggle ? "jiggle" : ""]
         : nudeFull ? ["", manBody, "#000", "#000", "nude"]
-        : o.season === "swim" && swimOk(race.id) && !o.baby ? swimSpec(swimG, o.outfit) : null;
+        : o.season === "swim" && swimOk(race.id) ? swimSpec(swimG, o.outfit) : null;
     const fit = nudeFull ? { ...outfit(female ? "female" : "male", o.season === "swim" ? "summer" : o.season, o.outfit), top: { ko: "", sl: 0 }, bot: BOT.none }
         : topless ? { ...outfit("female", o.season === "swim" ? "summer" : o.season, o.outfit), top: { ko: "", sl: 0 } }
         : swim ? { top: { ko: "", sl: 0 }, tc: swim[2], bot: BOT.none, bc: swim[2] } : outfit(female ? "female" : "male", o.season === "swim" ? "summer" : o.season, o.outfit);
@@ -587,7 +598,7 @@ export function buildAvatar(opts = {}) {
     // 🧍 full: the whole figure, head to feet, on a clear background (VHS covers / films) — no circle, no zoom
     out.push(o.full ? `<g>` : `<circle cx="128" cy="128" r="124" fill="${BG}"/><g clip-path="url(#cc)">`);
     // 👶 Baby: the whole figure a little smaller (shrunk toward the bottom centre, so it still stands in the frame)
-    if (o.baby) out.push(`<g transform="translate(128 250) scale(.78) translate(-128 -250)">`);
+    if (o.baby && !babyHF) out.push(`<g transform="translate(128 250) scale(.78) translate(-128 -250)">`);
     // 🧑 humanoid races: a profile picture — the face and the upper body only (zoomed in on the head and torso)
     // 🦋 butterfly / moth: the wings of the preset (colour + pattern can be changed)
     const bfly = bugP && (bugP.wings === "butterfly" || bugP.wings === "moth");
@@ -598,7 +609,9 @@ export function buildAvatar(opts = {}) {
 
     const body = humanoid ? null : prodP ? AR.PRODUCE_BODY[prodP.shape] || AR.PRODUCE_BODY.round : shapeBody(race.id);
     const headY = race.id === "giraffe" ? 58 : 74; // 🦒 long neck: the head sits higher
-    const ff = humanoid ? [128, headY, 1] : body.ff, hf = humanoid ? [128, headY, 1] : body.hf;
+    // 👶 Human Form baby: a big round head sitting low on a little body (no shrinking — the head fills the picture)
+    const hfr = babyHF ? [128, 88, 1.36] : [128, headY, 1];
+    const ff = humanoid ? hfr : body.ff, hf = humanoid ? hfr : body.hf;
     // 🏋️ body type: [body width, face width, arm, leg] (shape races: the whole figure is widened / narrowed)
     const BT = { skinny: [.68, .87, 6, 8], chubby: [1.18, 1.1, 13, 14], fat: [1.42, 1.22, 15, 16], muscle: [1.26, 1.02, 16, 15] }[o.bt] || null;
     const FX = humanoid && BT ? BT[1] : 1;
@@ -607,9 +620,15 @@ export function buildAvatar(opts = {}) {
 
     // ---- head gear pieces (computed first; drawn in layers)
     K = 1 / hf[2];
-    const hairIdx = human ? o.hairStyle : o.wig;
+    // 🧑‍🦲 대머리: no hair at all · 👶 Human Form baby: one curl on top (a chosen wig still goes on a non-human baby)
+    const bald = !!o.bald && hform;
+    const hairIdx = bald ? -1 : babyHF ? (human ? -1 : o.wig) : human ? o.hairStyle : o.wig;
     const hairCol = human ? o.hair : o.wigColor;
     const hp = hairIdx >= 0 ? hairParts(female ? "female" : "male", hairIdx, hairCol) : { back: "", front: "" };
+    if (bald && !inv) hp.front += `<ellipse cx="-13" cy="-25" rx="11" ry="4.5" fill="#fff" opacity=".38" transform="rotate(-20 -13 -25)"/>`; // a shiny scalp
+    if (babyHF && !bald && hairIdx < 0) hp.front += `<path d="M1 -35C-2 -50 11 -56 14 -47C16 -40 7 -39 7 -45" fill="none" stroke="${isHex(hairCol) ? hairCol : "#7a4a22"}" stroke-width="${sw(3.4)}" stroke-linecap="round"/>`;
+    // 👻 Invisible: the face / neck / body are see-through, so the back hair is cut away where it would show through them
+    if (inv && hp.back) hp.back = `<mask id="ivm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="500"><rect x="-200" y="-200" width="400" height="500" fill="#fff"/><ellipse rx="38.5" ry="36.5" fill="#000"/><rect x="-9" y="26" width="18" height="24" fill="#000"/><rect x="-31" y="42" width="62" height="160" fill="#000"/></mask><g mask="url(#ivm)">${hp.back}</g>`;
     const hatSpec = o.hat >= 0 ? HAT_SPECS[female ? "female" : "male"][o.hat] : null;
     const ht = hatSpec ? hatParts(hatSpec) : { back: "", front: "" };
     // a hat squashes the big hair on top of the head
@@ -665,9 +684,9 @@ export function buildAvatar(opts = {}) {
     let wrist = [82, 165], neckAt = null;
     if (humanoid) {
         const limbC = flowerP ? "#5aa64a" : skinG; // 🌸 a flower's body is its green stem
-        const limb0 = (d, w) => inv ? `<path d="${d}" fill="none" stroke="#9fd0f5" stroke-width="${w}" stroke-linecap="round" opacity=".3"/><path d="${d}" fill="none" stroke="#5b9fd0" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>`
+        const limb0 = (d, w) => inv ? `<path d="${d}" fill="none" stroke="${invC}" stroke-width="${w}" stroke-linecap="round" opacity=".3"/><path d="${d}" fill="none" stroke="${invS}" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round"/>`
             : `<path d="${d}" fill="none" stroke="${line}" stroke-width="${w + 6}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${limbC}" stroke-width="${w}" stroke-linecap="round"/>`;
-        const blob0 = (shape) => inv ? shape.replace("FILL", `fill="#9fd0f5" fill-opacity=".22" stroke="#5b9fd0" stroke-width="1.6" stroke-dasharray="4 4"`) : shape.replace("FILL", `fill="${limbC}" ${S(3.5, line)}`);
+        const blob0 = (shape) => inv ? shape.replace("FILL", `fill="${invC}" fill-opacity=".22" stroke="${invS}" stroke-width="1.6" stroke-dasharray="4 4"`) : shape.replace("FILL", `fill="${limbC}" ${S(3.5, line)}`);
         // 🐑 curly fur: arms, legs, neck and hands get the wavy edge + curl texture too
         const limb = (d, w) => fur ? `<path d="${d}" fill="none" stroke="${line}" stroke-width="${w + 9}" stroke-dasharray="0 6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${limbC}" stroke-width="${w + 5}" stroke-dasharray="0 6.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${limbC}" stroke-width="${w + 2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#fzp)" stroke-width="${w + 2}" stroke-linecap="round"/>` : limb0(d, w);
         const blob = shape => fur ? woolEdge(shape.replace("FILL", "WOOL"), limbC, line, 3, 6) : blob0(shape);
@@ -738,7 +757,7 @@ export function buildAvatar(opts = {}) {
         if (T.btn) deco += Array.from({ length: T.len === "coat" ? 4 : 3 }, (_, i) => `<circle cx="${T.open ? 146 : 128}" cy="${136 + i * 14}" r="2.3" fill="${lum(tc) > 0.6 ? "#6b4a2f" : "#f7f7f5"}"/>`).join("");
         if (T.pocket) deco += `<path d="M112 152H144L140 167H116Z" fill="none" stroke="${tcd}" stroke-width="2.4" stroke-linejoin="round"/>`;
         if (T.belt) deco += `<path d="M92 164H164" stroke="${tcd}" stroke-width="7"/><rect x="123" y="159" width="10" height="10" rx="2" fill="none" stroke="#e8b923" stroke-width="2.4"/>`;
-        if (swim) out.push(swimTorso(topless || (!nudeFull && swimG === "female"), swim, skinG, skin, line, fur, tatOn("upper") ? tatFill : "")); // 👙 bare skin + swimsuit / lingerie / trunks
+        if (swim) out.push(swimTorso(topless || (!nudeFull && swimG === "female"), swim, inv ? `${invC}" fill-opacity=".22" stroke-dasharray="4 4` : skinG, skin, inv ? invS : line, fur, tatOn("upper") ? tatFill : "")); // 👙 bare skin + swimsuit / lingerie / trunks
         // 🎬 full nudity: bare hips joining the legs, then the little drawing
         if (nudeFull) out.push(`<path d="M99 166Q128 174 157 166L158 184Q128 194 98 184Z" fill="${skinG}"/><path d="M99 166L98 184Q128 194 158 184L157 166" fill="none" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/>` +
             nudeBits(!female, 128, 178, skinG, line, human && isHex(o.hair) ? o.hair : "#3a2a24"));
@@ -867,7 +886,7 @@ export function buildAvatar(opts = {}) {
     K = 1 / ff[2];
     const face = [];
     if (humanoid) {
-        const hs = inv ? `fill="#9fd0f5" fill-opacity=".18" stroke="#5b9fd0" stroke-width="2" stroke-dasharray="5 4"` : `fill="${skinL}" stroke="${line}" stroke-width="4" stroke-linejoin="round"`;
+        const hs = inv ? `fill="${invC}" fill-opacity=".18" stroke="${invS}" stroke-width="2" stroke-dasharray="5 4"` : `fill="${skinL}" stroke="${line}" stroke-width="4" stroke-linejoin="round"`;
         if (race.id === "cloud") {
             const cs = [[-22, -16, 21], [0, -22, 23], [22, -16, 21], [-30, 8, 17], [30, 8, 17], [0, 12, 30], [-16, 22, 16], [16, 22, 16]];
             face.push(cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${skinL}" stroke="${line}" stroke-width="8"/>`).join("") + cs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${skinL}"/>`).join(""));
@@ -898,11 +917,12 @@ export function buildAvatar(opts = {}) {
     const ey = -2;
     let eyeStyle = isHex(o.eyeColor) ? 2 : dark && vary.eye < 2 ? 2 : vary.eye; // a set eye colour always uses the iris eye
     if (race.id === "smile" && eyeStyle === 2 && !isHex(o.eyeColor)) eyeStyle = 1;
+    if (babyHF && !isHex(o.eyeColor)) eyeStyle = 1; // 👶 big shiny dot eyes
     const feat = [];
     // makeup under the eyes
     if (mk?.shadow) feat.push([-1, 1].map(s => `<ellipse cx="${s * 15}" cy="${ey - 5}" rx="9.5" ry="6" fill="${mk.shadow[0]}" opacity="${mk.shadow[1]}"/>`).join(""));
     if (mk?.under) feat.push([-1, 1].map(s => `<ellipse cx="${s * 15}" cy="${ey + 6}" rx="8" ry="3.4" fill="${mk.under[0]}" opacity="${mk.under[1]}"/>`).join(""));
-    const blushSpec = mk?.blush || (vary.blush ? ["#ff9aa0", 0.45, 0] : null);
+    const blushSpec = mk?.blush || (vary.blush || babyHF ? ["#ff9aa0", 0.45, 0] : null);
     if (blushSpec) feat.push([-1, 1].map(s => `<ellipse cx="${s * 23}" cy="${11 + blushSpec[2]}" rx="${mk?.big ? 9.5 : 7}" ry="${mk?.big ? 6 : 4.2}" fill="${blushSpec[0]}" opacity="${blushSpec[1]}"/>`).join(""));
     if (mk?.glow) feat.push(`<ellipse cx="0" cy="-20" rx="12" ry="4" fill="#fff" opacity=".4"/><ellipse cx="-22" cy="4" rx="5" ry="2.4" fill="#fff" opacity=".45"/><ellipse cx="22" cy="4" rx="5" ry="2.4" fill="#fff" opacity=".45"/>`);
     if (mk?.freckles) feat.push([[-24, 8], [-19, 11], [-15, 7], [-21, 5], [24, 8], [19, 11], [15, 7], [21, 5], [-3, 9], [3, 9]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#a86b3c" opacity=".8"/>`).join(""));
@@ -958,6 +978,13 @@ export function buildAvatar(opts = {}) {
     if (tatOn("face")) feat.push(tatAt(tatI, tatInk, -27, 9, 0.5, -10));
     if (tatOn("eye")) feat.push(tatAt(tatI, tatInk, 17, 11, 0.34));
     if (o.leprosy) feat.push(spots(R, [[-20, -18, 8], [14, -24, 7], [24, 2, 7], [-26, 6, 6], [-8, 24, 6], [12, 22, 7], [2, -6, 5], [-30, -6, 4], [30, -14, 4]], K));
+    // 🔵 점: 일반점 · 왕점 (bigger) · 미운점 (one wiry hair poking out of it)
+    if (["normal", "big", "ugly"].includes(o.mole)) {
+        const [mx, mY] = { eyeL: [-16, 9], eyeR: [16, 9], lipTopL: [-12, my - 9], lipTopR: [12, my - 9], lipBotL: [-10, my + 8], lipBotR: [10, my + 8] }[o.molePos] || [-16, 9];
+        const mc = dark ? "#140a06" : "#3b2216", r = o.mole === "big" ? 3.3 : o.mole === "ugly" ? 2.4 : 1.6, s = mx < 0 ? -1 : 1;
+        feat.push(`<circle cx="${mx}" cy="${mY}" r="${r}" fill="${mc}"/>` + (o.mole === "big" ? `<circle cx="${mx - 1}" cy="${mY - 1.1}" r=".8" fill="#fff" opacity=".25"/>` : "") +
+            (o.mole === "ugly" ? `<path d="M${mx} ${mY - 1}C${mx + s * 2} ${mY - 5} ${mx - s * 1.5} ${mY - 7} ${mx + s * 1.5} ${mY - 10.5}C${mx + s * 3.5} ${mY - 13} ${mx + s * 1} ${mY - 15} ${mx + s * 4.5} ${mY - 17}" fill="none" stroke="#1a1010" stroke-width="1.05" stroke-linecap="round"/>` : ""));
+    }
     face.push(`<g${fo}>${feat.join("")}</g>`);
     // 🏋️ body type on the face: puffy cheeks + double chin (chubby / fat) · hollow cheeks (skinny) · square jaw (muscle)
     if (humanoid && BT && !inv && race.id !== "cloud") {
@@ -999,7 +1026,7 @@ export function buildAvatar(opts = {}) {
     K = 1;
     if (humanoid || BT) out.push("</g>");
     out.push(extrasFront(o)); // LUX logo on the clothes · cheek fluff
-    if (o.baby) out.push("</g>");
+    if (o.baby && !babyHF) out.push("</g>");
     if (typedLabel && !o.full) out.push(`<text x="128" y="250" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="9" fill="#00000055">${esc(String(typedLabel).slice(0, 20))}</text>`);
     out.push("</g>");
     const meta = `<desc>gen:${esc(JSON.stringify(o))}</desc>`;

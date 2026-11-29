@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #748 지방이 — a chubby white plush: a soft lumpy head melting into a big round body, two tiny dot eyes,
+     pink blush, a thin little smile, short stubby arms, in a sleeveless sky-blue tank -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="fur" cx=".42" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f4f2ee"/><stop offset="1" stop-color="#dedad3"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#e8f0fb"/>
+<g clip-path="url(#cc)">
+<ellipse cx="128" cy="248" rx="70" ry="8" fill="#000" opacity=".07"/>
+<!-- stubby feet -->
+<ellipse cx="106" cy="238" rx="20" ry="11" fill="url(#fur)" stroke="#3a2a24" stroke-width="3.6"/>
+<ellipse cx="150" cy="238" rx="20" ry="11" fill="url(#fur)" stroke="#3a2a24" stroke-width="3.6"/>
+<!-- stubby arms hanging out at the sides -->
+<path d="M70 140Q50 158 46 190Q48 198 56 196Q64 172 78 160Z" fill="url(#fur)" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M186 140Q206 158 210 190Q208 198 200 196Q192 172 178 160Z" fill="url(#fur)" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- the whole pear-shaped body -->
+<path d="M128 26C96 26 78 48 80 76C82 92 90 102 84 116C62 136 58 178 70 204C82 230 104 236 128 236C152 236 174 230 186 204C198 178 194 136 172 116C166 102 174 92 176 76C178 48 160 26 128 26Z" fill="url(#fur)" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<!-- sleeveless tank top -->
+<path d="M84 128Q102 146 112 132Q128 140 144 132Q154 146 172 128Q190 148 192 180Q192 192 188 200Q128 216 68 200Q64 192 64 180Q66 148 84 128Z" fill="#7ac8ff" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M112 132Q128 152 144 132" fill="none" stroke="#4a9ad8" stroke-width="2.4"/>
+<path d="M98 140L94 128M158 140L162 128" stroke="#4a9ad8" stroke-width="2"/>
+
+<!-- face: tiny eyes, pink cheeks, a thin smile, a little chin fold -->
+<circle cx="112" cy="70" r="4.2" fill="#1a1a22"/><circle cx="144" cy="70" r="4.2" fill="#1a1a22"/>
+<circle cx="113.3" cy="68.6" r="1.3" fill="#fff"/><circle cx="145.3" cy="68.6" r="1.3" fill="#fff"/>
+<ellipse cx="98" cy="86" rx="11" ry="6.5" fill="#ff8a8a" opacity=".55"/><ellipse cx="158" cy="86" rx="11" ry="6.5" fill="#ff8a8a" opacity=".55"/>
+<path d="M118 92Q128 96 140 90" fill="none" stroke="#3a2a24" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M98 108Q128 118 158 108" fill="none" stroke="#cfcac2" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+</svg>

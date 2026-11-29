@@ -46,14 +46,35 @@ export function adminMovieDbPage() {
     const opened = loadOpened();  // creators whose code was entered in this session
     const sessionBar = h("div.mdb-session");
     function drawSession() {
-        put(sessionBar, opened.size ? [h("small.muted", "🔓 로그인된 Creator: "), [...opened].map(who => h("button.btn.ghost.small.mdb-logout", { onclick: () => {
+        put(sessionBar, opened.size ? [h("small.muted", "🔓 로그인된 Creator: "), [...opened].map(who => [h("button.btn.ghost.small.mdb-logout", { onclick: () => {
             opened.delete(who); saveOpened(); drawSession();
             toast(`🔒 ${who} Creator 코드에서 로그아웃했습니다 — 다른 Creator 코드를 입력할 수 있습니다`, "ok", 3500);
-        } }, `🔒 ${who} Creator 코드 로그아웃`))] : null);
+        } }, `🔒 ${who} Creator 코드 로그아웃`), h("button.btn.ghost.small.mdb-logout", { onclick: () => changeCode(who) }, `🔁 ${who} 코드 변경하기`)])] : null);
     }
     drawSession();
+    const codeOf = who => D.creatorCode(who, Store.vhs?.creatorCodes);
+    // 🔁 코드 변경하기: the current code, then the new one twice → saved in the vhs settings row (every device gets it)
+    function changeCode(who) {
+        const field = ph => h("input.input", { type: "password", inputmode: "numeric", autocomplete: "off", placeholder: ph, onkeydown: e => { if (e.key === "Enter") ok(); } });
+        const cur = field("현재 코드 번호"), nw = field("새로운 코드 번호"), again = field("새로운 코드 번호 확인");
+        const pm = modal(h("div.mdb-code", h("p", "Creator: ", h("b", who)), cur, nw, again,
+            h("div.row.end", h("button.btn.ghost", { onclick: () => pm.close() }, "취소"), h("button.btn.gold", { onclick: () => ok() }, "변경"))), { title: "🔁 Creator 코드 변경" });
+        setTimeout(() => cur.focus(), 50);
+        async function ok() {
+            const n = nw.value.trim();
+            if (cur.value.trim() !== codeOf(who)) { toast("현재 코드 번호가 맞지 않습니다", "warn"); cur.select(); return; }
+            if (!n) { toast("새로운 코드 번호를 입력하세요", "warn"); nw.focus(); return; }
+            if (n !== again.value.trim()) { toast("새로운 코드 번호가 서로 다릅니다", "warn"); again.select(); return; }
+            if (n === codeOf(who)) { toast("현재 코드와 같은 번호입니다", "warn"); nw.select(); return; }
+            Store.vhs = Store.vhs || { own: {}, movies: [] };
+            Store.vhs.creatorCodes = { ...(Store.vhs.creatorCodes || {}), [who]: n };
+            pm.close();
+            try { await Store.saveKey("vhs"); toast(`🔑 ${who} Creator 코드가 변경되었습니다`, "ok", 3000); }
+            catch (e) { toast(`코드 저장 실패: ${e?.message || e}`, "warn", 4000); }
+        }
+    }
     function checkMovie(m) {
-        const who = D.creatorOf(m), code = D.CREATOR_CODES[who];
+        const who = D.creatorOf(m), code = codeOf(who);
         const show = () => {
             const pm = modal(h("div.mdb-box", vhsBox(m), h("button.btn.gold", { onclick: () => { pm.close(); playMovie(m); } }, "▶ 비디오 감상")), { title: `📼 ${D.titleText(m)}`, wide: true, cls: "vhs-modal" });
         };

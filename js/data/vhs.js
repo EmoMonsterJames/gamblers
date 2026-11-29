@@ -132,7 +132,9 @@ export const coverFeeOf = m => scaled(COVER_FEE, priceScore(m), 100);
 export const buyPriceOf = m => scaled(BUY_PRICE, priceScore(m), 1000);
 
 // 🔑 영화DB: a movie's covers and film open only with its creator's code (null = no code set yet → stays locked)
-export const CREATOR_CODES = { James: "2026", Dylan: null };
+export const CREATOR_CODES = { James: "2026", Dylan: "1234" };
+// a changed code (🔁 코드 변경하기 on 영화DB) lives in Store.vhs.creatorCodes and wins over the default above
+export const creatorCode = (who, saved) => saved?.[who] || CREATOR_CODES[who] || null;
 export const creatorOf = m => m.creator || "James";
 // 💀 Body Count: the cast members who die in the film (on screen or found dead off-screen) — ghosts, monsters and spirits are not counted
 //   an entry is a role name, or { r: role, scene: "Scene 6 · 헛간", how: "how they died", off: true (Off Screen) } — listed in the order they die

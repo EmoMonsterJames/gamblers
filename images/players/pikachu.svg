@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #749 피카츄 — a chubby yellow electric mouse: long pointed ears with black tips, round black eyes,
+     big red cheeks, a little "w" mouth, brown back stripes and a zigzag lightning tail -->
+<defs><clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<circle cx="128" cy="128" r="124" fill="#fff8dc"/>
+<g clip-path="url(#cc)">
+<!-- zigzag tail behind the body (brown at the base) -->
+<path d="M172 214L196 196L184 176L222 150L204 132L246 98L250 122L230 136L246 152L210 182L222 198L180 228Z" fill="#ffd93b" stroke="#3a2a24" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M172 214L196 196L188 186L176 200Z" fill="#a8622a" stroke="#3a2a24" stroke-width="2"/>
+<!-- body -->
+<path d="M84 160Q70 196 76 262H180Q188 196 172 160Z" fill="#ffd93b" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M164 196q10 4 14 0M162 214q10 4 14 0" fill="none" stroke="#a8622a" stroke-width="5" stroke-linecap="round"/>
+<path d="M112 206q16 8 32 0" fill="none" stroke="#e0b020" stroke-width="2.6" stroke-linecap="round"/>
+<!-- little arms held up in front -->
+<path d="M96 186Q110 196 116 210" fill="none" stroke="#3a2a24" stroke-width="16" stroke-linecap="round"/><path d="M96 186Q110 196 116 210" fill="none" stroke="#ffd93b" stroke-width="10" stroke-linecap="round"/>
+<path d="M160 186Q146 196 140 210" fill="none" stroke="#3a2a24" stroke-width="16" stroke-linecap="round"/><path d="M160 186Q146 196 140 210" fill="none" stroke="#ffd93b" stroke-width="10" stroke-linecap="round"/>
+<!-- ears -->
+<path d="M92 82C74 54 54 30 30 18C38 46 52 76 78 98Z" fill="#ffd93b" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M30 18C34 30 40 42 46 52C52 44 56 40 62 38C52 30 42 22 30 18Z" fill="#1c1a1e"/>
+<path d="M164 82C182 54 202 30 226 18C218 46 204 76 178 98Z" fill="#ffd93b" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M226 18C222 30 216 42 210 52C204 44 200 40 194 38C204 30 214 22 226 18Z" fill="#1c1a1e"/>
+<!-- head -->
+<path d="M70 124C68 84 96 66 128 66C160 66 188 84 186 124C186 160 160 178 128 178C96 178 70 160 70 124Z" fill="#ffd93b" stroke="#3a2a24" stroke-width="4"/>
+<!-- eyes -->
+<circle cx="102" cy="116" r="10" fill="#1c1a1e"/><circle cx="105" cy="112" r="4" fill="#fff"/>
+<circle cx="154" cy="116" r="10" fill="#1c1a1e"/><circle cx="157" cy="112" r="4" fill="#fff"/>
+<!-- red cheeks -->
+<circle cx="84" cy="144" r="13" fill="#e8402a" stroke="#3a2a24" stroke-width="2.4"/><circle cx="172" cy="144" r="13" fill="#e8402a" stroke="#3a2a24" stroke-width="2.4"/>
+<!-- tiny nose + w mouth -->
+<path d="M126 128h4l-2 2Z" fill="#1c1a1e" stroke="#1c1a1e" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M114 140Q120 146 128 138Q136 146 142 140" fill="none" stroke="#3a2a24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

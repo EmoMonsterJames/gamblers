@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #751 메두사곰돌이 — a sky-blue bear with little green snakes in place of his round ears, pink eyes, 몽이주름, a plain tee -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<g id="snk">
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#3a2a24" stroke-width="12.5" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#5cb85c" stroke-width="8" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#d6f5a8" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<path d="M0 -45v-6m0 0l-2.4 -2.6m2.4 2.6l2.4 -2.6" fill="none" stroke="#e2463f" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="0" cy="-39" rx="8" ry="6.5" fill="#5cb85c" stroke="#3a2a24" stroke-width="2.6"/>
+<circle cx="-3.2" cy="-40.5" r="1.7" fill="#1c1a1e"/><circle cx="3.2" cy="-40.5" r="1.7" fill="#1c1a1e"/>
+</g>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#eef6e6"/>
+<g clip-path="url(#cc)">
+<!-- plain grey tee -->
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#9aa0a8" stroke="#3a2a24" stroke-width="4"/>
+<path d="M108 190Q128 206 148 190" fill="#8fd3f5" stroke="#3a2a24" stroke-width="3.4"/>
+<path d="M66 222L72 262M190 222L184 262" stroke="#7d838b" stroke-width="2.4"/>
+<!-- the snakes: a cluster on each side where the ears would be -->
+<use href="#snk" transform="translate(76 92) rotate(-58)"/>
+<use href="#snk" transform="translate(84 80) rotate(-34) scale(1.12)"/>
+<use href="#snk" transform="translate(96 72) rotate(-12)"/>
+<use href="#snk" transform="translate(160 72) rotate(12) scale(-1 1)"/>
+<use href="#snk" transform="translate(172 80) rotate(34) scale(-1.12 1.12)"/>
+<use href="#snk" transform="translate(180 92) rotate(58) scale(-1 1)"/>
+<!-- head -->
+<ellipse cx="128" cy="126" rx="66" ry="60" fill="#8fd3f5" stroke="#3a2a24" stroke-width="4"/>
+<!-- muzzle -->
+<ellipse cx="128" cy="152" rx="28" ry="20" fill="#d8f0fc"/>
+<ellipse cx="128" cy="140" rx="10" ry="7" fill="#2a1a1e"/><ellipse cx="125" cy="138" rx="3" ry="1.6" fill="#fff" opacity=".6"/>
+<!-- pink eyes -->
+<ellipse cx="100" cy="116" rx="11" ry="12" fill="#fff" stroke="#3a2a24" stroke-width="2.6"/><circle cx="101" cy="117" r="7.5" fill="#ff6fae"/><circle cx="101" cy="117" r="3.6" fill="#1c1a1e"/><circle cx="104" cy="114" r="2.4" fill="#fff"/>
+<ellipse cx="156" cy="116" rx="11" ry="12" fill="#fff" stroke="#3a2a24" stroke-width="2.6"/><circle cx="155" cy="117" r="7.5" fill="#ff6fae"/><circle cx="155" cy="117" r="3.6" fill="#1c1a1e"/><circle cx="158" cy="114" r="2.4" fill="#fff"/>
+<path d="M90 98Q100 93 110 98M146 98Q156 93 166 98" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+<!-- mouth + 몽이주름 -->
+<path d="M128 147V154M118 158Q128 164 138 158" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+<path d="M106 142Q98 155 106 168M150 142Q158 155 150 168" fill="none" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="82" cy="140" rx="9" ry="5" fill="#ff8aa0" opacity=".45"/><ellipse cx="174" cy="140" rx="9" ry="5" fill="#ff8aa0" opacity=".45"/>
+</g>
+</svg>

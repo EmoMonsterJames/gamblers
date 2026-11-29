@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #703 메두사토끼 — a sky-blue rabbit with a crown of little green snakes instead of ears, pink eyes, 몽이주름,
+     in a decorated one-piece swimsuit (frill · polka dots · pearl necklace · hibiscus) -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<g id="snk">
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#3a2a24" stroke-width="12.5" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#5cb85c" stroke-width="8" stroke-linecap="round"/>
+<path d="M0 0C-12 -12 12 -22 0 -36" fill="none" stroke="#d6f5a8" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<path d="M0 -45v-6m0 0l-2.4 -2.6m2.4 2.6l2.4 -2.6" fill="none" stroke="#e2463f" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="0" cy="-39" rx="8" ry="6.5" fill="#5cb85c" stroke="#3a2a24" stroke-width="2.6"/>
+<circle cx="-3.2" cy="-40.5" r="1.7" fill="#1c1a1e"/><circle cx="3.2" cy="-40.5" r="1.7" fill="#1c1a1e"/>
+<circle cx="-2.7" cy="-41" r=".6" fill="#fff"/><circle cx="3.7" cy="-41" r=".6" fill="#fff"/>
+</g>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#e6f6ff"/>
+<g fill="#9fd8f5" opacity=".6"><circle cx="34" cy="150" r="5"/><circle cx="224" cy="150" r="4"/><circle cx="214" cy="60" r="3.5"/></g>
+<g clip-path="url(#cc)">
+<!-- bare sky-blue shoulders -->
+<path d="M32 262C36 222 68 196 100 188L156 188C187 196 220 222 224 262Z" fill="#8fd3f5" stroke="#3a2a24" stroke-width="4"/>
+<path d="M84 206Q92 212 98 206M158 206Q164 212 172 206" fill="none" stroke="#5fb0d8" stroke-width="2.2" stroke-linecap="round"/>
+<!-- one-piece swimsuit: coral with white dots, a frilled top and thin straps -->
+<path d="M104 210L110 190M152 210L146 190" stroke="#3a2a24" stroke-width="5.5" stroke-linecap="round"/><path d="M104 210L110 190M152 210L146 190" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"/>
+<path d="M92 262L96 222Q100 208 112 210Q128 222 144 210Q156 208 160 222L164 262Z" fill="#ff6f91" stroke="#3a2a24" stroke-width="3.4" stroke-linejoin="round"/>
+<g fill="#fff"><circle cx="110" cy="232" r="2.6"/><circle cx="128" cy="240" r="2.6"/><circle cx="146" cy="232" r="2.6"/><circle cx="118" cy="252" r="2.4"/><circle cx="138" cy="252" r="2.4"/><circle cx="102" cy="248" r="2.2"/><circle cx="154" cy="248" r="2.2"/></g>
+<path d="M95 222q5 7 10 0q5 7 10 0q6 8 13 3q7 5 13 -3q5 7 10 0q5 7 10 0" fill="#ffd0dc" stroke="#3a2a24" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M128 216l-7 -5v10Z M128 216l7 -5v10Z" fill="#fff" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/><circle cx="128" cy="216" r="2.4" fill="#ffd84a" stroke="#3a2a24" stroke-width="1.2"/>
+<!-- pearl necklace -->
+<path d="M106 190Q128 206 150 190" fill="none" stroke="#3a2a24" stroke-width="1" opacity=".4"/>
+<g fill="#fff6ea" stroke="#b9a88f" stroke-width="1"><circle cx="108" cy="192" r="3"/><circle cx="114" cy="196" r="3"/><circle cx="121" cy="199" r="3"/><circle cx="128" cy="200" r="3.4"/><circle cx="135" cy="199" r="3"/><circle cx="142" cy="196" r="3"/><circle cx="148" cy="192" r="3"/></g>
+<!-- the snakes (in place of the rabbit ears) -->
+<use href="#snk" transform="translate(84 92) rotate(-52) scale(1.05)"/>
+<use href="#snk" transform="translate(98 74) rotate(-26) scale(1.15)"/>
+<use href="#snk" transform="translate(116 66) rotate(-8) scale(1.25)"/>
+<use href="#snk" transform="translate(140 66) rotate(10) scale(-1.25 1.25)"/>
+<use href="#snk" transform="translate(158 74) rotate(28) scale(-1.15 1.15)"/>
+<use href="#snk" transform="translate(172 92) rotate(52) scale(-1.05 1.05)"/>
+<!-- head -->
+<ellipse cx="128" cy="124" rx="64" ry="58" fill="#8fd3f5" stroke="#3a2a24" stroke-width="4"/>
+<!-- hibiscus on the side -->
+<g transform="translate(178 86)"><g fill="#ff4f7a" stroke="#3a2a24" stroke-width="1.8"><ellipse cx="0" cy="-8" rx="6" ry="8"/><ellipse cx="8" cy="-2" rx="6" ry="8" transform="rotate(72 8 -2)"/><ellipse cx="5" cy="7" rx="6" ry="8" transform="rotate(144 5 7)"/><ellipse cx="-5" cy="7" rx="6" ry="8" transform="rotate(216 -5 7)"/><ellipse cx="-8" cy="-2" rx="6" ry="8" transform="rotate(288 -8 -2)"/></g><circle r="3.4" fill="#ffd84a" stroke="#3a2a24" stroke-width="1.4"/></g>
+<!-- big pink eyes with lashes -->
+<ellipse cx="102" cy="114" rx="17" ry="19" fill="#fff" stroke="#3a2a24" stroke-width="3"/><circle cx="103" cy="116" r="11" fill="#ff6fae"/><circle cx="103" cy="116" r="5.5" fill="#1c1a1e"/><circle cx="107" cy="111" r="3.6" fill="#fff"/><circle cx="99" cy="120" r="1.6" fill="#fff"/>
+<ellipse cx="154" cy="114" rx="17" ry="19" fill="#fff" stroke="#3a2a24" stroke-width="3"/><circle cx="153" cy="116" r="11" fill="#ff6fae"/><circle cx="153" cy="116" r="5.5" fill="#1c1a1e"/><circle cx="157" cy="111" r="3.6" fill="#fff"/><circle cx="149" cy="120" r="1.6" fill="#fff"/>
+<path d="M85 102l-7 -5M87 97l-4 -7M171 102l7 -5M169 97l4 -7" stroke="#1c1a1e" stroke-width="2.6" stroke-linecap="round"/>
+<!-- nose · smile · 몽이주름 · whiskers · blush -->
+<path d="M122 134h12l-6 6Z" fill="#ff8fa8" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M116 148Q128 158 140 148" fill="none" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M120 150Q128 156 136 150Q128 154 120 150Z" fill="#e8607a"/>
+<path d="M100 136Q92 150 100 164M156 136Q164 150 156 164" fill="none" stroke="#3a2a24" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M70 136L88 140M70 146L88 144M186 136L168 140M186 146L168 144" stroke="#3a2a24" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>
+<ellipse cx="84" cy="142" rx="9" ry="5" fill="#ff8aa0" opacity=".5"/><ellipse cx="172" cy="142" rx="9" ry="5" fill="#ff8aa0" opacity=".5"/>
+</g>
+</svg>
