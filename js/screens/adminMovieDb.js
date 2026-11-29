@@ -115,7 +115,9 @@ export function adminMovieDbPage() {
             h("dt", "가격"), h("dd", `표지 꺼내기 ${D.coverFeeOf(m).toLocaleString()}G · 구입 ${D.buyPriceOf(m).toLocaleString()}G`),
             h("dt", "비디오 가게 비치"), h("dd", placed(m))));
 
-    const row = m => h("div.mdb-row", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en}`), h("span.mdb-meta", `${dateKo(m.date)} · ${brandName(m.brand)} · ${stars(m.stars)}`));
+    // the rightmost stars: 작품성 (quality)
+    const qStars = m => h("span.mdb-q", { title: `작품성 ★${m.quality || 0}` }, stars(m.quality || 0));
+    const row = m => h("div.mdb-row", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en}`), h("span.mdb-meta", `${dateKo(m.date)} · ${brandName(m.brand)} · `, qStars(m)));
 
     function searchView() {
         const out = h("div.mdb-out");
@@ -159,7 +161,7 @@ export function adminMovieDbPage() {
                 return fs.length ? h("div.mdb-part", h("h4", h("span.mdb-part-tag.p-" + part, PART_KO[part]), ` (${fs.length})`),
                     h("table.mdb-films", h("tbody", fs.map(({ m, c }) => h("tr",
                         h("td.muted", dateKo(m.date)),
-                        h("td", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en}`)),
+                        h("td", link(m.ko, { k: "movie", id: m.id }), h("small.muted", ` ${m.en} `), qStars(m)),
                         h("td", c.role),
                         h("td", ...tags(c), D.bodyCountOf(m).includes(c) ? h("span.mdb-tag.dead", "💀 Body Count") : null)))))) : null;
             }),

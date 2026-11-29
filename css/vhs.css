@@ -133,6 +133,7 @@
 .mdb-val { color: #fde68a; }
 .mdb-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 10px; background: #ffffff0b; border: 1px solid #ffffff1f; }
 .mdb-row .mdb-meta { margin-left: auto; font-size: 12px; color: var(--muted); }
+.mdb-q { color: #facc15; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
 .mdb-movie { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
 .mdb-box { display: grid; gap: 8px; justify-items: center; }
 @media (max-width: 900px) { .mdb-movie { grid-template-columns: 1fr; } .mdb-box { overflow-x: auto; max-width: 100%; } }
