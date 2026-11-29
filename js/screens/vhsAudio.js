@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------- 🌧️ ambience
 // set → sounds · a place name / the scene's effects can add to it · a dark scene trades birds for crickets
 const BY_BG = {
+    park: ["birds", "chatter"], cafe: ["room", "chatter"], livingroom: ["room"], basement: ["room", "heartbeat"],
     street: ["cars", "chatter"], night: ["cars", "crickets"], taxi: ["engine", "cars"], bank: ["room", "chatter"], hideout: ["room"], money: ["cars", "crowd"],
     home: ["room", "birds"], house: ["room"], room: ["room"], practice: ["room"], office: ["room", "chatter"], police: ["room"],
     forest: ["birds", "wind"], woods: ["wind", "crickets"], country: ["birds", "wind"], darkroad: ["crickets", "wind"], barnout: ["crickets", "wind"], barn: ["wind", "room"], moonhouse: ["wind", "crickets"],

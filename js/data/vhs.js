@@ -1769,8 +1769,123 @@ export function allMovies() {
     return cache;
 }
 export const movieById = id => allMovies().find(m => m.id === id) || null;
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4()];
-export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || null;
+// ---------------------------------------------------------------- ⭐ built-in movie: 동정없는 세상 (No Sympathy For You · HYHG Film · James)
+//   cover: images/movies/no_sympathy_front.webp (the poster, 1024×1536) — the front is the whole poster · the spine uses its vertical titles (cut with CSS crops)
+//   new here: title style "neon" (a city at night · a neon sign) · music "nosympathy" / "nosympathyend" · sets park / cafe / livingroom / basement
+//   · cast aka (one actor, two names: Jason ↔ Ethan) · look gen (a disguise drawn over a generated picture) · look tag (the name tag changes) · sfx punch / throw
+const NS_POSTER = "images/movies/no_sympathy_front.webp", NS_SIZE = [1024, 1536];
+const noSympathy = () => {
+    const P = n => findPid(n);
+    const ANNA = "Anna", JASON = "Jason", ETHAN = "Ethan", KEITH = "Keith", COP = "Cop";
+    // Ethan = Jason in a special face mask: brown parted hair · horn-rimmed glasses · a moustache · an autumn jacket
+    const MASK = { hair: "#4a2e1f", hairStyle: 2, glasses: 1, mustache: 0, beardColor: "#4a2e1f", season: "fall", outfit: 2, acc: -1 };
+    const DRESS = { outfit: "clothes" }, LINGERIE = { outfit: "bikini", swim: 15 };   // 15: 레드 레이스 란제리
+    const DEAD = { expr: "dizzy", act: "dead" };
+    return {
+        id: "m_no_sympathy", builtin: true,
+        en: "No Sympathy For You", ko: "동정없는 세상",
+        brand: "hyhg", nation: "Emo World", date: "1-08-25", creator: "James", stock: { maps: 100, shops: 180 },
+        bodyCount: [
+            { r: JASON, scene: "Scene 4 · 지하실", how: "Anna를 죽이려던 순간, 들이닥친 경찰의 총에 맞아 사망." }
+        ],
+        genres: ["스릴러"], rating: "bam", stars: 1, quality: 7, lgbtq: false,
+        cast: [
+            { ko: "도끼이모", pid: P("도끼이모"), role: ANNA, part: "lead", sexy: true, look: DRESS },
+            { ko: "남자이모", pid: P("남자이모"), role: "Jason / Ethan", short: JASON, aka: ETHAN, part: "lead" },
+            { ko: "스마일", pid: P("스마일"), role: KEITH, part: "lead" },
+            { ko: "노랑곰돌이", pid: P("노랑곰돌이"), role: COP, part: "support" }
+        ],
+        plot: "아들의 양육권을 두고 전남편과 갈등하던 Anna. 까페에서 다정하게 다가온 낯선 남자 Ethan에게 마음을 열지만, 그날 밤 그녀의 집에서 끔찍한 진실이 드러난다.",
+        music: "nosympathy",
+        cover: {
+            // 중간표지: the logo · the poster's own vertical titles (English big, Korean small beside it) · no still
+            spine: { picTitles: { src: NS_POSTER, size: NS_SIZE, en: [0.905, 0.315, 0.995, 0.705], ko: [0.004, 0.296, 0.112, 0.698] }, still: false, band: false,
+                bg: "radial-gradient(ellipse at 50% 30%, #3a0a0a, #120404 70%)" },
+            // 앞표지: the whole poster (the Korean title big, the English title small — both printed on it) · the logo · the actors' names only
+            front: { poster: { src: NS_POSTER, logo: true, cast: true }, bg: "#140606" },
+            // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo)
+            back: { layout: "stills2", minimal: true, noCast: true, stills: [
+                { bg: "cafe", cap: "다정한 낯선 남자, Ethan", props: ["☕"], who: [{ r: ANNA, expr: "shy", ...DRESS }, { r: ETHAN, expr: "happy", gen: MASK }] },
+                { bg: "basement", cap: "모든 것이 거짓이었다", who: [{ r: ANNA, expr: "scared", act: "shake", ...LINGERIE }, { r: JASON, expr: "evil", pose: "point" }] }
+            ] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: the camera pans along the city at night and stops at a neon sign — "No Sympathy For You" · the sign comes forward and becomes the English title · then the Korean title
+            { k: "title", sec: 13, style: "neon", music: "nosympathy", koAt: 9800, koSfx: "sting" },
+            { k: "cast", sec: 8 },
+            // Scene 1 · 공원 — the weekly visit (no music)
+            { k: "scene", n: 1, place: "공원", music: "stop", sec: 16, bg: "park", who: [ANNA, KEITH, JASON], props: ["🌳", "🛝"],
+                cast: { [ANNA]: { expr: "blank" }, [KEITH]: { expr: "happy" }, [JASON]: { gone: true, expr: "blank" } },
+                lines: [
+                    ["", "일주일에 한 번, 아빠를 만나는 날. Anna와 Keith가 공원 벤치에서 전남편 Jason을 기다린다."],
+                    [KEITH, "엄마, 아빠 언제 와?", { expr: "happy", to: ANNA }],
+                    [ANNA, "곧 올 거야.", { expr: "blank" }],
+                    ["", "Jason이 무뚝뚝한 얼굴로 다가온다.", { set: { [JASON]: { gone: false, act: "sneak" } } }],
+                    [JASON, "…왔어.", { expr: "blank", to: ANNA, set: { [JASON]: { act: "" } } }],
+                    [JASON, "Keith, 가자. 아빠가 오늘 맛있는 거 사줄게.", { expr: "happy", pose: "wave", to: KEITH }],
+                    [KEITH, "와~ 신난다!", { expr: "excited", act: "hop" }],
+                    [ANNA, "오후 5시까지는 꼭 이 공원으로 데려다줘.", { expr: "annoyed", pose: "point", to: JASON }],
+                    [JASON, "알았어.", { expr: "roll", set: { [JASON]: { gone: true }, [KEITH]: { gone: true } } }]] },
+            // Scene 2 · 까페 — Ethan (no music)
+            { k: "scene", n: 2, place: "까페", music: "stop", sec: 28, bg: "cafe", who: [ANNA, ETHAN], props: ["☕", "🍰"], call: JASON, callLate: true,
+                cast: { [ANNA]: { expr: "sad" }, [ETHAN]: { gone: true, expr: "happy", gen: MASK } },
+                lines: [
+                    ["", "혼자 까페에 앉아 있는 Anna. 한 남자가 다가온다.", { set: { [ETHAN]: { gone: false, act: "sneak" } } }],
+                    [ETHAN, "실례지만… 아까부터 지켜봤는데, 무슨 고민 있으세요? 전 Ethan이라고 해요.", { expr: "happy", pose: "wave", to: ANNA, set: { [ETHAN]: { act: "" } } }],
+                    [ANNA, "…사실, 전남편이랑 아들 양육권 문제 때문에 좀 힘들어서요.", { expr: "sad", to: ETHAN }],
+                    [ETHAN, "저런… 제 친구도 양육권 문제로 고생 중이라, 그 마음 잘 알아요.", { expr: "sad", pose: "shrug" }],
+                    [ANNA, "(살짝 미소) 이해해 주시니 고맙네요.", { expr: "shy" }],
+                    [ETHAN, "잠깐 화장실 좀 다녀올게요.", { expr: "happy", set: { [ETHAN]: { gone: true } } }],
+                    ["", "Ethan이 자리를 비운 사이, Anna의 휴대폰이 울린다.", { sfx: "ring", set: { [ANNA]: { hold: "phone", expr: "blank" } } }],
+                    [JASON, "Keith가 나랑 더 있고 싶대. 지난달엔 못 봤잖아.", { expr: "blank" }],
+                    [JASON, "내일 당신 집으로 데려다줄게.", { expr: "blank" }],
+                    [ANNA, "…알았어. 그럼 내일 꼭 데려와.", { expr: "annoyed", hold: "phone" }],
+                    ["", "전화를 끊자 Ethan이 돌아온다.", { hangup: true, set: { [ANNA]: { hold: "", expr: "sad" }, [ETHAN]: { gone: false } } }],
+                    [ANNA, "괜찮으면… 우리 집에 가서 차 한잔할래요?", { expr: "shy", to: ETHAN }],
+                    [ETHAN, "좋죠.", { expr: "smug" }]] },
+            // Scene 3 · Anna의 집 — the romance · the cop's call · Ethan's hands round her neck (no music)
+            { k: "scene", n: 3, place: "Anna의 집", music: "stop", sec: 28, bg: "livingroom", who: [ANNA, ETHAN], props: ["🍵", "🛋️"], call: COP, callLate: true,
+                cast: { [ANNA]: { expr: "love" }, [ETHAN]: { expr: "love", gen: MASK } },
+                lines: [
+                    ["", "Anna의 집. 차를 마시던 두 사람 사이에 묘한 분위기가 흐른다.", { set: { [ANNA]: { expr: "shy" } } }],
+                    [ETHAN, "오늘 처음 만났는데… 왠지 오래 알던 사람 같아요.", { expr: "love", to: ANNA }],
+                    [ANNA, "(윗옷을 벗으며) …나도요.", { expr: "love", pose: "hips", set: { [ANNA]: LINGERIE } }],
+                    [ETHAN, "잠깐 샤워 좀 하고 올게요.", { expr: "smug", set: { [ETHAN]: { gone: true } } }],
+                    ["", "그때, 모르는 번호로 전화가 걸려온다.", { sfx: "ring", set: { [ANNA]: { hold: "phone", expr: "blank" } } }],
+                    [COP, "여보세요, 경찰입니다. Keith가 당신 아들 맞습니까?", { expr: "blank" }],
+                    [COP, "아이를 공원에 혼자 버려두다니요! 이건 명백한 아동 유기입니다!", { expr: "angry", pose: "point" }],
+                    [ANNA, "네?! 아니에요, 전남편이 데려갔는데…!", { expr: "shock", hold: "phone", act: "shake" }],
+                    ["", "그 순간— 누군가 뒤에서 Anna의 목을 조른다!", { sfx: "sting", flash: "red", set: { [ETHAN]: { gone: false, expr: "evil", act: "sneak" }, [ANNA]: { expr: "scared", hold: "phone" } } }],
+                    [ANNA, "Ethan?! 경찰관님, 살려주세요!!", { expr: "scared", hold: "phone", act: "shake", sfx: "scream" }],
+                    ["", "Ethan이 휴대폰을 집어던지고 Anna를 때려 기절시킨다.", { hangup: true, sfx: ["throw", "punch"], flash: "white", light: "black", set: { [ANNA]: { hold: "", expr: "dizzy" }, [ETHAN]: { act: "" } } }]] },
+            // Scene 4 · 지하실 — the mask comes off · the cop · Keith (no music)
+            { k: "scene", n: 4, place: "지하실", music: "stop", sec: 17, bg: "basement", dark: true, who: [ANNA, ETHAN],
+                cast: { [ANNA]: { expr: "sleepy", act: "shake", ...LINGERIE }, [ETHAN]: { expr: "angry", gen: MASK } },
+                lines: [
+                    ["", "어두운 지하실. 묶인 채 깨어난 Anna 앞에서, Ethan이 노려보고 있다.", { set: { [ANNA]: { expr: "scared" } } }],
+                    [ANNA, "왜… 왜 이러는 거예요?", { expr: "cry", act: "shake", to: ETHAN }],
+                    ["", "Ethan이 얼굴의 특수 마스크를 벗겨낸다—", { sfx: "sting", flash: "white", set: { [ETHAN]: { gen: null, tag: JASON, expr: "evil" } } }],
+                    [ANNA, "Jason…?!", { expr: "shock", act: "shake" }],
+                    [JASON, "당신을 죽이고 사고로 위장할 거야. 보험금도 받고, Keith 양육권도 전부 내 차지지.", { expr: "evil", pose: "point", to: ANNA }],
+                    [ANNA, "제발… 살려줘… Keith를 생각해서라도…", { expr: "cry", act: "shake", sfx: "sob" }],
+                    [JASON, "동정 따윈 없어.", { expr: "evil", hold: "knife", to: ANNA }]] },
+            // Scene 4 · the shot — the cop bursts in · Keith
+            { k: "scene", n: 4, place: "지하실", sec: 16, bg: "basement", dark: true, who: [ANNA, JASON, COP, KEITH],
+                cast: { [ANNA]: { expr: "cry", act: "shake", ...LINGERIE }, [JASON]: { expr: "evil", hold: "knife" }, [COP]: { gone: true, expr: "angry", hold: "gun" }, [KEITH]: { gone: true, expr: "sad" } },
+                lines: [
+                    ["", "탕!— 지하실 문을 박차고 들어온 경찰이 Jason을 쏜다!", { sfx: "shot", flash: "red", light: "on", set: { [COP]: { gone: false, act: "jump", pose: "point" }, [JASON]: { ...DEAD, hold: "" } } }],
+                    [COP, "괜찮으십니까? 이제 안전합니다.", { expr: "blank", hold: "gun", set: { [COP]: { act: "" } } }],
+                    ["", "경찰과 함께 있던 Keith가 달려온다.", { set: { [KEITH]: { gone: false, act: "run" }, [ANNA]: { act: "", expr: "cry" } } }],
+                    [KEITH, "엄마! 아빠가 뭐 사 온다고 공원에 날 두고 갔는데… 안 돌아왔어.", { expr: "cry", to: ANNA, set: { [KEITH]: { act: "" } } }],
+                    [ANNA, "이제 그 사람은 네 아빠가 아니야. 다 잊어버리고… 우리 둘이 잘 살자.", { expr: "sad", pose: "both", to: KEITH }],
+                    [KEITH, "응, 엄마.", { expr: "happy", set: { [ANNA]: { expr: "happy" } } }]] },
+            { k: "end", sec: 6, text: "The End", credits: true, music: "nosympathyend" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy()];
+export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?
 export function fitsShop(m, k) {

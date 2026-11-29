@@ -64,7 +64,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const showStill = !small && S.still !== "none" && SP.still !== false, showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
@@ -73,6 +73,12 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const vEn = (t, fs, cls = "") => h("span.vs-v.vs-en-big" + cls, { style: { fontSize: fs + "px" } }, t);
     let title;
     // a movie can ask for its own spine: main "en" (the English title big) with sub "ko" (the Korean title small, sideways beside it)
+    // picTitles: { src, size, en: box, ko: box } — the vertical titles cut out of the poster: the English title big, the Korean title small beside it
+    if (SP.picTitles) {
+        const T = SP.picTitles, room2 = room + 40;
+        title = h("div.vs-title.t-pics", cropEl("i.vs-pict.en", T.src, T.en, { height: room2 + "px", aspectRatio: ratio(T.size, T.en) }),
+            cropEl("i.vs-pict.ko", T.src, T.ko, { height: Math.round(room2 * (small ? 0.5 : 0.56)) + "px", aspectRatio: ratio(T.size, T.ko) }));
+    } else
     if ((SP.main || S.main) === "en" && !artOnly) {
         const enFs = fit(ems(m.en), room, 8, small ? 16 : 22);
         title = h("div.vs-title.t-en", vEn(m.en, enFs), subMode === "ko" ? vKo(m.ko, fit(ems(m.ko), room * 0.8, 7, small ? 9 : 11), ".sub") : null);
@@ -287,6 +293,11 @@ const ROCKET = `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><p
 export function front(m) {
     if (m.cover?.whole) return h("div.vhs-front.photo", { style: cropStyle(m.cover.whole.src, m.cover.whole.front) }, fixes(m.cover.whole, m.cover.whole.front));
     const b = brandOf(m), S = D.brandStyle(b.id), FR = m.cover?.front || {}, layout = FRONT[FR.layout] ? FR.layout : S.front;
+    // FR.poster: { src, logo, cast } — the whole poster (letterboxed, nothing cut off) · the studio logo top-left · the actors' names top-right (names only)
+    if (FR.poster) { const P = FR.poster; return h("div.vhs-front.l-poster", { style: { "--fb": FR.bg || "#140606", backgroundImage: `url("${P.src}")` } },
+        P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
+        P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
+        ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -339,8 +350,9 @@ export function back(m) {
             h("p.vb-plot", m.plot),
             h("dl.vb-info",
                 // short: names only (a big cast that plays themselves)
-                h("dt", "주연"), h("dd", castLine(L0, BK.short) || "-"),
-                !BK.minimal && sups(m).length ? [h("dt", "조연"), h("dd", castLine(sups(m), BK.short))] : null,
+                // noCast: no actors at all on the back
+                BK.noCast ? null : [h("dt", "주연"), h("dd", castLine(L0, BK.short) || "-")],
+                !BK.minimal && !BK.noCast && sups(m).length ? [h("dt", "조연"), h("dd", castLine(sups(m), BK.short))] : null,
                 h("dt", BK.minimal ? "제작년월일" : "제작"), h("dd", BK.minimal ? date : `${m.nation} · ${date}`),
                 BK.minimal ? null : [h("dt", "장르"), h("dd", m.genres.join(" · ")),
                     h("dt", "상영시간"), h("dd", D.filmLengthText(m))])),

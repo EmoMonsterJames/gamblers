@@ -209,7 +209,7 @@ function figSrc(pid, o) {
     const src = imgOf(pid);
     if (!src) return "";
     const g = parseGen(src);
-    const key = `${pid}|${[o.expr, o.pose, o.hold, o.nude === "full" ? 2 : o.nude ? 1 : 0, o.jiggle ? 1 : 0, o.outfit || "", o.swim ?? ""].join(",")}`;
+    const key = `${pid}|${[o.expr, o.pose, o.hold, o.nude === "full" ? 2 : o.nude ? 1 : 0, o.jiggle ? 1 : 0, o.outfit || "", o.swim ?? "", o.gen ? JSON.stringify(o.gen) : ""].join(",")}`;
     if (cache.has(key)) return cache.get(key);
     let out;
     if (g) {
@@ -217,7 +217,7 @@ function figSrc(pid, o) {
         //    outfit "clothes": a picture drawn in swimwear gets dressed (summer clothes) — before the strip show
         const sw = o.outfit === "bikini" && !o.nude ? { season: "swim", outfit: o.swim ?? (g.season === "swim" ? g.outfit : 0) }
             : o.outfit === "clothes" && g.season === "swim" ? { season: "summer", outfit: 0 } : {};
-        out = toDataUri(buildAvatar({ ...g, ...sw, full: true, expr: o.expr in EXPR ? EXPR[o.expr] : g.expr, pose: o.pose || "down", hold: o.hold || "", topless: !!o.nude, nudeFull: o.nude === "full", jiggle: !!o.jiggle }));
+        out = toDataUri(buildAvatar({ ...g, ...sw, ...(o.gen || {}), full: true, expr: o.expr in EXPR ? EXPR[o.expr] : g.expr, pose: o.pose || "down", hold: o.hold || "", topless: !!o.nude, nudeFull: o.nude === "full", jiggle: !!o.jiggle }));
     } else if (/\.svg(\?|$)/i.test(src) && !src.startsWith("data:")) {
         const female = String(Store.player(pid)?.gender || "").toLowerCase() === "female";
         out = drawnFull(src, o, female).then(u => { cache.set(key, u); return u; }).catch(e => { console.warn(e); cache.set(key, src); return src; });

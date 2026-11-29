@@ -7,6 +7,8 @@ import { h, put } from "../core/util.js";
 import { Store } from "../core/store.js";
 import * as D from "../data/vhs.js";
 import { toast, confirmBox } from "../core/fx.js";
+import { LOCATIONS } from "../data/catalog.js";
+import { vhsMap } from "../game/vhs.js";
 
 const KEY = "gamblers.moviePromptDraft";
 const PARTS = [["lead", "주연"], ["support", "조연"], ["extra", "엑스트라"]];
@@ -28,6 +30,7 @@ const blankCover = k => ({
 const blank = () => ({
     creator: Object.keys(D.CREATOR_CODES)[0] || "James", en: "", ko: "", brand: D.BRANDS[0]?.id || "", nation: "Emo World", yy: "", mm: "", dd: "",
     genres: [], rating: D.RATINGS[0]?.id || "", stars: 3, quality: 3, plot: "", length: "약 3분",
+    stockMaps: "", stockShops: "",
     actors: [{ part: "lead", name: "", role: "", nude: false, sexy: false, dead: false, how: "" }],
     secs: [{ type: "title", place: "", text: "", music: "claude", file: "" }, { type: "cast", place: "", text: "", music: "keep", file: "" },
         { type: "scene", place: "", text: "", music: "claude", file: "" }, { type: "end", place: "", text: "The End", music: "keep", file: "" }],
@@ -38,7 +41,7 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || "nu
 export function adminMoviePromptPage() {
     if (Store.cloud && !Store.user) return h("div.page", h("h2.page-title", "📝 영화 프롬트 생성기"), h("p.notice", "관리자 로그인이 필요합니다 (⚙️ 관리자 페이지)."));
     let st = load();
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { } };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { } showRoom(); };
     const body = h("div.mp-body");
     const out = h("textarea.input.mp-out", { rows: 18, readonly: true, placeholder: "🪄 프롬트 만들기를 누르면 여기에 나옵니다." });
 
@@ -137,6 +140,34 @@ export function adminMoviePromptPage() {
                 field("✍️ 원하는 스타일 설명", area(c, "text", "이 표지를 어떻게 꾸밀지 자유롭게 적어주세요 (배경 · 그림 · 배치 · 분위기)", 3))));
     }
 
+    // ---------------------------------------------------------------- 📼 stocking: how many maps / shops this video could go to
+    //   (same rule as the game's stock plan: a shop takes it when fitsShop() says so — genre · LGBTQ · nation · ★ rarity)
+    const stockRoom = () => {
+        const m = { genres: st.genres.filter(g => g !== "LGBTQ"), lgbtq: st.genres.includes("LGBTQ"), nation: st.nation, stars: +st.stars };
+        let maps = 0, shops = 0;
+        for (const l of LOCATIONS) {
+            const n = vhsMap(l.id).nodes.filter(x => { const k = D.SHOP_BY_ID[x.kind]; return k && D.fitsShop(m, k); }).length;
+            if (n) maps++;
+            shops += n;
+        }
+        return { maps, shops, allMaps: LOCATIONS.length };
+    };
+    const roomBox = h("div.mp-room");
+    const showRoom = () => {
+        const r = stockRoom();
+        const bad = (+st.stockMaps > r.maps) || (+st.stockShops > r.shops);
+        put(roomBox, h("p", `🗺️ 비치 가능한 맵: 최대 `, h("b", r.maps), ` 개 (전체 맵 ${r.allMaps}개) · 📼 비치 가능한 VHS 샵: 최대 `, h("b", r.shops), " 곳"),
+            h("p.muted.small", "장르 · LGBTQ · 제작국가 · 희귀도(★)에 맞는 샵만 셉니다. 기본 정보를 바꾸면 바로 다시 계산됩니다. (이번 시즌 VHS 지도 기준)"),
+            bad ? h("p.mp-warn", "⚠️ 적은 숫자가 최대치보다 많아요 — 최대치까지만 비치됩니다.") : null);
+    };
+    function stock() {
+        const num = (k, ph) => h("input.input", { type: "number", min: 0, value: st[k] ?? "", placeholder: ph, style: "width:7em", oninput: e => { st[k] = e.target.value; save(); } });
+        showRoom();
+        return h("section.mp-sec", h("h3", "⑤ 비디오샵 비치"), roomBox,
+            h("div.row", field("몇 개 맵에", num("stockMaps", "예: 100")), field("몇 곳에 비치", num("stockShops", "예: 180"))),
+            h("p.muted.small", "비워두면 비치 계획 없이 (모든 맞는 샵에서) 랜덤으로 진열됩니다."));
+    }
+
     // ---------------------------------------------------------------- the prompt
     function build() {
         const b = D.BRAND_BY_ID[st.brand]?.name || st.brand;
@@ -144,6 +175,7 @@ export function adminMoviePromptPage() {
         const date = [st.yy && `${st.yy}년`, st.mm && `${st.mm}월`, st.dd && `${st.dd}일`].filter(Boolean).join(" ");
         const L = [];
         L.push("아래의 영화를 만들어주세요:", "");
+        if (+st.stockMaps || +st.stockShops) L.push(`아래의 영화는 ${+st.stockMaps || "?"}개맵에서 ${+st.stockShops || "?"} 곳에 비치해주세요.`, "");
         L.push(`CREATOR: ${st.creator}`, `영어 제목: ${st.en}`, `한글 출시 제목: ${st.ko}`, `영화사: ${b}`, `제작국가: ${st.nation}`, `제작년월일: ${date || "-"}`,
             `장르: ${st.genres.join(", ") || "-"}`, `등급: ${r ? r.name : st.rating}`, `희귀도: ★${st.stars}`, `작품성: ★${st.quality}`, `길이: ${st.length}`, "");
         for (const [p, t] of PARTS) {
@@ -193,7 +225,7 @@ export function adminMoviePromptPage() {
     }
 
     function draw() {
-        put(body, basics(), actors(), structure(), covers());
+        put(body, basics(), actors(), structure(), covers(), stock());
     }
     draw();
     return h("div.page.admin-mprompt",
@@ -202,7 +234,7 @@ export function adminMoviePromptPage() {
         h("p.row", h("a.btn.ghost.small", { href: "#/admin" }, "← 관리자 페이지"), h("a.btn.ghost.small", { href: "#/admin-moviedb" }, "🎞️ 영화DB"),
             h("button.btn.ghost.small", { onclick: async () => { if (await confirmBox("지금까지 쓴 내용을 지우고 새로 쓸까요?", "새로 쓰기", "취소")) { st = blank(); save(); out.value = ""; draw(); } } }, "🗑️ 새로 쓰기")),
         body,
-        h("section.mp-sec.mp-result", h("h3", "⑤ 프롬트"),
+        h("section.mp-sec.mp-result", h("h3", "⑥ 프롬트"),
             h("div.row", h("button.btn.gold", { onclick: () => { out.value = build(); out.scrollIntoView({ behavior: "smooth", block: "center" }); } }, "🪄 프롬트 만들기"),
                 h("button.btn.ghost", { onclick: async () => { if (!out.value) out.value = build(); try { await navigator.clipboard.writeText(out.value); toast("📋 프롬트를 복사했습니다", "ok"); } catch { out.select(); toast("복사가 막혀 있어요 — 선택된 글을 Ctrl+C로 복사하세요", "warn"); } } }, "📋 복사")),
             out));

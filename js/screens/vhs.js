@@ -250,7 +250,8 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     woods: "밤의 숲속", house: "하우스", school: "학교", classroom: "교실", moonhouse: "보름달 뜬 집 밖", church: "성당", funeral: "장례식장", funeralout: "장례식장 밖",
     agency: "탐정사무소", bedroom: "침실", camp: "숲속 파티", lake: "숲속 호숫가", hospital: "병원",
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
-    tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기" };
+    tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
+    park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실" };
 const NOTE = n => 220 * Math.pow(2, n / 12);
 // 🥁 a short noise hit (snare / hi-hat) and a kick
 let noiseBuf = null;
@@ -311,7 +312,10 @@ const STYLES = {
     funeral: { ko: "⚱️ 장송곡", bpm: 54, wave: "sine", mel: [7, _, 7, 7, 10, _, 8, 8, 7, _, 7, 6, 7, _, _, _], bass: [0, 0, 5, 7], drums: "k_______", low: true },
     fullmoon: { ko: "🌕 보름달의 공포", bpm: 84, wave: "triangle", mel: [12, _, 13, _, 12, _, 18, _, 17, _, 13, _, 12, _, 11, _], bass: [0, 1, 6, 1], drums: "k__kk___", low: true },
     // 저주받은고성: a slow, low castle organ in a minor key — the bells toll
-    castle: { ko: "🏰 저주받은 고성", bpm: 58, wave: "sine", mel: [12, _, 15, _, 19, _, 18, _, 15, _, 14, _, 11, _, _, _, 12, _, 15, _, 20, _, 19, _, 15, _, 13, _, 12, _, _, _], bass: [0, 0, 8, 7, 0, 0, 5, 7], drums: "k_______", low: true }
+    castle: { ko: "🏰 저주받은 고성", bpm: 58, wave: "sine", mel: [12, _, 15, _, 19, _, 18, _, 15, _, 14, _, 11, _, _, _, 12, _, 15, _, 20, _, 19, _, 15, _, 13, _, 12, _, _, _], bass: [0, 0, 8, 7, 0, 0, 5, 7], drums: "k_______", low: true },
+    // 동정없는 세상: a calm city night that never feels safe — a slow minor arpeggio with a creeping half-step, a soft pulse (title) · the same tune settling into the major at the end
+    nosympathy: { ko: "🌃 동정없는 도시 (잔잔한 스릴러)", bpm: 78, wave: "triangle", mel: [12, 15, 19, 15, 12, 15, 20, 15, 11, 14, 19, 14, 11, 14, 18, _, 12, 15, 19, 24, 22, 19, 20, _, 19, _, 17, 15, 14, _, _, _], bass: [0, 0, 8, 8, 7, 7, 6, 7], drums: "k___h_k_", low: true },
+    nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" }
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
 function sfx(kind) {
@@ -338,6 +342,9 @@ function sfx(kind) {
     else if (kind === "tvoff") { tone(2400, 0.25, { type: "sine", vol: 0.04, glide: -2200 }); drum("h"); }
     else if (kind === "horn") { tone(NOTE(-5), 0.5, { type: "square", vol: 0.04 }); tone(NOTE(-1), 0.5, { type: "square", vol: 0.03 }); }
     else if (kind === "bell") { [0, 1.4].forEach(t => { tone(NOTE(-5), 2.2, { type: "sine", vol: 0.06, at: t }); tone(NOTE(7), 1.6, { type: "sine", vol: 0.025, at: t }); }); }
+    // 👊 a punch (a dull thud) · 📱 a phone flung away (a whoosh, then a crack)
+    else if (kind === "punch") { drum("k"); tone(110, 0.18, { type: "sine", vol: 0.08, glide: -60 }); }
+    else if (kind === "throw") { tone(900, 0.3, { type: "sine", vol: 0.03, glide: -700 }); drum("s", 0.32); drum("h", 0.34); }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
 // ⏸ the film is paused: the synth tunes stop stepping and the music files pause until it plays again
@@ -477,7 +484,9 @@ export function playMovie(m) {
                             : part.style === "jungle" ? [h("div.vp-canopy"), h("i.vp-plane", "✈️"),
                                 part.peek && roleCast(m, part.peek) ? h("div.vp-porthole", h("div.vp-porthole-in", figure(roleCast(m, part.peek), { ...(roleCast(m, part.peek).look || {}), expr: "blank", pose: "down", upper: true, size: 420 }))) : null]
                             // ⛈️ "storm": a night of thunder and lightning · the full moon rises behind a castle on a hill · the English title, then the Korean title art slowly appears
-                            : part.style === "storm" ? [h("i.vp-sky"), h("i.vp-moonrise"), h("i.vp-castle-sil"), h("i.vp-bolt.a"), h("i.vp-bolt.b"), h("i.vp-lightning")] : [];
+                            : part.style === "storm" ? [h("i.vp-sky"), h("i.vp-moonrise"), h("i.vp-castle-sil"), h("i.vp-bolt.a"), h("i.vp-bolt.b"), h("i.vp-lightning")]
+                            // 🌃 "neon": the camera pans along a city at night, stops at a flickering neon sign with the English title · the sign comes forward and becomes the title · then the Korean title
+                            : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)] : [];
                         const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, h("div.vp-en", m.en), ko);
                         put(screen, titleEl);
                         // the thunder claps with each lightning flash (only while the title is on screen)
@@ -518,7 +527,7 @@ export function playMovie(m) {
             const people = (sc.who || []).map(r => roleCast(m, r)).filter(Boolean);
             const nude = new Set(sc.nude || []), fullNude = new Set(sc.fullNude || []);   // fullNude: nothing on at all
             // how each actor starts the scene (scene.cast) · topless when the scene says so (a dancer's chest bounces)
-            const base = people.map(c => { const o = { expr: "happy", pose: "down", ...(c.look || {}), ...(sc.cast?.[c.role] || sc.cast?.[c.short] || {}) }; if (fullNude.has(c.role) || fullNude.has(c.short)) o.nude = "full"; else if (nude.has(c.role) || nude.has(c.short)) o.nude = true; if (o.nude) o.jiggle = o.act === "dance"; return o; });
+            const base = people.map(c => { const o = { expr: "happy", pose: "down", ...(c.look || {}), ...(sc.cast?.[c.role] || sc.cast?.[c.short] || (c.aka && sc.cast?.[c.aka]) || {}) }; if (fullNude.has(c.role) || fullNude.has(c.short)) o.nude = "full"; else if (nude.has(c.role) || nude.has(c.short)) o.nude = true; if (o.nude) o.jiggle = o.act === "dance"; return o; });
             const W = screen.clientWidth || 800, H = screen.clientHeight || 450;
             // a crowd (more than 7 on screen) stands in two rows, the back row a little higher
             const rows = people.length > 7 ? 2 : 1, perRow = Math.ceil(people.length / rows);
@@ -528,7 +537,10 @@ export function playMovie(m) {
             if (sc.close) base.forEach(o => { o.upper = true; });
             const size = Math.round(sc.close ? H * 1.6 : rows > 1 ? Math.min(H * 0.42, (W * 0.96) / ((perRow * 2 + 1) * COL)) : Math.min(H * 0.62, (W * (0.94 - 0.03 * Math.max(0, people.length - 1))) / Math.max(1, people.length)));   // (the 3% gaps between actors count too)
             const figs = people.map((c, i) => figure(c, { ...base[i], size }));
-            const actors = people.map((c, i) => h("div.vp-actor", { style: { "--i": i } }, figs[i], h("small", c.short || c.role)));
+            // the name tag: look.tag when set · the aka when the scene calls the actor by it (a disguise) · else the short name / role
+            const whoKey = (sc.who || []).filter(r => roleCast(m, r));
+            const tagOf = i => base[i].tag || (people[i].aka && whoKey[i] === people[i].aka ? people[i].aka : people[i].short || people[i].role);
+            const actors = people.map((c, i) => h("div.vp-actor", { style: { "--i": i } }, figs[i], h("small", tagOf(i))));
             if (rows > 1) actors.forEach((a, i) => {
                 const r = i < perRow ? 0 : 1, j = r ? i - perRow : i, start = r ? 2 + (perRow - (people.length - perRow)) : 1;
                 Object.assign(a.style, { gridRow: String(r + 1), gridColumn: `${start + j * 2} / span 2`, marginTop: r ? `-${Math.round(size * 0.5)}px` : "0" });
@@ -538,7 +550,7 @@ export function playMovie(m) {
             const photo = photoC ? h("div.vp-photo", h("div.vp-frame", figure(photoC, { expr: sc.photo.expr || "happy", size: Math.round(H * 0.22), upper: true })), h("i.vp-table")) : null;
             const callC = sc.call ? D.castOf(m, sc.call) : null;
             const callFig = callC ? figure(callC, { ...(callC.look || {}), expr: "happy", hold: "phone", pose: "wave", upper: true, size: Math.round(H * 0.42) }) : null;
-            const call = callC ? h("div.vp-call", h("div.vp-call-in", callFig), h("small", `📞 ${callC.short || callC.role}`)) : null;
+            const call = callC ? h("div.vp-call" + (sc.callLate ? ".off" : ""), h("div.vp-call-in", callFig), h("small", `📞 ${callC.short || callC.role}`)) : null;
             // held: { r, expr, nude, baby } — "baby": a baby cradled in the arms (not swinging by the hand)
             const putHeld = (k, o) => {
                 actors[k].querySelector(".vp-held")?.remove();
@@ -551,7 +563,7 @@ export function playMovie(m) {
             }
             const pose = (i, o) => setFigure(figs[i], people[i], { ...o, size, jiggle: (o.nude || o.outfit === "bikini") && o.act === "dance" });
             const sub = h("div.vp-sub");
-            const idxOf = r => people.findIndex(c => c.role === r || c.short === r || c.role.startsWith(r + ","));
+            const idxOf = r => people.findIndex(c => c.role === r || c.short === r || c.aka === r || c.role.startsWith(r + ","));
             // a scene's music: a file, a synth style or "stop" (nothing = the music keeps going)
             if (sc.music) playM(sc.music);
             // 🌧️ the scene's background sounds (rain · wind · birds · traffic · audience …) — scene.amb names them, else the set decides
@@ -622,6 +634,7 @@ export function playMovie(m) {
             while (li < lines.length - 1 && acc + durs[li] <= from) { acc += durs[li]; li++; }
             for (const [, , meta = {}] of lines.slice(0, li)) {
                 restyle(meta); if (meta.win !== undefined) showWin(meta.win);
+                if (call && [].concat(meta.sfx || []).includes("ring")) call.classList.remove("off"); if (call && meta.hangup) call.classList.add("off");
                 if (meta.light) { sceneEl.classList.toggle("dark", meta.light === "off"); sceneEl.classList.toggle("black", meta.light === "black"); }
                 if (meta.music) playM(meta.music);
                 for (const [r, o] of Object.entries(meta.set || {})) { const k = idxOf(r); if (k >= 0) { base[k] = { ...base[k], ...o }; if (o.nude !== undefined || o.outfit !== undefined) base[k].nude = (o.nude ?? base[k].nude) || false; if (o.held !== undefined) putHeld(k, o.held); } }
@@ -645,16 +658,18 @@ export function playMovie(m) {
                 // the one on the phone talks in the bubble
                 const onCall = callC && who && D.castOf(m, who) === callC;
                 call?.classList.toggle("talk", !!onCall);
+                // callLate: the phone bubble only turns up when the phone rings (sfx "ring") · hangup: it goes away
+                if (call && [].concat(meta.sfx || []).includes("ring")) call.classList.remove("off"); if (call && meta.hangup) call.classList.add("off");
                 if (onCall) setFigure(callFig, callC, { ...(callC.look || {}), hold: "phone", pose: "wave", expr: D.lineMood(text), ...meta, upper: true, act: "", size: Math.round(H * 0.42) });
                 for (const [r, o] of Object.entries(meta.set || {})) { const k = idxOf(r); if (k >= 0) { base[k] = { ...base[k], ...o }; if (o.nude !== undefined || o.outfit !== undefined) base[k].nude = (o.nude ?? base[k].nude) || false; if (o.held !== undefined) putHeld(k, o.held); } }
                 // to: the actor this line is aimed at — a slap / kiss / push leans that way
                 const ti = meta.to ? idxOf(meta.to) : -1;
                 actors.forEach((a, i) => { a.classList.toggle("talk", i === ci); a.style.setProperty("--dir", i === ci && ti >= 0 ? Math.sign(ti - ci) || 1 : i < (people.length - 1) / 2 ? 1 : -1); });
                 // the speaker: the line's face / hands / feet (or what the words suggest) · the others go back to how they are
-                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, ...look } = meta;
+                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, hangup: _h, ...look } = meta;
                 people.forEach((_, i) => pose(i, i === ci ? { ...base[i], expr: D.lineMood(text), act: D.lineAct(text), ...look } : base[i]));
                 // anon: the name tag under the actor is hidden (the monster nobody knows yet)
-                actors.forEach((a, i) => { a.classList.toggle("gone", !!base[i].gone); a.classList.toggle("hid", !!base[i].hid); a.classList.toggle("anon", !!base[i].anon); });
+                actors.forEach((a, i) => { a.classList.toggle("gone", !!base[i].gone); a.classList.toggle("hid", !!base[i].hid); a.classList.toggle("anon", !!base[i].anon); const t = a.querySelector(":scope > small"); if (t && t.textContent !== tagOf(i)) t.textContent = tagOf(i); });
                 put(sub, who ? h("b", `${who}: `) : null, who ? text : h("i.vp-narr", text));
                 if (who && !/^[♪…!?.\s]+$/.test(text)) mumble(text, (ci < 0 ? people.length : ci) + 3);
                 await wait(per);
