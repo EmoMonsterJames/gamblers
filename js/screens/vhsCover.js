@@ -346,6 +346,13 @@ export function front(m) {
         ratingBand(m)); }
     // FR.photo: { src, size, box } — the front is a part of the movie's own picture, as it is (nothing cut off · the sides filled with FR.bg) · only the 띠 under it
     //   P.scene: a drawn set behind it (e.g. "academy": the Model Academy at night) and the picture's edges melt into it · P.blur: the picture itself, blurred, behind it
+    // FR.stage: { scene, art, titles } — a drawn set (FRONT_SETS) · the movie's own cut-out picture (clear background) standing on it, bottom-aligned
+    //   · titles: the Korean title (gold) + the English title (gold script) low in the middle, a little over the picture
+    if (FR.stage) { const T = FR.stage, set = h("i.vf-photo-set"); set.innerHTML = FRONT_SETS[T.scene] || "";
+        return h("div.vhs-front.l-stage", { style: { "--fb": FR.bg || "#111" } },
+            h("div.vf-stage", set, h("img.vf-stage-art", { src: T.art, alt: "", draggable: "false" }),
+                T.titles ? h("div.vf-stage-title", h("b.vs-gold", Array.from(m.ko).map((ch, i) => h("i", { style: { "--r": [-3, 2, -2, 3, -1, 2][i % 6] + "deg" } }, ch))), h("small", m.en)) : null),
+            ratingBand(m)); }
     if (FR.photo) { const P = FR.photo, set = FRONT_SETS[P.scene];
         const back = set ? h("i.vf-photo-set") : P.blur ? cropEl("i.vf-photo-blur", P.src, P.box) : null;
         if (set) back.innerHTML = set;

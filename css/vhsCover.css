@@ -1190,3 +1190,11 @@
 /* 🏛️ front "photo" over a drawn set: the set fills the cover · the picture melts into it at the sides and the foot */
 .vf-photo-set { position: absolute; inset: 0; display: block; } .vf-photo-set svg { display: block; width: 100%; height: 100%; }
 .vf-photo.melt .vf-photo-in { box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 82%, transparent); mask-composite: intersect; }
+/* 🏛️ front "stage": the drawn set · the cut-out picture on it · the gold titles low in the middle (between the heels) */
+.vhs-front.l-stage { grid-template-rows: 1fr auto; background: var(--fb); }
+.vf-stage { position: relative; min-height: 0; overflow: hidden; }
+.vf-stage-art { position: absolute; left: 50%; bottom: 0; width: 108%; transform: translateX(-50%); display: block; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%); mask-image: linear-gradient(180deg, transparent, #000 9%); filter: drop-shadow(0 0 6px #0008); }
+.vf-stage-title { position: absolute; left: 0; right: 0; bottom: 4%; display: grid; justify-items: center; gap: 0; z-index: 2; pointer-events: none; }
+.vf-stage-title .vs-gold { flex-direction: row; font-size: 29px; line-height: 1.05; letter-spacing: -.01em; }
+.vf-stage-title .vs-gold i { filter: drop-shadow(0 0 3px #f59e0baa) drop-shadow(1px 2px 1px #000) drop-shadow(0 0 6px #000c); }
+.vf-stage-title small { margin-top: -3px; font: 400 17px/1.1 'Yellowtail', cursive; background: linear-gradient(170deg, #fff7d6, #f5d27a 30%, #c9952e 55%, #fbe3a1 75%, #b07a1e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(1px 1px 1px #000) drop-shadow(0 0 4px #000c); }
