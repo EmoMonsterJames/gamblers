@@ -610,7 +610,7 @@ export function buildAvatar(opts = {}) {
     const body = humanoid ? null : prodP ? AR.PRODUCE_BODY[prodP.shape] || AR.PRODUCE_BODY.round : shapeBody(race.id);
     const headY = race.id === "giraffe" ? 58 : 74; // 🦒 long neck: the head sits higher
     // 👶 Human Form baby: a big round head sitting low on a little body (no shrinking — the head fills the picture)
-    const hfr = babyHF ? [128, 88, 1.36] : [128, headY, 1];
+    const hfr = babyHF ? [128, 98, 1.12] : [128, headY, 1];
     const ff = humanoid ? hfr : body.ff, hf = humanoid ? hfr : body.hf;
     // 🏋️ body type: [body width, face width, arm, leg] (shape races: the whole figure is widened / narrowed)
     const BT = { skinny: [.68, .87, 6, 8], chubby: [1.18, 1.1, 13, 14], fat: [1.42, 1.22, 15, 16], muscle: [1.26, 1.02, 16, 15] }[o.bt] || null;
