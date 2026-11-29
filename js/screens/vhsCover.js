@@ -64,7 +64,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
@@ -82,6 +82,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // titlePic: { src, size, box } — the movie's own vertical Korean title, cut out of its cover picture as one tall strip
         const T = SP.titlePic, room2 = room + (small ? 40 : 22);
         title = h("div.vs-title.t-pics", cropEl("i.vs-pict.ko1", T.src, T.box, { height: room2 + "px", aspectRatio: ratio(T.size, T.box) }));
+    } else if (SP.goldTitle) {
+        // goldTitle: the Korean title in a moody, sultry gold lettering (brushed serif · gold gradient · a warm glow), one letter under another
+        const n = Array.from(m.ko).length, room2 = room + (small ? 40 : 22), fs = Math.min(small ? 22 : 40, Math.floor(room2 / n / 1.02));
+        title = h("div.vs-title.t-gold", h("span.vs-gold", { style: { fontSize: fs + "px" } }, Array.from(m.ko).map((ch, i) => h("i", { style: { "--r": [-3, 2, -2, 3, -1, 2][i % 6] + "deg" } }, ch))));
     } else
     if ((SP.main || S.main) === "en" && !artOnly) {
         const enFs = fit(ems(m.en), room, 8, small ? 16 : 22);
@@ -313,7 +317,7 @@ export function front(m) {
         ratingBand(m)); }
     // FR.photo: { src, size, box } — the front is a part of the movie's own picture, as it is (nothing cut off · the sides filled with FR.bg) · only the 띠 under it
     if (FR.photo) { const P = FR.photo; return h("div.vhs-front.l-photo", { style: { "--fb": FR.bg || "#111" } },
-        h("div.vf-photo", cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
+        h("div.vf-photo", P.blur ? cropEl("i.vf-photo-blur", P.src, P.box) : null, cropEl("i.vf-photo-in", P.src, P.box, { aspectRatio: ratio(P.size, P.box) })), ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }

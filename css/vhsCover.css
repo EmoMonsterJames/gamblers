@@ -1178,3 +1178,10 @@
 .vhs-back.l-photo .vb-foot { align-self: end; }
 .vb-tilt { position: absolute; right: -2px; bottom: 50px; width: 88px; transform: rotate(45deg); box-shadow: 0 3px 8px #000c; border: 2px solid #fff; border-radius: 3px; background: #fff; }
 .vb-tilt .vstill { border: 0; }
+/* ✨ spine "goldTitle": a sultry, moody gold title — brushed serif letters stacked down the spine, gold gradient, a warm glow */
+.vs-title.t-gold { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; }
+.vs-gold { display: flex; flex-direction: column; align-items: center; line-height: 1.02; font-family: 'Song Myung', 'Yeon Sung', serif; font-weight: 400; }
+.vs-gold i { display: block; font-style: normal; transform: rotate(var(--r)) skewX(-4deg); background: linear-gradient(170deg, #fff7d6 0%, #f5d27a 22%, #c9952e 45%, #fbe3a1 58%, #a8741c 78%, #f3cf7a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 3px #f59e0b88) drop-shadow(1px 2px 1px #000c); }
+.vf-photo { position: relative; }
+.vf-photo-blur { position: absolute; inset: -8%; display: block; filter: blur(10px) brightness(.55) saturate(1.1); }
+.vf-photo-in { position: relative; box-shadow: 0 0 12px #000a; }

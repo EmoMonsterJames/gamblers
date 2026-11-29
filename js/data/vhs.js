@@ -1914,11 +1914,11 @@ const modelAcademy = () => {
         plot: "Model Academy 란......?\n: 자신만의 개성과 육체미를 뽐내면서 사랑을 쟁취하는 특별한 장소...!",
         music: "smooth",
         cover: {
-            // 중간표지: the logo · the picture's own vertical Korean title (no English title) · the picture's oval photo of the woman · only the 띠 at the foot
-            spine: { titlePic: { src: MA_COVER, size: MA_SIZE, box: [0.438, 0.1, 0.528, 0.738] }, picStill: { src: MA_COVER, size: MA_SIZE, box: [0.437, 0.772, 0.576, 0.988] },
+            // 중간표지: the logo · a new gold, moody vertical Korean title (no English title) · the picture's oval photo of the woman · only the 띠 at the foot
+            spine: { goldTitle: true, picStill: { src: MA_COVER, size: MA_SIZE, box: [0.437, 0.772, 0.576, 0.988] },
                 bandFoot: true, band: false, bg: "radial-gradient(circle, #fde68a55 0 .6px, transparent 1px) 0 0 / 7px 9px, linear-gradient(180deg, #1c1030, #2a1745 45%, #6b4f1d 78%, #20140b)" },
-            // 앞표지: the admin's picture as it is (the three models · the Korean title big · Model Academy small) — no logo, no cast, no slogan · the 띠 at the foot
-            front: { photo: { src: MA_COVER, size: MA_SIZE, box: [0.588, 0.38, 1, 0.985] }, bg: "#151a2b" },
+            // 앞표지: the admin's picture from the top (the Korean title big · Model Academy small · the legs · the three models — the lower titles left out) — no logo, no cast, no slogan · the 띠 at the foot
+            front: { photo: { src: MA_COVER, size: MA_SIZE, box: [0.588, 0, 1, 0.815], blur: true }, bg: "#151a2b" },
             // 뒷표지: the picture's oval photo · the rainbow promo · the plot · 주연 (박하사탕이모, 콩찌) · 제작년월일 · the logo · a still tilted 45° at the bottom right
             back: { photo: { src: MA_COVER, size: MA_SIZE, box: [0.028, 0.07, 0.395, 0.59] }, leads: [OLIVIA, IVY], rainbow: "섹/色/파/티에 당신을 초대합니다...!",
                 tilt: { bg: "practice", who: [{ r: NATALIE, expr: "wink", pose: "both", ...LINGERIE }, { r: OLIVIA, expr: "love", pose: "wave", ...BIKINI }] } }
