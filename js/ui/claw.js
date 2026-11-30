@@ -403,9 +403,7 @@ export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = n
         btn.textContent = "🕹️ 운명의 집게 작동 (최종 2명)"; btn.disabled = false;
         btn.onclick = finalRun;
     }
-    if (cutting) { btn.textContent = `🕹️ 집게 작동 — 1명 빼기 (남은 ${N}명)`; btn.onclick = cutOne; }
-    else btn.onclick = finalRun;
-    const finalRun = async () => {
+    async function finalRun() {
         btn.disabled = true; btn.textContent = "🕹️ 집게 작동 중…";
         wrap.classList.add("tense"); heart();
         // 1) the claw hesitates between the two balls, slower each time
@@ -456,7 +454,10 @@ export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = n
         Sound.fanfare(); confetti(160, ["👑", "🎉", "✨", "🪙"]);
         await sleep(3000);
         onDone(winner, loser, outs); // loser: the other ball left in the final (패자부활전 2위)
-    };
+    }
+    // (set after finalRun is defined — a 2-ball claw (the final's 1 : 1 tie-break) starts straight with it)
+    if (cutting) { btn.textContent = `🕹️ 집게 작동 — 1명 빼기 (남은 ${N}명)`; btn.onclick = cutOne; }
+    else btn.onclick = finalRun;
     return wrap;
 }
 
