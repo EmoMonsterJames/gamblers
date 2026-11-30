@@ -72,7 +72,7 @@ function wordChainView(pid, { turn, onChange }) {
         wrap.append(h("div.row.center", h("button.btn.gold.big", { onclick: () => { if (turn && turn.remaining <= 0) return toast("⏰ 플레이 시간이 끝났습니다", "warn"); if (SB.wcStart(pid)) { Sound.bonus(); onChange(); } } }, `▶ START (${SB.WC_SECONDS}초)`)));
         return wrap;
     }
-    // ---- the 15-second answer box
+    // ---- the 60-second answer box (an accepted word stops the clock and moves on at once)
     const clock = h("div.wc-clock"), bar = h("div.wc-bar", h("i"));
     const input = h("input.input.wc-input", { placeholder: `${c.letter}…`, maxlength: 20, autocomplete: "off", autocapitalize: "characters", spellcheck: false, onkeydown: e => { if (e.key === "Enter") submit(); } });
     const msg = h("div.wc-msg", (st.tries || []).slice(-3).map(x => h("small", `❌ ${x.w || "(빈칸)"} — ${x.why}`)));
@@ -84,7 +84,7 @@ function wordChainView(pid, { turn, onChange }) {
         const left = SB.wcLeft(pid);
         clock.textContent = `⏱️ ${left.toFixed(1)}초`;
         bar.firstChild.style.width = `${left / SB.WC_SECONDS * 100}%`;
-        clock.classList.toggle("hurry", left <= 5);
+        clock.classList.toggle("hurry", left <= 10);
         if (left <= 0) { clearInterval(tm); SB.wcTimeout(pid); Sound.lose(); toast("⏰ 시간 초과!", "warn"); onChange(); }
     };
     let seen = false, ticks = 0;

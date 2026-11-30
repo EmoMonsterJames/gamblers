@@ -254,16 +254,17 @@ export function clawElimination(cands, { onDone = () => { }, onPicked = null, sa
 // drops into the WIN chute wins. Built for suspense — the claw hovers between the two
 // balls, a countdown, failed grabs that slip, a wobbling carry and a heartbeat that speeds up.
 // opts (패자부활전 reuses it with any number of balls): chute label, intro text, the winner tag / line
-export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = null, winTag = "👑 CHAMPION", winLine = null } = {}) {
+export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = null, winTag = "👑 CHAMPION", winLine = null, cutTo2 = false } = {}) {
     const N = two.length;
     const B = N <= 2 ? 104 : N <= 4 ? 84 : N <= 6 ? 68 : 54;
     const winner = two[Math.floor(Math.random() * N)], loser = pick1(two.filter(p => p !== winner));
     const status = h("p.claw-status", intro || "두 결승 진출자의 공이 들어 있습니다. 집게가 WIN 구멍에 떨어뜨리는 공의 주인이 시즌 우승자!");
     const btn = h("button.btn.gold.huge", "🕹️ 운명의 집게 작동");
+    const cutting = cutTo2 && N > 2, chuteLbl = h("span", cutting ? "OUT" : chute);
     const count = h("div.clawf-count");
     const rope = h("div.claw-rope"), head = h("div.claw-head", h("i.claw-l"), h("i.claw-r"));
     const claw = h("div.claw", rope, head);
-    const machine = h("div.claw-machine.clawf", { style: { "--b": B + "px" } }, h("div.claw-rail"), h("div.claw-chute", h("span", chute)), claw, count);
+    const machine = h("div.claw-machine.clawf", { style: { "--b": B + "px" } }, h("div.claw-rail"), h("div.claw-chute", chuteLbl), claw, count);
     const balls = new Map();
     const per = Math.min(N, 5);
     two.forEach((pid, i) => {
@@ -340,15 +341,79 @@ export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = n
         count.textContent = "";
     }
 
-    btn.onclick = async () => {
+    // ✂️ cutTo2 (패자부활전, 3+ survivors): the claw pulls the balls OUT one at a time (one press each, with teasing) until 2 are left
+    let fin = cutting ? [winner, loser] : two;
+    const outs = [];   // pulled out, in order (first out = lowest)
+    const cutOrder = cutting ? shuffle(two.filter(p => p !== winner && p !== loser)) : [];
+    const left = () => two.filter(p => !outs.includes(p));
+    function settle() {   // the rest roll down to fill the gap
+        const L = left(), n = L.length, pr = Math.min(n, 5);
+        L.forEach((pid, i) => {
+            const ball = balls.get(pid), row = Math.floor(i / pr), col = i % pr;
+            const x = n === 2 ? (i ? 76 : 44) : 34 + col * (58 / Math.max(1, pr - 1)) + (row % 2) * 4;
+            ball.style.transition = "left .6s ease, top .6s cubic-bezier(.5,0,.6,1.4)";
+            ball.style.left = `calc(${x}% - ${B / 2}px)`; ball.style.top = `${380 - B - 6 - row * B * 0.92}px`;
+        });
+        return sleep(700);
+    }
+    async function cutOne() {
+        btn.disabled = true; btn.textContent = "🕹️ 집게 작동 중…";
+        wrap.classList.add("tense"); if (!beating) heart();
+        const victim = cutOrder[outs.length], L = left();
+        // 1) the claw wanders over a few balls…
+        status.textContent = "집게가 누구를 뺄지 고민합니다… 👀";
+        const hovers = 3 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < hovers; i++) {
+            const pid = i === hovers - 1 ? victim : pick1(L);
+            await moveClaw(ballX(pid), 500 + i * 200);
+            light(pid); Sound.tick();
+            status.textContent = `👀 ${nm(pid)}…?`;
+            await sleep(300 + i * 120);
+        }
+        // 2) sometimes it grabs someone else first — and drops them (phew!)
+        if (Math.random() < 0.4 && L.length > 2) {
+            const decoy = pick1(L.filter(p => p !== victim));
+            light(decoy); await lift(decoy); await slip(decoy);
+            status.textContent = `😮‍💨 ${nm(decoy)} 휴… 살았다!`; await sleep(900);
+            light(victim); await moveClaw(ballX(victim), 1200);
+        }
+        // 3) the real grab → wobbling carry → OUT
+        const ball = await lift(victim);
+        ball.classList.add("wobble"); status.textContent = `흔들… 흔들… ${nm(victim)}…!`;
+        await moveClaw(W() * 0.3, 1500);
+        if (Math.random() < 0.3) { status.textContent = "버틸까…?!"; Sound.heartbeat(); await sleep(900); }
+        await moveClaw(W() * 0.1, 1100);
+        claw.classList.add("open"); Sound.whoosh();
+        detach(ball); ball.classList.remove("held", "wobble");
+        ball.style.transition = "top .5s cubic-bezier(.5,0,1,1)";
+        ball.style.top = (machine.clientHeight + 10) + "px";
+        await sleep(520);
+        ball.remove(); balls.delete(victim); outs.push(victim);
+        Sound.boom(); machine.classList.add("shake"); setTimeout(() => machine.classList.remove("shake"), 500);
+        light(null);
+        const t = tags.get(victim); t.classList.add("lose"); t.querySelector(".claw-tag").textContent = "✕ OUT";
+        status.textContent = `💀 ${nm(victim)} OUT! — 남은 공 ${left().length}개`;
+        claw.classList.remove("open");
+        await settle();
+        beating = false; wrap.classList.remove("tense");
+        if (left().length > 2) { btn.textContent = `🕹️ 집게 작동 — 1명 빼기 (남은 ${left().length}명)`; btn.disabled = false; return; }
+        // 4) the last 2 → the final draw for the chute
+        chuteLbl.textContent = chute;
+        status.textContent = `최후의 2명: ${fin.map(nm).join(" vs ")} — 집게가 ${chute} 구멍에 떨어뜨리는 공의 주인은 단 1명!`;
+        btn.textContent = "🕹️ 운명의 집게 작동 (최종 2명)"; btn.disabled = false;
+        btn.onclick = finalRun;
+    }
+    if (cutting) { btn.textContent = `🕹️ 집게 작동 — 1명 빼기 (남은 ${N}명)`; btn.onclick = cutOne; }
+    else btn.onclick = finalRun;
+    const finalRun = async () => {
         btn.disabled = true; btn.textContent = "🕹️ 집게 작동 중…";
         wrap.classList.add("tense"); heart();
         // 1) the claw hesitates between the two balls, slower each time
         status.textContent = "집게가 고민하고 있습니다… 👀";
         const hovers = 5 + Math.floor(Math.random() * 2);
-        let first = two[Math.floor(Math.random() * N)];
+        let first = fin[Math.floor(Math.random() * fin.length)];
         for (let i = 0; i < hovers; i++) {
-            const pid = N === 2 ? ((hovers - 1 - i) % 2 === 0 ? first : two.find(p => p !== first)) : i === hovers - 1 ? first : pick1(two);
+            const pid = fin.length === 2 ? ((hovers - 1 - i) % 2 === 0 ? first : fin.find(p => p !== first)) : i === hovers - 1 ? first : pick1(fin);
             await moveClaw(ballX(pid), 600 + i * 260);
             light(pid); Sound.tick();
             status.textContent = `👀 ${nm(pid)} 쪽으로…?`;
@@ -385,12 +450,12 @@ export function clawChampion(two, { onDone = () => { }, chute = "WIN", intro = n
         Sound.boom(); machine.classList.add("flash");
         wrap.classList.remove("tense");
         tags.get(winner).classList.add("win"); tags.get(winner).querySelector(".claw-tag").textContent = winTag;
-        for (const p of two) if (p !== winner) tags.get(p).classList.add("lose");
+        for (const p of fin) if (p !== winner) tags.get(p).classList.add("lose");
         light(null);
         status.textContent = winLine ? winLine(nm(winner)) : `👑 ${nm(winner)} 시즌 우승!!!`;
         Sound.fanfare(); confetti(160, ["👑", "🎉", "✨", "🪙"]);
         await sleep(3000);
-        onDone(winner, loser); // loser: the other ball left in the final (패자부활전 2위)
+        onDone(winner, loser, outs); // loser: the other ball left in the final (패자부활전 2위)
     };
     return wrap;
 }

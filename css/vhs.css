@@ -180,3 +180,20 @@
 .vm-rel th, .vm-rel td { padding: 8px 10px; border-bottom: 1px solid #ffffff1a; text-align: left; }
 .vm-rel th { font-size: 12px; opacity: .75; }
 @media (max-width: 560px) { .vm-rel th:nth-child(4), .vm-rel td:nth-child(4) { font-size: 12px; } }
+
+/* 🏆 VHS 보상 · 🔎 Found */
+.vhs-found-wrap, .vhs-mystery-wrap { position: relative; display: inline-flex; }
+.vhs-found { position: absolute; top: 4px; left: 50%; transform: translateX(-50%) rotate(-8deg); background: #16a34a; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; box-shadow: 0 1px 4px #0006; pointer-events: none; letter-spacing: .5px; z-index: 2; }
+.vhs-rw-note { text-align: center; font-size: 13px; margin: 6px 0 0; color: var(--muted, #94a3b8); }
+.vhs-rw-note.ok { color: #16a34a; font-weight: 700; }
+.vhs-rw-note.found { color: #16a34a; }
+.vhs-rw-tabs { flex-wrap: wrap; }
+.vhs-rw-dot { display: inline-block; margin-left: 4px; background: #ef4444; color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; }
+.vhs-rw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.vhs-rw-card { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.25); }
+.vhs-rw-card b { font-size: 13px; }
+.vhs-rw-card small { font-size: 12px; opacity: .8; }
+.vhs-rw-bar { height: 8px; border-radius: 4px; background: rgba(148,163,184,.25); overflow: hidden; }
+.vhs-rw-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, #facc15); transition: width .4s; }
+.vhs-rw-card.full { border-color: #facc15; box-shadow: 0 0 0 2px #facc1555, 0 0 14px #facc1555; animation: vhsRwGlow 1.4s ease-in-out infinite alternate; }
+@keyframes vhsRwGlow { from { box-shadow: 0 0 0 2px #facc1533; } to { box-shadow: 0 0 0 2px #facc15aa, 0 0 18px #facc1588; } }

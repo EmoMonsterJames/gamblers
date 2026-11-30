@@ -109,8 +109,8 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         const k = D.SHOP_BY_ID[n.kind], list = V.shelf(loc.id, n.i);
         // 🎲 random-pick shop: the spines are turned around — '랜덤 고르기' pulls one, the player pays to look at it
         if (V.randomShop(loc.id, n.i)) {
-            const seen = new Set(V.visitOf(pid)?.pulled || []);
-            const backs = list.map(m => seen.has(m.id) || V.owns(pid, m.id) ? h("div.vhs-mystery-wrap.seen", spine(m, { onclick: () => pull(m) })) : h("div.vhs-mystery", h("span", "?"), h("small", "📼")));
+            const seen = new Set([...(V.visitOf(pid)?.pulled || []), ...V.seenList(pid)]);
+            const backs = list.map(m => seen.has(m.id) || V.owns(pid, m.id) ? h("div.vhs-mystery-wrap.seen", spine(m, { onclick: () => pull(m) }), V.seenCover(pid, m.id) ? h("b.vhs-found", "Found") : null) : h("div.vhs-mystery", h("span", "?"), h("small", "📼")));
             const pickBtn = h("button.btn.gold.big", { disabled: !list.length, onclick: async () => {
                 pickBtn.disabled = true;
                 const done = Activity.hold();
@@ -136,7 +136,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         return h("div.vhs-shop.k-" + n.kind,
             h("div.vhs-shop-sign", h("span", "📼"), h("b", n.name), h("small", D.shopRule(k))),
             h("p.muted.small", `진열대에서 비디오를 꺼내 보세요 (표지 꺼내기 ${fmt(D.COVER_FEE[0])}~${fmt(D.COVER_FEE[1])}G · 구입 ${fmt(D.BUY_PRICE[0])}~${fmt(D.BUY_PRICE[1])}G — 희귀도가 높을수록 · 작품성이 낮을수록 · 코미디/공포/성인 장르일수록 · 높은 등급일수록 비쌉니다). 연령에 맞지 않는 비디오는 표지를 보기 전에 VHS 띠 이용권이 필요합니다.`),
-            list.length ? h("div.vhs-shelf", list.map(m => spine(m, { onclick: () => pull(m) }))) : h("p.notice", "오늘은 진열된 비디오가 없습니다."),
+            list.length ? h("div.vhs-shelf", list.map(m => V.seenCover(pid, m.id) ? h("div.vhs-found-wrap", spine(m, { onclick: () => pull(m) }), h("b.vhs-found", "Found")) : spine(m, { onclick: () => pull(m) }))) : h("p.notice", "오늘은 진열된 비디오가 없습니다."),
             h("p.muted.small", `💰 보유 ${fmt(G.S().ps[pid].money)}G`));
     }
     // 🎲 the randomly drawn video: ask first (fee · rating only — no title), then 띠 이용권 + fee, then the cover
@@ -148,7 +148,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
     }
     async function pull(m, { asked = false } = {}) {
         // 🔞 first the age (or a 띠 이용권) · then the fee to pull the cover off the shelf
-        if (!(await ageGate(pid, m, "shop"))) return;
+        if (!V.seenCover(pid, m.id) && !(await ageGate(pid, m, "shop"))) return;   // 🔎 Found: free to look at again
         if (asked && !V.coverPaid(pid, m)) {
             const r = V.payCover(pid, m);
             if (!r.ok) return toast(r.why, "warn");
@@ -164,7 +164,22 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         }
         Sound.click();
         const owned = V.owns(pid, m.id), price = V.priceOf(m);
-        const pm = modal(h("div.vhs-pull", vhsBox(m),
+        // 🏆 the cover: front first → '뒷표지 보기' → the back (only then does a NEW video count for 🏆 VHS 보상)
+        const found = V.seenCover(pid, m.id);
+        let side = "front", backSeen = false;
+        const stage = h("div.vhs-flip");
+        const note = h("p.vhs-rw-note" + (found ? ".found" : ""), found ? "🔎 Found — 이미 확인한 비디오입니다 (보상 카운트에는 다시 반영되지 않습니다)" : "🏆 뒷표지까지 확인하면 VHS 보상에 반영됩니다");
+        const flip = h("button.btn.ghost", { onclick: () => {
+            side = side === "front" ? "back" : "front"; Sound.whoosh(); stage.classList.remove("turn"); void stage.offsetWidth; stage.classList.add("turn"); showSide();
+            if (side === "back" && !backSeen) {
+                backSeen = true;
+                const c = V.countCover(pid, m);
+                if (c.ok) { Sound.coin?.(); put(note, `🏆 VHS 보상에 반영되었습니다! (${c.hit.length}개 항목 +1)`); note.classList.add("ok"); toast(`🏆 ${m.ko} — VHS 보상 ${c.hit.length}개 항목에 +1`, "ok", 2500); }
+            }
+        } });
+        const showSide = () => { put(stage, side === "front" ? front(m) : back(m)); flip.textContent = side === "front" ? "🔄 뒷표지 보기" : "🔄 앞표지 보기"; };
+        showSide();
+        const pm = modal(h("div.vhs-pull", h("div.vhs-look", stage, h("div.row.center", flip), note),
             h("div.vhs-pull-info", h("b", D.titleText(m)), h("small", `${m.genres.join(" · ")} · 희귀도 ${stars(m.stars)} · ${D.ratingText(m.rating)}`),
                 h("button.btn.gold.big", { disabled: owned, onclick: async () => {
                     if (!(await confirmBox(`${m.ko}을(를) ${fmt(price)}G에 살까요?`, "구입", "취소"))) return;
@@ -173,6 +188,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
                     Sound.cash(); confetti(30, ["📼", "✨"]); toast(`📼 ${m.ko} — VHS Collection에 꽂았습니다!`, "ok", 3500);
                     pm.close(); onChange(); draw();
                 } }, owned ? "✅ 이미 소장 중" : `🛒 ${fmt(price)}G에 구입`))), { title: `📼 ${n0()}`, wide: true, cls: "vhs-modal" });
+        pm.closed.then(() => { if (!backSeen && !found) toast("⚠️ 뒷표지를 확인하지 않아 보상에 반영되지 않습니다", "warn", 3500); draw(); });
     }
     const n0 = () => { const v = V.visitOf(pid); return v ? V.vhsMap(v.loc).nodes[v.i]?.name : "VHS"; };
     draw();
@@ -208,6 +224,37 @@ export function collectionView(pid, { onWatch = null } = {}) {
     return wrap;
 }
 
+
+// ---------------------------------------------------------------- 🏆 VHS 보상 (next to VHS Collection)
+export function rewardView(pid, { onChange = () => { } } = {}) {
+    const wrap = h("div.vhs-rw");
+    let open = "genre";
+    const draw = () => {
+        const c = V.rewardCounts(pid), groups = V.rewardGroups(), G0 = V.REWARD_GOAL;
+        const ready = groups.reduce((a, g) => a + g.subs.filter(s => (c[s.key] || 0) >= G0).length, 0);
+        put(wrap,
+            h("div.vhs-head", h("div.big", "🏆"), h("div", h("h3", "VHS 보상"), h("p.muted.small",
+                `VHS SHOP에서 처음 보는 비디오의 표지를 앞 · 뒤 모두 확인하면, 그 비디오가 속한 항목마다 1씩 올라갑니다 · 확인한 비디오 ${V.seenList(pid).length}개 · 이미 확인한 비디오(Found)는 다시 세지 않습니다 · ${G0}/${G0}을 채우면 보상받기 (${fmt(V.REWARD_GOLD[0])}~${fmt(V.REWARD_GOLD[1])}G) → 0/${G0}부터 다시`))),
+            ready ? h("p.notice.ok", `🎁 받을 수 있는 보상 ${ready}개!`) : null,
+            h("div.bk-tabs.vhs-rw-tabs", groups.map(g => { const n = g.subs.filter(s => (c[s.key] || 0) >= G0).length;
+                return h("button.bk-tab" + (g.id === open ? ".on" : ""), { onclick: () => { open = g.id; draw(); } }, g.name, n ? h("b.vhs-rw-dot", n) : null); })),
+            (g => h("div.vhs-rw-grid", g.subs.map(s => {
+                const n = Math.min(G0, c[s.key] || 0), full = n >= G0;
+                return h("div.vhs-rw-card" + (full ? ".full" : ""),
+                    h("b", s.name), h("div.vhs-rw-bar", h("i", { style: { width: (n / G0 * 100) + "%" } })), h("small", `${n}/${G0}`),
+                    full ? h("button.btn.gold.small", { onclick: async e => {
+                        e.target.disabled = true;
+                        const r = V.claimReward(pid, s.key);
+                        if (!r.ok) { toast(r.why, "warn"); e.target.disabled = false; return; }
+                        Sound.cash(); confetti(40, ["💰", "📼", "✨"]);
+                        toast(`🏆 ${g.name.replace(/^\S+\s/, "")} · ${s.name} 보상 ${fmt(r.gold)}G${r.wallet ? " (👛 지갑에 보관)" : ""}!`, "ok", 4000);
+                        onChange(); draw();
+                    } }, "🎁 보상받기") : null);
+            })))(groups.find(g => g.id === open)));
+    };
+    draw();
+    return wrap;
+}
 export const dbCard = m => h("div.vhs-db-card",
     h("h4", m.ko, h("small", ` ${m.en}`)),
     h("dl",
@@ -290,7 +337,8 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     jungle: "정글", junglenight: "정글 · 밤", village: "Nuka 부족 마을", hut: "부족의 집",
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
     park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실",
-    planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석", planetred: "붉은 행성" };
+    planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석", planetred: "붉은 행성",
+    restaurant: "식당", alley: "길거리 구석", library: "도서관", bookstore: "서점" };
 // 🚀 핫건즈 · the spaceship (side view, flying right) · 👾 the little one-eyed green monster · 🌳 the strange alien tree · 🧪 the sample tube marked 'Steel'
 const SHIP_SVG = `<svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6bec8"/><stop offset=".5" stop-color="#55606e"/><stop offset="1" stop-color="#1f2937"/></linearGradient><radialGradient id="hgJet"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0ea5e900"/></radialGradient></defs>
 <ellipse class="jet" cx="20" cy="47" rx="26" ry="15" fill="url(#hgJet)"/><path d="M60 27L104 8h34l-18 20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/><path d="M60 67l44 19h32l-18-20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/>
@@ -403,6 +451,15 @@ const STYLES = {
     // 문차일드 5: an ancient curse — a slow, low tolling line with a creeping half-step and a tritone, the deep bass dragging under it
     legend: { ko: "📜 고대의 저주 (문차일드 5)", bpm: 56, wave: "triangle", mel: [12, _, _, 13, 12, _, 6, _, 7, _, _, _, 8, 7, 6, _, 12, _, 15, _, 13, _, 12, _, 18, _, 17, _, 12, _, _, _], bass: [0, 0, 1, 1, 6, 6, 1, 0], drums: "k_______", low: true },
     nosympathyend: { ko: "🌅 동정없는 세상 (엔딩)", bpm: 70, wave: "sine", mel: [12, 15, 19, _, 17, 15, 14, _, 15, 19, 24, _, 22, _, 19, _, 20, _, 19, 17, 15, _, 14, _, 16, _, 19, _, 24, _, _, _], bass: [0, 8, 5, 7, 0, 8, 7, 0], drums: "h___h___" },
+    // 🏠 행복한 가정: a slow lonely piano-like lullaby in a minor key (the title) · the same tune, warmer, for the reunion and the end
+    hsh:     { ko: "🏠 행복한 가정", bpm: 62, wave: "triangle", mel: [12, _, 15, 17, 19, _, 17, 15, 14, _, _, 12, 10, _, 12, _, 15, _, 14, 12, 10, _, 8, _, 7, _, _, _, _, _, _, _], bass: [0, 8, 5, 7], vol: 0.8 },
+    hshend:  { ko: "🏠 행복한 가정 (엔딩)", bpm: 64, wave: "sine", mel: [7, 12, 15, _, 14, 12, 10, _, 12, 15, 19, _, 17, _, 15, _, 14, _, 12, 10, 12, _, 15, _, 19, _, 17, 15, 12, _, _, _], bass: [0, 8, 3, 7, 5, 8, 7, 0], drums: "____h___" },
+    // 🥣 앵 (The Begging): a lonely minor waltz (the title) · the street: sad, then warm when Jack comes · the library: soft and steady · the bookshop: bright · the end: bittersweet
+    begtitle:  { ko: "🥣 앵 (타이틀)", bpm: 58, wave: "triangle", mel: [9, _, 12, 10, 9, _, 7, _, 5, _, _, 4, 5, _, _, _, 9, _, 12, 14, 12, _, 10, 9, 7, _, _, _, _, _, _, _], bass: [0, 5, 7, 0], vol: 0.8 },
+    begstreet: { ko: "🥣 앵 (길거리)", bpm: 66, wave: "sine", mel: [12, _, 10, 9, 7, _, 9, _, 5, _, 7, _, 9, _, _, _, 12, 14, 15, _, 14, 12, 10, _, 12, _, _, _, _, _, _, _], bass: [0, 8, 5, 7], drums: "h_______" },
+    beglib:    { ko: "📚 앵 (도서관)", bpm: 84, wave: "triangle", mel: [12, 16, 19, 16, 17, _, 14, _, 12, 16, 19, 24, 23, _, 19, _, 17, 21, 24, 21, 19, _, 16, _, 14, 17, 16, 14, 12, _, _, _], bass: [0, 5, 7, 0, 9, 5, 7, 0], drums: "h___h___" },
+    begstore:  { ko: "📕 앵 (서점)", bpm: 100, wave: "triangle", mel: [12, 16, 19, 24, _, 23, 21, 19, 17, _, 21, _, 19, _, _, _, 16, 19, 24, 28, _, 26, 24, 23, 24, _, _, _, 19, _, 24, _], bass: [0, 5, 7, 0], drums: "k_h_s_h_" },
+    begend:    { ko: "🥣 앵 (엔딩)", bpm: 60, wave: "sine", mel: [12, _, 16, _, 19, _, 17, 16, 14, _, 12, _, 11, _, 12, _, _, _, _, _], bass: [0, 5, 7, 0], vol: 0.8 },
     // 핫건즈: a driving space-action riff (low, minor, a tritone stab, pounding drums) · a slinky, swinging sax jazz for the gym
     hotguns: { ko: "🔫 핫건즈 (우주 액션 호러)", bpm: 138, wave: "sawtooth", mel: [12, _, 12, 15, _, 12, 18, _, 17, _, 15, _, 12, _, 11, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, 13, 12, _, _, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
@@ -601,7 +658,11 @@ export function playMovie(m) {
                             // 🌃 "neon": the camera pans along a city at night, stops at a flickering neon sign with the English title · the sign comes forward and becomes the title · then the Korean title
                             : part.style === "neon" ? [h("i.vp-city"), h("i.vp-city.near"), h("i.vp-streetglow"), h("div.vp-neon", part.neon || m.en)]
                             // 🚀 "space": deep space, stars drifting · a spaceship flies past · claws tear the screen · the English title, then (once it is gone) the Korean title
-                            : part.style === "space" ? [h("i.vp-nebula"), h("i.vp-stars"), h("i.vp-stars.far"), (() => { const s = h("i.vp-ship.pass"); s.innerHTML = SHIP_SVG; return s; })()] : [];
+                            : part.style === "space" ? [h("i.vp-nebula"), h("i.vp-stars"), h("i.vp-stars.far"), (() => { const s = h("i.vp-ship.pass"); s.innerHTML = SHIP_SVG; return s; })()]
+                            // ☁️ "sky": a pale sky, clouds drifting by · the English title, then the Korean title — then both fade away like fog
+                            // 🎞️ "beg": black and white, plain titles · a beggar (part.peek) on the street slowly fades in behind them
+                            : part.style === "beg" ? [h("div.vp-beg.bg-street", roleCast(m, part.peek) ? h("div.vp-beg-fig", figure(roleCast(m, part.peek), { ...(roleCast(m, part.peek).look || {}), expr: "sad", pose: "both", size: Math.round(Math.min(300, (screen.clientHeight || 450) * 0.6)) })) : null, h("i.vp-beg-bowl", "🥣"))]
+                            : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
                         // 🔫 "bullets": a black screen — bullet holes punched in one by one (a shot each) · the English title · the Korean title slides in from the side
@@ -668,7 +729,8 @@ export function playMovie(m) {
                         return;
                     } else if (part.k === "end") {
                         if (part.music) playM(part.music);
-                        put(screen, h("div.vp-end", h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null));
+                        // fade: a set (e.g. "street") on screen first, slowly fading out before The End comes up
+                        put(screen, h("div.vp-end" + (part.fade ? ".faded" : ""), part.fade ? h("i.vp-end-set.vp-scene.bg-" + part.fade, h("div.vp-deco")) : null, h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null));
                         tone(NOTE(12), 0.5, { type: "sine", vol: 0.05 }); tone(NOTE(7), 0.5, { type: "sine", vol: 0.05, at: 0.4 }); tone(NOTE(0), 0.9, { type: "sine", vol: 0.05, at: 0.8 });
                     } else if (part.k === "credits") {
                         // 📜 the cast as a list (after The End): a heading per part (주연 · 조연 · 엑스트라), then "role ····· actor", one line after another
@@ -775,7 +837,10 @@ export function playMovie(m) {
                 cabin: () => h("div.vp-fx.cabinfx", h("i.vp-mirror"), h("i.vp-bed"), h("i.vp-cdoor", h("i.vp-cdoor-light", h("i.vp-wolfshade")))),   // 🚪 "door-open" · "door-shadow"
                 redeyes: () => h("div.vp-fx.redeyes", h("i.vp-reye2"), h("i.vp-reye2"), h("i.vp-fur")),                                 // 👁️ two red eyes in the dark ("eyes-on")
                 wreck: () => { const s = h("i.vp-ship.crashed"); s.innerHTML = SHIP_SVG; return h("div.vp-fx.wreckfx", s, h("i.vp-smoke"), h("i.vp-fireball"), h("i.vp-sosring")); },   // 💥 "warn" · "boom"
-                sample: () => { const t = h("i.vp-tube"); t.innerHTML = TUBE_SVG; return h("div.vp-fx.samplefx", t); }                  // 🧪 the sample in Kel's hand (close-up · "label")
+                // ---- 앵 (The Begging): 📖 the book's last page held up ("page-on") · 📕 the new book on the shelf ("book-on")
+                bookpage: () => h("div.vp-fx.pagefx", h("div.vp-page", h("small", "— The Begging —"), h("b", "I beg you to write something."))),
+                newbook: () => h("div.vp-fx.newbookfx", h("div.vp-newbook", h("i.vp-nb-tag", "NEW"), h("b", "My Begging Story"), h("small", "Maria"))),
+                sample: () => { const t = h("i.vp-tube"); t.innerHTML = TUBE_SVG; return h("div.vp-fx.samplefx", t); },                  // 🧪 the sample in Kel's hand (close-up · "label")
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {

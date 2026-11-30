@@ -18,7 +18,7 @@
 .avatar .av-g { left: -2%; background: #64748b; }
 .avatar .av-g.g-F { background: #ec4899; } .avatar .av-g.g-M { background: #3b82f6; } .avatar .av-g.g-O { background: #a855f7; }
 .avatar .av-h { right: -2%; background: #111827; border: 1px solid #facc15; color: #facc15; }
-.avatar .av-sick { position: absolute; bottom: -4%; left: 50%; margin-left: -.6em; z-index: 3; animation: blinkWarn 1s infinite; filter: drop-shadow(0 0 4px #ef4444); pointer-events: auto; cursor: pointer; }
+.avatar .av-sick { position: absolute; bottom: -2%; left: -2%; z-index: 3; animation: blinkWarn 1s infinite; filter: drop-shadow(0 0 4px #ef4444); pointer-events: auto; cursor: pointer; }
 .emo-sick-warn { display: inline-block; animation: blinkWarn 1s infinite; color: #f87171; font-weight: 900; margin-left: 4px; }
 
 /* ---------- Dead Land warning / sickness popups */

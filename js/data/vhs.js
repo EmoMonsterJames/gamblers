@@ -2601,7 +2601,222 @@ const hotGuns = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 행복한 가정 (Home Sweet Home · James)
+//   a sad family drama: Mia, left at an orphanage as a baby, sets out to find her real parents
+const homeSweetHome = () => {
+    const P = n => findPid(n);
+    const MIA = "Mia", HENRY = "Henry", WAITRESS = "Waitress", MOM = "Mia's Mom", JOSHUA = "Joshua", GUEST = "Restaurant Guest", MOTHER = "Mother", FATHER = "Father", BABY = "Baby";
+    const APRON = { outfit: "clothes" };
+    return {
+        id: "m_home_sweet_home", builtin: true,
+        en: "Home Sweet Home", ko: "행복한 가정",
+        brand: "hyhg", nation: "Emo World", date: "2-05-14", creator: "James", stock: { maps: 108, shops: 195, spread: true }, bodyCount: [],
+        genres: ["드라마"], rating: "green", stars: 1, quality: 7, lgbtq: false,
+        cast: [
+            { ko: "너구리토끼", pid: P("너구리토끼"), role: MIA, part: "lead" },
+            { ko: "김덩용", pid: P("김덩용"), role: HENRY, part: "lead" },
+            { ko: "흰토끼", pid: P("흰토끼"), role: WAITRESS, part: "support", look: APRON },
+            { ko: "꼽슬이모", pid: P("꼽슬이모"), role: MOM, part: "support" },
+            { ko: "햇님곰돌이", pid: P("햇님곰돌이"), role: JOSHUA, part: "support" },
+            { ko: "누봉직사각형", pid: P("누봉직사각형"), role: GUEST, part: "support" },
+            { ko: "누누비네엄마", pid: P("누누비네엄마"), role: MOTHER, part: "extra" },
+            { ko: "이모부", pid: P("이모부"), role: FATHER, part: "extra" },
+            { ko: "오동비네아가", pid: P("오동비네아가"), role: BABY, part: "extra" }
+        ],
+        plot: "어린 소녀 Mia는 어렸을 때부터 버림을 받고 홀로 힘들게 생활하던 중, 갑작스럽게 친부모를 찾기로 결심하고 이를 위해 긴 여정을 떠난다.",
+        music: "hsh",
+        cover: {
+            // 중간표지: the logo · the Korean title (vertical, big, black) with the English title (vertical, small, green) beside it · 1 still
+            spine: { sub: "side", koColor: "#111", enColor: "#15803d",
+                still: { bg: "park", props: ["🌳"], who: [{ r: MIA, expr: "sad" }] } },
+            // 앞표지: the promo line on top · Mia alone and sad in the park · 2 stills tilted 45° on both sides · the Korean title big, the English title small (no logo · no cast · no plot)
+            front: { tear: {
+                promo: "눈물샘을 자극하는 희대의 대작!!",
+                hero: { bg: "park", who: [{ r: MIA, expr: "sad", pose: "down" }] },
+                tilts: [
+                    { bg: "restaurant", props: ["🍝"], who: [{ r: GUEST, expr: "angry", pose: "point" }, { r: MIA, expr: "sad" }] },
+                    { bg: "park", props: ["🌳"], who: [{ r: MIA, expr: "cry", act: "hug" }, { r: MOM, expr: "cry" }] }] }, bg: "#0f3d2e" },
+            // 뒷표지: the logo · left: 줄거리 → 주연 · 조연 → 제작년월일 · right: 3 stills down the side · foot: ★★★★★★★ + the critics' line
+            back: { family: { stars: 7, line: "이모나라에서 뽑은 최고의 명작 가족 영화!" }, stills: [
+                { bg: "restaurant", props: ["🍝"], who: [{ r: MIA, expr: "sad" }, { r: WAITRESS, expr: "happy", pose: "wave" }] },
+                { bg: "house", who: [{ r: MIA, expr: "blank", hold: "phone" }] },
+                { bg: "park", props: ["🌳"], who: [{ r: MIA, expr: "excited" }, { r: HENRY, expr: "blank" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 2 },
+            // 제목: a sky · sad music · the English title, then the Korean title — then both drift away like fog
+            { k: "title", sec: 8, style: "sky", music: "hsh", koAt: 3200 },
+            { k: "cast", sec: 5 },
+            // Scene 1 · 식당 — the busy restaurant · the cold food · "I don't even have a photo of my parents" (no music)
+            { k: "scene", n: 1, place: "식당", music: "stop", sec: 13, bg: "restaurant", who: [GUEST, MIA, WAITRESS], props: ["🍝", "🍷"],
+                cast: { [MIA]: { expr: "sweat", ...APRON }, [GUEST]: { expr: "blank" }, [WAITRESS]: { expr: "happy", gone: true } },
+                lines: [
+                    ["", "손님들로 북적이는 식당. Mia가 바쁘게 주문을 받고 있다.", { set: { [MIA]: { act: "run" } } }],
+                    [GUEST, "이봐요! 음식이 다 식었잖아요! 이걸 먹으라고 내온 거예요?", { expr: "angry", pose: "point", to: MIA, set: { [MIA]: { act: "" } } }],
+                    [MIA, "죄송합니다… 바로 다시 데워 드릴게요.", { expr: "sad", to: GUEST }],
+                    ["", "Mia가 깊은 한숨을 쉰다. 하아…", { expr: "sad", set: { [MIA]: { expr: "sad" }, [GUEST]: { gone: true } } }],
+                    [WAITRESS, "Mia, 괜찮아? 힘내. 조금만 있으면 퇴근 시간이야.", { expr: "happy", pose: "wave", to: MIA, set: { [WAITRESS]: { gone: false } } }],
+                    [MIA, "고마워… 근데 요즘 부쩍 부모님이 보고 싶어.", { expr: "sad", to: WAITRESS }],
+                    [MIA, "난 부모님 사진도 한 장 없거든.", { expr: "cry" }],
+                    [WAITRESS, "그럼 당장 너를 키워준 보육원에 연락해서 부모님을 찾아보는 건 어때?", { expr: "blank", pose: "shrug" }],
+                    [MIA, "…….", { expr: "blank" }],
+                    ["", "잠시 고민하던 Mia는 곧바로 전화기를 집어 들고 보육원에 전화를 건다.", { sfx: "ring", set: { [MIA]: { hold: "phone", expr: "blank" } } }],
+                    ["", "뚜르르… 뚜르르… 아무도 받지 않는다.", { sfx: "ring", set: { [MIA]: { expr: "sad" } } }]] },
+            // Scene 2 · 하우스 — the second call · Joshua at 새싹보육원 (no music)
+            { k: "scene", n: 2, place: "하우스", music: "stop", sec: 9, bg: "house", who: [MIA], call: JOSHUA, callLate: true,
+                cast: { [MIA]: { expr: "blank" } },
+                lines: [
+                    ["", "집으로 돌아온 Mia. 다시 한 번 고민하다가, 용기를 내어 새싹보육원에 전화를 건다.", { sfx: "ring", set: { [MIA]: { hold: "phone" } } }],
+                    [JOSHUA, "네, 새싹보육원입니다.", { expr: "happy" }],
+                    [MIA, "안녕하세요, 저는 Mia라고 해요. 생일은 5월 14일이고요, 그곳에서 자랐는데, 제 친부모님을 찾고 싶어요.", { expr: "shy", hold: "phone" }],
+                    [JOSHUA, "아… 제가 일한 지 얼마 안 돼서 잘 모르겠어요. 오래된 정보라 저한테는 없고요.", { expr: "sweat" }],
+                    [JOSHUA, "전에 근무하셨던 원장님, Henry 씨에게 연락해 보세요. 연락처 알려 드릴게요.", { expr: "happy" }],
+                    [MIA, "정말 고맙습니다…", { expr: "happy", hold: "phone" }],
+                    ["", "전화를 끊은 Mia. 또 전화를 해야 할지, 말아야 할지 고민한다.", { hangup: true, set: { [MIA]: { hold: "", expr: "blank" } } }]] },
+            // Scene 3 · 공원 — a happy family · the call to Henry (no music)
+            { k: "scene", n: 3, place: "공원", music: "stop", sec: 10, bg: "park", who: [MIA, MOTHER, BABY, FATHER], props: ["🌳", "🛝"], call: HENRY, callLate: true,
+                cast: { [MIA]: { expr: "blank" }, [MOTHER]: { expr: "happy" }, [FATHER]: { expr: "happy" }, [BABY]: { expr: "excited" } },
+                lines: [
+                    ["", "생각이 많은 Mia가 공원을 걷는다.", { set: { [MIA]: { act: "run" } } }],
+                    ["", "그때 눈에 들어온 행복한 가족. 아기를 사이에 두고 웃고 있는 엄마와 아빠.", { set: { [MIA]: { act: "" }, [BABY]: { act: "hop" }, [MOTHER]: { pose: "wave" }, [FATHER]: { pose: "wave" } } }],
+                    [MIA, "……나도 저런 가족이 있었으면.", { expr: "sad" }],
+                    ["", "다시 용기를 낸 Mia가 Henry에게 전화를 건다.", { sfx: "ring", set: { [MIA]: { hold: "phone", expr: "blank" } } }],
+                    [HENRY, "여보세요.", { expr: "blank" }],
+                    [MIA, "안녕하세요, 저는 새싹보육원 출신이에요. 부모님을 찾고 싶은데… 도와주실 수 있을까요?", { expr: "shy", hold: "phone" }],
+                    [HENRY, "난 더 이상 거기 직원이 아닙니다. 다시는 전화하지 마세요.", { expr: "annoyed" }],
+                    ["", "뚝. Mia는 실망한 채 전화를 끊는다.", { hangup: true, set: { [MIA]: { hold: "", expr: "cry" } } }]] },
+            // Scene 4 · 하우스 — staring at the wall · Henry calls back (no music)
+            { k: "scene", n: 4, place: "하우스", music: "stop", sec: 7, bg: "house", who: [MIA], call: HENRY, callLate: true,
+                cast: { [MIA]: { expr: "blank" } },
+                lines: [
+                    ["", "실망에 잠긴 Mia는 멍하니 벽만 바라본다…", { expr: "blank" }],
+                    ["", "따르릉— 갑자기 전화벨이 울린다.", { sfx: "ring", set: { [MIA]: { hold: "phone", expr: "shock" } } }],
+                    [HENRY, "아까는 미안했어요. Mia 씨 부모님을 찾을 수 있게 도와줄게요.", { expr: "happy" }],
+                    [HENRY, "내일 공원 근처에서 만납시다.", { expr: "blank" }],
+                    [MIA, "정말요?! 고맙습니다!", { expr: "excited", hold: "phone", act: "hop" }],
+                    ["", "부모님을 만날 생각에 Mia의 마음이 들뜬다.", { hangup: true, set: { [MIA]: { hold: "", act: "", expr: "love" } } }]] },
+            // Scene 5 · 공원 — Henry · Mia's Mom · the truth (no music)
+            { k: "scene", n: 5, place: "공원", music: "stop", sec: 12, bg: "park", who: [MIA, MOM, HENRY], props: ["🌳"],
+                cast: { [MIA]: { expr: "excited" }, [HENRY]: { expr: "blank", gone: true }, [MOM]: { expr: "sad", gone: true } },
+                lines: [
+                    ["", "다음 날, 공원. Mia가 기다리고 있다.", { set: { [MIA]: { act: "" } } }],
+                    ["", "Henry가 나타난다.", { set: { [HENRY]: { gone: false, act: "run" } } }],
+                    [HENRY, "내가 Henry예요. 정말로… 부모님을 만나고 싶어요?", { expr: "blank", to: MIA, set: { [HENRY]: { act: "" } } }],
+                    [MIA, "이 순간만을 너무나 기다려 왔어요. 빨리 부모님을 만나게 도와주세요.", { expr: "cry", pose: "both", to: HENRY }],
+                    [HENRY, "…어머님 연락처를 알고 있어요. 이 공원으로 오시라고 할게요.", { expr: "sad", hold: "phone" }],
+                    ["", "잠시 후— Mia의 엄마가 공원에 나타난다.", { set: { [HENRY]: { hold: "" }, [MOM]: { gone: false, act: "run" } } }],
+                    [MOM, "……Mia?", { expr: "cry", to: MIA, set: { [MOM]: { act: "" } } }],
+                    ["", "Mia는 눈물을 흘리며 엄마를 꼭 부둥켜안는다.", { sfx: "sob", set: { [MIA]: { expr: "cry", act: "hug" }, [MOM]: { expr: "cry", act: "hug" } } }],
+                    [MIA, "엄마… 근데 아빠는 왜 같이 안 왔어요?", { expr: "cry", to: MOM }],
+                    [MOM, "그게…", { expr: "sad", set: { [MIA]: { act: "" }, [MOM]: { act: "" } } }]] },
+            // Scene 5 · the confession → forgiveness — the sad ending music
+            { k: "scene", n: 5, place: "공원", music: "hshend", sec: 9, bg: "park", who: [MIA, MOM, HENRY], props: ["🌳"],
+                cast: { [MIA]: { expr: "blank" }, [HENRY]: { expr: "sad" }, [MOM]: { expr: "cry" } },
+                lines: [
+                    [MOM, "사실… 엄마는 어떤 남자에게 몹쓸 짓을 당해서 너를 가졌어.", { expr: "cry", to: MIA }],
+                    [MOM, "그리고 너를… 보육원에 버렸단다. 그 남자의 얼굴은 지금도 몰라.", { expr: "cry", sfx: "sob" }],
+                    [MOM, "평생 그걸 죄처럼 여기며 살아왔어. 미안하다, Mia…", { expr: "sad", pose: "both" }],
+                    [MIA, "…!", { expr: "shock", act: "shake" }],
+                    ["", "충격에 말을 잃은 Mia. 하지만 잠시 후, 엄마의 손을 꼭 잡는다.", { set: { [MIA]: { act: "", expr: "cry" } } }],
+                    [MIA, "괜찮아요, 엄마. 다 용서할게요. 이제부터… 우리 행복하게 같이 살아요.", { expr: "cry", to: MOM, act: "hug" }],
+                    ["", "두 사람은 다시 한 번 서로를 꼭 안는다.", { set: { [MIA]: { act: "hug", expr: "cry" }, [MOM]: { act: "hug", expr: "cry" }, [HENRY]: { expr: "happy" } } }]] },
+            { k: "end", sec: 3, music: "hshend" },
+            { k: "credits", sec: 7, parts: ["lead", "support", "extra"] }
+        ]
+    };
+};
+// ---------------------------------------------------------------- ⭐ built-in movie: 앵 (The Begging · Dylan)
+//   a quiet drama: Maria, begging on the downtown streets, is given food, a little money and a book by a stranger — and starts to write her own story
+const theBegging = () => {
+    const P = n => findPid(n);
+    const MARIA = "Maria", JACK = "Jack", CLERK = "Library Clerk";
+    return {
+        id: "m_the_begging", builtin: true,
+        en: "The Begging", ko: "앵",
+        brand: "hyhg", nation: "Emo World", date: "12-03-28", creator: "Dylan", stock: { maps: 89, shops: 120, spread: true }, bodyCount: [],
+        genres: ["드라마", "가족"], rating: "white", stars: 1, quality: 5, lgbtq: false,
+        cast: [
+            { ko: "거지비", pid: P("거지비"), role: MARIA, part: "lead" },
+            { ko: "스콧 피틀럭", pid: P("스콧 피틀럭"), role: JACK, part: "support" },
+            { ko: "굽타마하르간지", pid: P("굽타마하르간지"), role: CLERK, part: "extra" }
+        ],
+        plot: "다운타운의 길거리에서 앵벌이 생활로 근근이 구걸을 하고 있는 Maria. 그녀는 병들고 지친 몸을 이끌고 앵벌이 구걸 생활을 하던 중 이름 모를 신사 Jack의 도움을 받아 음식과 소량의 돈을 제공받는다. Jack은 동시에 그녀에게 자신이 읽던 수필 서적 한 권을 선물해준다. Jack의 호의 이후 몸 상태가 나아진 Maria. 그녀는 Jack의 따뜻한 마음씨를 발판 삼아, 수필 책을 읽기 시작하고 조금씩 삶의 원동력을 찾기 시작하는데......",
+        music: "begtitle",
+        cover: {
+            // 중간표지: the logo · the Korean title (vertical, big) with the English title (vertical, small) beside it · 1 still
+            spine: { sub: "side", still: { bg: "street", props: ["🥣"], who: [{ r: MARIA, expr: "sad", pose: "both" }] } },
+            // 앞표지: the logo + the cast · 1 big still · the Korean title big, the English title small (no plot · no promo line)
+            front: { layout: "still", bg: "#1c1917" },
+            // 뒷표지: the logo · the titles (명조 · the Korean one softly glowing) · 4 stills · the plot · 주연 · 제작년월일 · the promo line (명조 · glowing)
+            back: { classic: { promo: "희대의 명작!!!!" }, stills: [
+                { bg: "street", props: ["🥣"], who: [{ r: MARIA, expr: "sad", pose: "both" }] },
+                { bg: "street", props: ["🍞"], who: [{ r: JACK, expr: "sad", hold: "book" }, { r: MARIA, expr: "cry" }] },
+                { bg: "library", props: ["📚"], who: [{ r: CLERK, expr: "angry", pose: "point" }, { r: MARIA, expr: "cry", pose: "both" }] },
+                { bg: "bookstore", props: ["📕"], who: [{ r: MARIA, expr: "happy", hold: "book" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: black and white, plain · a sad tune · Maria begging on the street slowly fades in behind the titles
+            { k: "title", sec: 12, style: "beg", music: "begtitle", koAt: 5500, peek: MARIA },
+            // 배우 정보: the lead and the supporting actor, slowly
+            { k: "cast", sec: 8 },
+            // Scene 1 · 도심 길거리 — nobody gives · Jack's bread, coins and his book
+            { k: "scene", n: 1, place: "도심 길거리", music: "begstreet", sec: 32, bg: "street", who: [MARIA, JACK], props: ["🏙️"],
+                cast: { [MARIA]: { expr: "sad", pose: "both" }, [JACK]: { expr: "blank", gone: true } },
+                lines: [
+                    ["", "차가운 도심의 길거리. 낡고 해진 옷을 입은 Maria가 빈 바구니를 앞에 두고 구걸을 하고 있다.", { pop: { e: "🥣", at: MARIA, stay: true, cls: "bowl" } }],
+                    [MARIA, "제발… 동전 한 닢이라도… 배가 너무 고파요…", { expr: "sad", pose: "both" }],
+                    ["", "하지만 지나가는 사람들은 그녀를 본체만체할 뿐, 누구 하나 동전이나 음식을 던져 주지 않는다.", { set: { [MARIA]: { expr: "dizzy" } } }],
+                    [MARIA, "콜록… 콜록…", { expr: "dizzy", act: "shake" }],
+                    ["", "그때, 말끔한 차림의 신사 Jack이 그녀 앞을 지나간다.", { set: { [JACK]: { gone: false, act: "run" } } }],
+                    [JACK, "……많이 아파 보이는군요.", { expr: "sad", to: MARIA, set: { [JACK]: { act: "" } } }],
+                    ["", "Jack이 Maria의 바구니에 빵과 약간의 돈을 놓아 준다.", { pop: [{ e: "🍞", at: MARIA }, { e: "💰", at: MARIA, cls: "box" }], set: { [JACK]: { pose: "point", expr: "happy" } } }],
+                    [MARIA, "고, 고맙습니다…! 정말… 정말 고맙습니다…!", { expr: "cry", pose: "both", to: JACK }],
+                    ["", "Maria는 허겁지겁 빵을 먹으며 몇 번이고 고개를 숙인다.", { pop: { e: "🍞", at: MARIA }, set: { [MARIA]: { expr: "tongue", act: "hop" }, [JACK]: { pose: "down", expr: "blank" } } }],
+                    ["", "Jack은 잠시 고민하더니, 품 안에서 책 한 권을 꺼낸다.", { set: { [MARIA]: { act: "", expr: "blank" }, [JACK]: { hold: "book" } } }],
+                    [JACK, "이 책을 받아요. 『The Begging』이라는 수필집이에요. 분명 힘이 되어 줄 거예요.", { expr: "happy", hold: "book", to: MARIA }],
+                    ["", "책을 건넨 Jack은 조용히 길을 떠난다.", { set: { [JACK]: { gone: true, hold: "" }, [MARIA]: { hold: "book", pose: "down" } } }],
+                    [MARIA, "The Begging…?", { expr: "shock", hold: "book" }],
+                    ["", "책장을 한 장, 두 장 넘기던 Maria의 눈이 점점 반짝이기 시작한다.", { set: { [MARIA]: { expr: "excited", hold: "book" } } }]] },
+            // Scene 2 · 도심 길거리 구석진 곳 — the worn-out book · its last page (no music)
+            { k: "scene", n: 2, place: "도심 길거리 구석진 곳", music: "stop", sec: 18, bg: "alley", who: [MARIA], fx: "bookpage",
+                cast: { [MARIA]: { expr: "blank", hold: "book" } },
+                lines: [
+                    ["", "며칠 뒤, 도심 길거리 구석진 곳. 종잇장이 너덜너덜해지도록 책을 읽고 또 읽는 Maria.", {}],
+                    ["", "그녀는 책의 마지막 장에서 특히 눈을 떼지 못한다.", { add: "page-on", set: { [MARIA]: { expr: "shock" } } }],
+                    ["", "\"I beg you to write something.\"", { sec: 4, sfx: "sting" }],
+                    [MARIA, "……!", { expr: "shock", act: "shake", drop: "page-on" }],
+                    [MARIA, "나도… 무언가를 써 볼 수 있을까?", { expr: "blank", hold: "book" }],
+                    ["", "무언가 결심한 듯, Maria는 자리에서 일어나 도서관으로 향한다.", { set: { [MARIA]: { expr: "cool", act: "run" } } }]] },
+            // Scene 3 · 도서관 — thrown out · begging to study · every day at the library
+            { k: "scene", n: 3, place: "도서관", music: "beglib", sec: 26, bg: "library", who: [MARIA, CLERK], props: ["📚", "📖"],
+                cast: { [MARIA]: { expr: "shy", hold: "book" }, [CLERK]: { expr: "blank" } },
+                lines: [
+                    ["", "초라한 행색의 Maria가 조심스럽게 도서관 안으로 들어온다.", { sfx: "door" }],
+                    [CLERK, "이봐요! 여긴 당신 같은 사람이 올 곳이 아니에요. 당장 나가요!", { expr: "angry", pose: "point", to: MARIA }],
+                    [MARIA, "제발요… 딱 한 번만, 여기서 공부하게 해 주세요. 부탁드릴게요.", { expr: "cry", pose: "both", act: "kneel", to: CLERK }],
+                    [CLERK, "……", { expr: "annoyed" }],
+                    [CLERK, "…좋아요. 대신 조용히 읽기만 해요.", { expr: "roll", pose: "shrug" }],
+                    [MARIA, "고맙습니다! 정말 고맙습니다!", { expr: "excited", act: "hop" }],
+                    ["", "그날부터 Maria는 도서관의 다양한 책들을 무료로 읽어 나가기 시작한다.", { set: { [MARIA]: { expr: "happy", hold: "book" }, [CLERK]: { expr: "blank" } } }],
+                    ["", "다음 날도, 그다음 날도… Maria는 매일같이 도서관으로 출근한다.", { sfx: "page" }],
+                    [CLERK, "또 왔군요. …오늘은 저 창가 자리가 비었어요.", { expr: "happy", pose: "point" }],
+                    ["", "그렇게 조금씩, Maria는 구걸 생활에서 벗어나기 위한 기틀을 다져 나간다.", { set: { [MARIA]: { expr: "cool", hold: "paper" } } }]] },
+            // Scene 4 · 서점 — the new book on the shelf: 『My Begging Story』
+            { k: "scene", n: 4, place: "서점", music: "begstore", sec: 16, bg: "bookstore", who: [MARIA], fx: "newbook",
+                cast: { [MARIA]: { expr: "happy" } },
+                lines: [
+                    ["", "시간이 흘러, 수많은 책들이 진열된 서점 안.", {}],
+                    ["", "신간 코너에 당당히 이름을 올린 한 권의 책 — 『My Begging Story』.", { add: "book-on", sfx: "clap" }],
+                    [MARIA, "내 책이… 정말로 여기에 있네.", { expr: "love", pose: "both" }],
+                    ["", "자신의 책을 바라보며, Maria는 흐뭇하게 미소 짓는다.", { set: { [MARIA]: { expr: "happy", hold: "book" } } }],
+                    [MARIA, "고마워요, Jack. 당신이 준 책 한 권이 제 인생을 바꿨어요.", { expr: "happy", hold: "book" }]] },
+            // 엔딩: the street where Maria used to beg slowly fades out · The End
+            { k: "end", sec: 6, music: "begend", fade: "street" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

@@ -1603,3 +1603,125 @@
 .vp-cl-row .vp-cl-role { color: #a1a1aa; }
 .vp-cl-row b { color: #fff; }
 @keyframes vpClIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* ================================================================ 행복한 가정 (Home Sweet Home) */
+/* 🍝 식당 (restaurant): warm wallpaper · two hanging lamps · a framed menu board · tables with red-check cloths */
+.bg-restaurant { background:
+    radial-gradient(circle at 50% 0, #fde68a 0 18%, transparent 19%) 24% 14% / 10% 12% no-repeat,
+    radial-gradient(circle at 50% 0, #fde68a 0 18%, transparent 19%) 76% 14% / 10% 12% no-repeat,
+    linear-gradient(90deg, transparent 0 49%, #3f2a1a 49% 51%, transparent 51%) 24% 0 / 10% 14% no-repeat,
+    linear-gradient(90deg, transparent 0 49%, #3f2a1a 49% 51%, transparent 51%) 76% 0 / 10% 14% no-repeat,
+    linear-gradient(180deg, #1f2937 0 100%) 50% 16% / 22% 26% no-repeat,
+    linear-gradient(180deg, #92400e 0 100%) 50% 15% / 24% 29% no-repeat,
+    repeating-linear-gradient(90deg, #fef3c7 0 22px, #fde68a 22px 26px) 0 0 / 100% 64% no-repeat,
+    linear-gradient(180deg, #fef3c7 0 64%, #7c2d12 64% 66%, #b45309 66%); }
+.bg-restaurant .vp-deco { position: absolute; left: 4%; right: 4%; bottom: 14%; height: 9%; background:
+    repeating-conic-gradient(#dc2626 0 25%, #fff 0 50%) 0 0 / 12px 12px; border-radius: 4px; opacity: .85; pointer-events: none; }
+/* 🤗 hug: leans right into the one they hold (like the kiss) — and stays there */
+.vp-actor .vfig.act-hug .vfig-in { transform: translateX(calc(var(--dir, 1) * 30%)) rotate(calc(var(--dir, 1) * 8deg)); transform-origin: 50% 100%; transition: transform .6s; }
+/* ☁️ "sky": a pale sky, clouds drifting · the English title, then the Korean title — then both drift away like fog */
+.vp-title.s-sky { background: linear-gradient(180deg, #7dd3fc, #bae6fd 55%, #e0f2fe); overflow: hidden; }
+.vp-title.s-sky .vp-cloud { position: absolute; top: var(--y); left: -30%; width: var(--w); aspect-ratio: 3 / 1; border-radius: 999px; background: #fff; opacity: .9;
+    box-shadow: calc(var(--w) * .18) calc(var(--w) * -.1) 0 calc(var(--w) * .02) #fff, calc(var(--w) * -.14) calc(var(--w) * -.06) 0 0 #fff; animation: vpCloud var(--t) linear var(--d) infinite; }
+@keyframes vpCloud { to { left: 120%; } }
+.vp-title.s-sky .vp-skyfog { position: absolute; inset: 0; z-index: 3; background: radial-gradient(ellipse at 50% 50%, #ffffffee, #ffffff88 50%, transparent 75%); opacity: 0; pointer-events: none; }
+.vp-title.s-sky.ko-in .vp-skyfog { animation: vpFogIn 2.6s ease 2.2s forwards; }
+@keyframes vpFogIn { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1.4); } }
+.vp-title.s-sky .vp-en { position: relative; z-index: 2; color: #fff; font-family: 'Yellowtail', 'Lilita One', cursive; font-weight: 400; text-shadow: 0 0 14px #0369a1, 2px 2px 0 #0c4a6e; animation: vpSkyIn 2s ease forwards; transition: opacity 1.6s, filter 1.6s, transform 1.6s; }
+.vp-title.s-sky.ko-in .vp-en { opacity: 0; filter: blur(10px); transform: translateY(-30px) scale(1.15); }
+@keyframes vpSkyIn { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+.vp-title.s-sky .vp-ko { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; color: #fff; text-shadow: 0 0 16px #0284c7, 3px 3px 0 #0c4a6e; transform: none; filter: blur(10px); transition: opacity 1.8s ease, filter 1.8s ease; }
+.vp-title.s-sky .vp-ko.show { opacity: 1; filter: none; animation: vpFogAway 2.4s ease 2.4s forwards; }
+@keyframes vpFogAway { to { opacity: 0; filter: blur(14px); transform: scale(1.25); letter-spacing: .3em; } }
+/* 중간표지: the titles in the movie's own colours (koColor · enColor) */
+.vhs-spine .vs-title.kc .vs-ko { color: var(--ko); -webkit-text-stroke: 0; text-shadow: none; }
+.vhs-spine .vs-title.ec .vs-en-side { color: var(--en); opacity: 1; font-weight: 900; font-size: 9px; }
+/* 앞표지 "tear": the promo line on top · the heroine alone in the park · two stills tilted 45° on her sides · the titles under her */
+.vhs-front.l-tear { grid-template-rows: auto 1fr auto auto; background: linear-gradient(180deg, #0f3d2e, var(--fb) 60%, #052018); }
+.vf-tear-promo { padding: 6px 4px 4px; text-align: center; white-space: nowrap; font: 400 12.5px/1.1 'Black Han Sans', 'Jua', sans-serif; letter-spacing: -.02em; color: #fef9c3; text-shadow: 0 0 8px #facc15aa, 1px 1px 0 #000; }
+.vf-tear-scene { position: relative; min-height: 0; margin: 0 8px; }
+.vf-tear-scene > .vstill.vf-tear-hero { width: 100%; height: 100% !important; border-radius: 4px; box-shadow: 0 4px 12px #000a; filter: saturate(.75) brightness(.95); }
+.vf-tear-scene > .vstill.vf-tear-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #33415522, #0f172a55); pointer-events: none; }
+.vf-tear-tilt { position: absolute; z-index: 2; width: 58px; padding: 2px 2px 7px; background: #fff; border-radius: 2px; box-shadow: 0 3px 8px #000b; }
+.vf-tear-tilt .vstill { width: 100%; }
+.vf-tear-tilt.l { left: -6px; bottom: 10px; transform: rotate(-45deg); }
+.vf-tear-tilt.r { right: -6px; bottom: 10px; transform: rotate(45deg); }
+.vf-tear-title { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 4px; }
+.vf-tear-title b { font: 400 32px/1 'Black Han Sans', 'Jua', sans-serif; color: #fff; letter-spacing: .02em; text-shadow: 0 0 12px #86efac88, 2px 2px 0 #052e16; }
+.vf-tear-title small { margin-top: 3px; font: 400 13px/1 'Yellowtail', 'Lilita One', cursive; color: #bbf7d0; letter-spacing: .03em; }
+/* 뒷표지 "family": the logo · left: plot → 주연 · 조연 → 제작년월일 · right: 3 stills down the side · foot: ★★★★★★★ and the critics' line */
+.vhs-back.l-family { grid-template-columns: 1fr 74px; grid-template-rows: auto 1fr auto; gap: 5px 6px; padding: 8px; background: linear-gradient(180deg, #14352a, #0b1f18); color: #ecfdf5; }
+.vb-fam-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font-size: 10px; }
+.vb-fam-text { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.vb-fam-text .vb-plot { font-size: 9px; line-height: 1.45; background: #0005; }
+.vb-fam-text .vb-info { font-size: 8px; }
+.vb-fam-text .vb-info dt { color: #86efac; }
+.vb-fam-stills { display: flex; flex-direction: column; gap: 5px; }
+.vb-fam-stills .vstill { border: 1px solid #bbf7d0; box-shadow: 0 2px 6px #000; }
+.vb-fam-foot { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.vb-fam-stars { font-size: 14px; letter-spacing: .08em; color: #facc15; text-shadow: 0 0 6px #facc1588; }
+.vb-fam-foot small { font: 700 9px/1.2 'Noto Sans KR', sans-serif; color: #fef9c3; }
+.vb-fam-foot .vc-band { align-self: stretch; margin-top: 3px; }
+
+/* ================================================================ 앵 (The Begging) */
+/* sets: 길거리 구석 (alley) · 도서관 (library) · 서점 (bookstore) */
+.bg-alley { background:
+    linear-gradient(90deg, #44403c 0 18%, transparent 18% 82%, #44403c 82%) 0 0 / 100% 72% no-repeat,
+    repeating-linear-gradient(0deg, #57534e 0 14px, #44403c 14px 16px) 0 0 / 100% 72% no-repeat,
+    linear-gradient(180deg, #78716c 0 100%) 50% 20% / 10% 22% no-repeat,
+    linear-gradient(180deg, #292524 0 72%, #3f3a36 72% 74%, #57534e 74%); }
+.bg-alley .vp-deco { position: absolute; right: 8%; bottom: 22%; width: 12%; height: 18%; background: linear-gradient(180deg, #a8a29e 0 14%, #57534e 14%); border-radius: 3px; opacity: .8; }
+.bg-library { background:
+    repeating-linear-gradient(90deg, #b91c1c 0 6px, #1d4ed8 6px 11px, #15803d 11px 17px, #ca8a04 17px 22px, #7c2d12 22px 26px) 0 12% / 100% 12% no-repeat,
+    repeating-linear-gradient(90deg, #0f766e 0 5px, #9a3412 5px 11px, #4338ca 11px 15px, #be185d 15px 21px, #a16207 21px 26px) 0 30% / 100% 12% no-repeat,
+    repeating-linear-gradient(90deg, #92400e 0 7px, #166534 7px 12px, #1e3a8a 12px 18px, #b45309 18px 23px) 0 48% / 100% 12% no-repeat,
+    repeating-linear-gradient(180deg, #5b3418 0 4px, transparent 4px 18%) 0 0 / 100% 66% no-repeat,
+    linear-gradient(180deg, #6b4423 0 66%, #a16207 66% 68%, #d6c3a0 68%); }
+.bg-library .vp-deco { position: absolute; left: 8%; right: 8%; bottom: 10%; height: 8%; background: #78350f; border-radius: 3px; box-shadow: 0 6px 0 #451a03; }
+.bg-bookstore { background:
+    linear-gradient(180deg, #fef3c7 0 100%) 50% 6% / 34% 10% no-repeat,
+    repeating-linear-gradient(90deg, #f43f5e 0 9px, #38bdf8 9px 16px, #facc15 16px 24px, #a78bfa 24px 31px, #34d399 31px 38px) 0 22% / 100% 14% no-repeat,
+    repeating-linear-gradient(90deg, #fb923c 0 8px, #60a5fa 8px 15px, #f472b6 15px 23px, #4ade80 23px 30px) 0 44% / 100% 14% no-repeat,
+    repeating-linear-gradient(180deg, #d6d3d1 0 4px, transparent 4px 22%) 0 6% / 100% 62% no-repeat,
+    linear-gradient(180deg, #fafaf9 0 68%, #a8a29e 68% 70%, #e7e5e4 70%); }
+.bg-bookstore .vp-deco { position: absolute; left: 50%; top: 6%; translate: -50% 0; font: 400 clamp(10px, 1.8vw, 16px)/1 'Song Myung', serif; color: #78350f; }
+.bg-bookstore .vp-deco::before { content: "BOOKS · 서점"; }
+.vp-pop.bowl { left: 70%; bottom: 0; font-size: clamp(22px, 4vw, 40px); animation: none; }
+/* 🎞️ title "beg": black and white · plain titles · the beggar fades in slowly behind them */
+.vp-title.s-beg { background: #000; overflow: hidden; }
+.vp-beg { position: absolute; inset: 0; filter: grayscale(1) contrast(1.1) brightness(.75); opacity: 0; animation: vpBegIn 7s ease 1s forwards; display: grid; place-items: end start; }
+.vp-beg-fig { margin: 0 0 3% 10%; }
+.vp-beg-bowl { position: absolute; left: 34%; bottom: 5%; font-size: clamp(24px, 4vw, 44px); font-style: normal; }
+@keyframes vpBegIn { to { opacity: .55; } }
+.vp-title.s-beg .vp-en { position: relative; z-index: 2; color: #f5f5f4; font: 400 clamp(26px, 5vw, 54px)/1 Georgia, 'Times New Roman', serif; letter-spacing: .12em; text-shadow: 0 2px 8px #000; animation: vpSkyIn 2.4s ease forwards; }
+.vp-title.s-beg .vp-ko { position: relative; z-index: 2; color: #fafaf9; font: 400 clamp(40px, 9vw, 96px)/1 'Song Myung', serif; text-shadow: 0 2px 10px #000; transform: none; transition: opacity 2.4s ease; }
+.vp-title.s-beg .vp-ko.show { opacity: 1; transform: none; }
+/* 📖 the book's last page · 📕 the new book on the shelf */
+.pagefx .vp-page { position: absolute; left: 50%; top: 14%; translate: -50% 0; width: min(62%, 420px); padding: 18px 16px 22px; display: grid; gap: 10px; text-align: center; background: #f5f0e1;
+    color: #292524; border-radius: 3px; box-shadow: 0 8px 24px #000c; opacity: 0; transform: scale(.7) rotate(-4deg); transition: opacity .8s, transform .8s; z-index: 4;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 70%, #000b); }
+.pagefx .vp-page small { font: 400 11px/1 Georgia, serif; color: #78716c; letter-spacing: .1em; }
+.pagefx .vp-page b { font: italic 400 clamp(18px, 3.4vw, 32px)/1.2 Georgia, 'Times New Roman', serif; }
+.vp-scene.page-on .pagefx .vp-page { opacity: 1; transform: none; }
+.newbookfx .vp-newbook { position: absolute; right: 12%; bottom: 30%; width: clamp(70px, 13vw, 130px); aspect-ratio: 2 / 3; display: grid; place-content: center; gap: 6px; padding: 8px; text-align: center;
+    background: linear-gradient(135deg, #7f1d1d, #b91c1c); color: #fef3c7; border-radius: 2px 6px 6px 2px; box-shadow: inset 6px 0 0 #450a0a, 0 6px 16px #0008; opacity: 0; transform: translateY(20px); transition: opacity .8s, transform .8s; }
+.newbookfx .vp-newbook b { font: 400 clamp(11px, 2vw, 18px)/1.1 'Song Myung', Georgia, serif; }
+.newbookfx .vp-newbook small { font: 400 clamp(8px, 1.4vw, 12px)/1 Georgia, serif; opacity: .85; }
+.newbookfx .vp-nb-tag { position: absolute; top: -10px; right: -12px; padding: 3px 6px; font: 900 11px/1 sans-serif; font-style: normal; color: #fff; background: #f59e0b; border-radius: 3px; transform: rotate(12deg); }
+.vp-scene.book-on .newbookfx .vp-newbook { opacity: 1; transform: none; animation: vpGlowBook 1.6s ease-in-out .8s infinite alternate; }
+@keyframes vpGlowBook { to { box-shadow: inset 6px 0 0 #450a0a, 0 0 24px #fde68a; } }
+/* 엔딩 "fade": the set slowly fades to black, then The End */
+.vp-end.faded > .vp-end-set { position: absolute; inset: 0; animation: vpEndFade 3.6s ease forwards; }
+@keyframes vpEndFade { from { opacity: 1; filter: grayscale(0); } to { opacity: 0; filter: grayscale(1); } }
+.vp-end.faded > b { position: relative; z-index: 1; opacity: 0; animation: vpSkyIn 1.6s ease 3s forwards; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: .1em; }
+/* 뒷표지 "classic": 명조 titles (the Korean one softly glowing) · 4 stills · the plot · 주연 · 제작년월일 · the glowing promo line */
+.vhs-back.l-classic { grid-template-rows: auto auto 1fr auto auto auto; gap: 4px; padding: 7px; background: radial-gradient(ellipse at 50% 0, #292524, #0c0a09 75%); color: #e7e5e4; }
+.vb-cl-title { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.vb-cl-title b { font: 400 30px/1 'Song Myung', serif; color: #fffbeb; text-shadow: 0 0 6px #fde68a, 0 0 16px #fbbf2488; animation: vbGlow 2.6s ease-in-out infinite alternate; }
+.vb-cl-title small { font: 400 13px/1 'Song Myung', Georgia, serif; letter-spacing: .12em; color: #d6d3d1; }
+@keyframes vbGlow { from { text-shadow: 0 0 4px #fde68a88, 0 0 10px #fbbf2444; } to { text-shadow: 0 0 8px #fde68a, 0 0 20px #fbbf24aa; } }
+.vb-cl-stills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.vhs-back.l-classic .vb-plot { font-size: 7.6px; line-height: 1.4; overflow: hidden; }
+.vhs-back.l-classic .vb-info { font-size: 8px; }
+.vhs-back.l-classic .vb-info dt { color: #fcd34d; }
+.vb-cl-promo { margin: 0; text-align: center; font: 400 15px/1 'Song Myung', serif; color: #fef3c7; letter-spacing: .06em; animation: vbGlow 2.6s ease-in-out infinite alternate; }

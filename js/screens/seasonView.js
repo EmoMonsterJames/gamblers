@@ -26,7 +26,7 @@ import { openSlot } from "./slot.js";
 import { shopView, inventoryView } from "./shop.js";
 import { fortuneView, fortuneInventory } from "./fortune.js";
 import { fortuneHere } from "../game/fortune.js";
-import { donghaengView, collectionView, cinemaView } from "./vhs.js";
+import { donghaengView, collectionView, cinemaView, rewardView } from "./vhs.js";
 import { spellStationsView } from "./spellStations.js";
 import { honorShopView } from "./honorShop.js";
 import { HSHOP, hshopKinds } from "../data/honorShop.js";
@@ -98,7 +98,7 @@ function arcadeFor(pid, t) {
         arcadeInst?.stop();
         cornerPaused = false;
         const call = k => (...a) => arcadeHooks[k]?.(...a);
-        arcadeInst = arcadeView(pid, t, { hp: call("hp"), hurt: call("hurt"), heal: call("heal"), gold: call("gold"), onCorner: call("onCorner"), onResume: call("onResume"), onWin: call("onWin"), onDead: call("onDead"), onChange: call("onChange") });
+        arcadeInst = arcadeView(pid, t, { hp: call("hp"), hurt: call("hurt"), heal: call("heal"), gold: call("gold"), food: call("food"), onCorner: call("onCorner"), onResume: call("onResume"), onWin: call("onWin"), onTimeWin: call("onTimeWin"), onDead: call("onDead"), onChange: call("onChange") });
         arcadeTurn = t;
     }
     return arcadeInst;
@@ -812,7 +812,7 @@ function locationStage(s) {
         ["grp:honor", "🏅 Honorarium", k => k.startsWith("honor:")],
         ["grp:emo", "🐾 EmoMonster", k => ["emo:capture", "emo:hospital", "emo:lab", "emo:shop", "emo:rent", "gotcha"].includes(k)],
         ["grp:money", "💰 Money", k => ["job", "beg", "employ", "company", "earn", "cinema", "lotto", "highlight", "help"].includes(k)],
-        ["grp:vhs", "📼 동행", k => ["vhs", "vhscol"].includes(k)] // 📼 every map: VHS shops · my VHS Collection (영화DB → 어드민)
+        ["grp:vhs", "📼 동행", k => ["vhs", "vhscol", "vhsrew"].includes(k)] // 📼 every map: VHS shops · my VHS Collection (영화DB → 어드민)
     ];
     // (the arcade keeps its found corners as plain tabs: they pause the arcade clock by tab id)
     const groupOf = k => loc.arcade || loc.kidnap ? null : GROUPS.find(g => g[2](k))?.[0] || null;
@@ -844,7 +844,7 @@ function locationStage(s) {
         ...(loc.region === "survival" ? [] : hshopKinds(loc).map(k => ["honor:shop_" + k, `${HSHOP[k].emoji} ${HSHOP[k].name}`])), // 🏅 TOP N 전용 상점
         ...(loc.bank ? [["bank", "🏦 Business Bank"]] : []), ...(bizHubHere(loc) ? [["bizhub", "🏪 Self-Business"]] : []), ...bizTabs(loc),
         ...(loc.capture ? [["emo:capture", "🔍 EmoMon Capture"]] : []), ...(loc.hospital ? [["emo:hospital", "🏥 Monster Hospital"]] : []), ...(loc.lab ? [["emo:lab", "🧪 Monster Lab"]] : []), ...(loc.emoshop ? [["emo:shop", "🛒 Monster Shop"]] : []), ...(loc.emorent ? [["emo:rent", "🏷️ 이모몬스터 Rent Shop"]] : []), ["emo:dex", "📖 EmoMon Dex"],
-        ...(loc.lotto ? [["lotto", "🎟️ 로또"]] : []), ...(loc.highlight ? [["highlight", "🎬 Highlight"]] : []), ...(loc.dept ? [["dept", "🏬 백화점"]] : []), ...(loc.gotcha ? [["gotcha", "🎰 Monster Gotcha"]] : []), ...(rev ? [] : [["vhs", "📼 동행"], ["vhscol", "📚 VHS Collection"]]), ["inv", "🎒 인벤토리"], ...(rev ? [] : [["loan", ps.loan ? "🏦 대출 상환" : "🏦 대출"]]), ["card", "🪪 프로필"]];
+        ...(loc.lotto ? [["lotto", "🎟️ 로또"]] : []), ...(loc.highlight ? [["highlight", "🎬 Highlight"]] : []), ...(loc.dept ? [["dept", "🏬 백화점"]] : []), ...(loc.gotcha ? [["gotcha", "🎰 Monster Gotcha"]] : []), ...(rev ? [] : [["vhs", "📼 동행"], ["vhscol", "📚 VHS Collection"], ["vhsrew", "🏆 VHS 보상"]]), ["inv", "🎒 인벤토리"], ...(rev ? [] : [["loan", ps.loan ? "🏦 대출 상환" : "🏦 대출"]]), ["card", "🪪 프로필"]];
     const emoChanged = () => { updateHud(); side.replaceChildren(sideCard()); document.dispatchEvent(new Event("emo:change")); };
     const invWrap = el => h("div", rev ? revivalInvView(pid) : null, fortuneInventory(pid, () => { updateHud(); side.replaceChildren(sideCard()); if (currentTab === "inv") tabBody("inv"); }), extraInventory(pid, () => { emoChanged(); if (currentTab === "inv") tabBody("inv"); }), lifeInventory(pid, () => { updateHud(); side.replaceChildren(sideCard()); }), el, emoInventory(pid, emoChanged));
     let currentTab = "games";
@@ -962,6 +962,7 @@ function locationStage(s) {
         else if (id === "cinema") content = cinemaView(pid, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhs") content = donghaengView(pid, loc, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhscol") content = collectionView(pid, { onWatch: earnKinds(loc).length ? () => tabBody("cinema") : null });
+        else if (id === "vhsrew") content = rewardView(pid, { onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "earn") content = earnView(pid, () => { updateHud(); side.replaceChildren(sideCard()); tabBody("earn"); }, { loc, turn: t, updateHud });
         else if (id === "job") content = jobView(pid, t, () => { updateHud(); tabBody("job"); if (t.remaining <= 0) timeUp(); });
         else if (id === "beg") content = begView(pid, () => { updateHud(); tabBody("beg"); });
@@ -1070,6 +1071,9 @@ function locationStage(s) {
         heal: n => { const q = G.S().ps[pid], add = Math.max(0, Math.min(n, CONFIG.START_HP - q.hp)); q.hp += add; Store.saveSeason(); updateHud(); return add; },
         // 💵 boss money: real gold — the player's OWN gold (kept aside during the revival), not the revival gold
         gold: n => { RV.addOwnGold(pid, n); updateHud(); return n; },
+        // 🐙 the octopus boss's grilled baby octopus: food gauge +3
+        food: n => { const got = LF.addFood(pid, n) || 0; side.replaceChildren(sideCard()); return got; },
+        onTimeWin: () => { t.stats.arcadeBossTime = true; G.log(`🕹️ ${displayName(Store.player(pid))} 아케이드 보스전 2분 버티기 승리 (미션완료권 없음)`); updateHud(); toast("⏱ 보스전 2분 종료 — 승리! (🎫 미션완료권 없음 · 패자부활 미션을 성공해야 생존)", "info", 6000); },
         onCorner: kind => { cornerPaused = true; t.running = false; updateHud(); refreshTabs(); tabBody(CORNER_KINDS[kind].tab); },
         onResume: () => { if (cornerPaused) { cornerPaused = false; t.running = true; updateHud(); } },
         onWin: () => { t.stats.arcadeBoss = true; G.log(`🕹️ ${displayName(Store.player(pid))} 아케이드 보스 격파!`); RV.grantBossPass(pid); updateHud(); toast("🏆 아케이드 보스 격파! 보상 🎫 미션완료권 획득 (🎒 인벤토리에서 사용)", "ok", 5000); },
@@ -1140,7 +1144,7 @@ function locationStage(s) {
         if (fd?.dead) { clearInterval(timer); fx.stop(); gameLayer?.remove(); gameLayer = null; Sound.boom(); starvePopup(pid).then(() => render()); return; }
         if (fd?.starveHit || fd?.shield) { Sound.hit?.(); toast(`🍽️ 굶주림… HP −${fd.starveHit || 0}${fd.shield ? " (🎭 보호)" : ""} (남은 HP ${Math.round(fd.hp)})`, "warn", 3200); side.replaceChildren(sideCard()); }
         if (!G.S().turn) { clearInterval(timer); fx.stop(); gameLayer?.remove(); gameLayer = null; render(); return; }
-        if (!loc.kidnap) {
+        if (!loc.kidnap && !(loc.arcade && ["boss", "pausedBoss"].includes(arcadeInst?.mode))) {   // 🏰 no weather in the arcade boss room
             const w = LF.weatherTick(t);
             if (w?.sheltered) toast(`${w.w.emoji} ${w.w.name}! 🏨 숙소 덕분에 무사합니다`, "ok", 2600);
             else if (w?.guard) { toast(`${w.w.emoji} ${w.w.name}! ${w.guard.item?.emoji || "☂️"} ${w.guard.item?.name || ""}${w.guard.used ? " 사용 — 이번 라운드 끝까지 막아 줍니다" : " 덕분에 무사합니다"}`, "ok", 3000); if (w.guard.used) side.replaceChildren(sideCard()); }

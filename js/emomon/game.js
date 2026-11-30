@@ -199,12 +199,43 @@ function findItem() {
 // catch chance = the ball's own rate (Monster 5% · Super 10% · Hyper 30% · Master 100%;
 // Crazy 70% · attribute balls 45% on their attribute, 5% on others)
 // Dung 1% · Repeat 5% +5% per earlier Repeat Ball at the same wild monster (max 50%)
+// 🔤 알파벳권 / 알파벳 카드 → catch boost: every letter of the wild monster's name (repeats count, A = a) the player holds
+//   a ticket for adds +2% to every ball — at most +30% — but only when they hand them all in BEFORE the first ball
+export const LETTER_BOOST = 2, LETTER_BOOST_MAX = 30;
+export function letterMatch(pid, wild) {
+    const items = S()?.ps?.[pid]?.items || {}, left = {};
+    const letters = [...String(species(wild?.sid)?.name || "")].map(ch => {
+        const L = ch.toUpperCase();
+        if (!/^[A-Z]$/.test(L)) return { ch, L: null, have: false };
+        left[L] ??= items[cardId(L)] || 0;
+        const have = left[L] > 0; if (have) left[L]--;
+        return { ch, L, have };
+    });
+    const n = letters.filter(x => x.have).length;
+    return { letters, n, boost: Math.min(LETTER_BOOST_MAX, n * LETTER_BOOST) };
+}
+export function useLetters(pid, wild) {
+    if (wild.letterBoost) return { ok: false, why: "이미 알파벳권을 제출했습니다" };
+    if (wild.thrown) return { ok: false, why: "볼을 던지기 전에만 제출할 수 있습니다" };
+    const mt = letterMatch(pid, wild);
+    if (!mt.n) return { ok: false, why: "이름과 맞는 알파벳권 / 알파벳 카드가 없습니다" };
+    // only as many letters as the +30% cap needs are used up
+    const use = mt.letters.filter(x => x.have).slice(0, Math.ceil(LETTER_BOOST_MAX / LETTER_BOOST));
+    const items = S().ps[pid].items;
+    for (const x of use) items[cardId(x.L)] = Math.max(0, (items[cardId(x.L)] || 0) - 1);
+    wild.letterBoost = Math.min(LETTER_BOOST_MAX, use.length * LETTER_BOOST);
+    log(`🔤 ${name(pid)} 알파벳권 ${use.map(x => x.L).join("·")} 제출 → ${species(wild.sid)?.name} 포획 확률 +${wild.letterBoost}%`);
+    Store.saveSeason(true);
+    return { ok: true, boost: wild.letterBoost, used: use.map(x => x.L) };
+}
 export function catchChance(sid, ballId, wild = null) {
     const s = species(sid), b = emoItem(ballId);
     if (!s || !b) return 0;
-    if (b.attr) return typesOfSpecies(s).some(t => t.toLowerCase() === b.attr.toLowerCase()) ? b.rate : (b.rateOff ?? 0);
-    if (b.repeat) return Math.min(b.repeat.max, (b.rate ?? 5) + b.repeat.step * (wild?.repeats || 0));
-    return b.rate ?? 0;
+    let base;
+    if (b.attr) base = typesOfSpecies(s).some(t => t.toLowerCase() === b.attr.toLowerCase()) ? b.rate : (b.rateOff ?? 0);
+    else if (b.repeat) base = Math.min(b.repeat.max, (b.rate ?? 5) + b.repeat.step * (wild?.repeats || 0));
+    else base = b.rate ?? 0;
+    return Math.min(100, base + (wild?.letterBoost || 0));   // 🔤 + the handed-in alphabet tickets (≤ +30%)
 }
 // → { ok, caught, roll, chance }
 export function throwBall(pid, wild, ballId) {
@@ -212,6 +243,7 @@ export function throwBall(pid, wild, ballId) {
     if (!b || !useItem(pid, ballId)) return { ok: false, why: "볼이 없습니다" };
     let chance = catchChance(wild.sid, ballId, wild);
     if (b.repeat) wild.repeats = (wild.repeats || 0) + 1;
+    wild.thrown = true;   // 🔤 alphabet tickets can only be handed in before the first ball
     const caught = Math.random() * 100 < chance;
     log(`🎯 ${name(pid)} ${b.name} → ${species(wild.sid)?.name} ${caught ? "포획 성공!" : "놓침"}`);
     Store.saveSeason();

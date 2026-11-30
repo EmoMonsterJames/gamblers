@@ -6,9 +6,9 @@
 //   • 🎬 영화관 (under 💰 Money): 2 showings a season → the viewer and every actor in the running season get paid
 import { Store } from "../core/store.js";
 import { S, log, name } from "./season.js";
-import { LOC_BY_ID, LOCATIONS } from "../data/catalog.js";
+import { LOC_BY_ID, LOCATIONS, COUNTRIES } from "../data/catalog.js";
 import { belongsTo } from "./nation.js";
-import { SHOP_KINDS, SHOP_BY_ID, RATING_BY_ID, ageIndex, seeded, allMovies, fitsShop, titleText, buyPriceOf, coverFeeOf, bodyCountOf } from "../data/vhs.js";
+import { SHOP_KINDS, SHOP_BY_ID, RATING_BY_ID, RATINGS, BRANDS, GENRES, GENRE_EMOJI, ageIndex, seeded, allMovies, fitsShop, titleText, buyPriceOf, coverFeeOf, bodyCountOf } from "../data/vhs.js";
 
 const ps_ = pid => S()?.ps?.[pid];
 const round = () => S()?.round || 0;
@@ -178,7 +178,7 @@ export const coverFee = m => coverFeeOf(m);
 export const collection = pid => (Store.vhs?.own?.[pid] || []);
 export const owns = (pid, id) => collection(pid).some(x => x.id === id);
 // 📼 pulling a video's cover off the shelf costs a fee (once a visit per video · free for a video the player already owns)
-export const coverPaid = (pid, m) => owns(pid, m.id) || (visitOf(pid)?.pulled || []).includes(m.id);
+export const coverPaid = (pid, m) => owns(pid, m.id) || seenCover(pid, m.id) || (visitOf(pid)?.pulled || []).includes(m.id);
 export function payCover(pid, m) {
     const v = visitOf(pid), ps = ps_(pid), fee = coverFee(m);
     if (!v || v.status !== "in") return { ok: false, why: "비디오 가게 안에서만 꺼낼 수 있습니다" };
@@ -240,3 +240,59 @@ export function cinemaPay(pid, m) {
     return { ok: true, viewer, actors };
 }
 export const locName = id => LOC_BY_ID[id]?.name || id;
+
+// ---------------------------------------------------------------- 🏆 VHS 보상 — every NEW cover a player really looks at (front AND back) counts once
+//   Store.vhs.seen[pid] = [movie ids] (never counted twice — a 'Found' video is free to look at again)
+//   Store.vhs.reward[pid] = { "genre:코미디": 3, "rating:water": 1, … } · 10/10 → 보상받기 (30,000~100,000G) → back to 0/10
+export const REWARD_GOAL = 10;
+export const REWARD_GOLD = [30000, 100000];
+const YEAR_BANDS = [[0, 300, "0~300년대"], [301, 600, "301~600년대"], [601, 1000, "601~1000년대"], [1001, 1300, "1001~1300년대"], [1301, 1600, "1301~1600년대"], [1601, 2000, "1601~2000년대"], [2001, Infinity, "2000년 이후"]];
+const DAY_BANDS = [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 31]];
+const dateParts = m => { const x = String(m.date || "").match(/^(\d+)-(\d+)-(\d+)$/); return x ? { y: +x[1], mo: +x[2], d: +x[3] } : null; };
+// the big groups and their small groups: { id, name, subs: [{ key, name }], of: movie → [keys] }
+export function rewardGroups() {
+    const movies = allMovies();
+    const nations = [...new Set([...COUNTRIES_(), ...movies.map(m => m.nation).filter(Boolean)])];
+    return [
+        { id: "genre", name: "🎭 장르별", subs: GENRES.map(g => ({ key: "genre:" + g, name: `${GENRE_EMOJI[g] || ""} ${g}` })), of: m => (m.genres || []).map(g => "genre:" + g) },
+        { id: "rating", name: "🔞 등급별", subs: RATINGS.map(r => ({ key: "rating:" + r.id, name: r.name })), of: m => ["rating:" + m.rating] },
+        { id: "brand", name: "🏢 영화사별", subs: BRANDS.map(b => ({ key: "brand:" + b.id, name: b.name })), of: m => ["brand:" + m.brand] },
+        { id: "nation", name: "🌍 제작국가별", subs: nations.map(n => ({ key: "nation:" + n, name: n })), of: m => m.nation ? ["nation:" + m.nation] : [] },
+        { id: "quality", name: "🎖️ 작품성별", subs: [1, 2, 3, 4, 5, 6, 7].map(n => ({ key: "quality:" + n, name: "★".repeat(n) })), of: m => ["quality:" + m.quality] },
+        { id: "stars", name: "💎 희귀도별", subs: [1, 2, 3, 4, 5, 6, 7].map(n => ({ key: "stars:" + n, name: "★".repeat(n) })), of: m => ["stars:" + m.stars] },
+        { id: "year", name: "📅 영화년도별", subs: YEAR_BANDS.map((b, i) => ({ key: "year:" + i, name: b[2] })), of: m => { const p = dateParts(m); if (!p) return []; const i = YEAR_BANDS.findIndex(b => p.y >= b[0] && p.y <= b[1]); return i < 0 ? [] : ["year:" + i]; } },
+        { id: "month", name: "🗓️ 영화월별", subs: Array.from({ length: 12 }, (_, i) => ({ key: "month:" + (i + 1), name: `${i + 1}월` })), of: m => { const p = dateParts(m); return p && p.mo >= 1 && p.mo <= 12 ? ["month:" + p.mo] : []; } },
+        { id: "day", name: "📆 영화일별", subs: DAY_BANDS.map((b, i) => ({ key: "day:" + i, name: `${b[0]}~${b[1]}일` })), of: m => { const p = dateParts(m); if (!p) return []; const i = DAY_BANDS.findIndex(b => p.d >= b[0] && p.d <= b[1]); return i < 0 ? [] : ["day:" + i]; } }
+    ];
+}
+const COUNTRIES_ = () => COUNTRIES;
+export const seenList = pid => Store.vhs?.seen?.[pid] || [];
+export const seenCover = (pid, id) => seenList(pid).includes(id);
+export const rewardCounts = pid => Store.vhs?.reward?.[pid] || {};
+// the player turned the cover over (front → back): count it once, in every small group the movie belongs to
+export function countCover(pid, m) {
+    if (!m?.id || seenCover(pid, m.id)) return { ok: false, already: true };
+    const v = (Store.vhs ||= { own: {}, movies: [] });
+    v.seen = { ...(v.seen || {}) }; v.seen[pid] = [...seenList(pid), m.id];
+    v.reward = { ...(v.reward || {}) };
+    const c = { ...(v.reward[pid] || {}) }, hit = [];
+    for (const g of rewardGroups()) for (const k of g.of(m)) { c[k] = Math.min(REWARD_GOAL, (c[k] || 0) + 1); hit.push(k); }
+    v.reward[pid] = c;
+    log(`🏆 ${name(pid)} VHS 표지 확인: ${titleText(m)} → 보상 카운트 ${hit.length}개 +1`);
+    Store.saveKey("vhs");
+    return { ok: true, hit };
+}
+// 10/10 → 30,000 ~ 100,000G (in the season: the player's gold · otherwise the 👛 wallet) → the small group goes back to 0/10
+export function claimReward(pid, key) {
+    const c = rewardCounts(pid);
+    if ((c[key] || 0) < REWARD_GOAL) return { ok: false, why: `${REWARD_GOAL}/${REWARD_GOAL}을 채워야 보상을 받을 수 있습니다` };
+    const gold = Math.round((REWARD_GOLD[0] + Math.random() * (REWARD_GOLD[1] - REWARD_GOLD[0])) / 1000) * 1000;
+    const v = Store.vhs;
+    v.reward = { ...v.reward, [pid]: { ...c, [key]: 0 } };
+    const ps = ps_(pid), inSeason = ps && (S()?.roster || []).map(Number).includes(+pid);
+    if (inSeason) { ps.money = (ps.money || 0) + gold; Store.saveSeason(true); }
+    else { Store.wallets ||= {}; Store.wallets[pid] = (Store.wallets[pid] || 0) + gold; Store.saveWallets?.(); }
+    log(`🏆 ${name(pid)} VHS 보상 (${key}) → ${gold.toLocaleString()}G`);
+    Store.saveKey("vhs");
+    return { ok: true, gold, wallet: !inSeason };
+}

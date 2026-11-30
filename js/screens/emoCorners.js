@@ -166,11 +166,27 @@ export function captureView(pid, loc, { turn, onChange = () => { }, onLeave = nu
             const s = species(wild.sid);
             const msg = h("p.emo-enc-msg", `야생의 ${s.name}이(가) 나타났다!`);
             const box = h("div.emo-enc", lead, h("div.emo-enc-mon", monPic(s, 150, { anim: true })),
-                h("div.emo-enc-info", h("h3", s.name, " ", stars(s.rarity)), h("div", ...typesOfSpecies(s).map(typeChip)), h("small.muted", `성격: ${wild.nature}`), msg, h("div.emo-balls"), h("div.row")));
+                h("div.emo-enc-info", h("h3", h("span.emo-name"), " ", stars(s.rarity)), h("div.emo-letters"), h("div", ...typesOfSpecies(s).map(typeChip)), h("small.muted", `성격: ${wild.nature}`), msg, h("div.emo-balls"), h("div.row")));
             put(stage, box);
             Sound.boom();
+            // 🔤 the name: letters the player holds a 알파벳권 / 카드 for are lit · '제출' (before the first ball) adds +2% each (≤ +30%)
+            const letters = () => {
+                const mt = M.letterMatch(pid, wild), used = wild.letterBoost > 0;
+                put(box.querySelector(".emo-name"), ...mt.letters.map(x => h("span.emo-nl" + (!used && x.have ? ".have" : ""), x.ch)));
+                const lb = box.querySelector(".emo-letters");
+                if (used) put(lb, h("span.emo-letter-on", `🔤 알파벳권 / 카드 사용 — 포획 확률 +${wild.letterBoost}% 적용 중`));
+                else if (!mt.n) put(lb);
+                else if (wild.thrown) put(lb, h("small.muted", `🔤 알파벳권 / 카드 (${mt.boost}%) — 볼을 던진 뒤에는 제출할 수 없습니다`));
+                else put(lb, h("button.btn.small.emo-letter-btn", { onclick: () => {
+                    const r = M.useLetters(pid, wild);
+                    if (!r.ok) return toast(r.why, "warn");
+                    Sound.bonus(); toast(`🔤 ${r.used.join(" · ")} 제출! 모든 볼의 포획 확률 +${r.boost}%`, "ok", 3000);
+                    balls(); onChange?.();
+                } }, `🔤 알파벳권/카드를 사용해 확률 증가시키기 (${mt.boost}%)`), h("small.muted", ` · 해당 알파벳권/카드 모두 제출 · 볼을 던지기 전에만`));
+            };
             const balls = () => {
                 const own = EMO_ITEMS.filter(b => b.kind === "ball" && M.bagN(pid, b.id) > 0);
+                letters();
                 const full = M.mons(pid).length >= emoSlots(pid);
                 put(box.querySelector(".emo-balls"), ...(own.length ? own.map(b => h("button.emo-ball", { onclick: () => throwIt(b) }, itemIcon(b, 30), h("b", b.name), h("small", `×${M.bagN(pid, b.id)} · ${M.catchChance(wild.sid, b.id, wild)}%`))) : [h("p.notice.warn.small", "볼이 없습니다! 🛒 Monster Shop 코너가 있는 맵에서 볼을 사세요.")]),
                     full ? h("p.notice.warn.small", `몬스터가 이미 ${emoSlots(pid)}마리입니다 — 잡으면 몬스터 Release 권으로 1마리를 놓아 주어야 데려올 수 있습니다.`) : null);

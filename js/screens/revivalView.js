@@ -173,15 +173,15 @@ function resultStage(s, rerender) {
     }
     let done = false;
     const claw = clawChampion(W, {
-        chute: "REVIVE", winTag: "🔄 REVIVED", winLine: n => `🔄 ${n} 패자부활!!!`,
-        intro: R.fallback ? `미션 성공자가 없어 ${W.length}명 모두의 공이 들어 있습니다. 집게가 REVIVE 구멍에 떨어뜨리는 공의 주인이 부활합니다!` : `미션 성공자 ${W.length}명의 공이 들어 있습니다. 집게가 REVIVE 구멍에 떨어뜨리는 공의 주인이 부활합니다!`,
-        onDone: (w, second) => {
+        chute: "REVIVE", winTag: "🔄 REVIVED", winLine: n => `🔄 ${n} 패자부활!!!`, cutTo2: true,   // 3+ → the claw pulls balls OUT one by one until 2 are left
+        intro: R.fallback ? `미션 성공자가 없어 ${W.length}명 모두의 공이 들어 있습니다. ${W.length > 2 ? "집게가 공을 하나씩 OUT 구멍으로 빼서 2명이 남으면, " : ""}집게가 REVIVE 구멍에 떨어뜨리는 공의 주인이 부활합니다!` : `미션 성공자 ${W.length}명의 공이 들어 있습니다. ${W.length > 2 ? "집게가 공을 하나씩 OUT 구멍으로 빼서 최종 2명이 남으면, " : ""}집게가 REVIVE 구멍에 떨어뜨리는 공의 주인이 부활합니다!`,
+        onDone: (w, second, outs = []) => {
             if (done) return; done = true;
-            RV.setRevivalRanks(w, second);
+            RV.setRevivalRanks(w, second, outs);
             claw.after(revivalRankList(R), h("div.row.center", h("button.btn.gold.huge", { onclick: () => finish(w) }, `🔄 ${nm(w)} 부활 확정 · 시즌으로`)));
         }
     });
-    return h("div.rv-stage.rv-result", head, cols, h("h3.center", "🕹️ 단 1명만 부활합니다!"), claw);
+    return h("div.rv-stage.rv-result", head, cols, h("h3.center", W.length > 2 ? `🕹️ 집게가 ${W.length - 2}명을 빼고, 최종 2명 중 단 1명만 부활합니다!` : "🕹️ 단 1명만 부활합니다!"), claw);
 }
 // 🏅 the revival ranking (also kept in 📜 시즌 요약)
 function revivalRankList(R) {

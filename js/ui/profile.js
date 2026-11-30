@@ -65,7 +65,10 @@ async function sickInfo(pid) {
             h("ul",
                 d.hp ? h("li", `🩸 라운드가 시작될 때마다 HP −${d.hp}`) : null,
                 h("li", "☠️ HP가 0이 되면 바로 사망합니다"),
-                h("li", "💊 치료: ", h("b", ITEM_BY_ID[d.cure]?.name || d.cure || "치료제"), " 사용 또는 🏥 Player Clinic 치료")));
+                h("li", "💊 치료 방법:"),
+                h("li.sick-how", "• 인벤토리에서 ", h("b", ITEM_BY_ID[d.cure]?.name || d.cure || "치료제"), " 사용 (🏪 상점에서 구입)"),
+                h("li.sick-how", "• 🏥 Player Clinic 치료"),
+                h("li.sick-how", "• ✈️ 공항 게이트 → 🏥 병원 상점 (시즌 첫 이용 무료 · 이후 20,000G — 모든 질병 치료 · HP 회복)")));
     })), { title: `🦠 질병 정보 · ${displayName(Store.player(pid))}` });
 }
 

@@ -409,12 +409,14 @@ function mergeBack(pid) {
 //   1위 the revived player · 2위 the other ball left with them in the final claw
 //   then the other mission winners · then the survivors who failed the mission (the claw takes their balls out first)
 //   · last the players who died while playing: the first to die (in the drawn play order) is last
-export function setRevivalRanks(winner = null, second = null) {
+export function setRevivalRanks(winner = null, second = null, outs = []) {
     const R = rv();
     if (!R || R.ranks) return R?.ranks || null;
     const order = R.order || R.pids || [], dead = (R.dead || []).filter(p => order.includes(p)), W = (R.passed || R.winners || []).filter(p => !dead.includes(p));
     const top = [winner, second].filter((p, i, a) => p != null && order.includes(p) && a.indexOf(p) === i);
-    const list = [...top, ...shuffle(W.filter(p => !top.includes(p))), ...shuffle(order.filter(p => !dead.includes(p) && !W.includes(p) && !top.includes(p))), ...[...dead].reverse()];
+    // the claw's OUT balls: the last one pulled out is 3rd, the first one lowest among the survivors
+    const cut = [...outs].reverse().filter(p => W.includes(p) && !top.includes(p));
+    const list = [...top, ...cut, ...shuffle(W.filter(p => !top.includes(p) && !cut.includes(p))), ...shuffle(order.filter(p => !dead.includes(p) && !W.includes(p) && !top.includes(p))), ...[...dead].reverse()];
     R.ranks = Object.fromEntries(list.map((p, i) => [p, i + 1]));
     R.second = second ?? null;
     Store.saveSeason(true);

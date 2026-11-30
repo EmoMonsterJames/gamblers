@@ -1,6 +1,6 @@
 // =====================================================================
 // 🐝 Spelling Bee stations (rules — screens/spellStations.js draws them):
-//   🔗 Word Chain   random door (60%) · once per round · 15 s to submit a word that starts with
+//   🔗 Word Chain   random door (60%) · once per round · 60 s to submit a word that starts with
 //                   the last letter of the chain word and matches this round's part of speech +
 //                   syllable count (data/chainWords.js). Accepted → the word joins the chain (with
 //                   who submitted it) and a bee brings one free alphabet card from its bucket.
@@ -45,7 +45,7 @@ export function bucketLetter() {
 }
 
 // ---------------------------------------------------------------- 🔗 Word Chain
-export const WC_ADMIT = 0.6, WC_SECONDS = 15;
+export const WC_ADMIT = 0.6, WC_SECONDS = 60;   // 1 minute (was 15 s) — an accepted word ends it right away
 export const posName = p => POS_NAME[p] || p;
 export const condText = c => c ? `${c.letter}로 시작하는 ${c.syl}음절 ${posName(c.pos)}` : "";
 const used = wc => new Set(wc.chain.map(x => x.w));

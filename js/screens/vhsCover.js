@@ -101,7 +101,8 @@ export function spine(m, { onclick = null, small = false } = {}) {
         title = h("div.vs-title.t-glyphs" + (SP.bullets ? ".shot" : ""), G.boxes.map(bx => cropEl("i.vs-glyph", G.src, bx, { height: each + "px", aspectRatio: ratio(G.size, bx) })),
             (SP.bullets || []).map(([x, y], i) => h("i.vs-bullet", { style: { left: x + "%", top: y + "%", "--r": (i * 67) % 360 + "deg", "--s": [1, 0.8, 1.1, 0.9, 1][i % 5] } })));
     } else if (SP.img) title = h("div.vs-title.t-img" + (SP.contain ? ".contain" : ""), h("img", { src: SP.img, alt: m.ko, draggable: "false", style: { maxHeight: room + "px" } }));   // the movie's own title art
-    else title = h("div.vs-title.t-ko", vKo(m.ko, fit(ems(m.ko), room, 9, small ? 16 : 24)), subMode === "side" && !small ? h("span.vs-v.vs-en-side", m.en) : null);
+    // koColor / enColor: the Korean title / the English title (sideways beside it) in the movie's own colours
+    else title = h("div.vs-title.t-ko" + (SP.koColor ? ".kc" : "") + (SP.enColor ? ".ec" : ""), { style: { ...(SP.koColor ? { "--ko": SP.koColor } : {}), ...(SP.enColor ? { "--en": SP.enColor } : {}) } }, vKo(m.ko, fit(ems(m.ko), room, 9, small ? 16 : 24)), subMode === "side" && !small ? h("span.vs-v.vs-en-side", m.en) : null);
     const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enFs && !small ? { style: { fontSize: SP.enFs + "px", fontWeight: 800 } } : null, SP.enText || m.en)   // enText: a shorter English title on the spine · enFs: its size
         : subMode === "row" ? h("div.vs-sub.vs-row", { style: { fontSize: fit(ems(m.ko), small ? 40 : 64, 5, 11) + "px" } }, m.ko) : null;
     const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
@@ -381,6 +382,14 @@ export function front(m) {
             B.eyes ? (() => { const [iw, ih] = B.size, W = `max(100cqw, ${100 * ih / iw}cqh * ${iw / ih})`, H = `max(${100 * ih / iw}cqw, 100cqh)`;
                 return h("i.vf-blast-eyes", { style: { left: `calc(50% + (${B.eyes[0] / iw} - .5) * ${W})`, top: `calc(100cqh - ${H} + ${B.eyes[1] / ih} * ${H})`, "--u": `calc(${H} / 100)` } }, h("b"), h("b")); })() : null),
         h("div.vf-blast-promo", h("b", { "data-t": B.promo }, B.promo)), ratingBand(m)); }
+    // FR.tear: { promo, hero, tilts } — the promo line across the very top (one line) · a big still (hero: e.g. the heroine alone in the park)
+    //   · two more stills tilted 45° on both sides of it · the Korean title big, the English title small under it (no logo · no cast · no plot)
+    if (FR.tear) { const T = FR.tear; return h("div.vhs-front.l-tear", { style: { "--fb": FR.bg || "#0f3d2e" } },
+        h("div.vf-tear-promo", T.promo || m.tagline || ""),
+        h("div.vf-tear-scene", still(m, T.hero, { hgt: 150, cls: "vf-tear-hero" }),
+            (T.tilts || []).slice(0, 2).map((s, i) => h("div.vf-tear-tilt" + (i ? ".r" : ".l"), still(m, s, { hgt: 46 })))),
+        h("div.vf-tear-title", h("b", m.ko), h("small", m.en)),
+        ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -444,6 +453,30 @@ export function back(m) {
             h("div.vb-side-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 62 }))),
             m.tagline ? h("p.vb-promo.horror", m.tagline) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
+    // BK.classic: { promo } — a classic look in 명조: the Korean title big (softly glowing) · the English title (medium) · 4 stills in a row
+    //   · the plot · 주연 · 제작년월일 · the promo line (명조 · softly glowing) · the logo
+    if (BK.classic) {
+        const K = BK.classic;
+        return h("div.vhs-back.l-classic", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-cl-title", h("b", m.ko), h("small", m.en)),
+            h("div.vb-cl-stills", (BK.stills || L).slice(0, 4).map(s => still(m, s, { hgt: 46, narrow: true }))),
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), h("dt", "제작년월일"), h("dd", date)),
+            K.promo ? h("p.vb-cl-promo", K.promo) : null,
+            h("div.vb-foot", brandLogo(b, 24), h("b", b.name), ratingBand(m)));
+    }
+    // BK.family: { stars, line } — the logo · left: the plot, then 주연 · 조연, then 제작년월일 · right: 3 stills (BK.stills) one under another
+    //   · at the foot: a row of ★ (stars) and the critics' line (no title · no promo line)
+    if (BK.family) {
+        const F = BK.family;
+        return h("div.vhs-back.l-family", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-fam-head", brandLogo(b, 26), h("b", b.name)),
+            h("div.vb-fam-text", h("p.vb-plot", m.plot),
+                h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), sups(m).length ? [h("dt", "조연"), h("dd", castLine(sups(m)))] : null),
+                h("dl.vb-info", h("dt", "제작년월일"), h("dd", date))),
+            h("div.vb-fam-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 58, narrow: true }))),
+            h("div.vb-fam-foot", h("b.vb-fam-stars", "★".repeat(F.stars || 7)), F.line ? h("small", F.line) : null, ratingBand(m)));
     }
     // BK.jar: { src, size, box } — a picture cut out in the shape of a jar (the monster in it), tilted in the bottom-right corner
     //   · top: 3 stills down the left · beside them the plot, then 주연 (BK.star: a headline over the names) · 제작년월일

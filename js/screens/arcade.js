@@ -1,12 +1,12 @@
 // =====================================================================
 // 🕹️ ARCADE — Survival Land side-scroller (패자부활전 only).
 // The player's profile picture runs to the 🏰 boss castle, then fights the
-// slot-machine boss. ← → move · ↓ crouch / swim down / drop / enter a door ·
+// boss: one of 🎰 slot machine · 🐙 king octopus · ☀️ evil sun · 👻 giant ghost (2:00 clock). ← → move · ↓ crouch / swim down / drop / enter a door ·
 // ↑ jump (swim up under water) · SPACE throws an arcade orb (5 to start, max 20).
 //   · one random stage per arrival: 🌊 Sea (상) · 🏜️ Desert (중) · 🏘️ Village (중) · 👻 Haunted House (상)
 //   · ~2:30 long, 3:00 limit · 2 tries per turn (a pit / time out uses one)
 //   · touching a monster HP −10, a shot HP −5 (the player's real revival HP)
-//   · 🎰 slot · 🃏 casino · 🏪 shop · 🔍 capture doors along the way: ↓ at a door
+//   · 🎰 slot + 🃏 casino doors in every stage (+ 🏪 shop or 🔍 capture): ↓ at a door
 //     pauses the arcade and the turn clock and opens that corner (found corners stay open)
 //   · ❤ hearts +10 HP · 🔮 orbs refill the weapon
 //   · ⏰ time out HP −50 (warned before the start) · 🏆 boss clear → 🎫 미션완료권 (onWin)
@@ -143,6 +143,24 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+// 🔮 orb · ❤ heart · 🦸 superman (40% rarer than a heart: 4 s of no HP loss and no orb used, rainbow picture)
+const itemKind = () => { const r = Math.random() * 1.03; return r < 0.5 ? "orb" : r < 0.83 ? "heart" : "super"; };
+export const SUPER_SEC = 4, BOSS_LIMIT = 120;
+// 🏰 the 4 bosses (one drawn at random at the castle) · HP 100 each
+const BOSSES = {
+    slot: { name: "거대한 슬롯머신", eul: "을", emoji: "🎰", plats: [{ x: 360, y: 280, w: 240 }], sky: ["#3b0764", "#1e1b4b", "#0a0118"], ground: ["#444", "#111", "#888"],
+        rule: "밟거나 구슬로 공격! 💵 돈다발을 잡으면 개당 +100G (내 원래 골드로!) · 🪙 코인은 밟거나 구슬로 없애지 않으면 계속 튕겨 다닙니다 · 🔥 불 코인은 3초 뒤 불덩이로 떨어집니다 (닿으면 HP −3) · 🌀 보스가 회전하며 방 안을 빠르게 튕겨 다니기도 합니다!",
+        make: () => ({ x: 720, y: GY - 150, w: 120, h: 150, vx: 0, vy: 0, ground: true, reel: [0, 0, 0], next: 1.2 }) },
+    octo: { name: "왕문어", eul: "를", emoji: "🐙", plats: [{ x: 110, y: 340, w: 150 }, { x: 405, y: 262, w: 150 }, { x: 700, y: 340, w: 150 }], sky: ["#0e7490", "#0c4a6e", "#020617"], ground: ["#a16207", "#422006", "#fbbf24"],
+        rule: "물속이라 몸이 둔합니다 — 헤엄치며 구슬로만 공격 (밟기 X)! 🫧 물방울에 맞으면 3초 동안 갇혀 둥둥 떠다니고, 그때 문어나 다리에 맞으면 물방울이 터지며 HP −5 · 🌀 문어 스핀 · 🦑 다리 1~8개가 사방으로 쭉! · 가끔 반짝이는 🐙 구운 아기문어를 던져 줍니다 (먹으면 식량 +3 · HP +5, 3초 뒤 사라짐) · 발판 3개",
+        make: () => ({ x: 620, y: 150, w: 140, h: 130, vx: 0, vy: 0, legs: [] }) },
+    sun: { name: "햇님", eul: "을", emoji: "☀️", plats: [{ x: 190, y: 300, w: 170 }, { x: 600, y: 300, w: 170 }], sky: ["#fde68a", "#f59e0b", "#b45309"], ground: ["#f59e0b", "#92400e", "#fde68a"],
+        rule: "사막 하늘의 나쁜 햇님! 밟을 수 없고, 햇님이 아래로 내려왔을 때 구슬로 공격하세요 · 🔥 좌우로 빠르게 다니며 불덩이 1~3개 (바닥에서 2초 동안 타요, HP −5) · ⬇️ 천천히 내려와 입에서 불덩이 발사 (HP −5) · 🌀 지그재그 회전 (+ 불덩이) · 발판 2개",
+        make: () => ({ x: 400, y: 30, w: 130, h: 130, dir: 1 }) },
+    ghost: { name: "거대한 유령", eul: "을", emoji: "👻", plats: [{ x: 170, y: 290, w: 180 }, { x: 610, y: 290, w: 180 }], sky: ["#1e1b4b", "#18181b", "#020617"], ground: ["#3f3f46", "#09090b", "#7c3aed"],
+        rule: "어두운 성 — 가끔 불이 꺼져 2초 동안 앞이 안 보입니다! 구슬로만 공격 (밟기 X) · 👻 사라졌다가 내 옆에 갑자기 나타나요 (HP −5) · 👻👻 분신 (자신 포함 최대 4마리, 3~6초 뒤 사라짐 — 분신은 맞혀도 소용없음) · 👁️ 눈알 던지기 (HP −2) · 발판 2개",
+        make: () => ({ x: 640, y: 150, w: 130, h: 130, clones: [], fade: 0 }) }
+};
 
 // emoji sprites drawn once into small canvases
 const SPR = new Map();
@@ -213,11 +231,11 @@ function buildLevel(kind) {
     for (let px = 520; px < L - 700; px += rint(380, 620)) {
         const y = rint(250, 320), w = rint(3, 5) * 32;
         plats.push({ x: px, y, w, h: 18 });
-        if (Math.random() < 0.55) blocks.push({ x: px + w / 2 - 16, y: y - 120, w: 32, h: 32, used: false, item: Math.random() < 0.55 ? "orb" : "heart" });
+        if (Math.random() < 0.55) blocks.push({ x: px + w / 2 - 16, y: y - 120, w: 32, h: 32, used: false, item: itemKind() });
     }
-    // corner doors: only 2 of 🎰 🃏 🏪 🔍 per stage (random), far apart
-    const kinds = ["slot", "casino", "shop", "capture"].sort(() => Math.random() - 0.5).slice(0, 2);
-    kinds.forEach((k, i) => doors.push({ kind: k, x: Math.round(L * (0.3 + i * 0.35)), y: GY - 92, w: 80, h: 92 }));
+    // corner doors: 🎰 SLOT and 🃏 CASINO in every stage (random order) + one of 🏪 🔍, far apart
+    const kinds = [...["slot", "casino"].sort(() => Math.random() - 0.5), pick(["shop", "capture"])].sort(() => Math.random() - 0.5);
+    kinds.forEach((k, i) => doors.push({ kind: k, x: Math.round(L * (0.22 + i * 0.26)), y: GY - 92, w: 80, h: 92 }));
     // monsters
     const pool = POOLS[kind];
     const gap = hard ? 300 : 380;
@@ -230,7 +248,7 @@ function buildLevel(kind) {
         mons.push(mk(k, mx, y));
     }
     // pickups
-    for (let ix = 800; ix < L - 500; ix += rint(700, 1100)) items.push({ kind: Math.random() < 0.6 ? "orb" : "heart", x: ix, y: rint(200, 330), w: 28, h: 28 });
+    for (let ix = 800; ix < L - 500; ix += rint(700, 1100)) items.push({ kind: itemKind(), x: ix, y: rint(200, 330), w: 28, h: 28 });
     return { kind, S, L, ground, plats, blocks, mons, items, doors, water, castle: { x: L - 320, y: GY - 200, w: 220, h: 200 } };
 }
 function mk(k, x, y) {
@@ -254,7 +272,7 @@ export function arcadeView(pid, t, opts) {
     const el = h("div.arc-root.game-screen", h("div.arc-top", topName, topDiff, h("span", `기회 ${Math.max(0, ARCADE_TRIES - A.tries)} / ${ARCADE_TRIES}`)), h("div.arc-stage", canvas, panel), hud, h("p.arc-keys", "🎮 ", ARCADE_KEYS));
     const face = new Image(); face.crossOrigin = "anonymous"; face.src = Store.player(pid)?.profile_image || "";
     const keys = {};
-    let lv = null, P = null, shots = [], foeShots = [], coins = [], cash = [], fires = [], fx = [], cam = 0, time = 0, raf = 0, last = 0, running = false, mode = "menu", boss = null, stopped = false, bossTimers = null;
+    let lv = null, P = null, shots = [], foeShots = [], coins = [], cash = [], fires = [], fx = [], cam = 0, time = 0, raf = 0, last = 0, running = false, mode = "menu", boss = null, stopped = false, bossTimers = null, bossTime = 0, dark = 0;
     const setBusy = b => el.classList.toggle("busy", b);
 
     // ---- input
@@ -302,7 +320,7 @@ export function arcadeView(pid, t, opts) {
         }, 1000);
         showPanel(h("div.arc-card.arc-pick-card", h("h3", "🕹️ 아케이드 게임"), h("small", `길이 약 2분 30초 · 제한 시간 3분 · 남은 기회 ${ARCADE_TRIES - A.tries}번`),
             h("div.arc-pick-grid", cards), msg,
-            h("p.small", "괴물과 부딪히면 HP −10 · 탄환 HP −5 · 밟거나 구슬로 처치! 스테이지마다 🎰 🃏 🏪 🔍 중 2개 코너 문이 있어요. 문 앞에서 ⬇️ — 이용하는 동안 시간이 멈춥니다."),
+            h("p.small", "괴물과 부딪히면 HP −10 · 탄환 HP −5 · 밟거나 구슬로 처치! 스테이지마다 🎰 SLOT · 🃏 CASINO 코너 문은 꼭 있고, 🏪 · 🔍 중 1개가 더 있어요. 🦸 슈퍼맨을 먹으면 4초 동안 무적! 문 앞에서 ⬇️ — 이용하는 동안 시간이 멈춥니다."),
             h("div.arc-warn", h("b", "⚠️ 경고: 스테이지 제한 시간 3분"), h("span", `시간 안에 🏰 보스성에 들어가지 못하면 ❤ HP −${ARCADE_TIMEOUT_HP} (+ 기회 1번 소모 · HP가 바닥나면 사망)`)),
             h("p.small.arc-rule", "🏆 보스 클리어 보상: 🎫 미션완료권 (패자부활 미션 통과)"),
             btn));
@@ -332,15 +350,15 @@ export function arcadeView(pid, t, opts) {
     function menu() {
         if (!A.stage) return pickStage();
         mode = "menu"; setBusy(false);
-        if (A.boss) return showPanel(h("div.arc-card.win", h("div.arc-big", "🏆"), h("h3", "ARCADE CLEAR!"), h("p", "보스를 무찔렀습니다! 보상 🎫 미션완료권을 받았습니다 (🎒 인벤토리에서 사용).")));
+        if (A.boss) return showPanel(h("div.arc-card.win", h("div.arc-big", A.bossTimeout ? "⏱" : "🏆"), h("h3", "ARCADE CLEAR!"), h("p", A.bossTimeout ? "2분 동안 보스를 버텨 승리했습니다! (🎫 미션완료권 없음 — 패자부활 미션을 성공해야 생존)" : "보스를 무찔렀습니다! 보상 🎫 미션완료권을 받았습니다 (🎒 인벤토리에서 사용).")));
         if (A.tries >= ARCADE_TRIES) return showPanel(h("div.arc-card.lose", h("div.arc-big", "💀"), h("h3", "GAME OVER"), h("p", "아케이드 기회 2번을 모두 썼습니다.")));
         showPanel(h("div.arc-card",
             h("div.arc-big", S.emoji), h("h3", A.castle ? "🏰 보스와의 대결" : S.name), h("small", `난이도 ${S.diff} · 길이 약 2분 30초 · 제한 시간 3분 · 남은 기회 ${ARCADE_TRIES - A.tries}번`),
             h("div.arc-keys-box", h("b", "조종키"), h("div", "⬅️ ➡️ 이동"), h("div", "⬆️ 점프 · ⬆️⬆️ 공중에서 한 번 더 누르면 더 높이 2단 점프", S.water ? " (물속에서는 위로 헤엄 · 동작이 느려집니다)" : ""), h("div", "⬇️ 엎드리기 · 아래로 · 🚪 코너 문 들어가기"), h("div", `␣ SPACE 구슬 발사 (기본 ${ORB_START}개 · 최대 ${ORB_MAX}개 · 보스 HP −10)`)),
-            h("p.small", "괴물과 부딪히면 HP −10 · 탄환 HP −5 · 밟거나 구슬로 처치! 스테이지마다 🎰 🃏 🏪 🔍 중 2개 코너 문이 있어요. 문 앞에서 ⬇️ — 이용하는 동안 시간이 멈춥니다."),
+            h("p.small", "괴물과 부딪히면 HP −10 · 탄환 HP −5 · 밟거나 구슬로 처치! 스테이지마다 🎰 SLOT · 🃏 CASINO 코너 문은 꼭 있고, 🏪 · 🔍 중 1개가 더 있어요. 🦸 슈퍼맨을 먹으면 4초 동안 무적! 문 앞에서 ⬇️ — 이용하는 동안 시간이 멈춥니다."),
             h("div.arc-warn", h("b", "⚠️ 경고: 스테이지 제한 시간 3분"), h("span", `시간 안에 🏰 보스성에 들어가지 못하면 ❤ HP −${ARCADE_TIMEOUT_HP} (+ 기회 1번 소모 · HP가 바닥나면 사망)`)),
             h("p.small.arc-rule", "🏆 보스 클리어 보상: 🎫 미션완료권 (패자부활 미션 통과)"),
-            h("button.btn.gold.big.arc-start", { onclick: () => A.castle ? startBoss() : startStage() }, A.castle ? "⚔️ 보스전 시작" : "▶ START")));
+            h("button.btn.gold.big.arc-start", { onclick: () => A.castle ? (A.bossKind ? bossMenu() : castleIn()) : startStage() }, A.castle ? "⚔️ 보스전 시작" : "▶ START")));
     }
     // ▶ after the automatic draw: a 3-second count, then START is pressed by itself
     function autoStart() {
@@ -370,16 +388,6 @@ export function arcadeView(pid, t, opts) {
         Sound.bonus();
         canvas.focus();
     }
-    function startBoss() {
-        lv = { kind: "boss", S, L: W, ground: [{ x0: 0, x1: W }], plats: [{ x: 360, y: 280, w: 240, h: 18 }], blocks: [], mons: [], items: [], doors: [], water: [], castle: null };
-        P = { ...newPlayer(80, GY - 60), orbs: Math.max(P?.orbs ?? ORB_START, ORB_START) };
-        boss = { x: 720, y: GY - 150, w: 120, h: 150, vx: 0, vy: 0, hp: 100, inv: 0, ground: true, reel: [0, 0, 0], next: 1.2, ang: 0, spin: 0 };
-        bossTimers = { coin: 2.5, cash: 5, ammo: 7, spin: rnd(6, 9) };
-        shots = []; foeShots = []; coins = []; cash = []; fires = []; fx = []; cam = 0; mode = "boss";
-        hidePanel(); go();
-        Sound.boom();
-        canvas.focus();
-    }
     // 🎵 the stage's own BGM (boss track in the boss fight) while running; silent in menus / pauses / corners
     function music(on) {
         if (on) { const s = mode === "boss" ? ARCADE_BGM.boss : ARCADE_BGM[A.stage]; if (s && Sound.bgmPlaying !== s.name) Sound.bgm(s, ARCADE_BGM_VOL); }
@@ -403,6 +411,7 @@ export function arcadeView(pid, t, opts) {
     }
     function hurt(n) {
         if (P.inv > 0 || mode === "menu") return;
+        if (P.super > 0) { fx.push({ txt: "🦸 무적!", x: P.x, y: P.y - 10, t: 0.5, c: "#fde047" }); P.inv = 0.4; return; }
         P.inv = 1.2;
         Sound.hit();
         fx.push({ txt: `❤ −${n}`, x: P.x, y: P.y - 10, t: 0.9, c: "#ff4d6d" });
@@ -410,9 +419,10 @@ export function arcadeView(pid, t, opts) {
         if (r?.dead) { halt(); setBusy(false); showPanel(h("div.arc-card.lose", h("div.arc-big", "☠️"), h("h3", "HP가 바닥났습니다…"), h("p", "패자부활전에서 사망했습니다."))); setTimeout(() => opts.onDead?.(), 1200); }
     }
     function shoot() {
-        if (P.cool > 0 || mode === "menu") return;
-        if (P.orbs <= 0) { tone(200, 0.08, "square", 0.03); fx.push({ txt: "구슬 없음!", x: P.x, y: P.y - 20, t: 0.8, c: "#fbbf24" }); return; }
-        P.orbs--; P.cool = 0.28;
+        if (P.cool > 0 || mode === "menu" || P.trap > 0) return;
+        if (P.orbs <= 0 && !(P.super > 0)) { tone(200, 0.08, "square", 0.03); fx.push({ txt: "구슬 없음!", x: P.x, y: P.y - 20, t: 0.8, c: "#fbbf24" }); return; }
+        if (!(P.super > 0)) P.orbs--;   // 🦸 superman: orbs are not used up
+        P.cool = 0.28;
         shots.push({ x: P.x + P.w / 2 + P.face * 18, y: P.y + 16, vx: P.face * 620, vy: 0, r: 9, life: 1.2 });
         tone(880, 0.06, "sine", 0.04, 0, 300);
     }
@@ -441,11 +451,12 @@ export function arcadeView(pid, t, opts) {
     const inWater = (x, y) => lv.water.some(w => x > w.x0 && x < w.x1 && y > w.top);
     function update(dt) {
         if (mode === "stage") { time -= dt; if (time <= 0) return fail("⏰ 시간 초과!", true); }
+        if (mode === "boss") { bossTime -= dt; if (bossTime <= 0) return bossTimeUp(); }
         P.inv = Math.max(0, P.inv - dt); P.cool = Math.max(0, P.cool - dt); P.jumpQ = Math.max(0, P.jumpQ - dt); P.stun = Math.max(0, P.stun - dt);
         if (P.ground || P.water) P.dbl = false; // the 2nd jump comes back on landing
         P.water = inWater(P.x + P.w / 2, P.y + P.h / 2);
         const slow = P.water ? 0.55 : 1, maxV = (P.water ? 150 : 250), acc = P.water ? 700 : 1900;
-        const ctl = P.stun <= 0;
+        const ctl = P.stun <= 0 && !(P.trap > 0);
         if (ctl && keys.l) { P.vx = Math.max(-maxV, P.vx - acc * dt); P.face = -1; }
         else if (ctl && keys.r) { P.vx = Math.min(maxV, P.vx + acc * dt); P.face = 1; }
         else P.vx *= Math.pow(P.water ? 0.2 : 0.0008, dt);
@@ -463,6 +474,17 @@ export function arcadeView(pid, t, opts) {
             if (!keys.u && P.vy < -250 && !P.dbl) P.vy += 2600 * dt; // short hop (not after the 2nd jump)
             P.vy = Math.min(900, P.vy);
         }
+        // 🫧 trapped in the octopus's bubble: no control, floats one random way for 3 s (bouncing off the walls)
+        if (P.trap > 0) {
+            P.trap -= dt; P.vx = P.trapV[0]; P.vy = P.trapV[1];
+            if (P.x <= 2 || P.x + P.w >= W - 2) P.trapV[0] = -P.trapV[0];
+            if (P.y <= 40 || P.y + P.h >= GY - 2) P.trapV[1] = -P.trapV[1];
+            if (P.trap <= 0) { P.trap = 0; fx.push({ txt: "🫧 탈출!", x: P.x, y: P.y - 10, t: 0.7, c: "#bae6fd" }); }
+        } else if (mode === "boss" && boss?.kind === "octo" && P.water) {
+            // 🐙 deep water: sluggish and a little clumsy
+            P.vx += (Math.random() - 0.5) * 520 * dt; P.vy += (Math.random() - 0.5) * 380 * dt;
+        }
+        P.super = Math.max(0, (P.super || 0) - dt);
         // move + collide
         const prevBottom = P.y + P.h, prevTop = P.y, prevX = P.x;
         P.x += P.vx * dt; P.y += P.vy * dt;
@@ -493,12 +515,18 @@ export function arcadeView(pid, t, opts) {
         // items
         for (const it of lv.items) {
             if (it.got) continue;
+            // ⏳ boss-room pickups come and go
+            if (it.ttl != null) { it.ttl -= dt; if (it.ttl <= 0) { it.got = true; continue; } }
+            if (it.fall) { it.y = Math.min(GY - it.h, it.y + it.fall * dt); }
             if (hit(P, it)) {
                 it.got = true;
                 if (it.kind === "orb") { const n = Math.min(ORB_MAX - P.orbs, rint(1, 2)); P.orbs += n; fx.push({ txt: n ? `🔮 +${n}` : "🔮 MAX", x: it.x, y: it.y, t: 0.9, c: "#c4b5fd" }); Sound.coin(); }
+                else if (it.kind === "super") { P.super = SUPER_SEC; Sound.bonus(); fx.push({ txt: "🦸 SUPER! 4초 무적", x: it.x - 30, y: it.y, t: 1.2, c: "#fde047" }); tone(523, 0.1, "square", 0.04); tone(784, 0.1, "square", 0.04, 0.1); tone(1047, 0.18, "square", 0.04, 0.2); }
+                else if (it.kind === "octo") { const f = opts.food?.(3) || 0, n = opts.heal(5); Sound.coin(); fx.push({ txt: `🐙 냠! 식량 +${f} · ❤ +${n}`, x: it.x - 30, y: it.y, t: 1.3, c: "#fdba74" }); }
                 else { const n = opts.heal(10); fx.push({ txt: n ? `❤ +${n}` : "❤ MAX", x: it.x, y: it.y, t: 0.9, c: "#fb7185" }); Sound.coin(); }
             }
         }
+        lv.items = lv.items.filter(it => !it.got || mode !== "boss");
         // my orbs
         for (const s of shots) { s.x += s.vx * dt; s.life -= dt; }
         shots = shots.filter(s => s.life > 0 && s.x > cam - 50 && s.x < cam + W + 50);
@@ -508,7 +536,7 @@ export function arcadeView(pid, t, opts) {
         for (const m of lv.mons) if (m.dead) m.fade -= dt;
         if (mode === "stage" && A.stage === "village") clouds(dt);
         // enemy shots
-        for (const s of foeShots) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.grav || 0) * dt; s.life -= dt; if (hit(P, { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 })) { s.life = 0; hurt(5); } }
+        for (const s of foeShots) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.grav || 0) * dt; s.life -= dt; if (hit(P, { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 })) { s.life = 0; if (s.bubble) trapIn(); else hurt(s.dmg ?? 5); } }
         foeShots = foeShots.filter(s => s.life > 0 && s.y < H + 40);
         if (mode === "boss") bossUpdate(dt);
         for (const f of fx) { f.t -= dt; f.y -= 40 * dt; }
@@ -635,18 +663,10 @@ export function arcadeView(pid, t, opts) {
             if (m.life <= 0) { m.dead = true; m.fade = 0.5; }
         }
     }
-    function castleIn() {
-        halt(); setBusy(false);
-        A.castle = true; Store.saveSeason(true); opts.onChange?.();
-        Sound.fanfare(); confetti(60, ["🏰", "✨", "🪙"]);
-        showPanel(h("div.arc-card.win", h("div.arc-big", "🏰"), h("h3", "아케이드 성공! 보스성 입장"), h("p", "보스: 거대한 슬롯머신 (HP 100). 밟거나 구슬로 공격! 💵 돈다발을 잡으면 개당 +100G (내 원래 골드로!) · 🪙 코인은 밟거나 구슬로 없애지 않으면 계속 튕겨 다닙니다 · 🔥 불 코인은 3초 뒤 불덩이로 떨어집니다 (닿으면 HP −3) · 🌀 보스가 회전하며 방 안을 빠르게 튕겨 다니기도 합니다!"),
-            h("button.btn.gold.big", { onclick: startBoss }, "⚔️ 보스전 시작")));
-    }
 
     // ---- 🎰 the boss: a giant slot machine
-    function bossUpdate(dt) {
+    function slotUpdate(dt) {
         const B = boss;
-        B.inv = Math.max(0, B.inv - dt);
         B.reel = B.reel.map((r, i) => r + dt * (6 + i * 2));
         // 🌀 spin attack: now and then the boss spins round and round (random direction / speed)
         // and ricochets fast all over the boss room — walls, floor and ceiling
@@ -709,9 +729,6 @@ export function arcadeView(pid, t, opts) {
             if (!f.dead && !f.hitDone && hit(P, { x: f.x - f.r, y: f.y - f.r, w: f.r * 2, h: f.r * 2 })) { f.hitDone = true; fireHurt(3); }
         }
         fires = fires.filter(f => !f.dead);
-        // orb refills now and then
-        bossTimers.ammo -= dt;
-        if (bossTimers.ammo <= 0) { bossTimers.ammo = rnd(7, 10); lv.items.push({ kind: Math.random() < 0.7 ? "orb" : "heart", x: rnd(60, W - 90), y: rnd(200, 330), w: 28, h: 28 }); }
         // stomp / orbs hurt the boss · touching it hurts the player
         if (hit(P, B)) {
             if (P.vy > 60 && P.y + P.h - B.y < 30 && !(B.spin > 0)) { P.vy = -560; bossHit(10, "STOMP!"); }
@@ -721,6 +738,7 @@ export function arcadeView(pid, t, opts) {
     }
     // 🔥 a fireball burns once per fireball (even while blinking)
     function fireHurt(n) {
+        if (P.super > 0) return;   // 🦸
         Sound.hit();
         fx.push({ txt: `🔥 ❤ −${n}`, x: P.x, y: P.y - 10, t: 0.9, c: "#fb923c" });
         const r = opts.hurt(n);
@@ -732,20 +750,282 @@ export function arcadeView(pid, t, opts) {
         Sound.hit(); fx.push({ txt, x: boss.x + boss.w / 2, y: boss.y - 10, t: 0.8, c: "#fde047" });
         if (boss.hp <= 0) bossDown();
     }
-    async function bossDown() {
+
+    // ================================================================ 🏰 the boss castle: one of 4 bosses at random (HP 100 each · 2:00 clock)
+    function castleIn() {
         halt(); setBusy(false);
-        A.boss = true; Store.saveSeason(true);
-        Sound.jackpot(); confetti(160, ["🪙", "💰", "🎰", "🏆"]);
+        A.castle = true; if (!A.bossKind) A.bossKind = pick(Object.keys(BOSSES)); Store.saveSeason(true); opts.onChange?.();
+        Sound.fanfare(); confetti(60, ["🏰", "✨", "🪙"]);
+        bossIntro();
+    }
+    // 🎲 the boss roulette, then its rules
+    async function bossIntro() {
+        const ids = Object.keys(BOSSES), cards = ids.map(id => h("div.arc-pick", { "data-id": id }, h("div.arc-pick-ico", BOSSES[id].emoji), h("b", BOSSES[id].name), h("small", "HP 100")));
+        const msg = h("p.arc-pick-msg", "🎲 보스를 랜덤으로 뽑습니다…");
+        showPanel(h("div.arc-card.arc-pick-card", h("h3", "🏰 아케이드 성공! 보스성 입장"), h("div.arc-pick-grid", cards), msg));
+        const win = A.bossKind, steps = ids.length * 3 + ids.indexOf(win) + 1;
+        for (let i = 0; i < steps; i++) {
+            if (stopped) return;
+            cards.forEach((c, j) => c.classList.toggle("on", j === i % ids.length));
+            tone(600 + (i % ids.length) * 90, 0.05, "square", 0.025);
+            await sleep(70 + Math.pow(i / steps, 2.4) * 420);
+        }
+        cards.forEach(c => c.classList.toggle("win", c.dataset.id === win));
+        Sound.bonus(); await sleep(900);
+        if (stopped) return;
+        bossMenu();
+    }
+    function bossMenu() {
+        const K = BOSSES[A.bossKind || "slot"];
+        showPanel(h("div.arc-card.win", h("div.arc-big", K.emoji), h("h3", `보스: ${K.name} (HP 100)`), h("p", K.rule),
+            h("div.arc-warn", h("b", `⏱ 보스전 제한 시간 ${BOSS_LIMIT / 60}분`), h("span", "2분 안에 보스를 쓰러뜨리면 🎫 미션완료권! 2분이 지나도 보스전은 승리로 끝나지만 미션완료권은 없습니다 — 그때는 패자부활 미션을 성공해야 생존, 실패하면 탈락입니다.")),
+            h("p.small", "보스 방에서는 날씨가 적용되지 않습니다 · ❤ 🔮 🦸 아이템이 자주 생겼다가 사라집니다"),
+            h("button.btn.gold.big", { onclick: startBoss }, "⚔️ 보스전 시작")));
+    }
+    function startBoss() {
+        if (!A.bossKind) { A.bossKind = pick(Object.keys(BOSSES)); Store.saveSeason(true); }
+        const kind = A.bossKind, K = BOSSES[kind];
+        lv = { kind: "boss", S, L: W, ground: [{ x0: 0, x1: W }], plats: K.plats.map(p => ({ ...p, h: 18 })), blocks: [], mons: [], items: [], doors: [], water: kind === "octo" ? [{ x0: -200, x1: W + 400, top: 40 }] : [], castle: null };
+        P = { ...newPlayer(80, GY - 60), orbs: Math.max(P?.orbs ?? ORB_START, ORB_START) };
+        boss = { kind, ...K.make(), hp: 100, inv: 0, ang: 0, spin: 0, t: 0 };
+        bossTimers = { coin: 2.5, cash: 5, item: 1.2, spin: rnd(6, 9), atk: 1.5, dark: rnd(5, 8) };
+        shots = []; foeShots = []; coins = []; cash = []; fires = []; fx = []; cam = 0; mode = "boss"; bossTime = BOSS_LIMIT; dark = 0;
+        el.classList.add("boss-room");
+        hidePanel(); go();
+        Sound.boom();
+        canvas.focus();
+    }
+    function bossUpdate(dt) {
+        boss.inv = Math.max(0, boss.inv - dt); boss.t += dt;
+        // ❤ 🔮 🦸 pickups: plenty, each one gone again after a few seconds
+        bossTimers.item -= dt;
+        if (bossTimers.item <= 0) {
+            bossTimers.item = rnd(1.6, 3);
+            for (let i = 0; i < rint(1, 2); i++) lv.items.push({ kind: itemKind(), x: rnd(40, W - 70), y: rnd(150, GY - 60), w: 28, h: 28, ttl: rnd(5, 7) });
+        }
+        if (boss.kind === "slot") slotUpdate(dt);
+        else if (boss.kind === "octo") octoUpdate(dt);
+        else if (boss.kind === "sun") sunUpdate(dt);
+        else ghostUpdate(dt);
+    }
+    // an orb that reaches a box (the new bosses: weapons only — no stomping)
+    function shotsAt(box, onHit) { for (const s of shots) if (s.life > 0 && hit({ x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 }, box)) { s.life = 0; onHit(s); } }
+    // ⏱ 2:00 over: the boss fight ends as a win — but no 🎫 (the revival mission decides)
+    function bossTimeUp() {
+        halt(); setBusy(false); el.classList.remove("boss-room");
+        A.boss = true; A.bossTimeout = true; Store.saveSeason(true); opts.onChange?.();
+        Sound.fanfare(); confetti(80, ["⏱", "🏆", "✨"]);
+        showPanel(h("div.arc-card.win", h("div.arc-big", "⏱"), h("h3", "2분 종료 — 보스전 승리!"), h("p", `${BOSSES[boss.kind].name}${BOSSES[boss.kind].eul} 2분 안에 쓰러뜨리지는 못했지만 끝까지 버텨 승리로 끝났습니다. 아케이드 게임 완료.`),
+            h("p", h("b", "⚠️ 🎫 미션완료권은 없습니다"), " — 패자부활 미션에 성공하면 생존할 수 있고, 미션에 실패하면 탈락입니다.")));
+        opts.onTimeWin?.();
+    }
+    async function bossDown() {
+        halt(); setBusy(false); el.classList.remove("boss-room");
+        A.boss = true; A.bossTimeout = false; Store.saveSeason(true);
+        Sound.jackpot(); confetti(160, ["🪙", "💰", BOSSES[boss.kind].emoji, "🏆"]);
         draw();
         await sleep(400);
-        showPanel(h("div.arc-card.win", h("div.arc-big", "🏆"), h("h3", "BOSS CLEAR!"), h("p", "거대한 슬롯머신 보스를 무찔렀습니다! 아케이드 게임 완료."), h("p", h("b", "🎁 보상: 🎫 미션완료권 1장"), " — 🎒 인벤토리에서 사용하면 패자부활 미션이 통과됩니다.")));
+        showPanel(h("div.arc-card.win", h("div.arc-big", "🏆"), h("h3", "BOSS CLEAR!"), h("p", `${BOSSES[boss.kind].name}${BOSSES[boss.kind].eul} 무찔렀습니다! 아케이드 게임 완료.`), h("p", h("b", "🎁 보상: 🎫 미션완료권 1장"), " — 🎒 인벤토리에서 사용하면 패자부활 미션이 통과됩니다.")));
         opts.onWin?.();
+    }
+    // 🫧 caught in a bubble
+    function trapIn() {
+        if (P.super > 0 || P.trap > 0) return;
+        const a = rnd(0, Math.PI * 2);
+        P.trap = 3; P.trapV = [Math.cos(a) * 90, Math.sin(a) * 70];
+        tone(500, 0.2, "sine", 0.04, 0, 300); fx.push({ txt: "🫧 갇혔다!", x: P.x, y: P.y - 12, t: 1, c: "#bae6fd" });
+    }
+    // the octopus / its legs touch the player: a bubble pops (HP −5) · otherwise the usual hurt
+    function octoTouch(n) {
+        if (P.trap > 0) { P.trap = 0; P.inv = 0; noise(0.15, 0.05); fx.push({ txt: "🫧 펑!", x: P.x, y: P.y - 12, t: 0.8, c: "#bae6fd" }); hurt(5); }
+        else hurt(n);
+    }
+
+    // ---------------------------------------------------------------- 🐙 왕문어
+    function octoUpdate(dt) {
+        const B = boss, cx = B.x + B.w / 2, cy = B.y + B.h / 2;
+        // legs: grow → hold → shrink
+        for (const L of B.legs) {
+            L.t += dt;
+            L.len = L.t < 0.45 ? L.max * (L.t / 0.45) : L.t < 1.1 ? L.max : L.max * Math.max(0, 1 - (L.t - 1.1) / 0.4);
+        }
+        B.legs = B.legs.filter(L => L.t < 1.5);
+        if (B.spin > 0) {   // 🌀 the octopus spin: fast, all over the water
+            B.spin -= dt; B.ang += 14 * dt * B.spinDir;
+            if (Math.random() < dt * 1.5) { const a = rnd(0, Math.PI * 2); B.vx = Math.cos(a) * 520; B.vy = Math.sin(a) * 420; }
+            if (B.spin <= 0) { B.spin = 0; B.ang = 0; B.vx *= 0.2; B.vy *= 0.2; }
+        } else {
+            // lazy drift towards a random spot
+            if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) < 20) B.goal = [rnd(40, W - B.w - 40), rnd(50, GY - B.h - 40)];
+            B.vx += (Math.sign(B.goal[0] - B.x) * 120 - B.vx) * dt; B.vy += (Math.sign(B.goal[1] - B.y) * 80 - B.vy) * dt;
+            bossTimers.atk -= dt;
+            if (bossTimers.atk <= 0 && !B.legs.length) {
+                bossTimers.atk = rnd(1.4, 2.6);
+                const r = Math.random();
+                if (r < 0.38) {   // 1) 2~5 bubbles every which way
+                    for (let i = 0, n = rint(2, 5); i < n; i++) { const a = rnd(0, Math.PI * 2), sp = rnd(130, 210); foeShots.push({ bubble: true, x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 16, life: 4.5, bounce: true }); }
+                    tone(400, 0.15, "sine", 0.04, 0, 500);
+                } else if (r < 0.66) { B.spin = rnd(2.5, 3.5); B.spinDir = Math.random() < 0.5 ? -1 : 1; fx.push({ txt: "🌀 문어 스핀!", x: B.x, y: B.y - 14, t: 1.1, c: "#f0abfc" }); Sound.boom(); }
+                else {             // 3) 1~8 of the 8 legs shoot out
+                    const idx = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => Math.random() - 0.5).slice(0, rint(1, 8));
+                    for (const i of idx) B.legs.push({ a: i * Math.PI / 4 + rnd(-0.3, 0.3), max: rnd(200, 330), t: 0, len: 0 });
+                    noise(0.25, 0.04); fx.push({ txt: `🦑 다리 공격 ×${idx.length}`, x: B.x, y: B.y - 14, t: 1.1, c: "#f0abfc" });
+                }
+                // 🐙 20%: a grilled baby octopus tossed to the player (food +3 · HP +5) — gone after 3 s
+                if (Math.random() < 0.2) { lv.items.push({ kind: "octo", x: cx - 14, y: cy, w: 28, h: 28, ttl: 3, fall: 60 }); fx.push({ txt: "🐙 구운 아기문어!", x: cx - 40, y: cy - 20, t: 1, c: "#fde047" }); }
+            }
+        }
+        B.x += B.vx * dt; B.y += B.vy * dt;
+        if (B.x < 0) { B.x = 0; B.vx = Math.abs(B.vx); } if (B.x + B.w > W) { B.x = W - B.w; B.vx = -Math.abs(B.vx); }
+        if (B.y < 44) { B.y = 44; B.vy = Math.abs(B.vy); } if (B.y + B.h > GY) { B.y = GY - B.h; B.vy = -Math.abs(B.vy); }
+        // bubbles bounce around the room
+        for (const s of foeShots) if (s.bounce) { if (s.x < s.r || s.x > W - s.r) s.vx = -s.vx; if (s.y < 44 || s.y > GY - s.r) s.vy = -s.vy; }
+        // contact: body −10 · legs −5 (a trapped player's bubble pops: −5)
+        const body = { x: B.x + 14, y: B.y + 10, w: B.w - 28, h: B.h - 20 };
+        if (hit(P, body)) octoTouch(10);
+        const px = P.x + P.w / 2, py = P.y + P.h / 2, ncx = B.x + B.w / 2, ncy = B.y + B.h / 2;
+        for (const L of B.legs) {
+            if (L.len < 30) continue;
+            const ex = ncx + Math.cos(L.a) * L.len, ey = ncy + Math.sin(L.a) * L.len;
+            const tt = Math.max(0, Math.min(1, ((px - ncx) * (ex - ncx) + (py - ncy) * (ey - ncy)) / (L.len * L.len)));
+            if (Math.hypot(px - (ncx + (ex - ncx) * tt), py - (ncy + (ey - ncy) * tt)) < 24) { octoTouch(5); break; }
+        }
+        shotsAt(body, () => bossHit(10, "−10"));
+    }
+    // ---------------------------------------------------------------- ☀️ 햇님
+    function sunUpdate(dt) {
+        const B = boss, cx = B.x + B.w / 2, cy = B.y + B.h / 2, TOP = 30, LOW = GY - B.h - 90;
+        const drop = n => { for (let i = 0; i < n; i++) fires.push({ x: Math.max(20, Math.min(W - 20, cx + rnd(-70, 70))), y: cy + 30, vy: rnd(40, 120), r: 15, land: null, dmg: 5 }); tone(200, 0.2, "sawtooth", 0.03, 0, -80); };
+        B.st ??= "patrol"; B.stT = (B.stT ?? 3) - dt;
+        if (B.st === "patrol") {          // 1) fast left / right at the top, dropping fireballs
+            B.y += (TOP - B.y) * Math.min(1, dt * 4);
+            B.x += B.dir * 330 * dt; if (B.x < 10) { B.x = 10; B.dir = 1; } if (B.x + B.w > W - 10) { B.x = W - 10 - B.w; B.dir = -1; }
+            B.dropT = (B.dropT ?? 0.8) - dt; if (B.dropT <= 0) { B.dropT = rnd(0.9, 1.5); drop(rint(1, 3)); }
+        } else if (B.st === "down") {     // 2) slowly down, wait, a fireball from the mouth, then quickly up — the chance to hit it
+            if (B.phase === 0) { B.y += 90 * dt; if (B.y >= LOW) { B.y = LOW; B.phase = 1; B.wait = 1.6; } }
+            else if (B.phase === 1) { B.wait -= dt; if (!B.spat && B.wait < 1) { B.spat = true; const d = Math.hypot(P.x - cx, P.y - cy) || 1; foeShots.push({ e: "🔥", x: cx, y: cy + 20, vx: (P.x - cx) / d * 320, vy: (P.y - cy) / d * 320, r: 12, life: 3, size: 26, dmg: 5 }); tone(160, 0.25, "sawtooth", 0.04); } if (B.wait <= 0) B.phase = 2; }
+            else { B.y -= 520 * dt; if (B.y <= TOP) { B.y = TOP; B.phase = 3; B.stT = 0; } }
+        } else {                          // 3) zigzag spin up and down (4: + fireballs)
+            B.ang += 12 * dt;
+            if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) < 30) B.goal = [rnd(10, W - B.w - 10), rnd(TOP, LOW)];
+            const d = Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) || 1;
+            B.x += (B.goal[0] - B.x) / d * 560 * dt; B.y += (B.goal[1] - B.y) / d * 560 * dt;
+            if (B.st === "zigfire") { B.dropT = (B.dropT ?? 0.6) - dt; if (B.dropT <= 0) { B.dropT = rnd(0.8, 1.3); drop(rint(1, 3)); } }
+        }
+        if (B.stT <= 0 && !(B.st === "down" && B.phase < 3)) {
+            B.ang = 0; B.goal = null; B.spat = false; B.phase = 0;
+            B.st = pick(["patrol", "down", "down", "zig", "zigfire"]);
+            B.stT = B.st === "patrol" ? rnd(2.5, 4) : B.st === "down" ? 99 : rnd(2.5, 3.5);
+            if (B.st === "zig" || B.st === "zigfire") fx.push({ txt: "🌀 햇님 회전!", x: B.x, y: B.y + B.h + 16, t: 1, c: "#fde047" });
+        }
+        // fireballs land and burn 2 s (HP −5 each)
+        for (const fb of fires) {
+            if (fb.land == null) {
+                fb.vy = Math.min(600, fb.vy + 900 * dt); const ny = fb.y + fb.vy * dt;
+                const pl = lv.plats.find(p => fb.x > p.x && fb.x < p.x + p.w && fb.y + fb.r <= p.y + 2 && ny + fb.r >= p.y);
+                if (pl) { fb.y = pl.y - fb.r; fb.land = 2; } else if (ny + fb.r >= GY) { fb.y = GY - fb.r; fb.land = 2; } else fb.y = ny;
+            } else { fb.land -= dt; if (fb.land <= 0) fb.dead = true; }
+            fb.t = (fb.t || 0) + dt;
+            if (!fb.dead && !fb.hitDone && hit(P, { x: fb.x - fb.r, y: fb.y - fb.r, w: fb.r * 2, h: fb.r * 2 })) { fb.hitDone = true; fireHurt(fb.dmg || 5); }
+        }
+        fires = fires.filter(fb => !fb.dead);
+        const body = { x: B.x + 10, y: B.y + 10, w: B.w - 20, h: B.h - 20 };
+        if (hit(P, body)) hurt(10);
+        // only when it comes down can the orbs reach it
+        shotsAt(body, () => { if (B.y > 120) bossHit(10, "−10"); else { fx.push({ txt: "너무 높아요!", x: B.x + 20, y: B.y + B.h + 10, t: 0.6, c: "#fde68a" }); tone(300, 0.05, "square", 0.03); } });
+    }
+    // ---------------------------------------------------------------- 👻 거대한 유령
+    function ghostUpdate(dt) {
+        const B = boss;
+        // 🌑 the lights go out now and then (dark for 2 s, then bright again)
+        bossTimers.dark -= dt;
+        if (bossTimers.dark <= 0) { bossTimers.dark = rnd(6, 10); dark = 2; noise(0.3, 0.03); }
+        dark = Math.max(0, dark - dt);
+        // clones wander at their own speed and vanish after 3~6 s
+        for (const c of B.clones) {
+            c.life -= dt; c.x += c.vx * dt; c.y += c.vy * dt;
+            if (c.x < 0 || c.x + c.w > W) c.vx = -c.vx; if (c.y < 30 || c.y + c.h > GY) c.vy = -c.vy;
+        }
+        B.clones = B.clones.filter(c => c.life > 0);
+        const all = [B, ...B.clones];
+        if (B.fade > 0) {                  // 1) vanished… then pops up right by the player
+            B.fade -= dt;
+            if (B.fade <= 0) { B.fade = 0; B.x = Math.max(0, Math.min(W - B.w, P.x + pick([-1, 1]) * rnd(90, 150) - B.w / 2)); B.y = Math.max(30, Math.min(GY - B.h, P.y - B.h / 2 + rnd(-40, 40))); tone(900, 0.2, "sine", 0.04, 0, -500); fx.push({ txt: "👻 여기다!", x: B.x, y: B.y - 8, t: 0.8, c: "#e9d5ff" }); }
+        } else {
+            B.x += (Math.sign(P.x - B.x) * 40 + Math.cos(B.t * 1.3) * 80) * dt; B.y = Math.max(30, Math.min(GY - B.h, B.y + Math.sin(B.t * 1.9) * 60 * dt));
+            B.x = Math.max(0, Math.min(W - B.w, B.x));
+            bossTimers.atk -= dt;
+            if (bossTimers.atk <= 0) {
+                bossTimers.atk = rnd(1.5, 2.6);
+                const r = Math.random();
+                if (r < 0.33) { B.fade = 1; fx.push({ txt: "👻 사라졌다…", x: B.x, y: B.y - 10, t: 1, c: "#e9d5ff" }); }
+                else if (r < 0.62 && all.length < 4) {   // 2) clones: at most 4 ghosts in all (itself + 3)
+                    for (let i = 0, n = 4 - all.length; i < n; i++) { const sp = pick([60, 90, 200, 260]), a = rnd(0, Math.PI * 2); B.clones.push({ x: B.x + rnd(-60, 60), y: B.y + rnd(-40, 40), w: B.w, h: B.h, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rnd(3, 6) }); }
+                    fx.push({ txt: "👻👻 분신술!", x: B.x, y: B.y - 10, t: 1.1, c: "#e9d5ff" }); tone(700, 0.3, "triangle", 0.03, 0, -300);
+                } else {                                   // 3) every ghost throws an eyeball at the player (HP −2)
+                    for (const gh of all) { const gx = gh.x + gh.w / 2, gy = gh.y + gh.h / 3, d = Math.hypot(P.x - gx, P.y - gy) || 1; foeShots.push({ e: "👁️", x: gx, y: gy, vx: (P.x - gx) / d * 300, vy: (P.y - gy) / d * 300, r: 11, life: 3, size: 22, dmg: 2 }); }
+                    tone(500, 0.1, "square", 0.03);
+                }
+            }
+        }
+        for (const gh of all) if (!(gh === B && B.fade > 0) && hit(P, { x: gh.x + 16, y: gh.y + 14, w: gh.w - 32, h: gh.h - 24 })) { hurt(5); break; }
+        // orbs: the real one takes damage · a clone is just smoke
+        for (const c of B.clones) shotsAt(c, () => { fx.push({ txt: "가짜!", x: c.x + 20, y: c.y - 6, t: 0.6, c: "#d8b4fe" }); tone(260, 0.05, "square", 0.03); });
+        if (!(B.fade > 0)) shotsAt({ x: B.x + 10, y: B.y + 10, w: B.w - 20, h: B.h - 20 }, () => bossHit(10, "−10"));
+    }
+
+    // ---------------------------------------------------------------- boss drawings
+    function drawBoss() {
+        if (boss.kind === "slot") return drawSlot();
+        const B = boss;
+        if (B.kind === "octo") {
+            const cx = B.x + B.w / 2, cy = B.y + B.h / 2;
+            for (const L of B.legs) {   // the legs: thick purple tentacles with suckers
+                const ex = cx + Math.cos(L.a) * L.len, ey = cy + Math.sin(L.a) * L.len;
+                g.strokeStyle = "#a21caf"; g.lineWidth = 20; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + Math.cos(L.a + 0.4) * L.len * 0.5, cy + Math.sin(L.a + 0.4) * L.len * 0.5, ex, ey); g.stroke();
+                g.fillStyle = "#f5d0fe"; for (let k = 0.3; k < 1; k += 0.2) { g.beginPath(); g.arc(cx + (ex - cx) * k, cy + (ey - cy) * k, 4, 0, 7); g.fill(); }
+            }
+            g.lineCap = "butt"; g.lineWidth = 2;
+            g.save(); if (B.inv > 0 && Math.floor(B.inv * 20) % 2) g.globalAlpha = 0.5;
+            g.translate(cx, cy); if (B.ang) g.rotate(B.ang); drawE(g, "🐙", 0, 0, 150); drawE(g, "😠", 0, -10, 30); g.restore();
+        } else if (B.kind === "sun") {
+            const cx = B.x + B.w / 2, cy = B.y + B.h / 2, rot = B.ang + B.t * 0.6;
+            g.save(); if (B.inv > 0 && Math.floor(B.inv * 20) % 2) g.globalAlpha = 0.5;
+            g.translate(cx, cy);
+            g.save(); g.rotate(rot); g.shadowColor = "#f97316"; g.shadowBlur = 30; g.fillStyle = "#f59e0b";
+            for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(-12, -B.w / 2 + 6); g.lineTo(0, -B.w / 2 - 26); g.lineTo(12, -B.w / 2 + 6); g.fill(); }
+            g.restore();
+            if (B.ang) g.rotate(B.ang);
+            const grd = g.createRadialGradient(0, 0, 10, 0, 0, B.w / 2); grd.addColorStop(0, "#fef08a"); grd.addColorStop(1, "#f59e0b");
+            g.shadowColor = "#f97316"; g.shadowBlur = 24; g.fillStyle = grd; g.beginPath(); g.arc(0, 0, B.w / 2 - 4, 0, 7); g.fill(); g.shadowBlur = 0;
+            // a bad face: angry brows, mean eyes, a frown
+            g.fillStyle = "#7c2d12"; g.lineWidth = 5; g.strokeStyle = "#7c2d12";
+            g.beginPath(); g.moveTo(-34, -26); g.lineTo(-10, -14); g.stroke(); g.beginPath(); g.moveTo(34, -26); g.lineTo(10, -14); g.stroke();
+            g.beginPath(); g.arc(-20, -4, 7, 0, 7); g.fill(); g.beginPath(); g.arc(20, -4, 7, 0, 7); g.fill();
+            g.beginPath(); g.arc(0, 34, 18, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+            g.restore(); g.lineWidth = 2;
+        } else {
+            const ghost = (x, y, w, alpha) => { g.globalAlpha = alpha; drawE(g, "👻", x + w / 2, y + w / 2, w); g.globalAlpha = 1; };
+            for (const c of B.clones) ghost(c.x, c.y, c.w, c.life < 0.6 ? c.life / 0.6 * 0.85 : 0.85);
+            const a = B.fade > 0 ? Math.max(0, B.fade - 0.2) : B.inv > 0 && Math.floor(B.inv * 20) % 2 ? 0.45 : 0.9;
+            ghost(B.x, B.y, B.w, a);
+        }
+        for (const fb of fires) { const fl = 1 + Math.sin((fb.t || 0) * 18) * 0.12, fade = fb.land != null ? Math.min(1, fb.land / 0.5) : 1; g.globalAlpha = fade; g.shadowColor = "#f97316"; g.shadowBlur = 18; drawE(g, "🔥", fb.x, fb.y - 4, fb.r * 2.4 * fl); g.shadowBlur = 0; g.globalAlpha = 1; }
+    }
+    // 🌑 the ghost room's black-out: only a small circle round the player can be seen
+    function drawDark() {
+        if (!(mode === "boss" && boss?.kind === "ghost" && dark > 0)) return;
+        const a = Math.min(1, dark * 3, (2 - dark) * 6 + 0.2) * 0.95;
+        const px = P.x + P.w / 2 - cam, py = P.y + P.h / 2;
+        const rg = g.createRadialGradient(px, py, 30, px, py, 120);
+        rg.addColorStop(0, `rgba(0,0,0,${a * 0.3})`); rg.addColorStop(1, `rgba(0,0,0,${a})`);
+        g.fillStyle = rg; g.fillRect(0, 0, W, H);
     }
 
     // ---- draw
     function draw() {
         const sky = g.createLinearGradient(0, 0, 0, H);
-        const cols = mode === "boss" ? ["#3b0764", "#1e1b4b", "#0a0118"] : S.sky;
+        const cols = mode === "boss" ? BOSSES[boss.kind].sky : S.sky;
         sky.addColorStop(0, cols[0]); sky.addColorStop(0.6, cols[1]); sky.addColorStop(1, cols[2]);
         g.fillStyle = sky; g.fillRect(0, 0, W, H);
         backdrop();
@@ -778,7 +1058,13 @@ export function arcadeView(pid, t, opts) {
         // castle
         if (lv.castle) { const c = lv.castle; drawE(g, "🏰", c.x + c.w / 2, c.y + c.h / 2 + 10, 190); g.fillStyle = "#facc15"; g.font = "bold 16px sans-serif"; g.textAlign = "center"; g.fillText("BOSS", c.x + c.w / 2, c.y - 4); g.textAlign = "left"; }
         // items
-        for (const it of lv.items) if (!it.got) { const bob = Math.sin(performance.now() / 250 + it.x) * 4; drawE(g, it.kind === "orb" ? "🔮" : "❤️", it.x + 14, it.y + 14 + bob, 24); }
+        for (const it of lv.items) if (!it.got) {
+            if (it.ttl != null && it.ttl < 1.5 && Math.floor(it.ttl * 8) % 2) continue;   // about to vanish: blinks
+            const bob = Math.sin(performance.now() / 250 + it.x) * 4, cx = it.x + 14, cy = it.y + 14 + bob;
+            if (it.kind === "super") { g.save(); g.shadowColor = `hsl(${(performance.now() / 4) % 360},100%,60%)`; g.shadowBlur = 22; drawE(g, "🦸", cx, cy, 28); g.restore(); }
+            else if (it.kind === "octo") { g.save(); g.shadowColor = "#fde047"; g.shadowBlur = 18 + Math.sin(performance.now() / 120) * 8; g.fillStyle = "rgba(253,224,71,.35)"; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill(); drawE(g, "🐙", cx, cy, 26); g.restore(); drawE(g, "✨", cx + 14, cy - 14, 14); }
+            else drawE(g, it.kind === "orb" ? "🔮" : "❤️", cx, cy, 24);
+        }
         // monsters
         for (const m of lv.mons) {
             g.globalAlpha = m.dead ? Math.max(0, m.fade / 0.4) : 1;
@@ -807,33 +1093,43 @@ export function arcadeView(pid, t, opts) {
         drawPlayer();
         for (const f of fx) { g.globalAlpha = Math.min(1, f.t * 2); g.fillStyle = f.c; g.font = "bold 18px sans-serif"; g.fillText(f.txt, f.x, f.y); g.globalAlpha = 1; }
         g.restore();
+        drawDark();
         drawHud();
     }
-    function groundCol() { return { sea: ["#a16207", "#422006", "#fbbf24"], desert: ["#f59e0b", "#92400e", "#fde68a"], village: ["#16a34a", "#14532d", "#86efac"], haunted: ["#3f3f46", "#09090b", "#7c3aed"] }[A.stage] || ["#444", "#111", "#888"]; }
+    function groundCol() { if (mode === "boss" && boss) return BOSSES[boss.kind].ground; return { sea: ["#a16207", "#422006", "#fbbf24"], desert: ["#f59e0b", "#92400e", "#fde68a"], village: ["#16a34a", "#14532d", "#86efac"], haunted: ["#3f3f46", "#09090b", "#7c3aed"] }[A.stage] || ["#444", "#111", "#888"]; }
     function backdrop() {
-        const k = mode === "boss" ? "boss" : A.stage, par = -cam * 0.25;
+        const k = mode === "boss" ? (boss?.kind === "slot" ? "boss" : "b_" + boss?.kind) : A.stage, par = -cam * 0.25;
         g.save();
         if (k === "sea") { for (let i = 0; i < 18; i++) drawE(g, "🫧", ((i * 157 + par) % (W + 60) + W + 60) % (W + 60), (H - ((performance.now() / 20 + i * 90) % H)), 14); for (let i = 0; i < 10; i++) drawE(g, "🌿", ((i * 211 + par * 2) % (W + 80) + W + 80) % (W + 80), GY - 18, 40); }
         if (k === "desert") { drawE(g, "☀️", 820, 70, 70); for (let i = 0; i < 6; i++) drawE(g, "🔺", ((i * 260 + par) % (W + 200) + W + 200) % (W + 200), GY - 50, 110); for (let i = 0; i < 5; i++) drawE(g, "🌵", ((i * 333 + par * 2) % (W + 100) + W + 100) % (W + 100), GY - 26, 46); }
         if (k === "village") { drawE(g, "🌤️", 150, 70, 60); for (let i = 0; i < 8; i++) drawE(g, i % 2 ? "🏠" : "🏡", ((i * 190 + par * 1.5) % (W + 160) + W + 160) % (W + 160), GY - 40, 84); }
         if (k === "haunted") { drawE(g, "🌕", 820, 80, 80); for (let i = 0; i < 6; i++) drawE(g, "🦇", ((i * 170 + par + performance.now() / 15) % (W + 60) + W + 60) % (W + 60), 60 + (i % 3) * 40, 22); for (let i = 0; i < 6; i++) drawE(g, i % 2 ? "🏚️" : "🪦", ((i * 240 + par * 1.5) % (W + 160) + W + 160) % (W + 160), GY - 34, 70); }
         if (k === "boss") { g.fillStyle = "rgba(250,204,21,.12)"; for (let x = 0; x < W; x += 48) g.fillRect(x, 0, 24, H); g.font = "bold 40px 'Lilita One', sans-serif"; g.fillStyle = "rgba(250,204,21,.35)"; g.textAlign = "center"; g.fillText("JACKPOT BOSS", W / 2, 70); g.textAlign = "left"; }
+        if (k === "b_octo") { g.fillStyle = "rgba(14,165,233,.22)"; g.fillRect(0, 40, W, H); for (let i = 0; i < 26; i++) drawE(g, "🫧", (i * 97) % W, H - ((performance.now() / 18 + i * 70) % H), 10 + (i % 3) * 5); for (let i = 0; i < 9; i++) drawE(g, i % 3 ? "🌿" : "🪸", 40 + i * 110, GY - 20 + Math.sin(performance.now() / 600 + i) * 3, 44); g.fillStyle = "rgba(186,230,253,.55)"; for (let x = 0; x < W; x += 40) g.fillRect(x + ((performance.now() / 30) % 40), 38, 22, 4); g.font = "bold 36px 'Lilita One', sans-serif"; g.fillStyle = "rgba(240,171,252,.35)"; g.textAlign = "center"; g.fillText("KING OCTOPUS", W / 2, 90); g.textAlign = "left"; }
+        if (k === "b_sun") { for (let i = 0; i < 5; i++) drawE(g, "🔺", 80 + i * 200, GY - 60, 130); for (let i = 0; i < 6; i++) drawE(g, "🌵", 30 + i * 170, GY - 26, 46); g.fillStyle = "rgba(255,255,255,.08)"; for (let y = 0; y < GY; y += 18) g.fillRect(0, y + Math.sin(performance.now() / 300 + y) * 3, W, 3); g.font = "bold 36px 'Lilita One', sans-serif"; g.fillStyle = "rgba(180,83,9,.35)"; g.textAlign = "center"; g.fillText("EVIL SUN", W / 2, GY - 150); g.textAlign = "left"; }
+        if (k === "b_ghost") { g.fillStyle = "rgba(63,63,70,.35)"; for (let y = 0; y < GY; y += 28) for (let x = (y / 28) % 2 ? 0 : -30; x < W; x += 60) g.fillRect(x + 2, y + 2, 56, 24); for (let i = 0; i < 4; i++) { const wx = 90 + i * 240; g.fillStyle = "#111827"; g.fillRect(wx, 80, 70, 110); g.fillStyle = "rgba(250,204,21,.25)"; g.beginPath(); g.arc(wx + 35, 80, 35, Math.PI, 0); g.fill(); } drawE(g, "🌕", 820, 70, 60); for (let i = 0; i < 5; i++) drawE(g, "🕯️", 60 + i * 210, GY - 20, 30); for (let i = 0; i < 5; i++) drawE(g, "🦇", ((i * 190 + performance.now() / 12) % (W + 60)), 50 + (i % 3) * 30, 20); }
         g.restore();
     }
     function drawPlayer() {
-        const blink = P.inv > 0 && Math.floor(P.inv * 12) % 2;
+        const blink = P.inv > 0 && !(P.super > 0) && Math.floor(P.inv * 12) % 2;
         if (blink) return;
         const ch = P.crouch ? 28 : P.h, y = P.y + (P.h - ch);
         g.save();
-        g.beginPath(); g.ellipse(P.x + P.w / 2, y + ch / 2, P.w / 2 + 3, ch / 2 + 3, 0, 0, 7); g.fillStyle = "#facc15"; g.fill();
+        const sup = P.super > 0, hue = (performance.now() / 3) % 360;   // 🦸 superman: a flashing rainbow picture
+        if (sup) { g.shadowColor = `hsl(${hue},100%,60%)`; g.shadowBlur = 26; }
+        g.beginPath(); g.ellipse(P.x + P.w / 2, y + ch / 2, P.w / 2 + (sup ? 6 : 3), ch / 2 + (sup ? 6 : 3), 0, 0, 7);
+        if (sup) { const rg = g.createConicGradient ? g.createConicGradient(hue / 57, P.x + P.w / 2, y + ch / 2) : null; if (rg) { for (let i = 0; i <= 6; i++) rg.addColorStop(i / 6, `hsl(${i * 60},100%,60%)`); g.fillStyle = rg; } else g.fillStyle = `hsl(${hue},100%,60%)`; } else g.fillStyle = "#facc15";
+        g.fill(); g.shadowBlur = 0;
         g.beginPath(); g.ellipse(P.x + P.w / 2, y + ch / 2, P.w / 2, ch / 2, 0, 0, 7); g.clip();
         if (face.complete && face.naturalWidth) g.drawImage(face, P.x - 2, y - 2, P.w + 4, ch + 4); else { g.fillStyle = "#64748b"; g.fillRect(P.x, y, P.w, ch); }
         g.restore();
         // facing arrow + stun stars
         g.fillStyle = "#facc15"; g.beginPath(); const fx0 = P.x + P.w / 2 + P.face * (P.w / 2 + 8); g.moveTo(fx0 + P.face * 7, y + ch / 2); g.lineTo(fx0, y + ch / 2 - 6); g.lineTo(fx0, y + ch / 2 + 6); g.fill();
         if (P.stun > 0) drawE(g, "💫", P.x + P.w / 2, y - 12, 22);
+        if (sup) { g.globalAlpha = 0.25 + 0.25 * Math.sin(performance.now() / 60); g.fillStyle = `hsl(${(hue + 180) % 360},100%,70%)`; g.beginPath(); g.ellipse(P.x + P.w / 2, y + ch / 2, P.w / 2, ch / 2, 0, 0, 7); g.fill(); g.globalAlpha = 1; drawE(g, "🦸", P.x + P.w / 2, y - 14, 18); }
+        if (P.trap > 0) { g.save(); g.strokeStyle = "rgba(186,230,253,.95)"; g.fillStyle = "rgba(125,211,252,.28)"; g.lineWidth = 3; g.beginPath(); g.arc(P.x + P.w / 2, P.y + P.h / 2, 34 + Math.sin(performance.now() / 150) * 2, 0, 7); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(P.x + P.w / 2 - 12, P.y + P.h / 2 - 14, 6, 0, 7); g.fill(); g.restore(); }
     }
-    function drawBoss() {
+    function drawSlot() {
         const B = boss;
         g.save();
         if (B.inv > 0 && Math.floor(B.inv * 20) % 2) g.globalAlpha = 0.5;
@@ -875,7 +1171,13 @@ export function arcadeView(pid, t, opts) {
         g.fillStyle = "#c4b5fd"; g.fillText(`🔮 ${P.orbs}/${ORB_MAX}`, 90, 31);
         if (mode === "stage") { g.fillStyle = time <= 20 ? "#f87171" : "#fde047"; g.fillText(`⏱ ${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")}`, 190, 31); }
         if (mode === "stage") { const p = Math.min(1, P.x / (lv.L - 320)); g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(W - 268, 12, 260, 14); g.fillStyle = "#facc15"; g.fillRect(W - 266, 14, 256 * p, 10); drawE(g, "🏰", W - 8, 18, 18); }
-        if (mode === "boss") { g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(W - 320, 10, 310, 22); g.fillStyle = "#ef4444"; g.fillRect(W - 316, 14, 302 * (boss.hp / 100), 14); g.fillStyle = "#fff"; g.font = "bold 13px sans-serif"; g.fillText(`🎰 BOSS HP ${boss.hp}/100`, W - 300, 26); }
+        if (mode === "boss") {
+            const K = BOSSES[boss.kind];
+            g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(W - 320, 10, 310, 22); g.fillStyle = "#ef4444"; g.fillRect(W - 316, 14, 302 * (boss.hp / 100), 14); g.fillStyle = "#fff"; g.font = "bold 13px sans-serif"; g.fillText(`${K.emoji} ${K.name} HP ${boss.hp}/100`, W - 300, 26);
+            g.font = "bold 16px sans-serif"; g.fillStyle = bossTime <= 20 ? "#f87171" : "#fde047"; g.fillText(`⏱ ${Math.floor(bossTime / 60)}:${String(Math.floor(bossTime % 60)).padStart(2, "0")}`, 190, 31);
+        }
+        if (P.super > 0) { g.font = "bold 18px sans-serif"; g.fillStyle = `hsl(${(performance.now() / 3) % 360},100%,65%)`; g.textAlign = "center"; g.fillText(`🦸 SUPER ${P.super.toFixed(1)}초`, W / 2, 30); g.textAlign = "left"; }
+        if (P.trap > 0) { g.font = "bold 16px sans-serif"; g.fillStyle = "#bae6fd"; g.textAlign = "center"; g.fillText(`🫧 물방울에 갇힘 ${P.trap.toFixed(1)}초`, W / 2, 56); g.textAlign = "left"; }
     }
 
     function pause() { if (!running) return; halt(); setBusy(false); if (mode === "stage" || mode === "boss") { const was = mode; showPanel(h("div.arc-card", h("h3", "⏸ 일시정지"), h("button.btn.gold.big", { onclick: () => { mode = was; resume(); } }, "▶ 계속하기"))); mode = was === "stage" ? "pausedStage" : "pausedBoss"; } }
@@ -894,6 +1196,6 @@ export function arcadeView(pid, t, opts) {
         lv = buildLevel(A.stage); P = newPlayer(80, GY - 40); draw();
     }
     // test hook (admin map test / debugging): warp along the stage, jump to the boss
-    el.arcDebug = { get P() { return P; }, get lv() { return lv; }, get boss() { return boss; }, get coins() { return coins; }, get fires() { return fires; }, warp: x => { if (P) { P.x = x; P.y = GY - 120; } }, toBoss: () => { A.castle = true; startBoss(); }, setTime: s => { time = s; }, killBoss: () => { if (boss) bossHit(999, "TEST"); } };
+    el.arcDebug = { get P() { return P; }, get lv() { return lv; }, get boss() { return boss; }, get coins() { return coins; }, get fires() { return fires; }, get foeShots() { return foeShots; }, get dark() { return dark; }, setDark: s => { dark = s; }, warp: x => { if (P) { P.x = x; P.y = GY - 120; } }, toBoss: (k) => { A.castle = true; if (k) A.bossKind = k; startBoss(); }, setBossTime: s => { bossTime = s; }, giveSuper: () => { P.super = SUPER_SEC; }, setTime: s => { time = s; }, killBoss: () => { if (boss) bossHit(999, "TEST"); } };
     return { el, pause, resume, stop, get mode() { return mode; } };
 }

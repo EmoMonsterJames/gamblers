@@ -465,3 +465,6 @@ body.sv-frozen #app { filter: saturate(.35) brightness(1.08) hue-rotate(-10deg);
 .arc-warn { display: grid; gap: 2px; width: 100%; padding: 8px 12px; border-radius: 12px; background: #450a0a; border: 2px solid #ef4444; color: #fecaca; font-size: 13px; animation: arcWarn 1.2s ease-in-out infinite alternate; }
 .arc-warn b { color: #fca5a5; font-size: 15px; }
 @keyframes arcWarn { to { box-shadow: 0 0 0 2px #ef444466, 0 0 16px #ef444488; } }
+
+/* 🏰 arcade boss room: no weather */
+body:has(.arc-root.boss-room) .wx-layer { display: none !important; }
