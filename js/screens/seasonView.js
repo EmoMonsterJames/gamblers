@@ -27,6 +27,7 @@ import { shopView, inventoryView } from "./shop.js";
 import { fortuneView, fortuneInventory } from "./fortune.js";
 import { fortuneHere } from "../game/fortune.js";
 import { donghaengView, collectionView, cinemaView, rewardView } from "./vhs.js";
+import { releaseSearchView } from "./vhsManage.js";
 import { spellStationsView } from "./spellStations.js";
 import { honorShopView } from "./honorShop.js";
 import { HSHOP, hshopKinds } from "../data/honorShop.js";
@@ -812,7 +813,7 @@ function locationStage(s) {
         ["grp:honor", "🏅 Honorarium", k => k.startsWith("honor:")],
         ["grp:emo", "🐾 EmoMonster", k => ["emo:capture", "emo:hospital", "emo:lab", "emo:shop", "emo:rent", "gotcha"].includes(k)],
         ["grp:money", "💰 Money", k => ["job", "beg", "employ", "company", "earn", "cinema", "lotto", "highlight", "help"].includes(k)],
-        ["grp:vhs", "📼 동행", k => ["vhs", "vhscol", "vhsrew"].includes(k)] // 📼 every map: VHS shops · my VHS Collection (영화DB → 어드민)
+        ["grp:vhs", "📼 동행", k => ["vhs", "vhscol", "vhsrew", "vhsfind"].includes(k)] // 📼 every map: VHS shops · my VHS Collection (영화DB → 어드민)
     ];
     // (the arcade keeps its found corners as plain tabs: they pause the arcade clock by tab id)
     const groupOf = k => loc.arcade || loc.kidnap ? null : GROUPS.find(g => g[2](k))?.[0] || null;
@@ -844,7 +845,7 @@ function locationStage(s) {
         ...(loc.region === "survival" ? [] : hshopKinds(loc).map(k => ["honor:shop_" + k, `${HSHOP[k].emoji} ${HSHOP[k].name}`])), // 🏅 TOP N 전용 상점
         ...(loc.bank ? [["bank", "🏦 Business Bank"]] : []), ...(bizHubHere(loc) ? [["bizhub", "🏪 Self-Business"]] : []), ...bizTabs(loc),
         ...(loc.capture ? [["emo:capture", "🔍 EmoMon Capture"]] : []), ...(loc.hospital ? [["emo:hospital", "🏥 Monster Hospital"]] : []), ...(loc.lab ? [["emo:lab", "🧪 Monster Lab"]] : []), ...(loc.emoshop ? [["emo:shop", "🛒 Monster Shop"]] : []), ...(loc.emorent ? [["emo:rent", "🏷️ 이모몬스터 Rent Shop"]] : []), ["emo:dex", "📖 EmoMon Dex"],
-        ...(loc.lotto ? [["lotto", "🎟️ 로또"]] : []), ...(loc.highlight ? [["highlight", "🎬 Highlight"]] : []), ...(loc.dept ? [["dept", "🏬 백화점"]] : []), ...(loc.gotcha ? [["gotcha", "🎰 Monster Gotcha"]] : []), ...(rev ? [] : [["vhs", "📼 동행"], ["vhscol", "📚 VHS Collection"], ["vhsrew", "🏆 VHS 보상"]]), ["inv", "🎒 인벤토리"], ...(rev ? [] : [["loan", ps.loan ? "🏦 대출 상환" : "🏦 대출"]]), ["card", "🪪 프로필"]];
+        ...(loc.lotto ? [["lotto", "🎟️ 로또"]] : []), ...(loc.highlight ? [["highlight", "🎬 Highlight"]] : []), ...(loc.dept ? [["dept", "🏬 백화점"]] : []), ...(loc.gotcha ? [["gotcha", "🎰 Monster Gotcha"]] : []), ...(rev ? [] : [["vhs", "📼 동행"], ["vhscol", "📚 VHS Collection"], ["vhsrew", "🏆 VHS 보상"], ["vhsfind", "🔎 영화출시 검색"]]), ["inv", "🎒 인벤토리"], ...(rev ? [] : [["loan", ps.loan ? "🏦 대출 상환" : "🏦 대출"]]), ["card", "🪪 프로필"]];
     const emoChanged = () => { updateHud(); side.replaceChildren(sideCard()); document.dispatchEvent(new Event("emo:change")); };
     const invWrap = el => h("div", rev ? revivalInvView(pid) : null, fortuneInventory(pid, () => { updateHud(); side.replaceChildren(sideCard()); if (currentTab === "inv") tabBody("inv"); }), extraInventory(pid, () => { emoChanged(); if (currentTab === "inv") tabBody("inv"); }), lifeInventory(pid, () => { updateHud(); side.replaceChildren(sideCard()); }), el, emoInventory(pid, emoChanged));
     let currentTab = "games";
@@ -962,6 +963,7 @@ function locationStage(s) {
         else if (id === "cinema") content = cinemaView(pid, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhs") content = donghaengView(pid, loc, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhscol") content = collectionView(pid, { onWatch: earnKinds(loc).length ? () => tabBody("cinema") : null });
+        else if (id === "vhsfind") content = releaseSearchView();
         else if (id === "vhsrew") content = rewardView(pid, { onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "earn") content = earnView(pid, () => { updateHud(); side.replaceChildren(sideCard()); tabBody("earn"); }, { loc, turn: t, updateHud });
         else if (id === "job") content = jobView(pid, t, () => { updateHud(); tabBody("job"); if (t.remaining <= 0) timeUp(); });

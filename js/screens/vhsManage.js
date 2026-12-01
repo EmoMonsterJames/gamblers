@@ -107,20 +107,29 @@ export function adminVhsShopsPage() {
 }
 
 // ---------------------------------------------------------------- 🔎 영화 출시 검색 page (English title · Korean title · rating · studio only)
-export function movieReleasePage() {
+//   matches the 영어 원제 or the 한글 출시 제목 — upper / lower case, spaces and punctuation don't matter ("the begging" · "TheBegging" · "begging" all find The Begging)
+const squash = s => String(s || "").toLowerCase().normalize("NFC").replace(/[\s\p{P}\p{S}]+/gu, "");
+export const releaseHits = q => { const s = squash(q); return s ? everyMovie().filter(m => releaseOn(m.id) && (squash(m.en).includes(s) || squash(m.ko).includes(s))) : []; };
+// the search box + results (the same in 영화DB → 영화 출시 검색 and on the play screen next to 📚 VHS Collection · 🏆 VHS 보상)
+export function releaseSearch() {
     const out = h("div.vm-rel-out");
-    const inp = h("input.input", { placeholder: "제목 검색 (예: 세상)", onkeydown: e => { if (e.key === "Enter") run(); } });
+    const inp = h("input.input", { placeholder: "영어 원제 또는 한글 제목 (예: Sarah · 사라)", onkeydown: e => { if (e.key === "Enter") run(); } });
     function run() {
-        const s = inp.value.trim().toLowerCase();
-        if (!s) { put(out, h("p.muted.small", "검색어를 입력하고 검색을 누르세요.")); return; }
-        const hit = everyMovie().filter(m => releaseOn(m.id) && (m.en.toLowerCase().includes(s) || String(m.ko || "").toLowerCase().includes(s)));
+        if (!squash(inp.value)) { put(out, h("p.muted.small", "검색어를 입력하고 검색을 누르세요.")); return; }
+        const hit = releaseHits(inp.value);
         put(out, !hit.length ? h("p.notice", "검색 결과가 없습니다.") : h("table.vm-rel", h("thead", h("tr", h("th", "영어 원제"), h("th", "한글 출시 제목"), h("th", "등급"), h("th", "영화사"))),
             h("tbody", hit.map(m => h("tr", h("td", m.en), h("td", m.ko), h("td", D.RATING_BY_ID[m.rating]?.name || m.rating), h("td", brandName(m.brand)))))));
     }
     put(out, h("p.muted.small", "검색어를 입력하고 검색을 누르세요."));
+    return h("div.vm-rel-search", h("div.row.vm-rel-bar", inp, h("button.btn.gold", { onclick: run }, "🔎 검색")), out);
+}
+export function movieReleasePage() {
     return h("div.page.admin-mdb.vm-release-page",
         h("h2.page-title", "🔎 영화 출시 검색"),
         h("p.row", h("a.btn.ghost.small", { href: "#/admin-moviedb" }, "🎞️ 영화DB"), h("a.btn.ghost.small", { href: "#/admin" }, "← 관리자 페이지")),
-        h("div.row.vm-rel-bar", inp, h("button.btn.gold", { onclick: run }, "🔎 검색")),
-        out);
+        releaseSearch());
 }
+// 🔎 the play screen's corner (📼 동행 group, next to 📚 VHS Collection · 🏆 VHS 보상)
+export const releaseSearchView = () => h("div.vhs-find",
+    h("div.vhs-head", h("div.big", "🔎"), h("div", h("h3", "영화출시 검색"), h("p.muted.small", "출시된 영화를 영어 원제 또는 한글 제목으로 찾아봅니다 (영어 원제 · 한글 출시 제목 · 등급 · 영화사)"))),
+    releaseSearch());
