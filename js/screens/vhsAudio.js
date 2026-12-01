@@ -15,6 +15,8 @@ const BY_BG = {
     agency: ["room", "cars"], bedroom: ["room", "crickets"], camp: ["crickets", "wind"], lake: ["water", "crickets", "wind"], hospital: ["room"],
     jungle: ["birds", "wind"], junglenight: ["crickets", "wind"], village: ["birds", "wind"], hut: ["room", "crickets"],
     // 저주받은고성
+    // 사라
+    cottage: ["birds", "wind"], garden: ["crickets", "wind"], bathroom: ["room"],
     tvshow: ["crowd"], busstop: ["cars", "birds"], bus: ["engine"], road: ["engine", "crickets"], castleout: ["wind", "crickets"], dining: ["room"], castleroom: ["room", "wind"], bath: ["water"], castletop: ["wind", "storm"]
 };
 export const AMB_KO = { rain: "🌧️ 비", wind: "🌬️ 바람", birds: "🐦 새소리", crickets: "🦗 풀벌레", cars: "🚗 차 소리", engine: "🚕 차 엔진", crowd: "📣 시끄러운 관객", chatter: "🗣️ 웅성웅성", room: "🏠 실내 소음", waves: "🌊 파도", water: "🚿 물소리", drone: "🛸 우주 웅웅", storm: "⛈️ 폭풍우", heartbeat: "💓 심장 소리" };

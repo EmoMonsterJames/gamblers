@@ -2816,7 +2816,183 @@ const theBegging = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 사라 (Sarah · Dylan)
+//   a horror film: Henrietta comes back to her childhood house — her burnt doll Sarah, found among the live wires in the basement, comes alive with a spark
+//   new here: title style "spark" · figure look doll ("burnt" · "alive") · towel · act "zap" · sets cottage / garden / bathroom
+//   · fx wires ("zap") · sink ("water-on" · "zap") · car ("may-in" · "plug-in" · "car-boom") · sirens ("lights-on") · cls flashback · scene label
+//   · music sarah / sarahhome / sarahshower / sarahcellar / sarahzap / sarahkill · sfx zap / siren · covers: front.sarah · back.sarah · spine font "electric"
+const sarah = () => {
+    const P = n => findPid(n);
+    const SARAH = "Sarah", HEN = "Henrietta", MAY = "Aunt May", JOHN = "Uncle John", MOM = "Henrietta's Mom", DAD = "Henrietta's Dad";
+    const DOLL = { doll: "burnt" }, ALIVE = { doll: "alive" };
+    const DEAD = { expr: "dizzy", act: "dead", hold: "" };
+    return {
+        id: "m_sarah", builtin: true,
+        en: "Sarah", ko: "사라",
+        brand: "hyhg", nation: "Emo World", date: "104-02-12", creator: "Dylan", stock: { maps: 67, shops: 104, spread: true },
+        // 💀 Body Count (as listed by the creator)
+        bodyCount: [
+            { r: MAY, scene: "Scene 7 · 전원 주택의 정원", how: "자동차 안에서 화재로 인해 목숨을 잃음." },
+            { r: JOHN, scene: "Scene 6 · 전원 주택의 침실", how: "Sarah가 던진 전깃줄에 감전사 당함." }
+        ],
+        genres: ["공포"], rating: "water", stars: 1, quality: 4, lgbtq: false,
+        cast: [
+            { ko: "꽃찌", pid: P("꽃찌"), role: SARAH, part: "lead", look: DOLL },
+            { ko: "루루톰슨", pid: P("루루톰슨"), role: HEN, part: "lead", nude: true },
+            { ko: "현규이모", pid: P("현규이모"), role: MAY, part: "support", nude: true },
+            { ko: "TD이모부", pid: P("TD이모부"), role: JOHN, part: "support" },
+            { ko: "오독순", pid: P("오독순"), role: MOM, part: "extra" },
+            { ko: "호구이모부", pid: P("호구이모부"), role: DAD, part: "extra" }
+        ],
+        plot: "엄마와 아빠의 갑작스러운 죽음 이후, 오랜만에 자신이 어릴 적 살던 집을 찾은 Henrietta. 그 집은 부모님의 죽음 이후, Henrietta가 독립할 때까지 그녀를 돌봐준 Aunt May와 Uncle John이 인수를 했고, 둘이서 함께 살고 있다. 며칠 밤을 그곳에서 지내기로 한 Henrietta. 하지만 지하실에서 어릴 적에 가지고 놀던 인형 Sarah가 완전히 타 버린 채 발견이 되고, Sarah를 찾게 된 반가움에 Sarah를 물에 씻으려고 하자, 기쁨도 잠시, 거대한 스파크가 일어나면서 Sarah가 소생하게 된다. 연이어 이어지는 죽음의 복수와 충격적인 진실들!",
+        tagline: "공포와 충격의 전율!!!!! 당신은 저주받은 인형 사라를 통해 온갖 공포에 시달릴 것이다!!!!!",
+        music: "sarah",
+        cover: {
+            // 중간표지: the logo · the Korean title (vertical, big, crackling with electricity) · the English title (vertical, small) beside it · no still
+            spine: { sub: "side", still: false, font: "electric", bg: "linear-gradient(180deg, #050608, #0b1220 50%, #050608)" },
+            // 앞표지: the logo · 주연 · the titles across (no still) · the plot · 제작년월일 · the promo line in dripping blood, rippling like a wave
+            front: { sarah: { promoLines: ["공포와 충격의 전율!!!!!", "당신은 저주받은 인형 사라를 통해", "온갖 공포에 시달릴 것이다!!!!!"] }, bg: "#07090f" },
+            // 뒷표지: the logo · the titles across · 1 still · the shout line · the plot · 주연 · 조연 · 제작년월일 (no promo line)
+            back: { sarah: { shout: "전 기 인 형 사 라!!!! 당 신 을 죽 이 려 고 왔 다!!!" }, stills: [
+                { bg: "bathroom", who: [{ r: HEN, expr: "scared", pose: "both" }, { r: SARAH, expr: "evil", pose: "point", ...ALIVE }] }] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            // 제목: a basement, live cords tangled over the wall, sparks · the burnt doll Sarah slowly closer and closer · an eerie music box over an electric hum
+            { k: "title", sec: 11, style: "spark", music: "sarah", koAt: 5000, koSfx: "zap", peek: SARAH },
+            // 배우 정보: 주연 → 조연, slowly, with their roles
+            { k: "cast", sec: 8 },
+            // Scene 1 · 허름한 전원 주택 — the holiday · Aunt May and Uncle John at the door
+            { k: "scene", n: 1, place: "허름한 전원 주택", music: "sarahhome", sec: 13, bg: "cottage", who: [JOHN, HEN, MAY], props: ["🌲", "🧳"],
+                cast: { [HEN]: { expr: "happy" }, [MAY]: { expr: "happy", gone: true }, [JOHN]: { expr: "happy", gone: true } },
+                lines: [
+                    ["", "휴가를 맞아, 어릴 적 추억이 고스란히 담긴 낡은 전원 주택을 찾은 Henrietta.", { set: { [HEN]: { act: "run" } } }],
+                    [HEN, "와… 하나도 안 변했네. 이 집, 정말 오랜만이야.", { expr: "happy", set: { [HEN]: { act: "" } } }],
+                    [MAY, "Henrietta! 우리 예쁜 조카, 어서 오렴~", { expr: "excited", pose: "wave", to: HEN, set: { [MAY]: { gone: false }, [JOHN]: { gone: false } } }],
+                    [JOHN, "먼 길 오느라 고생 많았다. 짐은 이리 주렴.", { expr: "happy", pose: "wave" }],
+                    [HEN, "Aunt May! Uncle John! 정말 보고 싶었어요.", { expr: "love", act: "hug", to: MAY }],
+                    ["", "부모님의 의문사 이후, 그녀를 친딸처럼 돌봐 준 두 사람이 Henrietta를 친절하게 맞이한다.", { set: { [HEN]: { act: "" } } }],
+                    [MAY, "며칠 푹 쉬다 가렴. 네 방도 그대로 있단다… 후후.", { expr: "smug" }]] },
+            // Scene 2 · 전원 주택의 거실 — an ordinary office life · the insurance question · the looks they trade
+            { k: "scene", n: 2, place: "전원 주택의 거실", sec: 16, bg: "livingroom", who: [MAY, HEN, JOHN], props: ["🛋️", "☕"],
+                cast: { [HEN]: { expr: "happy" }, [MAY]: { expr: "happy" }, [JOHN]: { expr: "happy" } },
+                lines: [
+                    ["", "거실. 따뜻한 차를 마시며 이야기를 나누는 세 사람."],
+                    [MAY, "그래, 회사 생활은 할 만하니?", { expr: "happy", to: HEN }],
+                    [HEN, "그럭저럭요. 평범하게 출근하고, 평범하게 퇴근하고… 혼자 사는 것도 이젠 익숙해요.", { expr: "happy" }],
+                    [JOHN, "그래그래… 그런데 혹시, 요즘 보험 같은 건 잘 들어 두었니?", { expr: "blank", to: HEN }],
+                    [HEN, "네? 보험이요…? 갑자기 그건 왜요?", { expr: "shock" }],
+                    [MAY, "어머, 이 양반이! 그냥 걱정돼서 그러는 거야, 호호호.", { expr: "sweat", pose: "shrug" }],
+                    ["", "Aunt May와 Uncle John이 서로 의미심장한 눈빛을 주고받는다…", { sfx: "sting", set: { [MAY]: { expr: "evil" }, [JOHN]: { expr: "evil" } } }],
+                    [HEN, "……", { expr: "blank" }]] },
+            // Scene 3 · 전원 주택의 화장실 — undressing for a shower · someone watching · the curtain thrown open: Aunt May with a tray of food
+            { k: "scene", n: 3, place: "전원 주택의 화장실", music: "sarahshower", sec: 16, bg: "bathroom", fx: "curtain", amb: ["water"], who: [HEN, MAY],
+                cast: { [HEN]: { expr: "happy" }, [MAY]: { expr: "smug", gone: true } },
+                lines: [
+                    ["", "샤워를 하기 위해 화장실로 들어온 Henrietta."],
+                    ["", "옷을 벗고, 샤워기를 트는 Henrietta…", { set: { [HEN]: { nude: true, expr: "happy" } } }],
+                    ["", "그런데… 마치 누군가 지켜보는 듯한 음산한 느낌.", { add: "sh-man", set: { [HEN]: { expr: "blank" } } }],
+                    [HEN, "…누, 누구 있어요?", { expr: "scared", act: "shake" }],
+                    ["", "촤악—! Henrietta가 커튼을 확 젖힌다!", { add: "open", drop: "sh-man", flash: true, sfx: "sting", set: { [MAY]: { gone: false } }, pop: { e: "🍲", at: MAY, stay: true } }],
+                    [MAY, "어머, 놀랐니? 배고플까 봐 간식 좀 가져왔단다~", { expr: "smug", pose: "both" }],
+                    [HEN, "꺄악!! Aunt May!!", { expr: "shock", sfx: "scream", act: "shake" }],
+                    ["", "놀란 Henrietta가 급하게 수건으로 자신의 알몸을 가린다.", { set: { [HEN]: { towel: true, expr: "shy" } } }],
+                    [MAY, "후후… 우리 조카, 다 컸구나.", { expr: "evil" }]] },
+            // Scene 4 · 지하실 — the old toys · Sarah, burnt black among the tangled wires
+            { k: "scene", n: 4, place: "지하실", music: "sarahcellar", sec: 16, bg: "basement", fx: "wires", dark: true, amb: ["drone"], who: [HEN, SARAH],
+                cast: { [HEN]: { expr: "blank", act: "sneak" }, [SARAH]: { ...DOLL, expr: "blank", hid: true } },
+                lines: [
+                    ["", "옷을 갈아입은 Henrietta가 어린 시절의 추억이 담긴 지하실로 천천히 내려간다.", { sfx: "door" }],
+                    [HEN, "여기서 숨바꼭질도 하고, 인형 놀이도 했었는데…", { expr: "happy", set: { [HEN]: { act: "" } } }],
+                    ["", "파직— 뒤엉킨 전선들 사이로 무언가가 보인다.", { sfx: "zap", set: { [SARAH]: { hid: false } } }],
+                    [HEN, "어…? Sarah…? 내 인형 Sarah잖아!", { expr: "shock", to: SARAH }],
+                    ["", "어릴 적 가장 아끼던 인형 Sarah. 그런데 온몸이 새까맣게 타 버린 채다."],
+                    [HEN, "왜 이렇게 타 버린 거지…? 그리고 왜 하필 전선 사이에…?", { expr: "sweat" }],
+                    [HEN, "불쌍한 Sarah… 내가 깨끗하게 씻겨 줄게.", { expr: "sad", pose: "both" }]] },
+            // Scene 5 · 전원 주택의 화장실 — the sink · the tap turned on · a huge spark · Sarah wakes · Henrietta faints
+            { k: "scene", n: 5, place: "전원 주택의 화장실", music: "sarahcellar", sec: 16, bg: "bathroom", fx: "sink", who: [HEN, SARAH],
+                cast: { [HEN]: { expr: "happy" }, [SARAH]: { ...DOLL, expr: "blank" } },
+                lines: [
+                    ["", "Henrietta가 Sarah를 세면대에 눕힌다."],
+                    [HEN, "자, 이제 깨끗해질 거야.", { expr: "happy" }],
+                    ["", "수도꼭지를 트는 순간—", { add: "water-on", amb: ["water"] }],
+                    ["", "파지지지직!!! 거대한 스파크가 일어난다!", { add: "zap", flash: true, sfx: "zap", music: "sarahzap", set: { [SARAH]: { ...ALIVE, act: "shake" }, [HEN]: { act: "shake", expr: "shock" } } }],
+                    ["", "번쩍— Sarah의 두 눈이 떠진다.", { drop: "zap water-on", sfx: "sting", amb: [], set: { [SARAH]: { expr: "evil", act: "" } } }],
+                    [HEN, "꺄아아아악!!!", { expr: "scared", sfx: "scream", act: "shake" }],
+                    ["", "충격을 받은 Henrietta는 그 자리에서 기절하고 만다.", { set: { [HEN]: { act: "fall", expr: "dizzy" } } }],
+                    [SARAH, "크크크크… 드디어… 깨어났구나.", { expr: "evil", sfx: "laugh" }],
+                    ["", "악마의 인형 Sarah는 음흉한 미소를 지으며, 기절한 Henrietta를 두고 자리를 떠난다.", { set: { [SARAH]: { gone: true } } }]] },
+            // Scene 6 · 전원 주택의 침실 — night · the two topless on the bed · Sarah with a live cord · Aunt May runs · Uncle John is electrocuted
+            { k: "scene", n: 6, place: "전원 주택의 침실 · 밤", music: "sarahkill", sec: 17, bg: "bedroom", dark: true, who: [MAY, JOHN, SARAH], nude: [MAY, JOHN],
+                cast: { [MAY]: { expr: "love", act: "kiss" }, [JOHN]: { expr: "love", act: "kiss" }, [SARAH]: { ...ALIVE, expr: "evil", hid: true } },
+                lines: [
+                    ["", "해가 지고 어두컴컴해진 저녁 무렵. 침실."],
+                    ["", "상반신을 탈의한 Aunt May와 Uncle John이 한 침대에서 광란의 애무를 즐기고 있다.", { sfx: "kiss" }],
+                    [JOHN, "드디어 그 애가 제 발로 왔군… 이번엔 실수 없이 해치우자고.", { expr: "evil", act: "kiss" }],
+                    [MAY, "물론이지, 여보~ 보험금만 들어오면…", { expr: "love", act: "kiss" }],
+                    ["", "끼이익— 침실 문이 열리고, 콘센트 전선을 든 Sarah가 나타난다.", { sfx: "door", set: { [SARAH]: { hid: false }, [MAY]: { act: "" }, [JOHN]: { act: "" } }, pop: { e: "🔌", at: SARAH, stay: true } }],
+                    [SARAH, "크크크… 재밌는 얘기 하고 있네?", { expr: "evil", pose: "point" }],
+                    [MAY, "꺄아아악!! 저, 저 인형이 왜 살아 움직여?!", { expr: "scared", sfx: "scream", act: "shake" }],
+                    ["", "비명을 지르며 침실을 박차고 나가는 Aunt May!", { set: { [MAY]: { act: "run", expr: "scared" } } }],
+                    [JOHN, "이, 이 빌어먹을 인형이…!", { expr: "angry", set: { [MAY]: { gone: true } } }],
+                    ["", "휙— Sarah가 전깃줄을 던진다!", { sfx: "throw", set: { [SARAH]: { pose: "point" } } }],
+                    ["", "파지지지직!!! Uncle John이 그 자리에서 감전되고 만다.", { flash: true, sfx: "zap", set: { [JOHN]: { act: "zap", expr: "shock" } } }],
+                    ["", "……", { sfx: "sting", set: { [JOHN]: DEAD } }]] },
+            // Scene 7 · 전원 주택의 정원 — Aunt May, topless, runs to the car · Sarah plugs a cord into it · the car blows up and burns
+            { k: "scene", n: 7, place: "전원 주택의 정원 · 밤", sec: 16, bg: "garden", fx: "car", dark: true, who: [MAY, SARAH], nude: [MAY],
+                cast: { [MAY]: { expr: "scared", act: "run" }, [SARAH]: { ...ALIVE, expr: "evil", hid: true } },
+                lines: [
+                    ["", "상반신을 탈의한 채, 옷도 하나 걸치지 못하고 정원으로 도망쳐 나온 Aunt May."],
+                    [MAY, "헉… 헉… 차, 차에 타야 해!", { expr: "scared", act: "run" }],
+                    ["", "정원 한 켠에 세워진 자동차에 급히 올라타는 Aunt May.", { add: "may-in", set: { [MAY]: { hid: true, act: "" } } }],
+                    [MAY, "시동… 시동이 왜 안 걸려?!", { expr: "scared" }],
+                    ["", "그때, 어둠 속에서 나타난 Sarah. 전기 코드를 자동차에 연결한다.", { add: "plug-in", sfx: "zap", set: { [SARAH]: { hid: false } } }],
+                    [SARAH, "잘 가요, Aunt May. 크크크…", { expr: "evil", pose: "wave" }],
+                    ["", "파지직— 콰과과광!!!", { add: "car-boom", flash: "red", sfx: ["zap", "boom"] }],
+                    ["", "굉음과 함께 폭발한 자동차. 안에 갇힌 Aunt May는 불길 속에서 그대로 목숨을 잃는다…", { sfx: "scream" }]] },
+            // Scene 8 · 전원 주택의 화장실 — Henrietta wakes · Sarah comes to her, smiling · "the soul of your dead mother is in this doll"
+            { k: "scene", n: 8, place: "전원 주택의 화장실", music: "stop", sec: 14, bg: "bathroom", fx: "wake", who: [HEN, SARAH],
+                cast: { [HEN]: { expr: "dizzy", act: "fall" }, [SARAH]: { ...ALIVE, expr: "happy", gone: true } },
+                lines: [
+                    ["", "기절했던 Henrietta가 천천히 눈을 뜬다."],
+                    [HEN, "으음… 여긴… 화장실…?", { expr: "sleepy", set: { [HEN]: { act: "" } } }],
+                    ["", "그녀 옆으로, 웃으면서 다가오는 Sarah.", { set: { [SARAH]: { gone: false, act: "sneak" } } }],
+                    [HEN, "오, 오지 마!!", { expr: "scared", act: "shake", set: { [SARAH]: { act: "" } } }],
+                    [SARAH, "무서워하지 마렴, Henrietta… 엄마란다.", { expr: "sad", to: HEN }],
+                    [HEN, "…엄마…? 그게 무슨 소리야?!", { expr: "shock" }],
+                    [SARAH, "이 인형의 몸에… 죽은 엄마의 영혼이 들어와 있단다.", { expr: "sad" }]] },
+            // Scene 8 · (회상) 지하실 — years ago: May and John electrocute Henrietta's parents for the insurance · Mom's soul goes into Sarah
+            { k: "scene", n: 8, place: "지하실 · 과거 (회상)", sec: 10, bg: "basement", fx: "wires", cls: "flashback", amb: ["drone"], who: [DAD, MOM, SARAH, MAY, JOHN],
+                cast: { [MOM]: { expr: "scared" }, [DAD]: { expr: "scared" }, [SARAH]: { expr: "blank", doll: "intact" }, [MAY]: { expr: "evil", pose: "point" }, [JOHN]: { expr: "evil" } },
+                lines: [
+                    [SARAH, "그날… 네 아빠와 나는 Aunt May와 Uncle John에게 지하실로 끌려왔지.", { expr: "blank" }],
+                    [MAY, "보험금만 손에 넣으면, 이 집도 전부 우리 거야!", { expr: "evil", pose: "point" }],
+                    ["", "파지지지직!!! 두 사람은 그 자리에서 전기에 감전되어…", { add: "zap", flash: true, sfx: "zap", set: { [MOM]: { act: "zap", expr: "shock" }, [DAD]: { act: "zap", expr: "shock" } } }],
+                    [SARAH, "그 순간… 옆에 있던 인형 Sarah의 몸으로, 엄마의 영혼이 들어왔단다.", { drop: "zap", sfx: "sting", set: { [MOM]: DEAD, [DAD]: DEAD, [SARAH]: { ...DOLL, expr: "sad" } } }]] },
+            // Scene 8 · 전원 주택의 화장실 — the plan was for Henrietta too · the chill · she holds her mother to account and leaves
+            { k: "scene", n: 8, place: "전원 주택의 화장실", sec: 14, bg: "bathroom", who: [HEN, SARAH],
+                cast: { [HEN]: { expr: "shock" }, [SARAH]: { ...ALIVE, expr: "sad" } },
+                lines: [
+                    [SARAH, "이번에 너를 부른 것도 그 둘의 계략이었어. 네 사망 보험금을 노리고 말이야.", { expr: "angry" }],
+                    [HEN, "말도 안 돼… 그래서 그동안 나를…!", { expr: "cry", act: "shake" }],
+                    ["", "진실을 알게 된 Henrietta의 온몸에 소름이 돋는다.", { sfx: "sting", set: { [HEN]: { act: "shake", expr: "scared" } } }],
+                    [HEN, "…엄마. 하지만 사람을 죽인 건… 엄마도 책임을 져야 해.", { expr: "sad", set: { [HEN]: { act: "" } } }],
+                    [HEN, "안녕, 엄마. 이 집엔… 다시는 오지 않을 거야.", { expr: "cry" }],
+                    ["", "Henrietta는 Sarah와 전원 주택을 뒤로한 채 떠난다.", { set: { [HEN]: { act: "run", gone: true } } }]] },
+            // 엔딩: Sarah alone again · a nasty laugh · police sirens from everywhere
+            { k: "scene", label: "엔딩", place: "허름한 전원 주택 · 밤", music: "stop", sec: 8, bg: "cottage", dark: true, fx: "sirens", amb: ["wind", "crickets"], who: [SARAH],
+                cast: { [SARAH]: { ...ALIVE, expr: "blank" } },
+                lines: [
+                    ["", "다시 홀로 남겨진 Sarah."],
+                    [SARAH, "크크크… 크크크크크…", { expr: "evil", sfx: "laugh" }],
+                    ["", "그리고 여기저기서 들려오는 경찰 사이렌 소리…", { add: "lights-on", sfx: "siren" }],
+                    ["", "", { sfx: "siren" }]] },
+            { k: "end", sec: 4, music: "sarah" },
+            { k: "credits", sec: 7, parts: ["lead", "support", "extra"] }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

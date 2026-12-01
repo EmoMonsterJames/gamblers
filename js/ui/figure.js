@@ -269,7 +269,7 @@ export function setFigure(el, c, o = {}) {
             if (!arms && o.hold && HOLD_EMOJI[o.hold]) el.append(h("i.vfig-hold.h-" + o.hold, HOLD_EMOJI[o.hold]));
         });
     }
-    el.className = "vfig" + (o.upper ? " upper" : "") + (o.act ? " act-" + o.act : "") + (o.wolf ? " wolf wolf-" + o.wolf : "");
+    el.className = "vfig" + (o.upper ? " upper" : "") + (o.act ? " act-" + o.act : "") + (o.wolf ? " wolf wolf-" + o.wolf : "");   // (doll classes are added below)
     // 🔲 covers: a mosaic over a bare chest
     el.querySelector(".vfig-mosaic")?.remove();
     if (o.mosaic && (o.nude || o.outfit === "nude")) el.append(h("i.vfig-mosaic"));
@@ -283,7 +283,28 @@ export function setFigure(el, c, o = {}) {
     // 👶 swaddled (films): a baby wrapped in a blanket, only the face peeping out (a generated picture: the face sits at about 128,114)
     el.querySelector(".vfig-swaddle")?.remove();
     if (o.swaddle) { const w = h("i.vfig-wolf.vfig-swaddle"); w.innerHTML = SWADDLE; el.querySelector(".vfig-in").append(w); }
+    // 🧸 doll (films · 사라): the actor shrunk to a doll — "burnt" (charred, soot-black, stitched) · "alive" (the same, eyes lit, sparks crackling round it)
+    el.querySelector(".vfig-doll")?.remove();
+    if (o.doll) { el.classList.add("doll", "doll-" + o.doll); const w = h("i.vfig-wolf.vfig-doll"); w.innerHTML = dollSvg(o.doll); el.querySelector(".vfig-in").append(w); }
+    // 🛁 towel (films): a bath towel wrapped round from the chest to the thighs
+    el.querySelector(".vfig-towel")?.remove();
+    if (o.towel) { const w = h("i.vfig-wolf.vfig-towel"); w.innerHTML = TOWEL; el.querySelector(".vfig-in").append(w); }
 }
+// 🧸 the doll's soot and scorch marks, a stitched seam · alive: little lightning bolts round it (they flicker — css .vfig-doll .zap)
+function dollSvg(kind) {
+    if (kind === "intact") return "";   // the doll as it was, before the fire (just small)
+    const soot = [[98, 64, 18, 12], [162, 90, 14, 10], [112, 150, 20, 14], [152, 186, 16, 12], [108, 214, 12, 9], [146, 34, 16, 9], [84, 120, 10, 14], [176, 140, 9, 13]]
+        .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1c0f06" opacity=".55"/>`).join("");
+    const cracks = `<path d="M92 58l8 6-4 7 7 5M160 84l-6 8 5 5M106 146l9 4 2 9M150 182l-5 7 6 6" fill="none" stroke="#0c0503" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+    const stitch = `<path d="M140 104l16 -6" stroke="#f5f5f4" stroke-width="2"/><path d="M143 97l3 9M150 95l3 9" stroke="#f5f5f4" stroke-width="2" stroke-linecap="round"/>`;
+    const zaps = kind === "alive" ? `<g class="zap" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">` +
+        `<path d="M58 60l14 10-8 6 16 12"/><path d="M198 70l-14 8 8 7-16 10"/><path d="M50 170l16 -4-4 10 16 -2"/><path d="M206 176l-16 -2 4 10-16 -4"/></g>` +
+        `<g class="zap b" fill="none" stroke="#38bdf8" stroke-width="1.6"><path d="M58 60l14 10-8 6 16 12"/><path d="M198 70l-14 8 8 7-16 10"/><path d="M50 170l16 -4-4 10 16 -2"/><path d="M206 176l-16 -2 4 10-16 -4"/></g>` : "";
+    return `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">${soot}${cracks}${stitch}${zaps}</svg>`;
+}
+const TOWEL = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><path d="M78 122Q128 112 178 122L180 204Q128 214 76 204Z" fill="#f8fafc" stroke="#2a1a1e" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<path d="M80 188Q128 196 178 188M80 196Q128 204 179 196" fill="none" stroke="#93c5fd" stroke-width="3"/>` +
+    `<path d="M150 120Q156 136 146 146" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><path d="M100 140Q104 170 98 198M158 150Q160 176 156 200" fill="none" stroke="#e2e8f0" stroke-width="2.4"/></svg>`;
 // 🐺 overlays in the figure's 256×256 frame · "half": ears + fur + claws · "claws": only long claws growing out of the hands
 function wolfHalf(kind, pose) {
     const hands = DRAWN_ARMS[pose] || DRAWN_ARMS.down;

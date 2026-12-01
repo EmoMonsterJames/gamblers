@@ -338,7 +338,17 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     tvshow: "TV 쇼", busstop: "만남의 장소", bus: "버스 안", road: "밤길", castleout: "고성 앞", dining: "고성 1층 · 만찬장", castleroom: "고성", bath: "고성 · 샤워실", castletop: "고성 꼭대기",
     park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실",
     planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석", planetred: "붉은 행성",
-    restaurant: "식당", alley: "길거리 구석", library: "도서관", bookstore: "서점" };
+    restaurant: "식당", alley: "길거리 구석", library: "도서관", bookstore: "서점",
+    cottage: "허름한 전원 주택", garden: "전원 주택의 정원", bathroom: "전원 주택의 화장실" };
+// 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
+const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
+<rect x="40" y="120" width="34" height="44" rx="4" fill="#d6d3d1" stroke="#18181b" stroke-width="3"/><path d="M50 134v8M64 134v8M50 150v8M64 150v8" stroke="#18181b" stroke-width="3"/><path d="M44 124l22 36" stroke="#1c1917" stroke-width="2"/>
+<g fill="none" stroke-linecap="round" stroke-width="6">
+<path d="M330 96C320 150 240 60 200 120S100 70 74 140" stroke="#111"/><path d="M340 96C350 170 260 190 220 150S120 200 60 210" stroke="#7f1d1d"/>
+<path d="M0 40C80 20 120 110 180 80S280 10 310 40" stroke="#1c1917"/><path d="M0 90C60 120 90 40 150 60S230 150 300 120 380 170 400 150" stroke="#a16207"/>
+<path d="M20 200C60 150 140 190 170 150S210 60 260 90 360 200 400 190" stroke="#27272a"/><path d="M120 0C110 60 160 90 140 130S80 160 110 220" stroke="#450a0a"/></g>
+<g stroke="#f59e0b" stroke-width="2" stroke-linecap="round"><path d="M74 140l-8 -6M74 140l-9 3M74 140l-4 8"/><path d="M110 220l-6 -7M110 220l4 -8"/><path d="M400 150l-8 -2M400 150l-6 6"/></g></svg>`;
 // 🚀 핫건즈 · the spaceship (side view, flying right) · 👾 the little one-eyed green monster · 🌳 the strange alien tree · 🧪 the sample tube marked 'Steel'
 const SHIP_SVG = `<svg viewBox="0 0 240 92" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6bec8"/><stop offset=".5" stop-color="#55606e"/><stop offset="1" stop-color="#1f2937"/></linearGradient><radialGradient id="hgJet"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0ea5e900"/></radialGradient></defs>
 <ellipse class="jet" cx="20" cy="47" rx="26" ry="15" fill="url(#hgJet)"/><path d="M60 27L104 8h34l-18 20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/><path d="M60 67l44 19h32l-18-20Z" fill="#3b4452" stroke="#0f172a" stroke-width="2"/>
@@ -462,6 +472,15 @@ const STYLES = {
     begend:    { ko: "🥣 앵 (엔딩)", bpm: 60, wave: "sine", mel: [12, _, 16, _, 19, _, 17, 16, 14, _, 12, _, 11, _, 12, _, _, _, _, _], bass: [0, 5, 7, 0], vol: 0.8 },
     // 핫건즈: a driving space-action riff (low, minor, a tritone stab, pounding drums) · a slinky, swinging sax jazz for the gym
     hotguns: { ko: "🔫 핫건즈 (우주 액션 호러)", bpm: 138, wave: "sawtooth", mel: [12, _, 12, 15, _, 12, 18, _, 17, _, 15, _, 12, _, 11, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, 13, 12, _, _, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
+    // 🧸 사라 (Sarah): an out-of-tune music box over a low electric hum, a tritone that never resolves (the title · the end)
+    //   · the old house: a homely tune with one wrong, sour note · the shower: a creeping half-step ostinato, a heartbeat kick
+    //   · the basement: slow, low, dragging · the spark: a frantic minor stab · the killings: a pounding electric chase
+    sarah:       { ko: "🧸 사라 (오르골 + 전기 웅웅)", bpm: 62, wave: "sine", mel: [24, _, 30, _, 29, _, 24, _, 27, _, 25, _, 18, _, _, _, 24, _, 31, 30, _, 25, 24, _, 19, _, 18, _, 12, _, _, _], bass: [0, 6, 1, 6, 0, 6, 1, 0], drums: "k_______", low: true },
+    sarahhome:   { ko: "🏡 사라 (낡은 시골집)", bpm: 92, wave: "triangle", mel: [12, _, 16, 19, _, 16, 18, _, 17, _, 14, _, 12, _, _, _, 12, _, 16, 19, _, 21, 20, _, 19, _, 15, _, 12, _, _, _], bass: [0, 5, 7, 6, 0, 5, 1, 0], drums: "h___h___" },
+    sarahshower: { ko: "🚿 사라 (샤워실 서스펜스)", bpm: 92, wave: "triangle", mel: [12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 18, _, 17, _, 12, 13, 12, 13, 12, 13, 12, 13, 19, 18, 17, 16, 15, 14, 13, _], bass: [0, 0, 1, 1], drums: "k___k___", low: true },
+    sarahcellar: { ko: "🕯️ 사라 (지하실)", bpm: 54, wave: "triangle", mel: [0, _, _, 1, _, _, 0, _, 6, _, _, _, 5, _, 1, _, 0, _, 3, _, 1, _, 0, _, 7, _, 6, _, _, _, _, _], bass: [0, 1, 0, 6], drums: "k_______", low: true },
+    sarahzap:    { ko: "⚡ 사라 (스파크)", bpm: 168, wave: "sawtooth", mel: [12, 24, 13, 25, 12, 24, 18, 30, 17, 29, 12, 24, 13, 25, 6, 18], bass: [0, 0, 1, 6], drums: "kskskkss", vol: 0.016 },
+    sarahkill:   { ko: "🔌 사라 (전기 살인)", bpm: 150, wave: "sawtooth", mel: [12, _, 12, 13, _, 12, 18, _, 17, _, 13, _, 12, _, 11, _, 12, _, 12, 13, _, 19, 18, _, 17, _, 13, 12, 11, _, 6, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -505,6 +524,9 @@ function sfx(kind) {
     else if (kind === "alarm") { for (let i = 0; i < 6; i++) tone(i % 2 ? 660 : 880, 0.22, { type: "square", vol: 0.03, at: i * 0.26 }); }
     else if (kind === "boom") { drum("k"); drum("s"); drum("k", 0.05); tone(70, 1.6, { type: "sawtooth", vol: 0.08, glide: -45 }); for (let i = 0; i < 12; i++) tone(40 + Math.random() * 40, 0.3, { type: "sawtooth", vol: 0.05 * (1 - i / 13), at: 0.1 + i * 0.11 }); }
     else if (kind === "hiss") { for (let i = 0; i < 16; i++) drum("h", i * 0.09); tone(5200, 1.4, { type: "sawtooth", vol: 0.006, glide: -800 }); }
+    // ⚡ an electric spark: a crackle of noise, a high buzz falling away, a low mains hum · 🚨 police sirens (two wailing up and down, a little apart)
+    else if (kind === "zap") { for (let i = 0; i < 12; i++) drum(i % 3 ? "h" : "s", i * 0.03 + Math.random() * 0.02); tone(3200, 0.4, { type: "sawtooth", vol: 0.03, glide: -2600 }); tone(60, 0.9, { type: "square", vol: 0.04 }); tone(120, 0.9, { type: "sawtooth", vol: 0.02, at: 0.05 }); }
+    else if (kind === "siren") { for (let r = 0; r < 3; r++) { tone(620, 0.7, { type: "sine", vol: 0.04, at: r * 1.4, glide: 380 }); tone(1000, 0.7, { type: "sine", vol: 0.04, at: r * 1.4 + 0.7, glide: -380 }); tone(700, 0.55, { type: "triangle", vol: 0.02, at: r * 1.4 + 0.35, glide: 300 }); } }
     else if (kind === "beam") { tone(NOTE(24), 1.2, { type: "sine", vol: 0.04, glide: 400 }); tone(NOTE(31), 1.2, { type: "sine", vol: 0.03, at: 0.1, glide: 300 }); }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
@@ -662,6 +684,11 @@ export function playMovie(m) {
                             // ☁️ "sky": a pale sky, clouds drifting by · the English title, then the Korean title — then both fade away like fog
                             // 🎞️ "beg": black and white, plain titles · a beggar (part.peek) on the street slowly fades in behind them
                             : part.style === "beg" ? [h("div.vp-beg.bg-street", roleCast(m, part.peek) ? h("div.vp-beg-fig", figure(roleCast(m, part.peek), { ...(roleCast(m, part.peek).look || {}), expr: "sad", pose: "both", size: Math.round(Math.min(300, (screen.clientHeight || 450) * 0.6)) })) : null, h("i.vp-beg-bowl", "🥣"))]
+                            // ⚡ "spark": a dark basement, live cords tangled over the wall spitting sparks · the burnt doll (part.peek) lying in them,
+                            //   the camera slowly closing in on it · a crackling flash now and then · electric titles
+                            : part.style === "spark" ? (() => { const w = h("i.vp-wires.t"); w.innerHTML = WIRES_SVG; const c = roleCast(m, part.peek);
+                                return [w, ...[0, 1, 2, 3, 4, 5].map(i => h("i.vp-spk", { style: { "--x": [18, 42, 66, 84, 30, 58][i] + "%", "--y": [24, 14, 30, 20, 56, 62][i] + "%", "--d": (i * 0.55) + "s" } })),
+                                    c ? h("div.vp-spark-doll", figure(c, { ...(c.look || {}), expr: "blank", pose: "down", size: Math.round(Math.min(320, (screen.clientHeight || 450) * 0.62)) })) : null, h("i.vp-zapflash")]; })()
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -690,6 +717,8 @@ export function playMovie(m) {
                             if (from < 3.4) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("slash"); sfx("growl"); titleEl.append(h("div.vp-claw", h("i"), h("i"), h("i"), h("i"))); } }, (3.4 - from) * 1000);
                         }
                         // the thunder claps with each lightning flash (only while the title is on screen)
+                        // ⚡ spark: a crackle with each flash (the CSS flashes at the same seconds)
+                        if (part.style === "spark") for (const t of [1.2, 4.4, 7.8, 10.6].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("zap"); }, (t - from) * 1000);
                         if (part.style === "storm") for (const t of [0.5, 3.2, 6.6, 10.4].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("thunder"); }, (t - from) * 1000);
                         // koClaw: a wolf's claw tears across the screen as the Korean title comes in
                         setTimeout(() => {
@@ -840,6 +869,12 @@ export function playMovie(m) {
                 // ---- 앵 (The Begging): 📖 the book's last page held up ("page-on") · 📕 the new book on the shelf ("book-on")
                 bookpage: () => h("div.vp-fx.pagefx", h("div.vp-page", h("small", "— The Begging —"), h("b", "I beg you to write something."))),
                 newbook: () => h("div.vp-fx.newbookfx", h("div.vp-newbook", h("i.vp-nb-tag", "NEW"), h("b", "My Begging Story"), h("small", "Maria"))),
+                // ---- 사라 (Sarah): 🔌 tangled live wires on the wall ("zap": a big spark) · 🚰 the sink ("water-on" · "zap")
+                //      · 🚗 the old car in the garden ("plug-in": a cord run to it · "car-boom": it blows up and burns) · 🚨 police lights ("lights-on")
+                wires: () => { const w = h("i.vp-wires"); w.innerHTML = WIRES_SVG; return h("div.vp-fx.wiresfx", w, ...[0, 1, 2, 3, 4].map(i => h("i.vp-spk", { style: { "--x": [22, 48, 70, 36, 84][i] + "%", "--y": [30, 22, 34, 46, 18][i] + "%", "--d": (i * 0.7) + "s" } })), h("i.vp-zapflash")); },
+                sink: () => h("div.vp-fx.sinkfx", h("i.vp-mirror2"), h("i.vp-sink", h("i.vp-tap"), h("i.vp-stream")), h("i.vp-zapflash")),
+                car: () => h("div.vp-fx.carfx2", h("i.vp-oldcar", h("i.vp-carwin")), h("i.vp-cord"), h("i.vp-carfire"), h("i.vp-zapflash")),
+                sirens: () => h("div.vp-fx.sirenfx", h("i.vp-siren.r"), h("i.vp-siren.b")),
                 sample: () => { const t = h("i.vp-tube"); t.innerHTML = TUBE_SVG; return h("div.vp-fx.samplefx", t); },                  // 🧪 the sample in Kel's hand (close-up · "label")
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
@@ -855,7 +890,8 @@ export function playMovie(m) {
             const sceneEl = h("div.vp-scene.bg-" + (sc.bg || "street") + (sc.fx ? ".fx-" + sc.fx : "") + (sc.fx === "chase" ? ".chase" : "") + (sc.dark ? ".dark" : "") + (sc.close ? ".close" : "") + (sc.footage ? ".footage" : ""), h("div.vp-deco"), (sc.props || []).length ? h("div.vp-props", sc.props.map(p => h("span", p))) : null, photo, fx, h("div.vp-actors" + (rows > 1 ? ".crowd" : ""), { style: rows > 1 ? { gridTemplateColumns: `repeat(${perRow * 2 + 1}, ${Math.round(size * COL)}px)` } : {} }, actors), h("i.vp-shade"), call, sub);
             // 🎬 the scene number and place, at the top
             const no = sc.n ?? ((m.script || []).filter(p => p.k === "scene").indexOf(sc) + 1 || 1);
-            sceneEl.append(h("div.vp-place", h("b", `Scene ${no}`), sc.place || BG_KO[sc.bg || "street"] || ""));
+            // label: a heading of its own instead of "Scene n" (e.g. "엔딩")
+            sceneEl.append(h("div.vp-place", h("b", sc.label || `Scene ${no}`), sc.place || BG_KO[sc.bg || "street"] || ""));
             // 📺 tv: the scene is a TV programme (a set frame · the show's logo · LIVE) · cls: extra looks for the set from the start
             if (sc.tv) { sceneEl.classList.add("tv"); sceneEl.append(h("div.vp-tv", h("b.vp-tv-logo", sc.tv), h("i.vp-tv-live", "● LIVE"))); }
             for (const c of String(sc.cls || "").split(/\s+/).filter(Boolean)) sceneEl.classList.add(c);

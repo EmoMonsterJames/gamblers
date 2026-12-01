@@ -1725,3 +1725,146 @@
 .vhs-back.l-classic .vb-info { font-size: 8px; }
 .vhs-back.l-classic .vb-info dt { color: #fcd34d; }
 .vb-cl-promo { margin: 0; text-align: center; font: 400 15px/1 'Song Myung', serif; color: #fef3c7; letter-spacing: .06em; animation: vbGlow 2.6s ease-in-out infinite alternate; }
+
+/* ================================================================ 🧸 사라 (Sarah) */
+/* sets: the run-down country house · its garden at night · its bathroom (tiles, a mirror, a tub) */
+.bg-cottage { background:
+    linear-gradient(90deg, transparent 0 30%, #1c1917 30% 31%, #a8a29e66 31% 39%, #1c1917 39% 40%, transparent 40% 60%, #1c1917 60% 61%, #a8a29e66 61% 69%, #1c1917 69% 70%, transparent 70%) 0 44% / 100% 16% no-repeat,
+    linear-gradient(180deg, transparent 0 55%, #57534e 55% 100%) 46% 100% / 9% 46% no-repeat,
+    conic-gradient(from 135deg at 50% 0, #44403c 0 90deg, transparent 0) 50% 14% / 74% 20% no-repeat,
+    linear-gradient(180deg, #78716c 0 100%) 50% 66% / 62% 42% no-repeat,
+    repeating-linear-gradient(90deg, #00000022 0 2px, transparent 2px 22px) 50% 66% / 62% 42% no-repeat,
+    linear-gradient(180deg, #94a3b8 0 52%, #4d7c0f 52% 76%, #3f6212 76%); }
+.vp-scene.bg-cottage.dark { filter: saturate(.6); }
+.bg-garden { background:
+    radial-gradient(circle at 86% 14%, #e5e7eb 0 3%, transparent 3.4%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(ellipse 12% 24% at 8% 58%, #14532d 96%, transparent) 0 0 / 100% 100% no-repeat,
+    radial-gradient(ellipse 9% 18% at 18% 62%, #166534 96%, transparent) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, #57534e 0 100%) 96% 40% / 14% 36% no-repeat,
+    repeating-linear-gradient(90deg, #a8a29e 0 4px, transparent 4px 16px) 0 64% / 100% 8% no-repeat,
+    linear-gradient(180deg, #0f172a 0 58%, #365314 58% 80%, #1a2e05 80%); }
+.bg-bathroom { background:
+    linear-gradient(180deg, #e2e8f0 0 100%) 6% 30% / 16% 30% no-repeat,
+    linear-gradient(90deg, #ffffff88 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(180deg, #ffffff88 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(180deg, #cbd5e1 0 72%, #94a3b8 72% 74%, #64748b 74%); }
+.vp-scene.flashback { filter: sepia(.85) contrast(1.1) brightness(.85); }
+.vp-scene.flashback::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 80px 30px #1c0f06; }
+
+/* 🧸 the doll: the actor shrunk · "burnt" charred and sooty · "alive" the same with an electric glow and flickering bolts */
+.vfig.doll .vfig-in img, .vfig.doll .vfig-doll { transform: scale(.58); transform-origin: 50% 100%; }
+.vfig.doll-burnt .vfig-in img, .vfig.doll-alive .vfig-in img { filter: sepia(.8) saturate(.55) brightness(.5) contrast(1.35) drop-shadow(0 3px 3px #0008); }
+.vfig.doll-alive .vfig-in img { filter: sepia(.8) saturate(.55) brightness(.6) contrast(1.35) drop-shadow(0 0 5px #38bdf8) drop-shadow(0 0 10px #0ea5e9aa); }
+.vfig-doll .zap { animation: vfDollZap .42s steps(2, jump-none) infinite; }
+.vfig-doll .zap.b { animation-delay: .21s; }
+@keyframes vfDollZap { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* 🛁 the towel sits over the body */
+.vfig-towel { z-index: 1; }
+/* ⚡ act "zap": shaking hard, flashing like an X-ray */
+.vp-actor .vfig.act-zap .vfig-in { animation: vfZapBody .08s linear infinite alternate; }
+.vp-actor .vfig.act-zap .vfig-in img { filter: invert(1) hue-rotate(180deg) brightness(1.3) drop-shadow(0 0 8px #e0f2fe) drop-shadow(0 0 16px #38bdf8); }
+@keyframes vfZapBody { from { transform: translate(-3px, 1px) rotate(-2deg); } to { transform: translate(3px, -1px) rotate(2deg); } }
+
+/* sparks + the white-blue flash (shared by the title and the scenes) */
+.vp-spk { position: absolute; left: var(--x); top: var(--y); width: 26px; height: 26px; translate: -50% -50%; pointer-events: none; z-index: 2;
+    background: radial-gradient(circle, #fff 0 12%, #fde047 18%, #38bdf888 34%, transparent 60%); opacity: 0; animation: vpSpk 2.1s steps(1) var(--d) infinite; }
+.vp-spk::before, .vp-spk::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 2px; background: #fef9c3; translate: -50% -50%; rotate: 35deg; }
+.vp-spk::after { rotate: -50deg; width: 22px; }
+@keyframes vpSpk { 0%, 100% { opacity: 0; } 6% { opacity: 1; scale: 1.2; } 10% { opacity: .2; } 14% { opacity: 1; scale: .8; } 20% { opacity: 0; } }
+.vp-zapflash { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: radial-gradient(circle at 50% 55%, #f0f9ff, #7dd3fcaa 40%, transparent 75%); opacity: 0; }
+
+/* 🎬 title "spark": a basement wall of live cords · the burnt doll lying among them, the camera slowly closing in · electric titles */
+.vp-title.s-spark { background: radial-gradient(ellipse at 50% 40%, #1e293b, #050608 75%); overflow: hidden; }
+.vp-wires { position: absolute; inset: 0; pointer-events: none; }
+.vp-wires svg { display: block; width: 100%; height: 100%; }
+.vp-wires.t { opacity: .85; animation: vpSparkCam 11s ease-in forwards; }
+.vp-spark-doll { position: absolute; left: 50%; bottom: 2%; translate: -50% 0; transform-origin: 50% 70%; filter: brightness(.8); animation: vpSparkCam 11s ease-in forwards; }
+@keyframes vpSparkCam { from { transform: scale(.9); } to { transform: scale(1.75); } }
+.vp-title.s-spark .vp-zapflash { animation: vpTitleZap 11s linear forwards; }
+@keyframes vpTitleZap { 0%, 10%, 13%, 39%, 42%, 70%, 73%, 95%, 98%, 100% { opacity: 0; } 11%, 40%, 71%, 96% { opacity: .9; } 12%, 41%, 72%, 97% { opacity: .3; } }
+.vp-title.s-spark .vp-en { position: relative; z-index: 3; font: 400 clamp(40px, 8vw, 92px)/1 'Creepster', 'Lilita One', cursive; color: #e0f2fe; letter-spacing: .08em;
+    text-shadow: 0 0 6px #38bdf8, 0 0 18px #0ea5e9, 3px 3px 0 #000; animation: vpElec 2.2s steps(1) infinite; }
+.vp-title.s-spark .vp-ko { position: relative; z-index: 3; font: 400 clamp(54px, 12vw, 130px)/1 'Black Han Sans', sans-serif; color: #f8fafc; transform: scale(1.6); transition: opacity .25s, transform .5s cubic-bezier(.2, 1.6, .4, 1);
+    text-shadow: 0 0 4px #fff, 0 0 12px #38bdf8, 0 0 26px #0284c7, 4px 4px 0 #7f1d1d; }
+.vp-title.s-spark .vp-ko.show { opacity: 1; transform: skewX(-6deg); animation: vpElec 1.7s steps(1) .6s infinite; }
+@keyframes vpElec { 0%, 100% { opacity: 1; filter: none; } 8% { opacity: .35; } 10% { opacity: 1; filter: brightness(1.8); } 54% { opacity: 1; } 56% { opacity: .5; translate: 2px 0; } 58% { opacity: 1; translate: 0 0; } }
+
+/* 🔌 fx wires: the tangled cords on the wall · "zap": a big spark */
+.wiresfx .vp-wires { inset: 0 0 26% 0; opacity: .9; }
+.vp-scene.zap .vp-zapflash { animation: vpZapOnce .9s ease-out; }
+@keyframes vpZapOnce { 0% { opacity: 0; } 8% { opacity: 1; } 20% { opacity: .2; } 30% { opacity: .9; } 100% { opacity: 0; } }
+/* 🚰 fx sink: a mirror and a basin with a tap · "water-on": the water runs · "zap": the spark */
+.sinkfx .vp-mirror2 { position: absolute; left: 50%; top: 10%; width: 22%; height: 30%; translate: -50% 0; border-radius: 8px; border: 5px solid #94a3b8; background: linear-gradient(135deg, #e0f2fe, #94a3b8 60%, #cbd5e1); }
+.sinkfx .vp-sink { position: absolute; left: 50%; top: 46%; width: 34%; height: 13%; translate: -50% 0; border-radius: 6px 6px 50% 50%; background: linear-gradient(180deg, #f8fafc, #cbd5e1); border: 3px solid #64748b; }
+.sinkfx .vp-tap { position: absolute; left: 50%; top: -34%; width: 9%; height: 40%; translate: -50% 0; border-radius: 4px 4px 0 0; background: #9ca3af; border: 2px solid #475569; }
+.sinkfx .vp-stream { position: absolute; left: 50%; top: 4%; width: 4%; height: 0; translate: -50% 0; background: linear-gradient(180deg, #7dd3fc, #bae6fdcc); border-radius: 2px; transition: height .4s; }
+.vp-scene.water-on .sinkfx .vp-stream { height: 70%; }
+/* 🚗 fx car: an old car parked in the garden · "may-in": someone in it · "plug-in": the cord · "car-boom": it explodes and burns */
+.carfx2 .vp-oldcar { position: absolute; right: 8%; bottom: 14%; width: 38%; height: 26%; border-radius: 40% 46% 10% 10% / 60% 60% 10% 10%; background: linear-gradient(180deg, #7f1d1d, #450a0a); border: 3px solid #1c1917;
+    box-shadow: inset 0 -10px 0 #292524; }
+.carfx2 .vp-oldcar::before, .carfx2 .vp-oldcar::after { content: ""; position: absolute; bottom: -16%; width: 20%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #a8a29e 0 30%, #1c1917 32%); }
+.carfx2 .vp-oldcar::before { left: 12%; } .carfx2 .vp-oldcar::after { right: 12%; }
+.carfx2 .vp-carwin { position: absolute; left: 24%; top: 10%; width: 52%; height: 38%; border-radius: 40% 40% 4px 4px; background: linear-gradient(180deg, #94a3b8, #475569); border: 2px solid #1c1917; overflow: hidden; }
+.vp-scene.may-in .carfx2 .vp-carwin::after { content: ""; position: absolute; left: 34%; bottom: -10%; width: 32%; height: 90%; border-radius: 50% 50% 20% 20%; background: #1c1917; animation: vfShake .15s linear infinite alternate; }
+.carfx2 .vp-cord { position: absolute; left: 30%; right: 40%; bottom: 18%; height: 30px; border: 4px solid #111; border-top: none; border-radius: 0 0 50% 50%; opacity: 0; transition: opacity .3s; }
+.vp-scene.plug-in .carfx2 .vp-cord { opacity: 1; }
+.carfx2 .vp-carfire { position: absolute; right: 4%; bottom: 10%; width: 46%; height: 64%; z-index: 2; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 40% 60% at 50% 100%, #fde047, #f97316 40%, #dc2626 65%, transparent 72%), radial-gradient(ellipse 30% 50% at 30% 100%, #fb923c, transparent 70%), radial-gradient(ellipse 30% 50% at 72% 100%, #f97316, transparent 70%);
+    filter: blur(2px); transform-origin: 50% 100%; }
+.vp-scene.car-boom .carfx2 .vp-carfire { opacity: 1; animation: vpCarFire .3s ease-in-out infinite alternate; }
+.vp-scene.car-boom .carfx2 .vp-oldcar { filter: brightness(.35) sepia(1); transform: rotate(-3deg) translateY(-4px); transition: transform .2s; }
+.vp-scene.car-boom::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse at 74% 70%, #f9731666, transparent 60%); animation: vpCarFire .4s ease-in-out infinite alternate; }
+@keyframes vpCarFire { from { transform: scale(1, .92); opacity: .85; } to { transform: scale(1.05, 1.08); opacity: 1; } }
+/* 🚨 fx sirens: red and blue police lights sweeping over the house ("lights-on") */
+.sirenfx .vp-siren { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.sirenfx .vp-siren.r { background: radial-gradient(ellipse at 0 80%, #ef4444cc, transparent 60%); }
+.sirenfx .vp-siren.b { background: radial-gradient(ellipse at 100% 80%, #3b82f6cc, transparent 60%); }
+.vp-scene.lights-on .sirenfx .vp-siren.r { animation: vpSiren 1s steps(1) infinite; }
+.vp-scene.lights-on .sirenfx .vp-siren.b { animation: vpSiren 1s steps(1) .5s infinite; }
+@keyframes vpSiren { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* 📼 covers · spine font "electric": the Korean title crackling white-blue, zig-zag bolts beside it · the English title in Creepster */
+.vhs-spine.f-electric { color: #e0f2fe; }
+.vhs-spine.f-electric .vs-title { position: relative; }
+.vhs-spine.f-electric .vs-ko { font-family: 'Black Han Sans', sans-serif; color: #f8fafc; -webkit-text-stroke: 0; transform: skewY(-4deg);
+    text-shadow: 0 0 2px #fff, 0 0 6px #38bdf8, 0 0 12px #0284c7, 2px 2px 0 #7f1d1d; animation: vpElec 2.4s steps(1) infinite; }
+.vhs-spine.f-electric .vs-en-side { font: 400 13px/1 'Creepster', cursive; color: #7dd3fc; opacity: 1; letter-spacing: .12em; text-shadow: 0 0 5px #0ea5e9; }
+.vhs-spine.f-electric .vs-title::before, .vhs-spine.f-electric .vs-title::after { content: ""; position: absolute; top: 8%; bottom: 8%; width: 9px; opacity: .85;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 60'%3E%3Cpath d='M6 0L2 14h5L1 30h6L2 46h5L3 60' fill='none' stroke='%237dd3fc' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100% 60px repeat-y; }
+.vhs-spine.f-electric .vs-title::before { left: 1px; } .vhs-spine.f-electric .vs-title::after { right: 1px; transform: scaleX(-1); }
+.vhs-spine.f-electric .vs-vhs { color: #7dd3fc; }
+
+/* 📼 front "sarah": cords over a dark wall · the logo + 주연 · the titles across · the plot · 제작년월일 · the promo in dripping blood, waving */
+.vhs-front.l-sarah, .vhs-back.l-sarah { background: radial-gradient(ellipse at 50% 30%, #172033, var(--fb, #07090f) 70%); border: 3px solid #facc15; }
+.vhs-front.l-sarah { grid-template-rows: auto auto 1fr auto auto auto; }
+.vf-sr-wires { position: absolute; inset: 0; pointer-events: none; opacity: .9; }
+.vf-sr-wires svg { display: block; width: 100%; height: 100%; }
+.l-sarah > :not(.vf-sr-wires):not(.vf-sr-spk) { position: relative; z-index: 1; }
+.vf-sr-spk { position: absolute; width: 18px; height: 18px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 14%, #fde047 22%, #38bdf866 40%, transparent 66%); }
+.vf-sr-spk.a { left: 44%; top: 79%; } .vf-sr-spk.b { left: 82%; top: 18%; scale: .7; } .vf-sr-spk.c { left: 8%; top: 40%; scale: .8; }
+.vf-sr-title { position: relative; display: flex; flex-direction: column; align-items: center; padding: 2px 4px 0; }
+.vf-sr-title b, .vb-sr-title b { font: 400 46px/1 'Black Han Sans', sans-serif; color: #f8fafc; transform: skewX(-7deg); letter-spacing: .04em;
+    text-shadow: 0 0 3px #fff, 0 0 10px #38bdf8, 0 0 22px #0284c7, 3px 3px 0 #7f1d1d; animation: vpElec 2.6s steps(1) infinite; }
+.vf-sr-title small, .vb-sr-title small { margin-top: 1px; font: 400 15px/1 'Creepster', cursive; letter-spacing: .2em; color: #7dd3fc; text-shadow: 0 0 6px #0ea5e9, 1px 1px 0 #000; }
+.vf-sr-bolt { position: absolute; top: 2px; width: 18px; height: 46px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 54'%3E%3Cpath d='M13 0L4 22h8L3 54l15-34h-8L16 0Z' fill='%23fde047' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 4px #facc15); }
+.vf-sr-bolt.l { left: 26px; rotate: -14deg; } .vf-sr-bolt.r { right: 26px; rotate: 14deg; }
+.vf-sr-plot { margin: 2px 8px 0; align-self: start; font-size: 6.6px; line-height: 1.36; color: #e2e8f0; background: #000a; padding: 4px 6px; border-radius: 3px; border-left: 2px solid #38bdf8; }
+.vf-sr-date { padding: 2px 8px; font-size: 8px; color: #cbd5e1; } .vf-sr-date b { color: #7dd3fc; }
+.vf-sr-promo { position: relative; display: grid; justify-items: center; gap: 0; padding: 1px 4px 10px; }
+.vf-sr-promo span { white-space: nowrap; font: 400 11px/1.12 'Black Han Sans', sans-serif; color: #dc2626; text-shadow: 0 1px 0 #450a0a, 0 0 6px #7f1d1daa; }
+.vf-sr-promo span:first-child { font-size: 14px; color: #ef4444; }
+.vf-sr-promo i { display: inline-block; font-style: normal; animation: vfSrWave 1.6s ease-in-out calc(var(--i) * -.09s) infinite; }
+@keyframes vfSrWave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.vf-sr-drip { position: absolute; bottom: 2px; width: 3px; height: var(--h); border-radius: 0 0 3px 3px; background: linear-gradient(180deg, #b91c1c, #7f1d1d); animation: vfSrDrip 2.6s ease-in var(--d) infinite; }
+.vf-sr-drip::after { content: ""; position: absolute; left: -1.5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #991b1b; }
+@keyframes vfSrDrip { 0% { transform: scaleY(.4); transform-origin: top; } 70% { transform: scaleY(1); } 100% { transform: scaleY(1.1); } }
+/* 📼 back "sarah": the logo + the titles · 1 still · the shout line · the plot · 주연 · 조연 · 제작년월일 · the 띠 */
+.vhs-back.l-sarah { grid-template-rows: auto auto auto 1fr auto auto; gap: 4px; padding: 6px; }
+.vb-sr-head { display: flex; align-items: center; gap: 6px; }
+.vb-sr-title { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.vb-sr-title b { font-size: 30px; }
+.vb-sr-title small { font-size: 14px; }
+.vb-sr-still .vstill { width: 100%; border: 2px solid #38bdf8; box-shadow: 0 0 8px #0ea5e9aa; }
+.vb-sr-shout { margin: 0; text-align: center; font: 400 10.5px/1.25 'Black Han Sans', sans-serif; color: #fef08a; letter-spacing: .02em; text-shadow: 0 0 4px #facc15, 0 0 10px #38bdf8; animation: vpElec 2s steps(1) infinite; }
+.vhs-back.l-sarah .vb-plot { font-size: 6.6px; line-height: 1.34; overflow: hidden; }
+.vhs-back.l-sarah .vb-info { font-size: 8px; } .vhs-back.l-sarah .vb-info dt { color: #7dd3fc; }

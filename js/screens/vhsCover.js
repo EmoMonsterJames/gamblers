@@ -341,6 +341,12 @@ const ROCKET = `<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><p
     `<path d="M150 34Q204 34 216 55Q204 76 150 76Q162 55 150 34Z" fill="#ec4899" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>` +
     `<path d="M60 34L40 8H76L96 34ZM60 76L40 102H76L96 76Z" fill="#ec4899" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>` +
     `<circle cx="118" cy="55" r="11" fill="#7dd3fc" stroke="#1e1b4b" stroke-width="4"/><path d="M84 46h14M84 64h14" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/></svg>`;
+// 🔌 사라: cords tangled over a dark wall (behind the front and back covers)
+const SR_WIRES = `<svg viewBox="0 0 230 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linecap="round" stroke-width="4">` +
+    `<path d="M-10 40C60 10 80 110 140 70S220 20 240 60" stroke="#1f2937"/><path d="M-10 120C40 150 90 80 130 110S200 190 240 160" stroke="#3f1d1d"/>` +
+    `<path d="M20 310C40 240 120 270 140 220S200 150 240 200" stroke="#27272a"/><path d="M180 -10C160 60 230 90 190 140S120 200 160 310" stroke="#422006"/>` +
+    `<path d="M-10 230C50 200 70 260 110 240" stroke="#1e293b"/></g>` +
+    `<g stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"><path d="M110 240l6 -5M110 240l7 3M110 240l2 7"/></g></svg>`;
 export function front(m) {
     if (m.cover?.whole) return h("div.vhs-front.photo", { style: cropStyle(m.cover.whole.src, m.cover.whole.front) }, fixes(m.cover.whole, m.cover.whole.front));
     const b = brandOf(m), S = D.brandStyle(b.id), FR = m.cover?.front || {}, layout = FRONT[FR.layout] ? FR.layout : S.front;
@@ -390,6 +396,21 @@ export function front(m) {
             (T.tilts || []).slice(0, 2).map((s, i) => h("div.vf-tear-tilt" + (i ? ".r" : ".l"), still(m, s, { hgt: 46 })))),
         h("div.vf-tear-title", h("b", m.ko), h("small", m.en)),
         ratingBand(m)); }
+    // FR.sarah: { promoLines } — 사라: live cords tangled over a dark wall, sparks (no still) · the logo + 주연 · the Korean title big across, crackling with electricity
+    //   · the English title small · the plot · 제작년월일 · the promo line in dripping blood letters, rippling like a wave
+    if (FR.sarah) { const T = FR.sarah, w = h("i.vf-sr-wires"); w.innerHTML = SR_WIRES;
+        const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
+        let k = 0;
+        const wave = t => Array.from(t).map(ch => /\s/.test(ch) ? " " : h("i", { style: { "--i": k++ } }, ch));
+        return h("div.vhs-front.l-sarah", { style: { "--fb": FR.bg || "#07090f" } },
+            w, h("i.vf-sr-spk.a"), h("i.vf-sr-spk.b"), h("i.vf-sr-spk.c"),
+            h("div.vf-head", brandLogo(b, 28), h("small", `주연: ${castLine(leads(m), true)}`)),
+            h("div.vf-sr-title", h("i.vf-sr-bolt.l"), h("b", { "data-t": m.ko }, m.ko), h("i.vf-sr-bolt.r"), h("small", m.en)),
+            h("p.vf-sr-plot", m.plot),
+            h("div.vf-sr-date", h("b", "제작년월일"), ` ${date}`),
+            h("div.vf-sr-promo", (T.promoLines || [m.tagline]).map(l => h("span", wave(l))),
+                [8, 21, 37, 52, 66, 79, 91].map((x, i) => h("i.vf-sr-drip", { style: { left: x + "%", "--h": [9, 14, 7, 12, 16, 8, 11][i] + "px", "--d": (i * 0.4) + "s" } }))),
+            ratingBand(m)); }
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -453,6 +474,18 @@ export function back(m) {
             h("div.vb-side-stills", (BK.stills || []).slice(0, 3).map(s => still(m, s, { hgt: 62 }))),
             m.tagline ? h("p.vb-promo.horror", m.tagline) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
+    // BK.sarah: { shout } — 사라: the logo · the Korean title big across (crackling) · the English title small · 1 still (BK.stills[0])
+    //   · the shout line (electric, letter by letter) · the plot · 주연 · 조연 · 제작년월일 · the 띠
+    if (BK.sarah) {
+        const T = BK.sarah, w = h("i.vf-sr-wires"); w.innerHTML = SR_WIRES;
+        return h("div.vhs-back.l-sarah", { style: { "--bc": b.color, "--bi": b.ink } }, w,
+            h("div.vb-sr-head", brandLogo(b, 26), h("div.vb-sr-title", h("b", { "data-t": m.ko }, m.ko), h("small", m.en))),
+            (BK.stills || []).length ? h("div.vb-sr-still", still(m, BK.stills[0], { hgt: 74 })) : null,
+            T.shout ? h("p.vb-sr-shout", T.shout) : null,
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), sups(m).length ? [h("dt", "조연"), h("dd", castLine(sups(m)))] : null, h("dt", "제작년월일"), h("dd", date)),
+            ratingBand(m));
     }
     // BK.classic: { promo } — a classic look in 명조: the Korean title big (softly glowing) · the English title (medium) · 4 stills in a row
     //   · the plot · 주연 · 제작년월일 · the promo line (명조 · softly glowing) · the logo
