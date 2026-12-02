@@ -1767,8 +1767,25 @@ export function allMovies() {
     const key = `${(Store.allPlayers || []).length}|${(Store.vhs?.movies || []).map(m => m.updated || m.id).join(",")}`;
     if (cache && key === cacheKey) return cache;
     const admin = (Store.vhs?.movies || []).filter(m => m && m.id && !m.off);
-    cache = [...builtinMovies(), ...admin]; cacheKey = key;
+    cache = [...builtinMovies(), ...admin].map(paceScript); cacheKey = key;
     return cache;
+}
+// 📖 reading pace: every subtitle stays up at least as long as a person needs to read it out clearly (또박또박)
+//   1s + 1s per 5 characters (spaces not counted) · never under 2s — a scene too short for its lines is stretched to fit
+//   (lines with their own meta.sec keep it) · applies to every film, old and new
+export const READ_BASE = 1, READ_CPS = 5, READ_MIN = 2;
+export const readSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(READ_MIN, READ_BASE + n / READ_CPS) : READ_MIN; };
+export function paceScript(m) {
+    if (!m?.script?.length) return m;
+    let changed = false;
+    const script = m.script.map(p => {
+        if (p.k !== "scene" || !p.lines?.length) return p;
+        const need = p.lines.reduce((a, l) => a + (l[2]?.sec || readSec(l[1])), 0);
+        if (need <= (p.sec || 0)) return p;
+        changed = true;
+        return { ...p, sec: Math.ceil(need) };
+    });
+    return changed ? { ...m, script } : m;
 }
 export const movieById = id => allMovies().find(m => m.id === id) || null;
 // ---------------------------------------------------------------- ⭐ built-in movie: 동정없는 세상 (No Sympathy For You · HYHG Film · James)
@@ -2833,7 +2850,9 @@ const sarah = () => {
         // 💀 Body Count (as listed by the creator)
         bodyCount: [
             { r: MAY, scene: "Scene 7 · 전원 주택의 정원", how: "자동차 안에서 화재로 인해 목숨을 잃음." },
-            { r: JOHN, scene: "Scene 6 · 전원 주택의 침실", how: "Sarah가 던진 전깃줄에 감전사 당함." }
+            { r: JOHN, scene: "Scene 6 · 전원 주택의 침실", how: "Sarah가 던진 전깃줄에 감전사 당함." },
+            { r: MOM, scene: "Scene 8 · 지하실 · 과거 (회상)", how: "Aunt May와 Uncle John이 보험금을 노리고 흘린 전기에 감전사 당함." },
+            { r: DAD, scene: "Scene 8 · 지하실 · 과거 (회상)", how: "Aunt May와 Uncle John이 보험금을 노리고 흘린 전기에 감전사 당함." }
         ],
         genres: ["공포"], rating: "water", stars: 1, quality: 4, lgbtq: false,
         cast: [

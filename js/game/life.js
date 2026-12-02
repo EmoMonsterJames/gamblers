@@ -322,7 +322,21 @@ export function stayOf(pid, locId) {
 }
 // this player's stay in that kind of lodging (any map) → stay | null
 export const stayOfKind = (pid, k) => staysOf(pid).find(x => x.k === k) || null;
-export const sheltered = (pid, locId) => !!(locId && stayOf(pid, locId));
+export const sheltered = (pid, locId) => !!(locId && (stayOf(pid, locId) || tentAt(pid, locId)));
+// ⛺ 텐트 (1회용): pitched on the map the player is on — shelter (weather + NPC) for the rest of this turn on that map
+export const tentAt = (pid, locId) => { const t = S()?.ps?.[pid]?.tent; return !!(t && locId && t.round === round() && t.loc === locId); };
+export function pitchTent(pid, locId) {
+    const ps = S()?.ps?.[pid];
+    if (!ps || !locId) return { ok: false, why: "턴을 플레이하는 중에만 텐트를 칠 수 있습니다" };
+    if (!(ps.items?.tent > 0)) return { ok: false, why: "⛺ 텐트가 없습니다" };
+    if (tentAt(pid, locId)) return { ok: false, why: "이 맵에는 이미 텐트를 쳤습니다" };
+    if (stayOf(pid, locId)) return { ok: false, why: "이미 이 맵의 숙소에 머무는 중입니다" };
+    ps.items.tent--;
+    ps.tent = { round: round(), loc: locId };
+    log(`⛺ ${name(pid)} ${LOC_BY_ID[locId]?.name || locId}에 텐트를 쳤다 — 이번 턴 동안 날씨 · NPC 공격 보호`);
+    Store.saveSeason(true);
+    return { ok: true };
+}
 export const staysOf = pid => { const s = S(), out = []; for (const [locId, byK] of Object.entries(s?.lodge || {})) for (const [k, rooms] of Object.entries(byK)) for (const [key, x] of Object.entries(rooms)) if (+x?.pid === +pid && x.until >= round()) out.push({ locId, k, key, ...x }); return out; };
 // can this player use this lodging at all (EmoMonster attribute rules)
 export function lodgeNeed(pid, lodge) {

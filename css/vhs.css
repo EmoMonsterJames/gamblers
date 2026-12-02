@@ -198,3 +198,13 @@
 .vhs-rw-card.full { border-color: #facc15; box-shadow: 0 0 0 2px #facc1555, 0 0 14px #facc1555; animation: vhsRwGlow 1.4s ease-in-out infinite alternate; }
 @keyframes vhsRwGlow { from { box-shadow: 0 0 0 2px #facc1533; } to { box-shadow: 0 0 0 2px #facc15aa, 0 0 18px #facc1588; } }
 .vhs-find { display: grid; gap: 10px; }
+
+/* ---- 🎲 cinema: random pick from the collection · 📚 collection cap · 🔁 recall */
+.vhs-cine-shelf .vhs-cine-pick { border-radius: 4px; transition: transform .12s, box-shadow .12s, opacity .12s; opacity: .55; }
+.vhs-cine-shelf .vhs-cine-pick.on { opacity: 1; transform: translateY(-8px); box-shadow: 0 0 0 3px #facc15, 0 0 18px #facc15aa; }
+.vhs-full-note { display: block; color: #f87171; font-weight: 700; margin: 4px 0; }
+/* the VHS tabs keep their own dark panel, so the text stays readable on light maps (✈️ plane …) */
+.vhs-rw, .vhs-col, .vhs-cinema { background: linear-gradient(180deg, #1e1838f2, #120e24f2); color: #f1f5f9; border-radius: 14px; padding: 14px; border: 1px solid #ffffff1a; }
+.vhs-rw .muted, .vhs-col .muted, .vhs-cinema .muted { color: #cbd5e1 !important; opacity: 1; }
+.vhs-rw h3, .vhs-col h3, .vhs-cinema h3 { color: #fff; }
+.vhs-rw-card { color: #f1f5f9; background: rgba(148,163,184,.16); }

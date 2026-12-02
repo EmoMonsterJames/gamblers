@@ -24,7 +24,7 @@ import { account } from "../game/bank.js";
 import { avatar, displayName, playerCard } from "../ui/profile.js";
 import { customNpc } from "./corners2.js";
 import { canPay, pay, priceLabel, checkGoods, giveGoods, art as shopArt, desc as shopDesc, shopView } from "./shop.js";
-import { planeDiscountItems } from "../data/catalogAdmin.js";
+import { planeDiscountItems, saleOf } from "../data/catalogAdmin.js";
 import { pointManiaView } from "./pointMania.js";
 import { isSandbox, addTestBots } from "../game/sandbox.js";
 import { passportSection, visaShop } from "./passport.js";
@@ -619,7 +619,9 @@ function passShopView(c) {
     render();
     return wrap;
 }
-// 4F: 무기상점 (punch · coin · spray · worm · devil's thunder) — 1 a round, prices editable in SHOPS.elev_weapon
+// 4F: 무기상점 (punch · coin · spray · worm · devil's thunder) — 1 a round · priced at the weapon's ADMIN price (⚙️ 카탈로그 관리 · the
+//   weapon's own shop price, edits included) — the elevator's own list price only when the weapon has no gold shop price
+export const elevWeaponPrice = it => { const s = saleOf("weapon", it.id); return s.shop && s.cur === "G" && s.price > 0 ? s.price : (it.price || 0); };
 function elevWeaponView(c) {
     const { pid } = c, ps = ps_(pid), wrap = h("div.sm-elevshop");
     const render = () => {
@@ -627,7 +629,7 @@ function elevWeaponView(c) {
         wrap.replaceChildren(
             h("div.sm-gatehead", h("b", "⚔️ 엘리베이터 무기상점"), h("small", `이번 라운드 ${left} / ${G.shopLimit(pid, "elev_weapon")}회 · 💰 ${fmt(ps.money)}G`)),
             h("div.shop-grid", (SHOPS.elev_weapon?.list || []).filter(it => WEAPON_BY_ID[it.id]).map(it => {
-                const e = WEAPON_BY_ID[it.id], cost = { gold: it.price || 0, pts: 0 }, ok = left > 0 && canPay(ps, cost);
+                const e = WEAPON_BY_ID[it.id], cost = { gold: elevWeaponPrice(it), pts: 0 }, ok = left > 0 && canPay(ps, cost);
                 return h("div.sitem", h("div.sitem-art", shopArt("weapon", e)), h("div.sitem-name", e.name), h("div.sitem-desc", shopDesc("weapon", e)),
                     h("button.btn.small" + (ok ? ".gold" : ".ghost"), { disabled: !ok, onclick: async () => {
                         if (!(await checkGoods(ps, "weapon", it.id, e))) return;

@@ -894,7 +894,7 @@ export function arcadeView(pid, t, opts) {
     }
     // ---------------------------------------------------------------- ☀️ 햇님
     function sunUpdate(dt) {
-        const B = boss, cx = B.x + B.w / 2, cy = B.y + B.h / 2, TOP = 30, LOW = GY - B.h - 90;
+        const B = boss, cx = B.x + B.w / 2, cy = B.y + B.h / 2, TOP = 30, LOW = GY - B.h + 4; // LOW: the sun's round body sits right on the ground (where the player stands) — going down and spinning
         const drop = n => { for (let i = 0; i < n; i++) fires.push({ x: Math.max(20, Math.min(W - 20, cx + rnd(-70, 70))), y: cy + 30, vy: rnd(40, 120), r: 15, land: null, dmg: 5 }); tone(200, 0.2, "sawtooth", 0.03, 0, -80); };
         B.st ??= "patrol"; B.stT = (B.stT ?? 3) - dt;
         if (B.st === "patrol") {          // 1) fast left / right at the top, dropping fireballs
@@ -907,7 +907,7 @@ export function arcadeView(pid, t, opts) {
             else { B.y -= 520 * dt; if (B.y <= TOP) { B.y = TOP; B.phase = 3; B.stT = 0; } }
         } else {                          // 3) zigzag spin up and down (4: + fireballs)
             B.ang += 12 * dt;
-            if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) < 30) B.goal = [rnd(10, W - B.w - 10), rnd(TOP, LOW)];
+            if (!B.goal || Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) < 30) { B.zigLow = !B.zigLow; B.goal = [rnd(10, W - B.w - 10), B.zigLow ? LOW : rnd(TOP, LOW - 140)]; } // every other turn of the spin it hits the ground
             const d = Math.hypot(B.goal[0] - B.x, B.goal[1] - B.y) || 1;
             B.x += (B.goal[0] - B.x) / d * 560 * dt; B.y += (B.goal[1] - B.y) / d * 560 * dt;
             if (B.st === "zigfire") { B.dropT = (B.dropT ?? 0.6) - dt; if (B.dropT <= 0) { B.dropT = rnd(0.8, 1.3); drop(rint(1, 3)); } }

@@ -239,7 +239,7 @@ body.rv-quaking .modal-back, body.rv-quaking .game-layer { animation: rvQuake .1
 .rv-side .rv-last-dis { display: block; max-width: 100%; white-space: normal; text-align: center; line-height: 1.35; cursor: default; }
 .rv-side-msgs { width: 100%; display: grid; gap: 5px; }
 .rv-side-msgs:empty { display: none; }
-.rv-side-msg { font-size: 12.5px; font-weight: 800; line-height: 1.35; padding: 6px 8px; border-radius: 10px; background: #0f172ae6; border: 1px solid #334155; color: #e2e8f0; text-align: center; animation: rvMsgIn .3s cubic-bezier(.2,1.4,.4,1); transition: opacity .45s, transform .45s; }
+.rv-side-msg { box-sizing: border-box; width: 100%; word-break: keep-all; overflow-wrap: anywhere; font-size: 12.5px; font-weight: 800; line-height: 1.35; padding: 6px 8px; border-radius: 10px; background: #0f172ae6; border: 1px solid #334155; color: #e2e8f0; text-align: center; animation: rvMsgIn .3s cubic-bezier(.2,1.4,.4,1); transition: opacity .45s, transform .45s; }
 .rv-side-msg.warn { border-color: #f59e0b; color: #fde68a; background: #2a1606e6; }
 .rv-side-msg.error { border-color: #ef4444; color: #fecaca; background: #2a0606e6; }
 .rv-side-msg.ok { border-color: #22c55e; color: #bbf7d0; background: #052e16e6; }

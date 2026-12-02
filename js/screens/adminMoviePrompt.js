@@ -205,6 +205,7 @@ export function adminMoviePromptPage() {
             }
         }
         if (!st.secs.some(s => s.type === "bodycount") && st.actors.some(a => a.dead)) L.push(`- bodyCount: ${st.actors.filter(a => a.dead).map(a => a.role || a.name).join(", ")}`);
+        L.push("- 자막 속도: 모든 대사 · 내레이션 자막은 일반적인 사람이 또박또박 읽을 수 있을 만큼 충분히 보여주세요 (공백 제외 5자당 1초 + 1초, 한 줄 최소 2초 — 장면 길이는 대사를 다 읽을 수 있게 넉넉히).");
         L.push("", "[비디오 표지]");
         const ts = (o, what) => !o.show ? `${what} 없음` : `${what} (${o.dir} · ${o.size}${o.font !== "기본" ? ` · 글꼴: ${o.font}` : ""}${o.fx !== "없음" ? ` · 효과: ${o.fx}` : ""})`;
         for (const [k, t] of COVERS) {

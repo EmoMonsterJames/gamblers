@@ -403,6 +403,8 @@ export const ITEMS = [
     { id: "parasol_1",  name: "1회용양산",  emoji: "🏖️", wx: ["heat"], once: true, desc: "폭염을 피하는 1회용 아이템입니다. 폭염이 닥치면 자동으로 사용되고, 그 라운드가 끝날 때까지 지속됩니다." },
     // 🔑 투숙객교체권 (10P · 20 point shops): a random room comes up already taken → take it over (the guest there is moved out)
     { id: "guest_swap", name: "투숙객교체권", emoji: "🔑", desc: "숙소에서 랜덤으로 뽑힌 객실에 이미 다른 플레이어가 있을 때, 이 권을 써서 그 자리를 빼앗습니다 (원래 손님은 퇴실)." },
+    // ⛺ 텐트 (1회용): pitched on the map the player is on — like a lodging room for the rest of that turn (weather + NPC attacks blocked)
+    { id: "tent", name: "텐트", emoji: "⛺", desc: "1회용 · 인벤토리에서 사용하면 지금 있는 맵에 텐트를 칩니다. 이번 턴 동안 그 맵에서 숙소처럼 날씨 피해와 NPC 공격을 모두 막아 줍니다 (다른 맵으로 이동하면 텐트는 사라집니다)." },
     { id: "final_shield", name: "최종후보선택제외권", emoji: "🛡️", desc: "미션에 실패해 최종 탈락후보가 되었을 때 70% 확률로 탈락후보(집게 프로필공)에서 빠집니다 (100%는 아님). 발동하면 1개가 사용되고, 미션 성공자와 따로 \"🛡️ 제외\"로 분류됩니다. 본인 포함 남은 플레이어가 6명 이하이면 발동하지 않습니다." },
     { id: "flu_cure",    name: "독감치료제", emoji: "💉", cure: "flu",    desc: "플레이어가 걸린 독감을 바로 치료합니다." },
     { id: "cancer_cure", name: "암치료제",   emoji: "💊", cure: "cancer", desc: "플레이어가 걸린 암을 바로 치료합니다." },
@@ -485,7 +487,8 @@ export const SHOPS = {
     point: {
         name: "포인트 상점", icon: "💎", cur: "P",
         list: [
-            { cat: "item", id: "mission_pass", price: 150 },
+            // 🎫 미션완료권 50P at up to 20 point shops (+ 일반 상점 / 포인트+골드 상점 — see "⛺ 텐트 · 🎫 미션완료권" below)
+            { cat: "item", id: "mission_pass", price: 50, alt: true, get locs() { return liveShopLocs("mission_pass", "point", 20); } },
             ...PETS.filter(p => p.kind === "special" && p.boost === 15).map(p => ({ cat: "pet", id: p.id, price: 130 })),
             ...PET_EFFECTS.filter(e => e.kind === "special" && e.boost === 15).map(e => ({ cat: "effect", id: e.id, price: 110 })),
             ...WEAPONS.filter(w => w.rare).map(w => ({ cat: "weapon", id: w.id, price: { thunder: 70, dragon_breath: 90, gold_storm: 80, copy: 200, surprise: 300, big_surprise: 500 }[w.id] })),
@@ -780,6 +783,26 @@ export const VHS_PASSES = [
         SHOPS.general.list.push({ cat: "item", id, price: fixed ?? (i + 1) * 100, get locs() { return locs(); } });
     });
 }
+// ⛺ 텐트 · 🎫 미션완료권: each sold in up to N maps of each shop type that has that shop *now* (seeded · worked out live like the shields)
+//   ⛺ 텐트       일반 30,000G (45곳) · 포인트 15P (25곳) · 포인트+골드 15,000G + 7P (15곳)
+//   🎫 미션완료권 일반 100,000G (40곳) · 포인트 50P (20곳) · 포인트+골드 50,000G + 20P (10곳) — all three are alt listings, so the
+//      old admin edit of the point-shop 미션완료권 (218P · 4 maps) no longer overrides these prices
+function liveShopLocs(id, shopId, n) {
+    const cache = (liveShopLocs.cache ||= {}), ck = `${id}:${shopId}`;
+    const pool = LOCATIONS.filter(l => !l.kidnap && !l.sub && !l.v2 && !l.off && l.region !== "survival" && (l.shops || []).includes(shopId)), key = pool.map(l => l.id).join(",");
+    if (cache[ck]?.key === key) return cache[ck].locs;
+    let hh = 2166136261; for (const c of `gamblers-${id}-${shopId}`) { hh ^= c.charCodeAt(0); hh = Math.imul(hh, 16777619); }
+    const r = () => { hh ^= hh << 13; hh ^= hh >>> 17; hh ^= hh << 5; return ((hh >>> 0) % 100000) / 100000; };
+    const a = [...pool].sort((x, y) => x.id < y.id ? -1 : 1); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    cache[ck] = { key, locs: a.slice(0, n).map(l => l.id) };
+    return cache[ck].locs;
+}
+SHOPS.general.list.push({ cat: "item", id: "tent", price: 30000, get locs() { return liveShopLocs("tent", "general", 45); } });
+SHOPS.point.list.push({ cat: "item", id: "tent", price: 15, alt: true, get locs() { return liveShopLocs("tent", "point", 25); } });
+SHOPS.pointgold.list.push({ cat: "item", id: "tent", price: 7, gold: 15000, alt: true, get locs() { return liveShopLocs("tent", "pointgold", 15); } });
+SHOPS.general.list.push({ cat: "item", id: "mission_pass", price: 100000, alt: true, get locs() { return liveShopLocs("mission_pass", "general", 40); } });
+SHOPS.pointgold.list.push({ cat: "item", id: "mission_pass", price: 20, gold: 50000, alt: true, get locs() { return liveShopLocs("mission_pass", "pointgold", 10); } });
+
 // 🐝 Spelling Bee corner: one map in each of these (randomly chosen) regions
 // 🏬 백화점 corner (screens/dept.js) — admin can move it in 🌍 지역·맵 관리
 export const DEPT_MAPS = ["riches", "goldbar", "diamond_casino", "lgbt_nation", "combo_town", "terror_casino", "magma_town", "death_door", "hurry_town", "radioactive"];

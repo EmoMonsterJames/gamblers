@@ -33,7 +33,8 @@ function detail(d, r) {
     if (r.rank === 1) return h("div.ss-how", h("span.ss-tag.win", "👑 우승"), h("span.muted", `💰 ${fmt(d.ps[pid].money)} G · 💎 ${d.ps[pid].points} P`));
     if (!e) return h("div.ss-how", h("span.muted", "탈락 기록 없음"));
     const round = h("span.ss-round", `R${e.round}`);
-    if (e.final) return h("div.ss-how", round, h("span.ss-tag.final", "🏁 결승 배틀"), h("span", chip(e.winner), "에게 패배 — 준우승"));
+    // 🏁 the final battle is `final: true` — an ordinary claw / vote exit also has `final: [the last 2]` (an array), never this
+    if (e.final === true) return h("div.ss-how", round, h("span.ss-tag.final", "🏁 결승 배틀"), e.winner != null && Store.player(e.winner) ? h("span", chip(e.winner), "에게 패배 — 준우승") : h("span", "결승 배틀에서 패배 — 준우승"));
     if (e.loanDeath) return h("div.ss-how", round, h("span.ss-tag.death", "☠️ 대출 미상환으로 사망"));
     if (e.npcDeath) return h("div.ss-how", round, h("span.ss-tag.death", `☠️ ${e.why || "NPC에게 사망"}`));
     const m = e.mission || {};
@@ -43,17 +44,21 @@ function detail(d, r) {
         const opp = (e.candidates || []).find(x => x !== pid);
         return h("div.ss-how", round, mission, h("div.ss-res", opp != null ? [chip(opp), ` ${wa(opp)} 배틀에서 패배`] : "배틀에서 패배"));
     }
-    const others = (e.candidates || []).filter(x => x !== pid);
-    // 🎯 최종 후보: who was still there when the loser was picked (the claw's 3 → 🛟 one rescued → the last 2) — recorded from 2026-12
-    const fin = (e.picked?.length ? e.picked : e.final || []).filter(x => +x !== +pid);
-    const finTag = x => +x === +e.rescued ? "🛟 구제" : (e.final || []).some(y => +y === +x) ? "😮‍💨 최후의 2명 · 생존" : "";
     // a vote round has no ⭐ 면제 / 🛡️ 제외권 (older records copied the previous mission's by mistake)
     const vote = m.type === "vote";
+    const lastTwo = Array.isArray(e.final) ? e.final.map(Number) : [];
+    // 🎯 최종 후보 = the 3 the claw pulled from the candidates (the loser included) — recorded from 2026-12 (picked);
+    //   older records: the last 2, or — with 3 or fewer candidates — the candidates themselves (they all were the final ones)
+    const fin = (e.picked?.length ? e.picked : lastTwo.length ? lastTwo : (e.candidates || []).length <= 3 ? e.candidates || [] : []).map(Number);
+    const cands = [...new Set([...(e.candidates || []), ...fin].map(Number))];
+    const others = cands.filter(x => x !== +pid);
+    const isFin = x => fin.includes(+x);
+    const finTag = x => +x === +pid ? "💀 최종 탈락" : +x === +e.rescued ? "🛟 구제" : lastTwo.includes(+x) ? "😮‍💨 최후의 2명 · 생존" : "🎯 생존";
     return h("div.ss-how", round, mission,
-        h("div.ss-res", `탈락 후보 ${(e.candidates || []).length}명 중 최종 탈락`, others.length ? h("span.muted", " · 함께 남은 후보:") : null),
-        others.length ? h("div.ss-cands", others.map(chip)) : null,
-        fin.length ? h("div.ss-res.ss-final", "🎯 최종 후보 (최종 탈락자 선정 때 함께 남은 후보):") : null,
-        fin.length ? h("div.ss-cands.final", fin.map(x => h("span.ss-fin", chip(x), finTag(x) ? h("small.ss-fin-tag", finTag(x)) : null))) : null,
+        h("div.ss-res", vote ? h("span.ss-tag.vote", "🗳️ 투표 탈락") : h("span.ss-tag.fail", "❌ 미션 실패"), ` ${vote ? "투표 " : ""}탈락 후보 ${cands.length || 1}명 중 최종 탈락.`, others.length ? h("span.muted", " 함께 남은 후보:") : null),
+        others.length ? h("div.ss-cands", others.map(x => h("span.ss-fin" + (isFin(x) ? ".is-fin" : ""), chip(x), isFin(x) ? h("small.ss-fin-tag", "🎯 최종 후보") : null))) : null,
+        fin.length ? h("div.ss-res.ss-final", `🎯 최종 후보 ${fin.length}명 (탈락 후보 중 집게로 뽑힌 ${fin.length}명):`) : null,
+        fin.length ? h("div.ss-cands.final", fin.map(x => h("span.ss-fin" + (+x === +pid ? ".out" : ""), chip(x), h("small.ss-fin-tag", finTag(x))))) : null,
         !vote && e.exempt?.length ? h("div.ss-res.muted", "⭐ 면제: ", e.exempt.map(chip)) : null,
         !vote && e.shielded?.length ? h("div.ss-res.muted", "🛡️ 제외권: ", e.shielded.map(chip)) : null);
 }

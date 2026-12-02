@@ -9,7 +9,7 @@ import { sleep } from "../core/util.js";
 import { S, log, name, buysLeft, noteBuy, useLetterBox, npcBlocksLeft, shopLimit, emitEvent } from "../game/season.js";
 import { petView, weaponChip, framePreview } from "../ui/profile.js";
 import { particles } from "../core/fx.js";
-import { shopListing, discountItems } from "../data/catalogAdmin.js";
+import { shopListing, discountItems, saleOf } from "../data/catalogAdmin.js";
 import { letterCard, npcTicket } from "../ui/letterCard.js";
 import { reportsOf } from "../game/bank.js";
 import * as RV from "../game/revival.js";
@@ -151,7 +151,17 @@ export function weaponDesc(e) {
 }
 
 // Inventory: use items, delete weapons, switch owned frames/effects
-export function inventoryView(pid, { onUseTime, onMission, onPlays, onHp, onChange, onPass, onBoost, onRandomMap, onRemoteBank, onRemoteBiz, onReports, onEndTurn } = {}) {
+// 🗑️ 아이템 버리기: the item's original value (its admin shop price — 1P counted as 1,000G) → 10% back, 100G … 10,000G
+export const DISCARD_PAY = [100, 10000];
+export function itemValue(id) {
+    const s = saleOf("item", id);
+    let gold = 0, pts = 0;
+    if (s.shop && s.price) { const c = priceOf({ price: s.price, gold: s.gold }, s.cur); gold = c.gold || 0; pts = c.pts || 0; }
+    else for (const [sid, sh] of Object.entries(SHOPS)) { const it = sh.list.find(x => x.cat === "item" && x.id === id && x.price); if (it) { const c = priceOf(it, sh.cur); gold = c.gold || 0; pts = c.pts || 0; break; } }
+    return gold + pts * 1000;
+}
+export const discardPay = id => Math.min(DISCARD_PAY[1], Math.max(DISCARD_PAY[0], Math.round(itemValue(id) * 0.1 / 100) * 100));
+export function inventoryView(pid, { onUseTime, onMission, onPlays, onHp, onChange, onPass, onBoost, onRandomMap, onRemoteBank, onRemoteBiz, onReports, onEndTurn, onTent } = {}) {
     const ps = S().ps[pid];
     const wrap = h("div.inventory");
     const render = () => {
@@ -162,6 +172,7 @@ export function inventoryView(pid, { onUseTime, onMission, onPlays, onHp, onChan
                 itemBtn("time_ext", "⏱️ +5분 연장 사용", () => onUseTime?.()),
                 itemBtn("mission_pass", "🎫 미션완료권 사용", () => onMission?.()),
                 onEndTurn ? itemBtn("turn_end", "⏹️ 턴 종료권 사용 → 지금 턴 종료", () => onEndTurn()) : null,
+                onTent ? itemBtn("tent", "⛺ 텐트 치기 (이번 턴 · 날씨 + NPC 보호)", () => onTent()) : null,
                 itemBtn("casino_plus1", "🃏 카지노 +1회 사용", () => onPlays?.("casino", "casino_plus1", 1)),
                 itemBtn("slot_plus5", "🎰 슬롯 +5회 사용", () => onPlays?.("slot", "slot_plus5", 5)),
                 itemBtn("hp_10", "🧪 HP +10", () => onHp?.("hp_10", 10)),
@@ -184,6 +195,11 @@ export function inventoryView(pid, { onUseTime, onMission, onPlays, onHp, onChan
                 ...REGION_ITEMS.filter(r => ps.items[r.id] > 0).map(r => h("span.wchip", { title: "지역 룰렛에서 이 지역을 고를 수 있게 해 줍니다 (입장 시 소모)" }, `${r.emoji} ${r.name} ×${ps.items[r.id]}`)),
                 ...Object.keys(ps.items).filter(k => ps.items[k] > 0 && k.startsWith("card_")).sort().map(k => h("span.wchip.abc", { title: ITEM_BY_ID[k]?.extra ? "알파벳권 — 🐝 Spelling Bee · 랜덤 입장 맵 강제 입장에 1번 사용" : "알파벳 카드 — 미션 · 랜덤 입장 맵 강제 입장 · 🐝 Spelling Bee에 1번 사용" }, letterCard(k.slice(5), 22), ` ×${ps.items[k]}`)),
                 ps.items.pet_swap > 0 ? h("span.wchip", { title: "펫 상점에서 다른 펫을 살 때 자동으로 사용됩니다" }, `🔁 펫 교체권 ×${ps.items.pet_swap}`) : null),
+            // 🗑️ 아이템 버리기 — every item in the bag, 1 at a time, paid back by its original value
+            (ids => ids.length ? h("details.inv-discard", h("summary", `🗑️ 아이템 버리기 (${ids.length}종) — 원래 가치에 따라 ${fmt(DISCARD_PAY[0])}~${fmt(DISCARD_PAY[1])}G 보상`),
+                h("div.inv-discard-list", ids.map(k => { const e = ITEM_BY_ID[k];
+                    return h("div.inv-discard-row", h("span.inv-discard-name", `${e.emoji || "🎁"} ${e.name} ×${ps.items[k]}`), h("small.muted", `+${fmt(discardPay(k))}G`),
+                        h("button.btn.small.red", { onclick: () => discard(k) }, "🗑️ 버리기")); }))) : null)(Object.keys(ps.items || {}).filter(k => ps.items[k] > 0 && ITEM_BY_ID[k]).sort((a, b) => ITEM_BY_ID[a].name.localeCompare(ITEM_BY_ID[b].name))),
             h("h4", `⚔️ 무기 (${ps.weapons.length}/${CONFIG.MAX_WEAPONS} · 공격 무기 ${attackCount(ps.weapons)}/${CONFIG.MAX_ATTACK_WEAPONS})`, ps.items.weapon_del > 0 ? h("small.muted", ` · 무기삭제권 ${ps.items.weapon_del}장 — 무기를 클릭해 삭제`) : null),
             h("div.wlist", ps.weapons.length ? ps.weapons.map((w, i) => h("button.wbtn", { onclick: () => delWeapon(i) }, weaponChip(w))) : h("span.muted", "무기 없음 (기본 공격 ATK 5 / ACC 30)")),
             h("h4", "🖼️ 프레임 / 프로필 효과 (장식)"),
@@ -194,6 +210,18 @@ export function inventoryView(pid, { onUseTime, onMission, onPlays, onHp, onChan
                 ...d.ownedEffects.map(f => h("button.wbtn" + (d.effect === f ? ".on" : ""), { onclick: () => { Store.setDecor(pid, { effect: f }); render(); onChange?.(); } }, h("span.wchip", catalogEntry("peffect", f)?.name)))));
     };
     const itemBtn = (id, label, fn) => ps.items[id] > 0 ? h("button.btn.small.gold", { onclick: async () => { await fn(); render(); onChange?.(); } }, `${label} (${ps.items[id]})`) : null;
+    async function discard(k) {
+        const e = ITEM_BY_ID[k], gold = discardPay(k);
+        if (!(ps.items[k] > 0)) return;
+        if (!(await confirmBox(`🗑️ ${e.emoji || "🎁"} ${e.name} 1개를 정말 버릴까요?\n버리면 되돌릴 수 없습니다. (보유 ${ps.items[k]}개 → ${ps.items[k] - 1}개)\n\n💰 보상: ${fmt(gold)}G (원래 가치 ${fmt(itemValue(k))}G 기준)`, "🗑️ 버리기", "취소"))) return;
+        if (!(ps.items[k] > 0)) return;
+        ps.items[k]--;
+        ps.money = (ps.money || 0) + gold;
+        log(`🗑️ ${name(pid)} 아이템 버리기: ${e.name} → ${fmt(gold)}G 보상`);
+        Store.saveSeason(true);
+        Sound.coin?.(); toast(`🗑️ ${e.name}을(를) 버렸습니다 · +${fmt(gold)}G`, "ok", 3000);
+        render(); onChange?.();
+    }
     async function delWeapon(i) {
         if (!(ps.items.weapon_del > 0)) return toast("무기삭제권이 필요합니다 (일반 상점)", "warn");
         const w = WEAPON_BY_ID[ps.weapons[i]];

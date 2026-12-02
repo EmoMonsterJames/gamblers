@@ -104,6 +104,7 @@ export function survivalEffects(loc, t, pid, { root, onDead, onChange }) {
     // 📋 map messages (disasters · the devil statue) sit in the left bar under the pet / the statue — not as top-right toasts
     const msgBox = h("div.rv-side-msgs");
     const msg = (text, kind = "info", ms = 3000, cls = "") => {
+        if (kind === "info") kind = "note"; // (".info" is the slot cabinet's 34px round ⓘ button class — it squashed these messages into a narrow column)
         const el = h("div.rv-side-msg." + kind + (cls ? "." + cls : ""), text);
         msgBox.prepend(el);
         while (msgBox.children.length > 3) msgBox.lastChild.remove();

@@ -183,7 +183,8 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         showSide();
         const pm = modal(h("div.vhs-pull", h("div.vhs-look", stage, h("div.row.center", flip), note),
             h("div.vhs-pull-info", h("b", D.titleText(m)), h("small", `${m.genres.join(" · ")} · 희귀도 ${stars(m.stars)} · ${D.ratingText(m.rating)}`),
-                h("button.btn.gold.big", { disabled: owned, onclick: async () => {
+                !owned && V.collectionFull(pid) ? h("small.vhs-full-note", `📚 VHS Collection이 가득 찼습니다 (${V.COLLECTION_MAX}/${V.COLLECTION_MAX}) — 비디오를 회수해야 살 수 있습니다`) : null,
+                h("button.btn.gold.big", { disabled: owned || V.collectionFull(pid), onclick: async () => {
                     if (!(await confirmBox(`${m.ko}을(를) ${fmt(price)}G에 살까요?`, "구입", "취소"))) return;
                     const r = V.buy(pid, m);
                     if (!r.ok) return toast(r.why, "warn");
@@ -198,7 +199,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
 }
 
 // ---------------------------------------------------------------- 📚 VHS Collection (a cabinet per player)
-export function collectionView(pid, { onWatch = null } = {}) {
+export function collectionView(pid, { onWatch = null, onChange = () => { } } = {}) {
     const wrap = h("div.vhs-col");
     let by = "genre";
     const draw = () => {
@@ -207,7 +208,7 @@ export function collectionView(pid, { onWatch = null } = {}) {
         for (const x of own) { const m = x.m; const key = by === "genre" ? m.genres[0] : `★${m.stars}`; (groups[key] ||= []).push(m); }
         const keys = Object.keys(groups).sort((a, b) => by === "genre" ? D.GENRES.indexOf(a) - D.GENRES.indexOf(b) : b.localeCompare(a));
         put(wrap,
-            h("div.vhs-head", h("div.big", "📚"), h("div", h("h3", "VHS Collection"), h("p.muted.small", `소장 비디오 ${own.length}개 · 비디오를 눌러 꺼내면 앞표지 → 뒷표지 순서로 볼 수 있습니다 (시즌이 바뀌어도 계속 보관됩니다)`))),
+            h("div.vhs-head", h("div.big", "📚"), h("div", h("h3", `VHS Collection (${own.length}/${V.COLLECTION_MAX})`), h("p.muted.small", `소장 비디오 ${own.length}개 · 최대 ${V.COLLECTION_MAX}개까지 모을 수 있습니다 · 비디오를 눌러 꺼내면 앞표지 → 뒷표지 순서로 볼 수 있습니다 (시즌이 바뀌어도 계속 보관됩니다) · 🔁 비디오 회수하기: 희귀도가 높을수록 · 작품성이 낮을수록 많이 돌려받습니다 (${fmt(V.RECALL_PAY[0])}~${fmt(V.RECALL_PAY[1])}G)`))),
             h("div.bk-tabs", [["genre", "🎭 장르별"], ["stars", "⭐ 희귀도별"]].map(([k, l]) => h("button.bk-tab" + (k === by ? ".on" : ""), { onclick: () => { by = k; draw(); } }, l))),
             own.length ? h("div.vhs-cabinet", keys.map(k => h("div.vhs-cab-row", h("div.vhs-cab-label", by === "genre" ? `${D.GENRE_EMOJI[k] || ""} ${k}` : k), h("div.vhs-shelf", groups[k].sort((a, b) => b.stars - a.stars).map(m => spine(m, { onclick: () => look(m) }))))))
                 : h("p.notice", "아직 비디오가 없습니다. 📼 동행 코너에서 비디오 가게를 찾아 보세요."));
@@ -219,7 +220,16 @@ export function collectionView(pid, { onWatch = null } = {}) {
         let side = "front";
         const show = () => { put(stage, side === "front" ? front(m) : back(m)); btn.textContent = side === "front" ? "🔄 뒷표지 보기" : "🔄 앞표지 보기"; };
         const btn = h("button.btn.ghost", { onclick: () => { side = side === "front" ? "back" : "front"; Sound.whoosh(); stage.classList.remove("turn"); void stage.offsetWidth; stage.classList.add("turn"); show(); } });
-        const pm = modal(h("div.vhs-look", stage, h("div.row.center", btn, onWatch ? h("button.btn.gold", { onclick: () => { pm.close(); onWatch(m); } }, "🎬 영화관에서 보기") : null)), { title: `📼 ${D.titleText(m)}`, cls: "vhs-modal" });
+        const back_ = V.recallPay(m);
+        const recallBtn = h("button.btn.red", { onclick: async () => {
+            pm.close(); // (the cover sits above a second popup — close it first so the confirm box is in front)
+            if (!(await confirmBox(`🔁 ${m.ko} 비디오를 회수할까요?\nVHS Collection에서 빠지고 ${fmt(back_)}G를 돌려받습니다.\n(희귀도 ${stars(m.stars)} · 작품성 ${stars(m.quality)})`, `🔁 회수하고 ${fmt(back_)}G 받기`, "취소"))) return;
+            const r = V.recall(pid, m.id);
+            if (!r.ok) return toast(r.why, "warn");
+            Sound.cash(); toast(`🔁 ${m.ko} 회수 → +${fmt(r.gold)}G${r.wallet ? " (👛 지갑에 보관)" : ""}`, "ok", 3500);
+            onChange(); draw();
+        } }, `🔁 비디오 회수하기 (+${fmt(back_)}G)`);
+        const pm = modal(h("div.vhs-look", stage, h("div.row.center", btn, onWatch ? h("button.btn.gold", { onclick: () => { pm.close(); onWatch(m); } }, "🎬 영화관으로 (랜덤 상영)") : null, recallBtn)), { title: `📼 ${D.titleText(m)}`, cls: "vhs-modal" });
         show();
     }
     draw();
@@ -277,19 +287,42 @@ export const dbCard = m => h("div.vhs-db-card",
 // ---------------------------------------------------------------- 🎬 영화관 (under 💰 Money)
 export function cinemaView(pid, { turn = null, onChange = () => { } } = {}) {
     const wrap = h("div.vhs-cinema");
-    let sel = null;
+    let sel = null, spinning = false;
+    // 🎲 the film is drawn at random from the player's VHS Collection (the spines light up one by one, then one stays in)
+    async function pickRandom() {
+        const own = V.collection(pid).map(x => x.m);
+        if (!own.length || spinning) return;
+        if (!(await confirmBox(`🎲 내 VHS ${own.length}개 중 1개를 랜덤으로 골라 재생할까요?\n(고른 뒤에는 취소할 수 없습니다)\n이번 시즌 남은 상영 ${V.cinemaLeft(pid)}회 → ${V.cinemaLeft(pid) - 1}회`, "🎲 랜덤 재생", "취소"))) return;
+        spinning = true;
+        const done = Activity.hold();
+        try {
+            const pick = own[Math.floor(Math.random() * own.length)];
+            const steps = own.length === 1 ? 1 : 10 + Math.floor(Math.random() * 6);
+            let at = Math.floor(Math.random() * own.length);
+            for (let i = 0; i < steps; i++) {
+                at = i === steps - 1 ? own.indexOf(pick) : (at + 1) % own.length;
+                sel = own[at].id; draw(); Sound.tick(); await sleep(90 + i * 18);
+            }
+            sel = pick.id; draw(); Sound.tease?.();
+            await sleep(500);
+        } finally { done(); spinning = false; }
+        const m = own.find(x => x.id === sel);
+        if (m) await play(m);
+    }
     const draw = () => {
         const own = V.collection(pid).map(x => x.m), left = V.cinemaLeft(pid), wait = V.cinemaWait(pid);
         const m = own.find(x => x.id === sel) || null;
+        const can = own.length && left > 0 && !wait && !spinning;
         put(wrap,
             h("div.vhs-head", h("div.big", "🎬"), h("div", h("h3", "영화관"), h("p.muted.small", `내 VHS를 넣어 재생합니다 (시즌당 최대 ${V.CINEMA_PER_SEASON}회 · ${V.CINEMA_EVERY}라운드마다 1회 · 남은 상영 ${left}회${wait ? ` · 다음 감상은 ${(G.S()?.round || 0) + wait}라운드부터` : ""}). 감상하는 동안 플레이 시간은 멈춥니다. 끝나면 관람 보상 ${fmt(V.VIEWER_PAY[0])}~${fmt(V.VIEWER_PAY[1])}G (희귀도가 높을수록 · 작품성이 낮을수록 큼) + 출연 배우들도 보상을 받습니다 (🔞 Nudity +${fmt(V.ROLE_BONUS.nude)}G · 💋 Sexy +${fmt(V.ROLE_BONUS.sexy)}G · 💀 Body Count +${fmt(V.ROLE_BONUS.body)}G 추가). 재생 중 ⏸ 일시정지를 눌러도 플레이 시간에는 영향이 없습니다.`))),
-            h("div.vhs-player-deck", h("div.vhs-slot" + (m ? ".in" : ""), m ? spine(m, { small: true }) : h("span", "📼 비디오를 넣어 주세요")),
-                h("button.btn.gold.big", { disabled: !m || left <= 0 || wait > 0, onclick: () => play(m) }, left <= 0 ? "이번 시즌 상영을 모두 썼습니다" : wait > 0 ? `⏳ ${wait}라운드 뒤에 감상 가능` : "▶ 재생")),
-            own.length ? h("div.vhs-shelf", own.map(x => spine(x, { onclick: () => { sel = x.id; Sound.click(); draw(); } }))) : h("p.notice", "VHS Collection에 비디오가 없습니다."));
+            h("p.notice", "🎲 영화는 직접 고를 수 없습니다 — 내 VHS Collection의 비디오 중 1개가 랜덤으로 선택되어 상영됩니다."),
+            h("div.vhs-player-deck", h("div.vhs-slot" + (m ? ".in" : ""), m ? spine(m, { small: true }) : h("span", own.length ? "🎲 랜덤 비디오" : "📼 비디오가 없습니다")),
+                h("button.btn.gold.big", { disabled: !can, onclick: pickRandom }, !own.length ? "VHS가 1개 이상 있어야 합니다" : left <= 0 ? "이번 시즌 상영을 모두 썼습니다" : wait > 0 ? `⏳ ${wait}라운드 뒤에 감상 가능` : spinning ? "🎲 고르는 중…" : "🎲 랜덤 재생")),
+            own.length ? h("div.vhs-shelf.vhs-cine-shelf", own.map(x => h("div.vhs-cine-pick" + (x.id === sel ? ".on" : ""), spine(x)))) : h("p.notice", "VHS Collection에 비디오가 없습니다. 📼 동행 코너에서 비디오를 1개 이상 사야 감상할 수 있습니다."));
     };
     async function play(m) {
         if (!(await ageGate(pid, m, "view"))) return;
-        if (!(await confirmBox(`${m.ko}을(를) 재생할까요? (${D.filmLengthText(m)} · 관람 보상 ${fmt(V.viewerPay(m))}G)\n이번 시즌 남은 상영 ${V.cinemaLeft(pid)}회 → ${V.cinemaLeft(pid) - 1}회`, "▶ 재생", "취소"))) return;
+        toast(`🎬 ${m.ko} 상영! (${D.filmLengthText(m)} · 관람 보상 ${fmt(V.viewerPay(m))}G)`, "ok", 2500);
         const r = V.cinemaPay(pid, m);
         if (!r.ok) return toast(r.why, "warn");
         const was = turn?.running;
@@ -584,6 +617,7 @@ const startMusic = (want, m) => /\.(mp3|ogg|m4a|wav)$/i.test(want) ? musicFile(w
 // ---------------------------------------------------------------- 🎞️ the film
 // opts: { title: the theater's heading, noBodyCount: true (🎞️ 명작 예고편 — a trailer is no film) }
 export function playMovie(m, opts = {}) {
+    m = D.paceScript(m); // 📖 every subtitle stays up long enough to read (also films played from outside the catalog — previews · trailers)
     return new Promise(resolve => {
         const screen = h("div.vhs-screen" + (m.bw ? ".bw" : ""));
         const bar = h("div.vhs-progress", h("i"));
@@ -784,7 +818,7 @@ export function playMovie(m, opts = {}) {
                             if (from < OPEN) { sfx("door"); await sleep(60); gate.classList.add("open"); await wait(OPEN - from); } else gate.classList.add("open", "fast");
                             for (const g of groups.slice(Math.max(0, Math.floor((from - OPEN) / each)))) {
                                 if (skip || jump !== null) return;
-                                put(inner, ...g.map(c => h("div.vp-cast-card", figure(c, { ...(c.look || {}), expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))));
+                                put(inner, ...g.map(c => h("div.vp-cast-card", figure(c, { ...(c.look || {}), doll: null, expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))));
                                 Sound.click(); await wait(each);
                             }
                             if (skip || jump !== null) return;
@@ -796,7 +830,7 @@ export function playMovie(m, opts = {}) {
                         put(screen, box);
                         const each = part.sec / Math.max(1, list.length);
                         const big = Math.round(Math.min(220, screen.clientHeight * 0.52));
-                        for (const c of list.slice(Math.floor(from / each))) { if (skip || jump !== null) break; put(box, h("div.vp-cast-card", figure(c, { ...(c.look || {}), expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))); Sound.click(); await wait(each); }
+                        for (const c of list.slice(Math.floor(from / each))) { if (skip || jump !== null) break; put(box, h("div.vp-cast-card", figure(c, { ...(c.look || {}), doll: null, expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))); Sound.click(); await wait(each); }
                         return;
                     } else if (part.k === "scene") {
                         await scene(part, from);
@@ -976,7 +1010,9 @@ export function playMovie(m, opts = {}) {
             if (!lines.length) return wait(sc.sec - from);
             // how long each line stays: meta.sec when the line asks for it, the rest of the scene shared by the others
             const fixed = lines.reduce((a, l) => a + (l[2]?.sec || 0), 0), free = lines.filter(l => !l[2]?.sec).length;
-            const durs = lines.map(l => l[2]?.sec || Math.max(0.5, (sc.sec - fixed) / Math.max(1, free)));
+            // (the free time is shared by reading length — a long line stays longer than a short one · D.readSec)
+            const wsum = lines.reduce((a, l) => a + (l[2]?.sec ? 0 : D.readSec(l[1])), 0) || 1;
+            const durs = lines.map(l => l[2]?.sec || Math.max(0.5, (sc.sec - fixed) * D.readSec(l[1]) / wsum));
             // ⏩ started part-way (the play bar was moved): the lines before are only applied (looks · lights · music), not shown
             let li = 0, acc = 0;
             while (li < lines.length - 1 && acc + durs[li] <= from) { acc += durs[li]; li++; }

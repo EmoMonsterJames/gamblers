@@ -373,7 +373,15 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .location { border-radius: 20px; background: linear-gradient(180deg, color-mix(in srgb, var(--loc) 22%, #120822), #120822 260px); border: 2px solid color-mix(in srgb, var(--loc) 60%, #000); padding: 14px; }
 .loc-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .loc-name { display: flex; align-items: center; gap: 10px; } .loc-name span { font-size: 40px; } .loc-name b { font-family: var(--display); font-size: 28px; letter-spacing: 1px; }
-.mission-prog { flex: 1; min-width: 240px; background: #0008; border-radius: 14px; padding: 8px 12px; border: 1px solid var(--line); }
+.mission-prog { flex: 0 0 210px; width: 210px; min-width: 0; box-sizing: border-box; background: #0008; border-radius: 14px; padding: 8px 12px; border: 1px solid var(--line); cursor: pointer; }
+.mission-prog:hover { border-color: var(--gold); }
+.mission-prog .mp-title { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mission-prog .mp-more { font-style: normal; font-size: 12px; opacity: .7; }
+.mission-prog .mp-pct { margin-left: auto; font-size: 12px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.mp-pop { display: grid; gap: 10px; justify-items: center; text-align: center; min-width: min(420px, 80vw); }
+.mp-pop-ico { font-size: 44px; }
+.mp-pop h3 { margin: 0; }
+.mp-pop .mp-bar { width: 100%; }
 .mission-prog.met { border-color: var(--green); box-shadow: 0 0 14px #2ee59d55; }
 .mp-title { font-weight: 800; font-size: 14px; }
 .mp-bar { height: 10px; background: #fff1; border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
@@ -820,6 +828,9 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .ss-cands.final { order: 6; }
 .ss-fin { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px 1px 1px; border-radius: 999px; background: #fbbf2414; border: 1px solid #fbbf2455; }
 .ss-fin .ss-who { background: none; } .ss-fin-tag { font-size: 10.5px; color: #fde68a; white-space: nowrap; }
+.ss-cands:not(.final) .ss-fin:not(.is-fin) { background: none; border-color: transparent; padding: 0; }
+.ss-fin.out { background: #ef444422; border-color: #ef444477; } .ss-fin.out .ss-fin-tag { color: #fca5a5; }
+.ss-tag.vote { background: #a855f722; color: #d8b4fe; } .ss-tag.fail { background: #ef444418; color: #fca5a5; }
 /* 🗂️ profile tabs: 📋 정보 · 📼 보유 비디오 · 🐾 이모몬스터 */
 .pcard-tabwrap { display: flex; flex-direction: column; gap: 8px; }
 .pcard-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
@@ -839,3 +850,9 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .pcard-mon b { font-size: 12px; } .pcard-mon small { font-size: 10.5px; } .pcard-mon > small:first-of-type { color: #facc15; }
 .pcard-mon-q { width: 52px; height: 52px; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: var(--muted); }
 .pcard-mon-tag { font-style: normal; font-size: 9.5px; font-weight: 800; color: #fbbf24; }
+/* 🗑️ 아이템 버리기 (inventory) */
+.inv-discard { margin: 10px 0; border-radius: 10px; background: rgba(148,163,184,.1); border: 1px solid rgba(148,163,184,.25); padding: 6px 10px; }
+.inv-discard summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.inv-discard-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; max-height: 260px; overflow: auto; }
+.inv-discard-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(0,0,0,.15); }
+.inv-discard-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

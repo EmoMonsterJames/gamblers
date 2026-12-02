@@ -194,11 +194,33 @@ export function payCover(pid, m) {
     Store.saveSeason(true);
     return { ok: true, fee };
 }
+// 📚 a VHS Collection holds at most 10 videos — '비디오 회수하기' frees a place (and pays back gold)
+export const COLLECTION_MAX = 10;
+export const collectionFull = pid => collection(pid).length >= COLLECTION_MAX;
+// 🔁 recall: 1,000G (★1 rarity · ★7 quality) … 30,000G (★7 rarity · ★1 quality) — rarer and worse films pay more
+export const RECALL_PAY = [1000, 30000];
+export function recallPay(m) {
+    const s = ((Math.min(7, Math.max(1, m.stars || 1)) - 1) + (7 - Math.min(7, Math.max(1, m.quality || 7)))) / 12;
+    return Math.round((RECALL_PAY[0] + s * (RECALL_PAY[1] - RECALL_PAY[0])) / 100) * 100;
+}
+export function recall(pid, id) {
+    const list = Store.vhs?.own?.[pid] || [], at = list.findIndex(x => x.id === id);
+    if (at < 0) return { ok: false, why: "VHS Collection에 없는 비디오입니다" };
+    const m = movieById(id) || list[at].m, gold = recallPay(m);
+    Store.vhs.own = { ...Store.vhs.own, [pid]: list.filter((_, i) => i !== at) };
+    const ps = ps_(pid), inSeason = ps && (S()?.roster || []).map(Number).includes(+pid);
+    if (inSeason) { ps.money = (ps.money || 0) + gold; Store.saveSeason(true); }
+    else { Store.wallets ||= {}; Store.wallets[pid] = (Store.wallets[pid] || 0) + gold; Store.saveWallets?.(); }
+    log(`📼 ${name(pid)} 비디오 회수: ${titleText(m)} → ${gold.toLocaleString()}G`);
+    Store.saveKey("vhs");
+    return { ok: true, gold, wallet: !inSeason };
+}
 export function buy(pid, m) {
     const v = visitOf(pid), ps = ps_(pid), price = priceOf(m);
     if (!v || v.status !== "in") return { ok: false, why: "비디오 가게 안에서만 살 수 있습니다" };
     if (!unlocked(pid, m)) return { ok: false, why: "연령 제한 비디오입니다 — VHS 띠 이용권이 필요합니다" };
     if (owns(pid, m.id)) return { ok: false, why: "이미 VHS Collection에 있는 비디오입니다" };
+    if (collectionFull(pid)) return { ok: false, why: `VHS Collection은 최대 ${COLLECTION_MAX}개까지입니다 — 📚 VHS Collection에서 비디오를 회수한 뒤 사세요` };
     if ((ps.money || 0) < price) return { ok: false, why: `골드가 부족합니다 (${price.toLocaleString()}G)` };
     ps.money -= price;
     Store.vhs ||= { own: {}, movies: [] };

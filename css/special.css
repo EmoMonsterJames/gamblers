@@ -655,4 +655,4 @@
 .loc-name { flex-wrap: nowrap; gap: 8px; }
 .loc-head .loc-timer { display: flex; align-items: center; gap: 10px; }
 .loc-head .loc-timer .row { flex-direction: column; gap: 4px; }
-.loc-head .mission-prog { flex: 1 1 160px; min-width: 160px; }
+.loc-head .mission-prog { flex: 0 0 210px; width: 210px; min-width: 0; }

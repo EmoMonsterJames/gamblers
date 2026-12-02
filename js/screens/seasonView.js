@@ -685,7 +685,13 @@ function locationStage(s) {
     const loc = LOC_BY_ID[t.loc];
     const luck = G.luckOf(pid);
     const timeEl = h("div.timer", fmtTime(t.remaining));
-    const progEl = h("div.mission-prog");
+    const progEl = h("div.mission-prog", { role: "button", title: "눌러서 미션 보기", onclick: () => {
+        const pr = G.missionProgress(s.mission, t.stats), met = t.ticket || G.missionMet(s.mission, t.stats);
+        const pct = met ? 100 : Math.max(0, Math.min(100, pr.cur / pr.goal * 100));
+        const pm = modal(h("div.mp-pop", h("div.mp-pop-ico", met ? "✅" : "📜"), h("h3", s.mission.text),
+            h("div.mp-bar", h("i", { style: { width: pct + "%" } })), h("p.muted", t.ticket ? "🎫 미션완료권 사용됨" : `${pr.label}${met ? " · 미션 달성!" : ""}`),
+            h("button.btn.gold", { onclick: () => pm.close() }, "확인")), { title: "📜 이번 라운드 미션" });
+    } });
     const hud = h("div.turn-hud");
     const updateHud = () => {
         timeEl.textContent = fmtTime(t.remaining);
@@ -693,10 +699,11 @@ function locationStage(s) {
         timeEl.classList.toggle("paused", !t.running);
         const pr = G.missionProgress(s.mission, t.stats);
         const met = t.ticket || G.missionMet(s.mission, t.stats);
+        // 📜 the box keeps one size: only '미션' + the progress bar — clicking it shows what the mission is (popup)
+        const pct = Math.max(0, Math.min(100, pr.cur / pr.goal * 100));
         progEl.replaceChildren(
-            h("div.mp-title", met ? "✅ 미션 달성!" : "📜 " + s.mission.text),
-            h("div.mp-bar", h("i", { style: { width: Math.max(0, Math.min(100, pr.cur / pr.goal * 100)) + "%" } })),
-            h("small", t.ticket ? "미션완료권 사용됨" : pr.label));
+            h("div.mp-title", met ? "✅ 미션 달성!" : "📜 미션", h("i.mp-more", "ⓘ"), h("b.mp-pct", met ? "100%" : `${Math.floor(pct)}%`)),
+            h("div.mp-bar", h("i", { style: { width: (met ? 100 : pct) + "%" } })));
         progEl.classList.toggle("met", met);
         hud.replaceChildren(...[
             h("div.stat.gold", h("small", "보유금액"), h("b", fmt(ps.money) + " G")),
@@ -942,13 +949,15 @@ function locationStage(s) {
             onMission: () => { if (G.useMissionPass()) { toast(rev ? "🎫 미션완료권 사용! 패자부활 미션 통과 (5분을 끝까지 버티면 생존자 공간으로)" : "🎫 미션완료권 사용! 이번 라운드 통과", "ok", 4000); updateHud(); } },
             onHp: (item, n) => { const r = G.useHpItem(pid, item, n); if (r < 0) toast("HP가 이미 가득 찼습니다", "warn"); else if (r > 0) { Sound.coin(); toast(`❤ HP +${Math.round(r * 100) / 100}`, "ok"); updateHud(); } },
             onPlays: (kind, item, n) => { if (G.addPlays(pid, kind, item, n)) { toast(kind === "slot" ? `🎰 슬롯 +${n}회` : `🃏 카지노 +${n}회`, "ok"); updateHud(); } },
-            onChange: () => side.replaceChildren(sideCard()),
+            onChange: () => { updateHud(); side.replaceChildren(sideCard()); },
             onPass: id => movePass(id),
             onBoost: kind => { if (G.useBoost(kind)) { Sound.bonus(); toast(kind === "slot" ? "🎰 30초 동안 슬롯 보너스 확률 UP!" : "🃏 30초 동안 카지노 상금 확률 UP!", "ok"); updateHud(); } },
             onRandomMap: rev ? null : () => moveRandom(),
             onRemoteBank: rev ? null : () => remoteBank(pid, () => { updateHud(); side.replaceChildren(sideCard()); }),
             onRemoteBiz: rev ? null : () => remoteBiz(pid, () => { updateHud(); side.replaceChildren(sideCard()); }),
             onReports: () => reportList(pid),
+            // ⛺ 텐트: shelter on this map for the rest of the turn
+            onTent: () => { const r = LF.pitchTent(pid, loc.id); if (!r.ok) return toast(r.why, "warn"); Sound.coin(); toast("⛺ 텐트를 쳤습니다! 이번 턴 동안 이 맵에서 날씨 · NPC 공격을 막아 줍니다", "ok", 4000); side.replaceChildren(sideCard()); },
             // ⏹️ 턴 종료권: ends the turn now, whatever lock the map has (🔄 Survival Land too)
             onEndTurn: async () => {
                 if (!(ps.items.turn_end > 0) || finishing) return;
@@ -962,7 +971,7 @@ function locationStage(s) {
         else if (id === "loan") content = loanView(pid, () => { updateHud(); tabBody("loan"); });
         else if (id === "cinema") content = cinemaView(pid, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhs") content = donghaengView(pid, loc, { turn: t, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
-        else if (id === "vhscol") content = collectionView(pid, { onWatch: earnKinds(loc).length ? () => tabBody("cinema") : null });
+        else if (id === "vhscol") content = collectionView(pid, { onWatch: earnKinds(loc).length ? () => tabBody("cinema") : null, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhsfind") content = releaseSearchView();
         else if (id === "vhsrew") content = rewardView(pid, { onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "earn") content = earnView(pid, () => { updateHud(); side.replaceChildren(sideCard()); tabBody("earn"); }, { loc, turn: t, updateHud });
@@ -999,7 +1008,7 @@ function locationStage(s) {
         avatar(pid, 120),
         h("div.ls-name", displayName(Store.player(pid)), companyMark(pid, 20)),
         vitals(ps),
-        LF.sheltered(pid, loc.id) ? h("div.ls-shelter", `🏨 숙소에 머무는 중 — 날씨 · NPC 공격 보호`) : null,
+        LF.sheltered(pid, loc.id) ? h("div.ls-shelter", LF.tentAt(pid, loc.id) && !LF.stayOf(pid, loc.id) ? `⛺ 텐트 안 — 날씨 · NPC 공격 보호` : `🏨 숙소에 머무는 중 — 날씨 · NPC 공격 보호`) : null,
         diseaseChips(pid),
         arizalBox(pid, t, () => { updateHud(); side.replaceChildren(sideCard()); }),
         h("div.ls-pet", ps.pet ? petView(ps.pet, ps.petEffect, 90) : h("div.muted", "펫 없음")),
