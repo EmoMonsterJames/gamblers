@@ -815,3 +815,27 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .vol-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #16a34a); transition: width .25s linear; }
 .org-seat.sub { border-color: color-mix(in srgb, var(--co, #16a34a) 60%, transparent); }
 .org-subs { margin-bottom: 4px; }
+/* 📜 시즌 요약: 🎯 최종 후보 (apart from 함께 남은 후보) */
+.ss-res.ss-final { flex-basis: 100%; order: 5; color: #fbbf24; }
+.ss-cands.final { order: 6; }
+.ss-fin { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px 1px 1px; border-radius: 999px; background: #fbbf2414; border: 1px solid #fbbf2455; }
+.ss-fin .ss-who { background: none; } .ss-fin-tag { font-size: 10.5px; color: #fde68a; white-space: nowrap; }
+/* 🗂️ profile tabs: 📋 정보 · 📼 보유 비디오 · 🐾 이모몬스터 */
+.pcard-tabwrap { display: flex; flex-direction: column; gap: 8px; }
+.pcard-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.pcard-tab { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #0e0819; color: var(--muted); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+.pcard-tab.on { background: #a855f733; border-color: #a855f7; color: #f5f3ff; }
+.pcard-tabbody { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pcard-empty { padding: 14px; text-align: center; background: #0e0819; border-radius: 10px; }
+.pcard-vhs, .pcard-emo { background: #0e0819; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; overflow-x: auto; }
+.pcard-vhs > small, .pcard-emo > small { color: var(--muted); font-size: 11px; }
+.pcard-vtable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.pcard-vtable th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.pcard-vtable td { padding: 5px 6px; border-bottom: 1px solid #ffffff0d; vertical-align: top; }
+.pcard-stars { color: #facc15; white-space: nowrap; letter-spacing: -1px; }
+.pcard-emo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.pcard-mon { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; background: #ffffff08; border: 1px solid var(--line); text-align: center; }
+.pcard-mon.battle { border-color: #f59e0b; background: #f59e0b14; }
+.pcard-mon b { font-size: 12px; } .pcard-mon small { font-size: 10.5px; } .pcard-mon > small:first-of-type { color: #facc15; }
+.pcard-mon-q { width: 52px; height: 52px; display: grid; place-items: center; font-weight: 900; font-size: 22px; color: var(--muted); }
+.pcard-mon-tag { font-style: normal; font-size: 9.5px; font-weight: 800; color: #fbbf24; }

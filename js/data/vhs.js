@@ -2850,7 +2850,7 @@ const sarah = () => {
         cover: {
             // 중간표지: the logo · the Korean title (vertical, big, crackling with electricity) · the English title (vertical, small) beside it · no still
             spine: { sub: "side", still: false, font: "electric", bg: "linear-gradient(180deg, #050608, #0b1220 50%, #050608)" },
-            // 앞표지: the logo · 주연 · the titles across (no still) · the plot · 제작년월일 · the promo line in dripping blood, rippling like a wave
+            // 앞표지: the logo · 주연 · the titles across · the burnt doll Sarah in the middle with electric bolts spreading out (no plot) · 제작년월일 · the promo line in dripping blood (still — covers never move)
             front: { sarah: { promoLines: ["공포와 충격의 전율!!!!!", "당신은 저주받은 인형 사라를 통해", "온갖 공포에 시달릴 것이다!!!!!"] }, bg: "#07090f" },
             // 뒷표지: the logo · the titles across · 1 still · the shout line · the plot · 주연 · 조연 · 제작년월일 (no promo line)
             back: { sarah: { shout: "전 기 인 형 사 라!!!! 당 신 을 죽 이 려 고 왔 다!!!" }, stills: [
@@ -2992,7 +2992,146 @@ const sarah = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 타드의대소동 (What's Up, Ted? · Dylan)
+//   a slapstick sex comedy: Ted, a thirty-year-old jobless prankster still living with his parents, drives his whole family and the neighbours mad
+//   (every character is an adult) · music: tedtitle · tedtiptoe · tedprank · tedmirror · tedparty · tedchaos (screens/vhs.js STYLES)
+//   title: { k: "balloons" } — a man like Ted pops balloon bunches → the Korean title, the English title, then lead → support one card at a time
+const whatsUpTed = () => {
+    const P = n => findPid(n);
+    const TED = "Ted", MOM = "Ted's Mom", DAD = "Ted's Dad", SANDY = "Sandy", YANCY = "Neighbor Yancy", BABY = "Yancy's Baby", P1 = "Prostitute #1", P2 = "Prostitute #2";
+    const UW = { outfit: "bikini", swim: 15 };   // Sandy's underwear (red lace)
+    return {
+        id: "m_whats_up_ted", builtin: true,
+        en: "What's Up, Ted?", ko: "타드의대소동",
+        brand: "kidz", nation: "Emo World", date: "13-11-04", creator: "Dylan", stock: { maps: 2, shops: 2 }, bodyCount: [],
+        genres: ["코미디", "성인"], rating: "fire", stars: 7, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "흰곰돌이", pid: P("흰곰돌이"), role: TED, part: "lead" },
+            { ko: "현규이모", pid: P("현규이모"), role: MOM, part: "support", nude: true },
+            { ko: "피카소", pid: P("피카소"), role: DAD, part: "support", nude: true },
+            { ko: "옆줄토끼", pid: P("옆줄토끼"), role: SANDY, part: "support", sexy: true },
+            { ko: "억척아줌마", pid: P("억척아줌마"), role: YANCY, part: "support" },
+            { ko: "아기사슴단비", pid: P("아기사슴단비"), role: BABY, part: "extra" },
+            { ko: "찌덩", pid: P("찌덩"), role: P1, part: "extra", nude: true },
+            { ko: "꽃나비", pid: P("꽃나비"), role: P2, part: "extra", nude: true }
+        ],
+        plot: "주인공 Ted는 짓궂은 장난을 좋아하는 서른 살 백수 청년이다. 아직도 부모님 집에 얹혀사는 Ted의 장난으로 인해 Ted의 엄마, 아빠, 누나 Sandy를 비롯해서 이웃 주민들까지 모두 이골이 난 상태인데......",
+        tagline: "",
+        music: "tedtitle",
+        cover: {
+            // 중간표지: the logo · the Korean title big and vertical in bouncy 만화체 letters · no English title · no still (a playful kids' poster)
+            spine: { font: "toon", still: false, sub: "none" },
+            // 앞표지: the logo · the Korean title big across · 1 still (Ted with his lollipop, Yancy furious) — nothing else
+            front: { bg: "#38bdf8", kidz: { still: { bg: "street", props: ["🌳"], who: [{ r: TED, expr: "tongue", pose: "both", hold: "lollipop" }, { r: YANCY, expr: "angry", pose: "point" }] } } },
+            // 뒷표지: the logo · the English title small · 2 stills · the plot · 주연 · 제작년월일 (no promo)
+            back: { kidz: true, stills: [
+                // Ted's Mom (topless) about to jump out of bed · Ted's Dad, naked and shocked
+                { bg: "bedroom", mosaic: true, who: [{ r: MOM, expr: "shock", pose: "both", nude: true }, { r: DAD, expr: "shock", pose: "shrug", nude: true }] },
+                // Sandy in her underwear in front of the full-length mirror
+                { bg: "bedroom", props: ["🪞"], who: [{ r: SANDY, expr: "wink", pose: "hips", ...UW }] }] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            { k: "balloons", sec: 20, peek: TED, music: "tedtitle", parts: ["lead", "support"] },
+            // Scene 1 · Ted의 방 — a little past 3 am · a sleepy, then wicked grin · strange moans from the parents' room
+            { k: "scene", n: 1, place: "Ted의 방", music: "tedtiptoe", sec: 12, bg: "room", dark: true, who: [TED], props: ["🕒"],
+                cast: { [TED]: { expr: "sleepy" } },
+                lines: [
+                    ["", "아직 아침이라고 하기엔 조금 이른 시간. 새벽 3시가 조금 넘었다."],
+                    [TED, "흐아암… (씨익) 오늘은 과연 어떤 장난을 칠까?", { expr: "evil", pose: "point" }],
+                    ["", "마침 부모님 방에서 이상한 신음 소리가 들려온다…", { set: { [TED]: { expr: "smug" } } }],
+                    [TED, "(살금살금) 어디 한번 볼까~", { expr: "evil", act: "sneak" }]] },
+            // Scene 2 · Ted 부모님의 방 — the parents in bed · the light snaps on · their underwear thrown in their faces
+            { k: "scene", n: 2, place: "Ted 부모님의 방", music: "sexy", sec: 16, bg: "bedroom", dark: true, fx: "hearts", who: [MOM, DAD, TED], nude: [MOM, DAD],
+                cast: { [MOM]: { expr: "love", act: "kiss" }, [DAD]: { expr: "love", act: "kiss" }, [TED]: { expr: "evil", gone: true } },
+                lines: [
+                    ["", "침대 위, 홀딱 벗은 Ted의 엄마와 아빠가 뜨거운 애무를 즐기고 있다…"],
+                    [TED, "(불을 탁!) 굿모닝~!!", { light: "on", sfx: "switch", music: "tedprank", expr: "evil", pose: "both", hold: "undies", set: { [TED]: { gone: false } } }],
+                    [TED, "엄마 팬티 받으세요~!", { sfx: "throw", pop: { e: "🩲", at: MOM, fly: true }, set: { [MOM]: { expr: "shock", act: "" } } }],
+                    [TED, "아빠 것도요~!", { sfx: "throw", pop: { e: "🩲", at: DAD, fly: true }, set: { [DAD]: { expr: "shock", act: "shake" } } }],
+                    [MOM, "꺄아아아악!!!", { sfx: "scream", expr: "scared", pose: "both", act: "run" }],
+                    [DAD, "Ted!!! 너 이 녀석!!!", { expr: "angry", act: "stomp", to: TED }],
+                    [TED, "깔깔깔~ 대성공!", { sfx: "laugh", expr: "tongue", act: "laugh", hold: "" }]] },
+            // Scene 3 · 동네 길거리 — the lollipop lure · the neighbour's baby up the tree · a water balloon for Yancy
+            { k: "scene", n: 3, place: "동네 길거리", music: "tedprank", sec: 26, bg: "street", who: [TED, YANCY, BABY], props: ["🌳"],
+                cast: { [TED]: { expr: "blank", hold: "lollipop" }, [YANCY]: { expr: "happy", hold: "phone" }, [BABY]: { expr: "happy" } },
+                lines: [
+                    ["", "심심한 표정으로 나무에 기댄 채 롤리팝을 빨고 있는 Ted."],
+                    ["", "마침 이웃집 여자 Yancy가 아기와 함께 지나간다. 통화에 정신이 팔린 채…"],
+                    [YANCY, "어머, 정말? 그래서 그 남자가 뭐래? 호호호~", { expr: "excited", hold: "phone" }],
+                    [TED, "(씨익) 좋은 생각이 났다~", { expr: "evil" }],
+                    [TED, "아가야~ 이거 먹을래? 달콤한 롤리팝이야~", { expr: "happy", pose: "wave", to: BABY }],
+                    [BABY, "까르르~!", { expr: "excited", act: "hop", hold: "lollipop", set: { [TED]: { hold: "water", expr: "evil" } } }],
+                    ["", "롤리팝을 받아 든 아기가 아장아장… 나무를 타고 쭉쭉 올라간다!", { pop: { e: "🌳", at: BABY, stay: true }, set: { [BABY]: { act: "jump" } } }],
+                    [TED, "그리고 이건 덤이에요~!", { sfx: "splash", pop: { e: "💦", at: YANCY }, expr: "tongue", pose: "both", set: { [YANCY]: { expr: "shock", act: "shake" } } }],
+                    [YANCY, "꺄악!! 이게 뭐야?! …어? 우리 아기 어디 갔어?!", { expr: "shock", hold: "" }],
+                    ["", "나뭇가지 위에서 롤리팝을 빨며 떨어질랑 말랑 위태롭게 매달린 아기!", { set: { [BABY]: { expr: "excited", act: "wiggle" } } }],
+                    [YANCY, "꺄아아아악!!! 내 아기!!!", { sfx: "scream", expr: "scared", pose: "both", act: "shake" }],
+                    [TED, "깔깔깔깔~!", { sfx: "laugh", expr: "tongue", act: "laugh", hold: "" }],
+                    [YANCY, "Ted!!! 너 가만 안 둬!!!", { expr: "angry", pose: "point", act: "stomp", to: TED }]] },
+            // Scene 4 · Sandy의 방 — the mirror · the wardrobe door · Ted leaps out
+            { k: "scene", n: 4, place: "Sandy의 방", music: "tedmirror", sec: 14, bg: "bedroom", who: [SANDY, TED], props: ["🪞", "🚪"],
+                cast: { [SANDY]: { ...UW, expr: "smug", pose: "hips" }, [TED]: { expr: "evil", gone: true } },
+                lines: [
+                    ["", "또 하루가 밝았다. 전신 거울 앞, 속옷만 입은 채 몸매를 체크하는 Sandy."],
+                    [SANDY, "음~ 오늘도 완벽해. 새로 산 옷 한번 입어 볼까~?", { expr: "wink", pose: "hips" }],
+                    ["", "Sandy가 옷장 문을 여는 순간—", { sfx: "door", music: "stop" }],
+                    [TED, "왁!!!!", { music: "tedprank", sfx: "sting", expr: "evil", pose: "both", act: "jump", set: { [TED]: { gone: false }, [SANDY]: { expr: "shock", act: "shake" } } }],
+                    [SANDY, "꺄아아악!!! 엄마!!! 엄마아아!!!", { sfx: "scream", expr: "scared", pose: "both", act: "shake" }],
+                    [TED, "깔깔깔~ 놀랐지?", { sfx: "laugh", expr: "tongue", act: "laugh" }]] },
+            // Scene 5 · Ted의 집, 거실 — the chase · Mom at the end of her rope · Dad home early · 외출 금지!
+            { k: "scene", n: 5, place: "Ted의 집, 거실", music: "tedprank", sec: 24, bg: "livingroom", who: [SANDY, TED, MOM, DAD],
+                cast: { [SANDY]: { ...UW, expr: "angry", act: "run" }, [TED]: { expr: "tongue", act: "run" }, [MOM]: { expr: "annoyed" }, [DAD]: { expr: "happy", hold: "bag", gone: true } },
+                lines: [
+                    ["", "화가 난 Sandy가 속옷 차림 그대로 거실로 뛰쳐나온다!"],
+                    [SANDY, "Ted!!! 거기 안 서?!", { expr: "angry", pose: "point", act: "run", to: TED }],
+                    [TED, "메롱~ 잡아 봐라~!", { expr: "tongue", pose: "both", act: "run" }],
+                    [MOM, "Ted!!! 제발 그만 좀 해!!! 엄마가 못 살겠다 정말!!!", { expr: "angry", pose: "point", act: "stomp", to: TED }],
+                    ["", "철컥— 그때, 일찍 퇴근한 Ted의 아빠가 집에 들어온다.", { sfx: "door", set: { [DAD]: { gone: false }, [SANDY]: { act: "" }, [TED]: { act: "" } } }],
+                    [DAD, "여보~ 나 왔…", { expr: "happy", pose: "wave" }],
+                    [SANDY, "꺄아아아악!!!", { sfx: "scream", expr: "shock", pose: "both", act: "shake", set: { [DAD]: { expr: "shock", act: "shake" } } }],
+                    [DAD, "으아아악!!!", { expr: "shock", pose: "both", hold: "" }],
+                    [TED, "깔깔깔깔~!!", { sfx: "laugh", expr: "tongue", act: "laugh" }],
+                    ["", "망연자실한 Ted의 엄마…", { set: { [MOM]: { expr: "blank", act: "" }, [SANDY]: { act: "" }, [DAD]: { act: "" } } }],
+                    [MOM, "오늘 치킨 먹으러 가는데, 너는 집에서 있어!!!! 외출 금지야!!!!", { expr: "angry", pose: "point", act: "stomp", to: TED, set: { [TED]: { expr: "sweat", act: "" } } }],
+                    [TED, "에이~ 치사하게…", { expr: "sweat", pose: "shrug" }]] },
+            // Scene 6 · Ted의 방 — night · two women on the street · Dad's wallet
+            { k: "scene", n: 6, place: "Ted의 방", music: "tedtiptoe", sec: 14, bg: "room", dark: true, who: [TED, P1, P2], props: ["🪟"],
+                cast: { [TED]: { expr: "sad", act: "sleep" }, [P1]: { expr: "smug", outfit: "dress", gone: true }, [P2]: { expr: "wink", outfit: "dress", gone: true } },
+                lines: [
+                    ["", "날이 어두워졌다. 텅 빈 집, 심심한 표정으로 누워 있는 Ted."],
+                    [TED, "아~ 심심해… 나도 치킨 먹고 싶다…", { expr: "sad" }],
+                    ["", "창밖을 내다보니, 길거리에서 두 여자가 호객 행위를 하고 있다.", { set: { [TED]: { act: "", expr: "excited" }, [P1]: { gone: false, pose: "wave" }, [P2]: { gone: false, pose: "hips" } } }],
+                    [TED, "거기 누나들~! 이리 올라와요~!", { expr: "excited", pose: "wave", act: "hop" }],
+                    [P1, "얘, 우리한테 줄 용돈은 충분히 있니?", { expr: "smug", pose: "hips", to: TED }],
+                    [TED, "짜잔~! (아빠 지갑)", { expr: "evil", pose: "both", hold: "wallet" }],
+                    [P2, "어머~ 제법 흥미진진하겠는데? 언니, 올라가자~!", { expr: "wink", pose: "point", to: P1 }]] },
+            // Scene 6 · the wild party in Ted's room
+            { k: "scene", n: 6, place: "Ted의 방", music: "tedparty", sec: 10, bg: "room", fx: "disco", who: [P1, TED, P2], nude: [P1, P2], props: ["🍾", "🎉", "💸"],
+                cast: { [P1]: { expr: "excited", act: "dance", hold: "bottle" }, [TED]: { expr: "love", act: "dance", hold: "money" }, [P2]: { expr: "wink", act: "dance" } },
+                lines: [
+                    ["", "그렇게 Ted는 두 여자와 함께 자신의 방에서 광란의 파티를 벌인다~!"],
+                    [P1, "꺄~ 오늘 밤은 끝까지 달리는 거야~!", { expr: "excited", act: "dance" }],
+                    [TED, "이게 바로 인생이지~!", { expr: "love", act: "dance" }]] },
+            // Scene 7 · Ted의 집, 거실 — the family comes home to the wreck · the fight · "Ted!!!!!!"
+            { k: "scene", n: 7, place: "Ted의 집, 거실", music: "tedparty", sec: 28, bg: "livingroom", who: [P1, P2, DAD, MOM, SANDY, TED], nude: [P1, P2], props: ["🍾", "💸", "👛", "👗"],
+                cast: { [P1]: { expr: "dizzy", act: "sway", hold: "money" }, [P2]: { expr: "dizzy", act: "dance", hold: "bottle" }, [DAD]: { expr: "happy", gone: true }, [MOM]: { expr: "happy", gone: true }, [SANDY]: { expr: "happy", gone: true }, [TED]: { expr: "evil", act: "dance" } },
+                lines: [
+                    ["", "가족 외식을 마치고 돌아온 Ted의 부모님과 Sandy.", { sfx: "door", set: { [DAD]: { gone: false }, [MOM]: { gone: false }, [SANDY]: { gone: false } } }],
+                    ["", "거실에는 가슴을 훤히 드러낸 채 술에 취해 돈을 뿌려 대는 두 여자가!", { pop: { e: "💸", at: P1 }, set: { [DAD]: { expr: "shock" }, [MOM]: { expr: "shock" }, [SANDY]: { expr: "shock" } } }],
+                    [MOM, "이… 이게 다 뭐야?!", { expr: "shock", pose: "both", act: "shake" }],
+                    ["", "유독 가슴이 큰 한 여자… Ted의 아빠 눈이 휘둥그레진다.", { set: { [DAD]: { expr: "love" }, [P1]: { expr: "wink", act: "wiggle" } } }],
+                    [P1, "아저씨~ 멋있다~ 우리 같이 놀아요~", { expr: "love", act: "wiggle", to: DAD, set: { [DAD]: { expr: "love", act: "shake" } } }],
+                    [MOM, "이 여자가 감히 누구한테!!!", { music: "tedchaos", expr: "angry", pose: "point", act: "slap", to: P1, set: { [P1]: { expr: "angry", act: "hit" } } }],
+                    [P1, "어머, 아줌마가 뭔데!", { expr: "angry", act: "push", to: MOM, set: { [MOM]: { expr: "angry", act: "hit" }, [DAD]: { expr: "sweat", act: "shake" } } }],
+                    ["", "순식간에 거실은 싸움판! 내팽개쳐진 아빠 지갑, 널브러진 Sandy의 옷가지와 술병들…", { set: { [MOM]: { act: "slap" }, [P1]: { act: "stomp" }, [P2]: { act: "laugh" }, [SANDY]: { expr: "angry" } } }],
+                    [SANDY, "Ted!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", { sfx: "scream", expr: "angry", pose: "both", act: "stomp", set: { [MOM]: { act: "" }, [P1]: { act: "" }, [DAD]: { act: "" } } }],
+                    [TED, "깔깔깔깔깔~!!!", { sfx: "laugh", expr: "tongue", pose: "both", act: "laugh" }]] },
+            { k: "end", sec: 8, text: "The End", credits: true, music: "tedtitle" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

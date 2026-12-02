@@ -1463,11 +1463,13 @@ function judge() {
     s.candidates = cands;
     log(`⚖️ 탈락 후보 ${cands.length}명: ${cands.map(name).join(", ")}`);
 }
-export function eliminate(pid) {
+// info (from the claw / the vote): { final: the last two at the final pick, picked: the three pulled before one was rescued, rescued }
+export function eliminate(pid, info = null) {
     const s = S();
     const rank = alive().length;
     Object.assign(s.ps[pid], { out: true, outRound: s.round, rank, hp: 0 });
-    s.history.push({ round: s.round, mission: s.mission, candidates: [...s.candidates], eliminated: pid, rank, exempt: (s.exempt || []).map(e => e.pid), shielded: [...(s.shielded || [])] });
+    s.history.push({ round: s.round, mission: s.mission, candidates: [...s.candidates], eliminated: pid, rank, exempt: (s.exempt || []).map(e => e.pid), shielded: [...(s.shielded || [])],
+        ...(info ? { final: (info.final || []).map(Number), picked: (info.picked || []).map(Number), rescued: info.rescued ?? null } : {}) });
     log(`💀 ${name(pid)} 탈락 (${rank}위)`);
     s.lastEliminated = pid;
     s.status = alive().length <= CONFIG.FINALISTS ? "final" : "eliminated";

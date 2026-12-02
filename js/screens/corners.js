@@ -10,7 +10,7 @@ import { toast, confirmBox, confetti, modal, Activity } from "../core/fx.js";
 import { Store } from "../core/store.js";
 import { CONFIG } from "../config.js";
 import { catalogEntry, WEAPON_BY_ID, earnKinds } from "../data/catalog.js";
-import { musicCorner, survivalCorner, guessCorner, jobView as jobView2, scheduleNpc, npcAttack } from "./corners2.js";
+import { trailerCorner, survivalCorner, guessCorner, jobView as jobView2, scheduleNpc, npcAttack } from "./corners2.js";
 export { scheduleNpc, npcAttack };
 export { npcInfo, diseaseBadge, diseaseInfo } from "./corners2.js";
 export const jobView = (pid, turn, onChange) => jobView2(pid, turn, onChange, payout);
@@ -24,7 +24,7 @@ const JOBS = [
     { id: "labor", icon: "⏳", name: "시간노동", desc: "10초 동안 아무것도 못 하고 일한 뒤 100~1,000G를 받습니다." },
     { id: "poop", icon: "💩", name: "똥 뿌리기", desc: "10초 동안 똥을 맞으며 버티면 100~1,000G를 받습니다." },
     { id: "sell", icon: "🏷️", name: "아이템팔기", desc: "아이템이나 무기 하나를 팔고 100~10,000G를 받습니다 (비싼 물건이라고 더 받지는 않음)." },
-    { id: "music", icon: "🎧", name: "음악 감상", desc: "랜덤 음악의 랜덤 구간을 30초 동안 듣고 100~5,000G를 받습니다 (30초는 플레이 시간에 포함)." },
+    { id: "trailer", icon: "🎞️", name: "명작 예고편 감상", desc: "희귀도 ★1~2 · 작품성 ★6~7 명작 중 하나의 예고편(10~20초)을 보고 100~5,000G를 받습니다 (예고편 시간은 플레이 시간에 포함)." },
     { id: "survival", icon: "🏝️", name: "서바이벌", desc: "나 + 시즌 밖 플레이어 9명 → 후보 3명 → 최종 1명이 1,000~5,000G! (시즌 밖 우승자는 다음 시즌 참가 때 그 돈을 가져감)" },
     { id: "guess", icon: "❓", name: "플레이어 이름 맞추기", desc: "물음표로 가려진 플레이어를 5지선다로 맞히기. 정보(최대 3개)를 볼수록 상금이 줄어듭니다: 확인 없이 10,000~30,000G · 1개 5,000~20,000G · 2개 2,000~10,000G · 3개 500~1,000G · 오답 0G." },
 ];
@@ -91,7 +91,7 @@ export function earnView(pid, onChange, { loc = null, turn = null } = {}) {
 }
 
 const JOBS_RUN = {
-    music: (pid, ps, turn) => musicCorner(pid, turn),
+    trailer: (pid, ps, turn) => trailerCorner(pid, turn),
     survival: pid => survivalCorner(pid),
     guess: pid => guessCorner(pid),
     async blood(pid, ps) {

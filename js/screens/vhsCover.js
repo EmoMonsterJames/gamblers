@@ -14,6 +14,9 @@ const extras = m => m.cast.filter(c => c.part === "extra");
 const castLine = (list, short = false) => list.map(c => short ? c.ko : `${c.ko} (${c.role})`).join(", ");
 const norm = s => typeof s === "string" ? { r: s } : (s || {});
 const spec = (c, o = {}) => ({ r: c.short || c.role, expr: "happy", ...o });
+// 🎈 만화체 (font "toon"): every letter its own bright colour, tilted and bobbing a little its own way (a kids' poster)
+const TOON = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
+const toon = (t, k = 0) => Array.from(String(t)).map((ch, i) => /\s/.test(ch) ? " " : h("i.tn", { style: { "--c": TOON[(i + k) % TOON.length], "--r": [-8, 6, -4, 9, -6, 4][i % 6] + "deg", "--y": [0, -4, 3, -2, 4, -3][i % 6] + "px" } }, ch));
 
 // ---------------------------------------------------------------- 🏷️ brand logo (뽀리: a star-tipped magic wand beside it)
 const WAND = `<svg viewBox="0 0 24 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 14L10 39" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/><path d="M12 1l3.2 6.6 7.2 1-5.2 5 1.3 7.2L12 17.4 5.5 20.8l1.3-7.2-5.2-5 7.2-1Z" fill="#fde047" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
@@ -69,7 +72,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
     const cloudy = t => Array.from(t).map((ch, i) => h("i.cl", { style: { "--r": [-9, 7, -4, 10, -7, 5][i % 6] + "deg", "--y": [0, -3, 2, -2, 3, -1][i % 6] + "px" } }, ch));
-    const vKo = (t, fs, cls = "") => h("span.vs-v.vs-ko" + cls, { style: { fontSize: fs + "px" } }, SP.font === "cloud" && !cls ? cloudy(t) : t);
+    const vKo = (t, fs, cls = "") => h("span.vs-v.vs-ko" + cls, { style: { fontSize: fs + "px" } }, SP.font === "cloud" && !cls ? cloudy(t) : SP.font === "toon" && !cls ? toon(t) : t);
     const vEn = (t, fs, cls = "") => h("span.vs-v.vs-en-big" + cls, { style: { fontSize: fs + "px" } }, t);
     let title;
     // a movie can ask for its own spine: main "en" (the English title big) with sub "ko" (the Korean title small, sideways beside it)
@@ -347,6 +350,13 @@ const SR_WIRES = `<svg viewBox="0 0 230 300" preserveAspectRatio="none" xmlns="h
     `<path d="M20 310C40 240 120 270 140 220S200 150 240 200" stroke="#27272a"/><path d="M180 -10C160 60 230 90 190 140S120 200 160 310" stroke="#422006"/>` +
     `<path d="M-10 230C50 200 70 260 110 240" stroke="#1e293b"/></g>` +
     `<g stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"><path d="M110 240l6 -5M110 240l7 3M110 240l2 7"/></g></svg>`;
+// 사라 앞표지: electric bolts spreading out from the doll in the middle (a still picture — no animation)
+const SR_BOLTS = ["M100 75L82 60L88 55L66 42L72 36L40 18L30 6", "M100 75L96 55L104 50L98 28L106 22L100 0", "M100 75L118 58L112 54L136 40L130 34L165 12L180 2",
+    "M100 75L125 72L122 64L150 70L148 62L200 66", "M100 75L120 88L114 94L140 104L134 112L175 140", "M100 75L104 96L96 100L102 120L94 126L98 140",
+    "M100 75L80 90L86 96L60 106L66 114L25 140", "M100 75L75 78L78 86L50 80L52 88L0 84",
+    "M66 42L52 46L44 38", "M136 40L150 44L158 34", "M140 104L158 100L166 110", "M60 106L44 100L34 108", "M150 70L164 82", "M50 80L36 70"].map(d => `<path d="${d}"/>`).join("");
+const SR_BURST = `<svg viewBox="0 0 200 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke-linejoin="round" stroke-linecap="round">` +
+    `<g stroke="#0ea5e9" stroke-width="5" opacity=".35">${SR_BOLTS}</g><g stroke="#7dd3fc" stroke-width="2.6" opacity=".8">${SR_BOLTS}</g><g stroke="#fefce8" stroke-width="1">${SR_BOLTS}</g></g></svg>`;
 export function front(m) {
     if (m.cover?.whole) return h("div.vhs-front.photo", { style: cropStyle(m.cover.whole.src, m.cover.whole.front) }, fixes(m.cover.whole, m.cover.whole.front));
     const b = brandOf(m), S = D.brandStyle(b.id), FR = m.cover?.front || {}, layout = FRONT[FR.layout] ? FR.layout : S.front;
@@ -397,7 +407,7 @@ export function front(m) {
         h("div.vf-tear-title", h("b", m.ko), h("small", m.en)),
         ratingBand(m)); }
     // FR.sarah: { promoLines } — 사라: live cords tangled over a dark wall, sparks (no still) · the logo + 주연 · the Korean title big across, crackling with electricity
-    //   · the English title small · the plot · 제작년월일 · the promo line in dripping blood letters, rippling like a wave
+    //   · the English title small · the burnt doll in the middle, electric bolts spreading out (no plot) · 제작년월일 · the promo line in dripping blood letters
     if (FR.sarah) { const T = FR.sarah, w = h("i.vf-sr-wires"); w.innerHTML = SR_WIRES;
         const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
         let k = 0;
@@ -406,11 +416,20 @@ export function front(m) {
             w, h("i.vf-sr-spk.a"), h("i.vf-sr-spk.b"), h("i.vf-sr-spk.c"),
             h("div.vf-head", brandLogo(b, 28), h("small", `주연: ${castLine(leads(m), true)}`)),
             h("div.vf-sr-title", h("i.vf-sr-bolt.l"), h("b", { "data-t": m.ko }, m.ko), h("i.vf-sr-bolt.r"), h("small", m.en)),
-            h("p.vf-sr-plot", m.plot),
+            // the centre (no plot): the burnt, ghastly doll Sarah with electric bolts spreading out all round her
+            (() => { const c = D.castOf(m, T.doll || "Sarah"), z = h("i.vf-sr-burst"); z.innerHTML = SR_BURST;
+                return h("div.vf-sr-doll", z, h("i.vf-sr-glow"), c ? figure(c, { expr: "evil", pose: "down", doll: "burnt", size: 112 }) : null); })(),
             h("div.vf-sr-date", h("b", "제작년월일"), ` ${date}`),
             h("div.vf-sr-promo", (T.promoLines || [m.tagline]).map(l => h("span", wave(l))),
                 [8, 21, 37, 52, 66, 79, 91].map((x, i) => h("i.vf-sr-drip", { style: { left: x + "%", "--h": [9, 14, 7, 12, 16, 8, 11][i] + "px", "--d": (i * 0.4) + "s" } }))),
             ratingBand(m)); }
+    // FR.kidz: { still } — a playful kids'-poster front: confetti and balloons · the logo · the Korean title big across in bouncy cartoon letters
+    //   (no English title) · 1 still · nothing else (no cast · no plot · no promo)
+    if (FR.kidz) return h("div.vhs-front.l-kidz", { style: { "--fb": FR.bg || "#38bdf8" } },
+        h("i.vk-confetti"), h("i.vk-balloons", "🎈🎈"), h("div.vk-logo", brandLogo(b, 30)),
+        h("div.vk-title", toon(m.ko)),
+        h("div.vk-still", still(m, FR.kidz.still, { hgt: 118 })),
+        ratingBand(m));
     // FR.pic: the front is the movie's own picture — { src, size, art: the picture part, title: the title-letters part } (no logo · no cast)
     if (FR.pic) { const P = FR.pic; return h("div.vhs-front.l-pic", { style: { "--fb": FR.bg || "#05060d" } },
         cropEl("div.vf-pic", P.src, P.art), cropEl("div.vf-pic-title", P.src, P.title, { aspectRatio: ratio(P.size, P.title) }), ratingBand(m)); }
@@ -463,6 +482,15 @@ export function back(m) {
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)),
             BK.tilt ? h("div.vb-tilt", still(m, BK.tilt, { hgt: 62 })) : null);
     }
+    // BK.kidz: the kids'-poster back — the logo + the English title (small, across · no Korean title) · 2 stills (BK.stills), a little tilted
+    //   · the plot · 주연 only · 제작년월일 (no promo)
+    if (BK.kidz) return h("div.vhs-back.l-kidz", { style: { "--fb": m.cover?.front?.bg || "#38bdf8" } },
+        h("i.vk-confetti"),
+        h("div.vk-bhead", brandLogo(b, 26), h("small.vk-en", m.en)),
+        h("div.vk-bstills", (BK.stills || []).slice(0, 2).map((s, i) => h("div.vk-bstill" + (i ? ".r" : ".l"), still(m, s, { hgt: 74 })))),
+        h("p.vb-plot", m.plot),
+        h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0) || "-"), h("dt", "제작년월일"), h("dd", date)),
+        ratingBand(m));
     // BK.side: { title, en } — left: the title art (as on the front) · the plot · 주연 (BK.leads) · 제작년월일 / right: 3 stills (BK.stills)
     //   · under them: the promo line (m.tagline) in a horror style · the logo
     if (BK.side) {

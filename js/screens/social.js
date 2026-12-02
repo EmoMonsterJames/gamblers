@@ -312,7 +312,7 @@ function voteFinalStage(s, render) {
         wrap.append(voteBoard(v) || "");
         wrap.append(h("div.row.center", h("button.btn.red.huge", { onclick: () => {
             G.log(`🗳️ 투표 탈락: ${G.name(f.out)} (득표 ${v.scores[f.out].total}표) · 구제 ${G.name(f.saved1)}${f.saved1Tie ? " (동점 랜덤)" : ""} · 생존 ${G.name(f.saved2)}${f.saved2Tie ? " (동점 랜덤)" : ""}`);
-            G.eliminate(f.out);
+            G.eliminate(f.out, { final: [f.out, f.saved2], picked: [f.out, f.saved1, f.saved2], rescued: f.saved1 });
             render();
         } }, "💀 탈락 확정")));
     } }, "🎬 탈락자 선정 시작");

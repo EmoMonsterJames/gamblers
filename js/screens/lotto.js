@@ -240,76 +240,82 @@ async function hop(cards, target, laps = 3, gap0 = 60) {
     }
 }
 
-async function seasonShow({ list, winner, where }) {
-    if (!winner) { Sound.lose(); toast("🎟️ 시즌 로또: 등록된 프로필이 없어 당첨자 없이 마감되었습니다", "warn", 4500); return; }
-    if (list.length > 1) {
-        const o = overlay("🎟️ 시즌 로또 추첨", `등록된 ${list.length}자리 중 단 한 명!`);
-        const stop = tension();
-        const cards = list.map((e, i) => card(e.pid, i));
-        o.stage.append(h("div.lshow-row", cards));
-        await sleep(900);
-        await hop(cards, list.indexOf(winner), 4);
-        stop();
-        cards[list.indexOf(winner)].classList.add("chosen");
-        Sound.boom();
-        await sleep(1400);
-        await o.close();
-    }
-    await celebrate(winner.pid, LT.LOTTO.season, where);
+// 🎟️ "로또 당첨자 확인": a popup first — the draw starts only when the button is pressed
+function gatePop(K, n) {
+    return new Promise(res => {
+        const m = modal(h("div.lotto-gate", h("div.lg-ico", K.emoji), h("b", `${K.name} 추첨 준비 완료!`), h("p.muted", `등록 ${n}자리 중 단 한 명이 당첨됩니다.`),
+            h("button.btn.gold.big", { onclick: () => { Sound.click(); m.close(); } }, "🎟️ 당첨 시작")), { title: "🎟️ 로또 당첨자 확인", closable: false });
+        m.closed.then(res);
+    });
 }
-
-async function bigShow(kind, { slots, cands, out1, out2, final, winner, where }) {
-    const K = LT.LOTTO[kind];
-    if (!winner) { await celebrate(null, K, null); return; }
-    const o = overlay(`${K.emoji} ${K.name} 추첨`, `${K.size}자리가 모두 찼습니다! 당첨 후보 ${cands.length}명을 먼저 뽑습니다…`);
+// how many go out each time: 시즌 1 at a time down to 2 · 비시즌 3 / 연금 5 at a time down to 3 → 1 more → the last 2
+function elimPlan(n, step) {
+    const out = [];
+    let left = n;
+    if (step <= 1) { while (left > 2) { out.push(1); left--; } return out; }
+    while (left > 3) { const k = Math.min(step, left - 3); out.push(k); left -= k; }
+    if (left === 3) out.push(1);
+    return out;
+}
+// the elimination show: every slot on screen → groups knocked out → the last two → the winner
+async function elimShow(K, order, winner, step) {
+    await gatePop(K, order.length);
+    const o = overlay(`${K.emoji} ${K.name} 추첨`, step > 1 ? `등록 ${order.length}자리! ${step}명씩 탈락합니다…` : `등록 ${order.length}자리! 한 명씩 탈락합니다…`);
     const stop = tension();
-    const all = slots.map((x, i) => x && !x.block ? h("div.lshow-mini", { "data-i": i }, avatar(x.pid, 40, { effect: false })) : h("div.lshow-mini.blk", x ? "🚫" : ""));
-    const pool = h("div.lshow-pool.n" + K.size, all);
-    const row = h("div.lshow-row.cands");
-    o.stage.append(pool, row);
-    await sleep(1000);
-    // 1) five candidates, one at a time
-    const live = all.filter(el => !el.classList.contains("blk"));
-    const candCards = new Map();
-    for (const c of cands) {
-        const target = live.findIndex(el => +el.dataset.i === c.idx);
-        await hop(live, target, 1, 22);
-        live[target].classList.add("picked");
-        Sound.boom();
-        const cc = card(c.pid, c.idx);
-        candCards.set(c, cc); row.append(cc);
-        await sleep(500);
-    }
-    live.forEach(el => el.classList.remove("hot"));
-    pool.classList.add("dim");
-    o.sub(`당첨 후보 ${cands.length}명 확정! 이제 한 명씩 떨어집니다…`);
-    await sleep(1600);
-    const knock = async (group, text) => {
-        if (!group.length) return;
-        o.sub(text);
-        const left = [...candCards.entries()].filter(([, el]) => !el.classList.contains("out")).map(([, el]) => el);
-        for (const c of group) {
-            await hop(left, left.indexOf(candCards.get(c)), 2);
-            left.forEach(el => el.classList.remove("hot"));
-            candCards.get(c).classList.add("out");
-            Sound.lose();
-            left.splice(left.indexOf(candCards.get(c)), 1);
-            await sleep(900);
-        }
-    };
-    await knock(out1, `💥 후보 ${out1.length}명 탈락!`);
-    await knock(out2, "💥 한 명 더 탈락…");
-    o.sub(final.length > 1 ? "🔥 마지막 두 명! 당첨자는…?" : "🔥 당첨자는…?");
+    const many = order.length > 8;
+    const cards = order.map((e, i) => h("div.lshow-card" + (many ? ".sm" : ""), { "data-i": i }, avatar(e.pid, many ? 44 : 72, { effect: false }), h("small", nm(e.pid))));
+    // shown in slot order (the elimination order stays hidden)
+    const shown = [...cards].sort((a, b) => order[+a.dataset.i].idx - order[+b.dataset.i].idx);
+    o.stage.append(h("div.lshow-row" + (many ? ".many" : ""), shown));
     await sleep(1200);
-    const fin = final.map(c => candCards.get(c));
-    for (let k = 0; k < 14; k++) { fin.forEach((el, i) => el.classList.toggle("hot", i === k % fin.length)); Sound.heartbeat(); await sleep(180 + k * 25); }
+    let k = 0;
+    const live = () => shown.filter(el => !el.classList.contains("out"));
+    for (const g of elimPlan(order.length, step)) {
+        const left = live().length;
+        o.sub(left - g === 2 ? (g === 1 && left === 3 ? "💥 마지막 세 명 중 한 명 더 탈락…" : "💥 한 명 탈락…") : `💥 ${g}명 탈락! (남은 ${left}명)`);
+        await sleep(700);
+        if (g > 1) {
+            // a group: one quick spin, then the whole group drops out together
+            const group = cards.slice(k, k + g), pool = live();
+            await hop(pool, pool.indexOf(group[0]), 1, 30);
+            pool.forEach(el => el.classList.remove("hot"));
+            for (const c of group) { c.classList.add("out"); Sound.lose(); await sleep(140); }
+            k += g;
+            await sleep(500);
+        } else {
+            const c = cards[k++], pool = live();
+            await hop(pool, pool.indexOf(c), 2, 60);
+            pool.forEach(el => el.classList.remove("hot"));
+            c.classList.add("out"); Sound.lose();
+            await sleep(800);
+        }
+        await sleep(700);
+    }
+    o.sub(live().length > 1 ? "🔥 마지막 두 명! 당첨자는…?" : "🔥 당첨자는…?");
+    await sleep(1200);
+    const fin = live();
+    for (let t = 0; t < 14 && fin.length > 1; t++) { fin.forEach((el, i) => el.classList.toggle("hot", i === t % fin.length)); Sound.heartbeat(); await sleep(180 + t * 25); }
     fin.forEach(el => el.classList.remove("hot"));
-    final.filter(c => c !== winner).forEach(c => candCards.get(c).classList.add("out"));
-    candCards.get(winner).classList.add("chosen");
+    const wEl = cards[order.length - 1];
+    fin.filter(el => el !== wEl).forEach(el => el.classList.add("out"));
+    wEl.classList.add("chosen");
     stop();
     Sound.boom();
     await sleep(1500);
     await o.close();
+}
+
+async function seasonShow({ list, winner, where }) {
+    if (!winner) { Sound.lose(); toast("🎟️ 시즌 로또: 등록된 프로필이 없어 당첨자 없이 마감되었습니다", "warn", 4500); return; }
+    const order = [...list.filter(e => e !== winner).sort(() => Math.random() - 0.5), winner];
+    await elimShow(LT.LOTTO.season, order, winner, LT.ELIM_STEP.season);
+    await celebrate(winner.pid, LT.LOTTO.season, where);
+}
+
+async function bigShow(kind, { order, winner, where }) {
+    const K = LT.LOTTO[kind];
+    if (!winner) { await celebrate(null, K, null); return; }
+    await elimShow(K, order, winner, LT.ELIM_STEP[kind] || 3);
     await celebrate(winner.pid, K, where);
 }
 

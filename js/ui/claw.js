@@ -28,7 +28,9 @@ const SLIP_RATE = 0.35; // chance the claw drops its first ball
 // pool: everyone passed → every live player's ball goes in the machine and the claw pulls out the
 // candidates (the round's 3 lowest earners), so the pick still plays out on screen
 // onPicked(three): stop after the claw pulls out 3 (the caller runs its own save / final — 🗳️ vote)
-export function clawElimination(cands, { onDone = () => { }, onPicked = null, safe = [], pool = null } = {}) {
+// shielded: players taken off by a 🛡️ 최종후보선택제외권 — listed under the mission successes as "제외권 사용"
+// onDone(loser, { final: the last two (or one), picked: the three the claw pulled, rescued: the one saved of those three })
+export function clawElimination(cands, { onDone = () => { }, onPicked = null, safe = [], pool = null, shielded = [] } = {}) {
     const many = pool ? pool.length > cands.length : cands.length > 3;
     const inMachine = pool || cands;
     const B = inMachine.length > 12 ? 50 : 60; // ball size
@@ -37,7 +39,12 @@ export function clawElimination(cands, { onDone = () => { }, onPicked = null, sa
     const btn = h("button.btn.red.huge");
     const wrap = h("div.claw-wrap");
     const card = pid => h("div.claw-card", { "data-id": pid }, avatar(pid, 92, { effect: false }), h("small", nm(pid)), h("i.claw-tag"));
-    const safePanel = safe.length ? h("div.claw-safe", h("h4", `✅ 미션 성공 ${safe.length}명 — 탈락 걱정 없음`), h("div.claw-safe-list", safe.map(pid => h("div.claw-safe-p", avatar(pid, 46, { effect: false }), h("small", nm(pid)))))) : null;
+    // the mission successes, and below them (apart) the players a 🛡️ 제외권 took off the candidate list
+    const safePanel = safe.length || shielded.length ? h("div.claw-side",
+        safe.length ? h("div.claw-safe", h("h4", `✅ 미션 성공 ${safe.length}명 — 탈락 걱정 없음`), h("div.claw-safe-list", safe.map(pid => h("div.claw-safe-p", avatar(pid, 46, { effect: false }), h("small", nm(pid)))))) : null,
+        shielded.length ? h("div.claw-safe.claw-shield", h("h4", `🛡️ '제외권' 사용 ${shielded.length}명`), h("small.claw-shield-note", "미션 실패 · 최종후보선택제외권으로 탈락후보에서 제외"),
+            h("div.claw-safe-list", shielded.map(pid => h("div.claw-safe-p", avatar(pid, 46, { effect: false }), h("small", nm(pid)), h("i.claw-shield-tag", "🛡️ 제외권 사용"))))) : null) : null;
+    let picked3 = null, rescued = null;
     let machine = null, claw = null, rope = null, head = null;
     const balls = new Map();
 
@@ -80,7 +87,7 @@ export function clawElimination(cands, { onDone = () => { }, onPicked = null, sa
             status.textContent = "탈락 후보가 1명뿐입니다.";
             btn.textContent = "💀 탈락 확정";
             btn.disabled = false;
-            btn.onclick = async () => { btn.disabled = true; const c = tray.querySelector(".claw-card"); c.classList.add("dead"); c.querySelector(".claw-tag").textContent = "✕"; Sound.boom(); await sleep(1600); onDone(three[0]); };
+            btn.onclick = async () => { btn.disabled = true; const c = tray.querySelector(".claw-card"); c.classList.add("dead"); c.querySelector(".claw-tag").textContent = "✕"; Sound.boom(); await sleep(1600); onDone(three[0], { final: [three[0]], picked: [three[0]], rescued: null }); };
         }
     }
 
@@ -208,6 +215,7 @@ export function clawElimination(cands, { onDone = () => { }, onPicked = null, sa
     async function saveOne(three) {
         btn.disabled = true;
         const saved = three[Math.floor(Math.random() * 3)];
+        picked3 = [...three]; rescued = saved;
         status.textContent = "누가 살아남을까…? 🥁";
         wrap.classList.add("tense");
         await hop(three, saved);
@@ -244,7 +252,7 @@ export function clawElimination(cands, { onDone = () => { }, onPicked = null, sa
         Sound.boom();
         status.textContent = `💀 ${nm(loser)} 탈락…`;
         await sleep(2000);
-        onDone(loser);
+        onDone(loser, { final: [...two], picked: picked3 || [...two], rescued });
     }
     return wrap;
 }

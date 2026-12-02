@@ -18,7 +18,7 @@ import { weaponDiscount } from "../game/employ.js";
 // 🐾 EmoMon items (discount-shop extras) go into the EmoMon bag
 const entryOf = (cat, id) => cat === "emo" ? emoItem(id) : catalogEntry(cat, id);
 
-export function shopView(shopId, pid, locId, onChange) {
+export function shopView(shopId, pid, locId, onChange, listFn = null) { // listFn: a custom listing (✈️ VIP 기내 디스카운트 상점)
     const shop = SHOPS[shopId];
     const ps = S().ps[pid];
     const wrap = h("div.shop.shop-" + shopId);
@@ -31,7 +31,7 @@ export function shopView(shopId, pid, locId, onChange) {
     const off = shopId === "weapon" ? weaponDiscount(pid) : 0;
     const gm = (LOC_BY_ID[locId]?.glitch && S()?.turn?.glitchShop) || 1; // 💻 Cyber Town glitch: every price ×1.5~3 (kept for the turn while in Cyber Town)
     const costOf = it => { const c = priceOf(it, shop.cur); if (off && c.gold) c.gold = Math.round(c.gold * (1 - off)); if (gm !== 1) { c.gold = Math.round((c.gold || 0) * gm); c.pts = Math.round((c.pts || 0) * gm); } return c; };
-    const list = () => (shopId === "discount" ? discountItems(locId, `${S().number}-${S().round}`) : shopListing(shopId, locId)).filter(it => (!RV.inRevival(pid) || it.id !== "map_random") && !(survival && svBanned(it)));
+    const list = () => (listFn ? listFn() : shopId === "discount" ? discountItems(locId, `${S().number}-${S().round}`) : shopListing(shopId, locId)).filter(it => (!RV.inRevival(pid) || it.id !== "map_random") && !(survival && svBanned(it)));
     const render = () => {
         const d = Store.getDecor(pid);
         wrap.replaceChildren(

@@ -8,7 +8,8 @@ import { Store } from "../core/store.js";
 import { S, log, name } from "./season.js";
 import { LOC_BY_ID, LOCATIONS, COUNTRIES } from "../data/catalog.js";
 import { belongsTo } from "./nation.js";
-import { SHOP_KINDS, SHOP_BY_ID, RATING_BY_ID, RATINGS, BRANDS, GENRES, GENRE_EMOJI, ageIndex, seeded, allMovies, fitsShop, titleText, buyPriceOf, coverFeeOf, bodyCountOf } from "../data/vhs.js";
+import { adjustIntimacy } from "./travel.js";
+import { SHOP_KINDS, SHOP_BY_ID, RATING_BY_ID, RATINGS, BRANDS, GENRES, GENRE_EMOJI, ageIndex, seeded, allMovies, movieById, fitsShop, titleText, buyPriceOf, coverFeeOf, bodyCountOf } from "../data/vhs.js";
 
 const ps_ = pid => S()?.ps?.[pid];
 const round = () => S()?.round || 0;
@@ -25,6 +26,8 @@ export const ACTOR_PAY = { lead: [1000, 10000], support: [500, 5000], extra: [10
 // 🔞 💋 💀 extra pay for what the role asked of the actor (added on top of the part's pay)
 export const ROLE_BONUS = { nude: 5000, sexy: 3000, body: 2000 };
 export const PART_KO = { lead: "주연", support: "조연", extra: "엑스트라" };
+// 💞 playing a video: the viewer gets closer to everyone who acts in it (주연 +3 · 조연 +2 · 엑스트라 +1)
+export const PLAY_INTIMACY = { lead: 3, support: 2, extra: 1 };
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 // ---------------------------------------------------------------- 🗺️ the VHS map of a location
@@ -159,7 +162,7 @@ export const randomShop = (locId, i) => seeded(`vhs-rand-${S()?.number || 0}-${l
 // ---------------------------------------------------------------- 🔞 age (띠)
 export const passId = ratingId => "vhs_pass_" + ratingId;
 export const ageOk = (pid, m) => ageIndex(Store.player(pid)?.age_group) >= (RATING_BY_ID[m.rating]?.age || 0);
-export const unlocked = (pid, m) => ageOk(pid, m) || (visitOf(pid)?.unlocked || []).includes(m.id);
+export const unlocked = (pid, m) => ageOk(pid, m) || owns(pid, m.id) || (visitOf(pid)?.unlocked || []).includes(m.id);
 export const passCount = (pid, m) => ps_(pid)?.items?.[passId(m.rating)] || 0;
 // use one VHS 띠 이용권 for this video (shop: until the round ends · cinema: this showing)
 export function usePass(pid, m, where = "shop") {
@@ -175,7 +178,8 @@ export function usePass(pid, m, where = "shop") {
 // ---------------------------------------------------------------- 🛒 buy → VHS Collection
 export const priceOf = m => buyPriceOf(m);
 export const coverFee = m => coverFeeOf(m);
-export const collection = pid => (Store.vhs?.own?.[pid] || []);
+// the movie data is the CURRENT version (a film fixed or extended after it was bought — e.g. a Body Count added — plays the new way); the bought copy is only a fallback
+export const collection = pid => (Store.vhs?.own?.[pid] || []).map(x => { const cur = movieById(x.id); return cur ? { ...x, m: cur } : x; });
 export const owns = (pid, id) => collection(pid).some(x => x.id === id);
 // 📼 pulling a video's cover off the shelf costs a fee (once a visit per video · free for a video the player already owns)
 export const coverPaid = (pid, m) => owns(pid, m.id) || seenCover(pid, m.id) || (visitOf(pid)?.pulled || []).includes(m.id);
@@ -235,9 +239,13 @@ export function cinemaPay(pid, m) {
         return { ...c, pay: 0 };
     });
     if (toWallet) Store.saveWallets?.();
+    // 💞 친밀도: viewer ↔ every actor in the film (one bonus per actor — their biggest part)
+    const best = {};
+    for (const c of m.cast) if (c.pid != null && +c.pid !== +pid && Store.player(c.pid)) best[c.pid] = Math.max(best[c.pid] || 0, PLAY_INTIMACY[c.part] || 1);
+    for (const [aid, pts] of Object.entries(best)) adjustIntimacy(pid, aid, pts, `🎬 영화 감상: ${titleText(m)}`);
     log(`🎬 ${name(pid)} 영화관 상영: ${titleText(m)} → 관람 보상 ${viewer.toLocaleString()}G · 출연 배우 ${actors.filter(a => a.pay).length}명 보상`);
     Store.saveSeason(true);
-    return { ok: true, viewer, actors };
+    return { ok: true, viewer, actors, intim: best };
 }
 export const locName = id => LOC_BY_ID[id]?.name || id;
 

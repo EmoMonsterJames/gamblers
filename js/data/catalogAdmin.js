@@ -262,6 +262,17 @@ export function discountItems(locId, seed = "") {
     return [...chosen, ...letters, ...fixed].map(it => { const off = 10 + Math.floor(rnd() * 11); return { cat: it.cat, id: it.id, price: Math.max(100, Math.round(it.price * (100 - off) / 100 / 100) * 100), was: it.price, off, ...(it.extra ? { extra: true } : {}) }; });
 }
 
+
+// ✈️ 👑 VIP 1등석 기내 디스카운트 상점: 5 random goods (any gold-shop good), 10~20% off — a new set every flight (round)
+export function planeDiscountItems(seed = "") {
+    const rnd = seeded(`plane|${seed}`);
+    const pool = ["general", "weapon", "pet", "decor"].flatMap(sid => shopItems(sid).map(it => ({ ...it, from: sid })))
+        .filter(it => it.price > 0 && !(it.cat === "item" && /^pass_|^card_/.test(it.id)) && !ITEM_BY_ID[it.id]?.letter && !ITEM_BY_ID[it.id]?.survival)
+        .filter((it, i, a) => a.findIndex(x => x.cat === it.cat && x.id === it.id) === i);
+    const out = [];
+    while (pool.length && out.length < 5) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return out.map(it => { const off = 10 + Math.floor(rnd() * 11); return { cat: it.cat, id: it.id, price: Math.max(100, Math.round(it.price * (100 - off) / 100 / 100) * 100), was: it.price, off }; });
+}
 // 🏷️ + 3 FIXED extra goods per discount map (EmoMon items included), picked once per map:
 // never something that map's 일반 / 포인트 / 포인트+골드 상점 already sells, and never the same as another discount map's extras.
 const EXTRA_N = 3;

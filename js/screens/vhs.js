@@ -26,6 +26,7 @@ const face = (c, size) => h("div.vc-face", { style: { width: size + "px", height
 
 // ---------------------------------------------------------------- 🔞 age gate (a VHS 띠 이용권)
 async function ageGate(pid, m, where) {
+    if (V.owns(pid, m.id)) return true; // 📼 a video the player bought: no VHS 띠 이용권 needed (cover + film)
     if (where === "shop" ? V.unlocked(pid, m) : V.ageOk(pid, m)) return true;
     const r = rateOf(m), have = V.passCount(pid, m);
     if (!have) { toast(`🔞 ${r.name} 비디오입니다 (${D.AGE_ORDER[r.age]}부터) — VHS ${r.name} 이용권이 필요합니다 (🏪 일반 상점)`, "warn", 4500); return false; }
@@ -110,7 +111,8 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         // 🎲 random-pick shop: the spines are turned around — '랜덤 고르기' pulls one, the player pays to look at it
         if (V.randomShop(loc.id, n.i)) {
             const seen = new Set([...(V.visitOf(pid)?.pulled || []), ...V.seenList(pid)]);
-            const backs = list.map(m => seen.has(m.id) || V.owns(pid, m.id) ? h("div.vhs-mystery-wrap.seen", spine(m, { onclick: () => pull(m) }), V.seenCover(pid, m.id) ? h("b.vhs-found", "Found") : null) : h("div.vhs-mystery", h("span", "?"), h("small", "📼")));
+            // the spines stay visible — only the seen / owned ones can be pulled directly, the rest only through 🎲
+            const backs = list.map(m => seen.has(m.id) || V.owns(pid, m.id) ? h("div.vhs-mystery-wrap.seen", spine(m, { onclick: () => pull(m) }), V.seenCover(pid, m.id) ? h("b.vhs-found", "Found") : null) : h("div.vhs-mystery-wrap", spine(m, { onclick: () => toast("🎲 이 가게는 직접 고를 수 없습니다 — 랜덤 고르기를 누르세요", "warn") })));
             const pickBtn = h("button.btn.gold.big", { disabled: !list.length, onclick: async () => {
                 pickBtn.disabled = true;
                 const done = Activity.hold();
@@ -128,7 +130,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
             } }, "🎲 랜덤 고르기");
             return h("div.vhs-shop.k-" + n.kind,
                 h("div.vhs-shop-sign", h("span", "📼"), h("b", n.name), h("small", D.shopRule(k))),
-                h("p.notice", `🎲 이 가게는 비디오를 직접 고를 수 없습니다 — '랜덤 고르기'를 누르면 진열대의 중간 표지 하나가 랜덤으로 뽑힙니다. 꺼내서 확인하려면 표지 꺼내기 비용(과 필요하면 VHS 띠 이용권)을 내야 합니다. · 진열 ${list.length}개`),
+                h("p.notice", `🎲 이 가게는 비디오를 직접 고를 수 없습니다 — '랜덤 고르기'를 누르면 진열대의 중간 표지 중 하나가 랜덤으로 뽑힙니다 (표지는 보이지만 직접 고를 수는 없습니다). 꺼내서 확인하려면 표지 꺼내기 비용(과 필요하면 VHS 띠 이용권)을 내야 합니다. · 진열 ${list.length}개`),
                 list.length ? h("div.vhs-shelf.vhs-mystery-shelf", backs) : h("p.notice", "오늘은 진열된 비디오가 없습니다 (0개)."),
                 h("div.row.center", pickBtn),
                 h("p.muted.small", `💰 보유 ${fmt(G.S().ps[pid].money)}G`));
@@ -299,7 +301,7 @@ export function cinemaView(pid, { turn = null, onChange = () => { } } = {}) {
             h("div.vhs-pay-list", r.actors.map(a => {
                 const extra = [a.bonus?.nude ? `🔞 Nudity +${fmt(a.bonus.nude)}` : "", a.bonus?.sexy ? `💋 Sexy +${fmt(a.bonus.sexy)}` : "", a.bonus?.body ? `💀 Body Count +${fmt(a.bonus.body)}` : ""].filter(Boolean);
                 return h("div.vhs-pay-row", face(a, 34), h("b", a.ko), h("small", `${V.PART_KO[a.part]} · ${a.role}`, extra.length ? h("i.vhs-pay-bonus", ` (출연료 ${fmt(a.base)} · ${extra.join(" · ")})`) : null),
-                    h("span", a.here ? `+${fmt(a.pay)}G` : a.wallet ? `+${fmt(a.pay)}G 👛 (시즌 참가 때 합류)` : "-"));
+                    h("span", a.here ? `+${fmt(a.pay)}G` : a.wallet ? `+${fmt(a.pay)}G 👛 (시즌 참가 때 합류)` : "-", r.intim?.[a.pid] && +a.pid !== +pid ? h("small.vhs-pay-intim", ` 💞 친밀도 +${r.intim[a.pid]}`) : null));
             })),
             h("button.btn.gold.big", { onclick: () => pm.close() }, "확인")), { title: "🎬 영화관 보상", cls: "vhs-modal" });
         await pm.closed;
@@ -466,6 +468,13 @@ const STYLES = {
     hshend:  { ko: "🏠 행복한 가정 (엔딩)", bpm: 64, wave: "sine", mel: [7, 12, 15, _, 14, 12, 10, _, 12, 15, 19, _, 17, _, 15, _, 14, _, 12, 10, 12, _, 15, _, 19, _, 17, 15, 12, _, _, _], bass: [0, 8, 3, 7, 5, 8, 7, 0], drums: "____h___" },
     // 🥣 앵 (The Begging): a lonely minor waltz (the title) · the street: sad, then warm when Jack comes · the library: soft and steady · the bookshop: bright · the end: bittersweet
     begtitle:  { ko: "🥣 앵 (타이틀)", bpm: 58, wave: "triangle", mel: [9, _, 12, 10, 9, _, 7, _, 5, _, _, 4, 5, _, _, _, 9, _, 12, 14, 12, _, 10, 9, 7, _, _, _, _, _, _, _], bass: [0, 5, 7, 0], vol: 0.8 },
+    // 🎈 타드의대소동 (What's Up, Ted?): a bouncy circus-like title tune · 3am tiptoeing · the prank romp · Sandy's room · the wild party · the finale chaos
+    tedtitle:  { ko: "🎈 타드의대소동 (타이틀)", bpm: 160, wave: "square", mel: [12, _, 16, 19, 24, _, 19, 16, 17, _, 21, 24, 26, _, 24, _, 12, _, 16, 19, 24, 26, 28, _, 26, 24, 21, 19, 24, _, _, _], bass: [0, 7, 5, 7, 0, 7, 2, 7], drums: "k_skk_s_" },
+    tedtiptoe: { ko: "🤭 타드의대소동 (새벽 3시)", bpm: 96, wave: "triangle", mel: [12, _, 14, _, 15, _, 17, _, 19, _, _, 17, 15, _, _, _, 12, _, 15, _, 19, _, 22, _, 20, _, 19, _, 17, _, _, _], bass: [0, _, 5, _, 7, _, 0, _], drums: "h___h_h_", low: true },
+    tedprank:  { ko: "🤪 타드의대소동 (장난)", bpm: 184, wave: "square", mel: [19, 17, 16, 14, 12, _, 24, _, 19, 17, 16, 14, 12, _, 7, _, 12, 14, 16, 17, 19, 21, 23, 24, _, 19, _, 24, _, 12, _, _], bass: [0, 5, 7, 0, 0, 5, 7, 7], drums: "kskskkss" },
+    tedmirror: { ko: "🪞 타드의대소동 (거울 앞)", bpm: 108, wave: "sine", mel: [16, _, 19, 21, _, 19, 16, _, 14, _, 17, 19, _, 17, 14, _], bass: [0, 9, 5, 7], drums: "k_h_s_h_", swing: true },
+    tedparty:  { ko: "🍾 타드의대소동 (광란의 파티)", bpm: 138, wave: "sawtooth", mel: [12, 12, 15, _, 17, _, 15, 12, 19, _, 17, 15, 12, _, 10, _, 12, 12, 15, _, 17, 19, 22, _, 24, _, 22, 19, 17, _, 15, _], bass: [0, 0, 3, 5, 0, 0, 8, 7], drums: "khskkhsh", vol: 0.014 },
+    tedchaos:  { ko: "💥 타드의대소동 (대소동)", bpm: 200, wave: "square", mel: [12, 13, 12, 13, 24, _, 12, 13, 12, 13, 22, _, 19, 18, 17, 16, 12, 13, 12, 13, 24, _, 27, _, 26, 24, 22, 19, 12, _, _, _], bass: [0, 1, 0, 6, 0, 1, 5, 7], drums: "kskskkss", vol: 0.016 },
     begstreet: { ko: "🥣 앵 (길거리)", bpm: 66, wave: "sine", mel: [12, _, 10, 9, 7, _, 9, _, 5, _, 7, _, 9, _, _, _, 12, 14, 15, _, 14, 12, 10, _, 12, _, _, _, _, _, _, _], bass: [0, 8, 5, 7], drums: "h_______" },
     beglib:    { ko: "📚 앵 (도서관)", bpm: 84, wave: "triangle", mel: [12, 16, 19, 16, 17, _, 14, _, 12, 16, 19, 24, 23, _, 19, _, 17, 21, 24, 21, 19, _, 16, _, 14, 17, 16, 14, 12, _, _, _], bass: [0, 5, 7, 0, 9, 5, 7, 0], drums: "h___h___" },
     begstore:  { ko: "📕 앵 (서점)", bpm: 100, wave: "triangle", mel: [12, 16, 19, 24, _, 23, 21, 19, 17, _, 21, _, 19, _, _, _, 16, 19, 24, 28, _, 26, 24, 23, 24, _, _, _, 19, _, 24, _], bass: [0, 5, 7, 0], drums: "k_h_s_h_" },
@@ -519,6 +528,7 @@ function sfx(kind) {
     else if (kind === "whoosh") { tone(300, 0.45, { type: "sawtooth", vol: 0.02, glide: 900 }); drum("h", 0.05); drum("h", 0.2); }
     // 📜 a page of an old book turned over (a dry rustle)
     else if (kind === "page") { for (let i = 0; i < 5; i++) drum("h", i * 0.035); tone(1600, 0.22, { type: "triangle", vol: 0.012, glide: -900 }); }
+    else if (kind === "pop") { drum("s"); drum("h", 0.01); tone(1500, 0.07, { type: "square", vol: 0.035, glide: -1100 }); }   // 🎈 a balloon popping
     else if (kind === "burst") { for (let i = 0; i < 7; i++) { drum("k", i * 0.09); drum("s", i * 0.09); tone(110, 0.08, { type: "sawtooth", vol: 0.04, at: i * 0.09, glide: -60 }); } }
     // 🚨 the ship's SOS alarm (two-tone beeps) · 💥 an explosion (a deep boom, a rumble falling away) · ☣️ gas hissing out · ✨ a light beam from the ship
     else if (kind === "alarm") { for (let i = 0; i < 6; i++) tone(i % 2 ? 660 : 880, 0.22, { type: "square", vol: 0.03, at: i * 0.26 }); }
@@ -572,7 +582,8 @@ function musicFile(url, fallback) {
 const startMusic = (want, m) => /\.(mp3|ogg|m4a|wav)$/i.test(want) ? musicFile(want, m.music) : want === "stop" ? () => { } : music(want || m.music);
 
 // ---------------------------------------------------------------- 🎞️ the film
-export function playMovie(m) {
+// opts: { title: the theater's heading, noBodyCount: true (🎞️ 명작 예고편 — a trailer is no film) }
+export function playMovie(m, opts = {}) {
     return new Promise(resolve => {
         const screen = h("div.vhs-screen" + (m.bw ? ".bw" : ""));
         const bar = h("div.vhs-progress", h("i"));
@@ -591,10 +602,10 @@ export function playMovie(m) {
             pauseBtn.textContent = on ? "▶ 재생" : "⏸ 일시정지";
             // (no PAUSE sign over the picture — the ▶ 재생 button brings it back)
         }
-        const pm = modal(h("div.vhs-theater", screen, bar, h("div.row.center", pauseBtn, h("button.btn.ghost.small", { onclick: () => { skip = true; setPause(false); } }, "⏭ 끝까지 건너뛰기"))), { title: `🎬 ${D.titleText(m)}`, closable: false, wide: true, cls: "vhs-modal.theater" });
+        const pm = modal(h("div.vhs-theater", screen, bar, h("div.row.center", pauseBtn, h("button.btn.ghost.small", { onclick: () => { skip = true; setPause(false); } }, "⏭ 끝까지 건너뛰기"))), { title: opts.title || `🎬 ${D.titleText(m)}`, closable: false, wide: true, cls: "vhs-modal.theater" });
         // 💀 Body Count roll after The End (a few seconds more)
-        const deaths = D.bodyCountInfo(m);
-        const bcSec = D.bodyCountSeconds(m);
+        const deaths = opts.noBodyCount ? [] : D.bodyCountInfo(m);
+        const bcSec = opts.noBodyCount ? 0 : D.bodyCountSeconds(m);
         const total = D.scriptSeconds(m) + bcSec;
         let elapsed = 0;
         // ⏩ the play bar can be clicked / dragged: jump = the second to go to (the running part stops, the film goes on from there)
@@ -654,6 +665,40 @@ export function playMovie(m) {
                             put(screen, h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents")));
                             tone(NOTE(12), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(19), 0.6, { type: "sine", vol: 0.05, at: 0.35 });
                         }
+                    } else if (part.k === "balloons") {
+                        // 🎈 "balloons": a colourful balloon screen · a man (part.peek) pops the balloon bunches one by one —
+                        //   under them: the Korean title, the English title, then the cast (part.parts · lead → support) one card at a time
+                        playM(part.music || m.music);
+                        const list = m.cast.filter(c => (part.parts || ["lead", "support"]).includes(c.part));
+                        const steps = [{ cls: "ko", t: m.ko }, { cls: "en", t: m.en }, ...list.map(c => ({ cls: "cast", t: c.ko, s: c.role, p: c.part }))];
+                        const gap = (part.sec - 1.4) / steps.length;
+                        const COL = ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6", "#facc15"];
+                        const bunch = i => h("div.vp-bl-bunch", [0, 1, 2, 3, 4].map(j => h("i.vp-bl", { style: { "--c": COL[(i * 3 + j) % COL.length], "--x": [6, 28, 50, 72, 94][j] + "%", "--y": [10, -8, 4, -12, 8][j] + "px", "--r": [-8, 5, -3, 7, -5][j] + "deg" } })));
+                        const cards = steps.map((s, i) => h("div.vp-bl-card.c-" + s.cls,
+                            s.cls === "cast" ? [h("small", s.p === "lead" ? "주연" : "조연"), h("b", s.t), h("span", s.s)] : h("b", s.t), bunch(i)));
+                        const H = screen.clientHeight || 450, pc = roleCast(m, part.peek);
+                        const manFig = pc ? figure(pc, { ...(pc.look || {}), expr: "evil", pose: "point", size: Math.round(Math.min(250, H * 0.5)) }) : null;
+                        const man = manFig ? h("div.vp-bl-man", manFig, h("i.vp-bl-pin", "📌")) : null;
+                        const sky = h("div.vp-bl-sky", Array.from({ length: 14 }, (_, i) => h("i.vp-bl.float", { style: { "--c": COL[i % COL.length], "--x": ((i * 37) % 96 + 2) + "%", "--d": (-i * 1.3) + "s", "--t": (7 + (i % 4) * 1.5) + "s", "--s": [1, 0.7, 0.85, 1.15][i % 4] } })));
+                        const el = h("div.vp-title.s-balloons", sky, h("div.vp-bl-head", cards[0], cards[1]), h("div.vp-bl-stage", cards.slice(2)), man);
+                        put(screen, el);
+                        // a little clock of its own that stands still while the film is paused
+                        const evs = [];
+                        steps.forEach((s, i) => {
+                            const t0 = 0.5 + i * gap;
+                            evs.push([t0, () => cards[i].classList.add("in")]);
+                            evs.push([t0 + gap * 0.5, () => { cards[i].classList.add("pop"); if (man) { man.classList.remove("jab"); void man.offsetWidth; man.classList.add("jab"); } }, true]);
+                            if (s.cls === "cast" && i < steps.length - 1) evs.push([t0 + gap * 0.98, () => cards[i].classList.add("out")]);
+                        });
+                        let t = from;
+                        for (const [at, fn] of evs) if (at <= t) fn();
+                        const timer = setInterval(() => {
+                            if (!el.isConnected) return clearInterval(timer);
+                            if (filmPaused) return;
+                            const t1 = t + 0.1;
+                            for (const [at, fn, pop] of evs) if (at > t && at <= t1) { fn(); if (pop) sfx("pop"); }
+                            t = t1;
+                        }, 100);
                     } else if (part.k === "title") {
                         playM(part.music || m.music);
                         // koImg: the Korean title is a picture (the movie's own title art)
@@ -768,6 +813,16 @@ export function playMovie(m) {
                         put(screen, h("div.vp-end.vp-castlist", h("b", "CAST"), h("div.vp-cl-list", groups.map(([p, l]) => [
                             h("div.vp-cl-head", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, V.PART_KO[p] || p),
                             l.map(c => h("div.vp-cl-row", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, h("span.vp-cl-role", c.role), h("span.vp-bc-dots", " ······· "), h("b", c.ko)))]))));
+                    } else if (part.k === "tcard") {
+                        // 🎞️ trailer: a promo line on a dark card (the music keeps going)
+                        if (part.music) playM(part.music);
+                        put(screen, h("div.vp-tcard.t-" + (part.tone || "drama"), h("b", part.text), part.sub ? h("small", part.sub) : null));
+                        sfx(part.sfx || "whoosh");
+                    } else if (part.k === "ttitle") {
+                        // 🎞️ trailer: the English title + "예고편" (never the Korean release title) · the studio
+                        if (part.music) playM(part.music);
+                        put(screen, h("div.vp-ttitle.t-" + (part.tone || "drama"), brandLogo(brandOf(m), 54), h("b", `'${m.en}'`), h("span", "예고편"), part.sub ? h("small", part.sub) : null));
+                        tone(NOTE(7), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(12), 0.9, { type: "sine", vol: 0.06, at: 0.3 });
                     } else if (part.k === "bodycount") {
                         // 💀 after The End and the credits: the Body Count, in the order they died
                         put(screen, h("div.vp-end.vp-bodycount", h("b", "💀 Body Count"), h("div.vp-bc-total", `Body Count: 총 ${deaths.length}명`),
@@ -891,7 +946,7 @@ export function playMovie(m) {
             // 🎬 the scene number and place, at the top
             const no = sc.n ?? ((m.script || []).filter(p => p.k === "scene").indexOf(sc) + 1 || 1);
             // label: a heading of its own instead of "Scene n" (e.g. "엔딩")
-            sceneEl.append(h("div.vp-place", h("b", sc.label || `Scene ${no}`), sc.place || BG_KO[sc.bg || "street"] || ""));
+            if (!sc.noPlace) sceneEl.append(h("div.vp-place", h("b", sc.label || `Scene ${no}`), sc.place || BG_KO[sc.bg || "street"] || ""));
             // 📺 tv: the scene is a TV programme (a set frame · the show's logo · LIVE) · cls: extra looks for the set from the start
             if (sc.tv) { sceneEl.classList.add("tv"); sceneEl.append(h("div.vp-tv", h("b.vp-tv-logo", sc.tv), h("i.vp-tv-live", "● LIVE"))); }
             for (const c of String(sc.cls || "").split(/\s+/).filter(Boolean)) sceneEl.classList.add(c);

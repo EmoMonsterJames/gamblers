@@ -1247,9 +1247,9 @@ function judgeStage(s) {
     // everyone passed → all live balls go in and the claw pulls out the 3 lowest earners
     const live = s.order.filter(pid => !s.ps[pid].out);
     const pool = s.allPassed && live.length > s.candidates.length ? live : null;
-    const claw = clawElimination([...s.candidates], { pool, safe: pool ? [] : passed.filter(pid => !s.candidates.includes(pid) && !s.ps[pid].out), onDone: loser => {
+    const claw = clawElimination([...s.candidates], { pool, safe: pool ? [] : passed.filter(pid => !s.candidates.includes(pid) && !s.ps[pid].out), shielded: shielded.filter(pid => !s.ps[pid].out), onDone: (loser, info) => {
         if (done) return; done = true;
-        G.eliminate(loser);
+        G.eliminate(loser, info);
         render();
     } });
     return h("div.judge-stage",

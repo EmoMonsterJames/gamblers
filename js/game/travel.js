@@ -26,6 +26,7 @@ const payGold = (ps, g) => { const fromLoan = Math.min(ps.loanGold || 0, g); ps.
 
 // ================================================================ ✈️ AIRPORT
 export const GATES = ["gate1", "gate2", "gate3"];
+export const PLANE_INTIMACY = 2;    // 💞 passengers flying together
 export const PAX_MAX = 4;            // the plane leaves with 4 passengers (was 6 until 2026-11-29)
 export const FILL_ROUNDS = 3;        // … gathered within the first 3 rounds (players are placed at the gates)
 export const VIP_FEE = 12000, CHANGE_FEE = 10000, UPGRADE_FEE = 12000; // 👑 VIP 1등석: every gate, only through 🛎️ 공항 서비스 (seat upgrade)
@@ -287,6 +288,9 @@ function depart(pax) {
         ps_(pid).trip = { ticket: tk.id, gate: tk.gate, vip: !!tk.vip, legs: t.legs.map(l => ({ ...l })), idx: 0, done: false, season: s.number };
     }
     a.waiting = {}; a.assigned = {};
+    // 💞 everyone on board together: +2 intimacy between each pair of passengers
+    for (let i = 0; i < pax.length; i++) for (let j = i + 1; j < pax.length; j++)
+        if (Store.player(pax[i]) && Store.player(pax[j])) adjustIntimacy(pax[i], pax[j], PLANE_INTIMACY, "✈️ 같은 비행기 탑승");
     G.log(`🛫 비행기 이륙! 탑승객 ${pax.length}명: ${pax.map(G.name).join(", ")} — Airport는 이번 시즌 동안 폐쇄됩니다`);
     Store.saveSeason(true);
     return pax;
@@ -344,7 +348,7 @@ export function turnStart(pid, t) {
         }
     }
     // 🛗 elevator
-    if (ps.elev) { go(t, ps.elev.floor || "elev_1", "difficult"); t.elevIn = t.remaining; t.remaining = Math.min(t.remaining, ELEV_SECONDS); t.xArrive = { kind: "elevTrapped" }; return true; }
+    if (ps.elev) { go(t, ps.elev.floor || "elev_1", "difficult"); elevMeet(pid, ps.elev.floor || "elev_1"); t.elevIn = t.remaining; t.remaining = Math.min(t.remaining, ELEV_SECONDS); t.xArrive = { kind: "elevTrapped" }; return true; }
     if (elev().assigned?.[pid]) {
         delete elev().assigned[pid];
         if (elevatorOpen()) { enterElevator(pid, t); t.xArrive = { kind: "elevPlaced" }; return true; }
@@ -453,6 +457,21 @@ export const floorLabel = id => id === "elev_roof" ? "옥상" : `${LOC_BY_ID[id]
 export function elev(s = S()) { const e = (s.elev ||= { assigned: {} }); e.assigned ||= {}; return e; }
 export const elevOccupants = () => alive().filter(pid => ps_(pid)?.elev);
 export const elevatorOpen = () => elevOccupants().length < ELEV_CAP;
+// 💞 players meeting on the same floor: +2 intimacy, only the first time each pair meets (per season)
+export const ELEV_MEET_INTIMACY = 2;
+export function elevMeet(pid, floor) {
+    if (!floor || !Store.player(pid)) return [];
+    const e = elev(), met = (e.met ||= []), out = [];
+    for (const o of elevOccupants()) {
+        if (+o === +pid || ps_(o)?.elev?.floor !== floor || !Store.player(o)) continue;
+        const key = [+pid, +o].sort((x, y) => x - y).join("-");
+        if (met.includes(key)) continue;
+        met.push(key); out.push(+o);
+        adjustIntimacy(pid, o, ELEV_MEET_INTIMACY, `🛗 엘리베이터 ${floorLabel(floor)}에서 만남`);
+        G.log(`🛗 ${G.name(pid)} ↔ ${G.name(o)} ${floorLabel(floor)}에서 만남 · 💞 친밀도 +${ELEV_MEET_INTIMACY}`);
+    }
+    return out;
+}
 export function enterElevator(pid, t) {
     const ps = ps_(pid);
     ps.elev = { floor: "elev_1", since: S().round };
@@ -463,6 +482,7 @@ export function enterElevator(pid, t) {
     G.setLocation("elev_1", { teleport: true });
     t.running = true;
     G.log(`🛗 ${G.name(pid)} 엘리베이터에 갇혔다! (1층)`);
+    elevMeet(pid, "elev_1");
     Store.saveSeason(true);
 }
 // a ticket / trip into a full elevator: another Difficult Land map instead
@@ -484,6 +504,7 @@ export function moveFloor(pid, to = null) {
     e.floor = to;
     G.setLocation(to, { teleport: true });
     G.log(`🛗 ${G.name(pid)} → ${floorLabel(to)}`);
+    elevMeet(pid, to);
     Store.saveSeason(true);
     return to;
 }

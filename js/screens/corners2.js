@@ -1,6 +1,6 @@
 // =====================================================================
 // More location corners:
-//   🎧 음악 감상 / 🏝️ 서바이벌 (돈벌기 options)
+//   🎞️ 명작 예고편 감상 / 🏝️ 서바이벌 (돈벌기 options)
 //   💼 직업 — a random job, 10 s of work, the job's time comes off the turn
 //   👹 NPC — 40~70% chance of 1~3 one-sided NPC attacks during a turn
 // =====================================================================
@@ -18,64 +18,24 @@ import { avatar, displayName } from "../ui/profile.js";
 import { cat as emoCat, emoItem, species as emoSpecies } from "../emomon/data.js";
 import * as EM from "../emomon/game.js";
 import { itemIcon } from "../emomon/ui.js";
+import { trailerMovies, trailerOf } from "../data/trailers.js";
+import { playMovie } from "./vhs.js";
 
 export const skewLow = (min, max, step, k = 3) => Math.max(min, Math.round((min + (max - min) * Math.pow(Math.random(), k)) / step) * step);
 function taskOverlay(content) { const ov = h("div.task-ov", content); document.body.append(ov); return ov; }
 
-// ------------------------------------------------------------------ 🎧 music listening
-// Tracks come from audio/music/list.json: ["file.mp3", …] or [{ "file": …, "title": … }, …]
-// (files in audio/music/). With no tracks a synthesized BGM plays instead.
-let TRACKS = null;
-async function loadTracks() {
-    if (TRACKS) return TRACKS;
-    try {
-        const r = await fetch("audio/music/list.json", { cache: "no-store" });
-        const j = r.ok ? await r.json() : [];
-        TRACKS = (Array.isArray(j) ? j : j.tracks || []).map(t => typeof t === "string" ? { file: t, title: t.replace(/\.[^.]+$/, "") } : t).filter(t => t?.file);
-    } catch { TRACKS = []; }
-    return TRACKS;
-}
-const LISTEN = 30;
-export async function musicCorner(pid, turn) {
-    const tracks = await loadTracks();
-    const tr = tracks.length ? tracks[Math.floor(Math.random() * tracks.length)] : null;
-    const count = h("div.task-count", String(LISTEN));
-    const bar = h("div.task-bar", h("i"));
-    const notes = h("div.listen-notes", Array.from({ length: 8 }, (_, i) => h("span", { style: { "--i": i, left: 10 + i * 11 + "%" } }, ["🎵", "🎶", "♪", "♫"][i % 4])));
-    const title = h("div.task-label", tr ? `🎧 ${tr.title}` : "🎧 Gamblers Radio (synth mix)");
-    const ov = taskOverlay(h("div.task-scene.listen", notes, h("div.listener", avatar(pid, 170, { effect: false }), h("span.headphones", "🎧")), title, count, bar));
-    bar.firstChild.style.transition = `width ${LISTEN}s linear`;
-    let audio = null, synth = null;
-    if (tr) {
-        // Load the whole file as a blob: a blob: URL is always seekable, even when the
-        // web server ignores HTTP Range requests (then a plain URL can only play from 0:00).
-        const url = "audio/music/" + encodeURIComponent(tr.file);
-        let src = url;
-        try { const r = await fetch(url); if (r.ok) src = URL.createObjectURL(await r.blob()); } catch { }
-        audio = Sound.media(new Audio(src)); // 🎬 paused while a film plays
-        audio.muted = Sound.muted;
-        audio.volume = 0.2; // a quarter of the old 0.8 — quiet background listening
-        await new Promise(res => { audio.addEventListener("loadedmetadata", res, { once: true }); audio.addEventListener("error", res, { once: true }); setTimeout(res, 4000); });
-        const d = audio.duration;
-        if (isFinite(d) && d > LISTEN + 1) {
-            const at = Math.random() * (d - LISTEN); // a random 30 s section
-            audio.currentTime = at;
-            await new Promise(res => { audio.addEventListener("seeked", res, { once: true }); setTimeout(res, 1500); });
-            if (audio.currentTime < 1 && at > 2) audio.currentTime = at; // retry once if the seek didn't stick
-        }
-        audio.play().catch(() => { });
-        audio.addEventListener("pause", function done() { if (Sound.held) return; audio.removeEventListener("pause", done); if (src.startsWith("blob:")) URL.revokeObjectURL(src); }); // (a film pausing it is not the end)
-    } else {
-        synth = ["lounge_jazz", "synthwave", "monkey_funk", "tropical_steel", "bigband_swing"][Math.floor(Math.random() * 5)];
-        Sound.bgm(synth, 0.125); // a quarter of the normal BGM level
-    }
-    await sleep(50); bar.firstChild.style.width = "100%";
-    for (let i = LISTEN; i > 0; i--) { count.textContent = i; await sleep(1000); }
-    audio?.pause(); if (synth) Sound.bgmStop();
-    // the 30 s are part of the turn's play time (taken off by hand if the clock was paused)
-    if (turn && !turn.running) turn.remaining = Math.max(0, turn.remaining - LISTEN);
-    ov.remove();
-    return { gold: skewLow(100, 5000, 10), msg: "🎧 좋은 음악이었다!" };
+// ------------------------------------------------------------------ 🎞️ 명작 예고편 감상 (replaced 🎧 음악 감상)
+// A random masterpiece (희귀도 ★1~2 · 작품성 ★6~7, at most 100 films — data/trailers.js) plays as a 10~20 s trailer.
+// The trailer is part of the turn's play time.
+export async function trailerCorner(pid, turn) {
+    const list = trailerMovies();
+    if (!list.length) { toast("상영할 명작 예고편이 없습니다", "warn"); return null; }
+    const m = list[Math.floor(Math.random() * list.length)];
+    const tr = trailerOf(m), sec = tr.script.reduce((a, p) => a + (p.sec || 0), 0);
+    const t0 = Date.now();
+    await playMovie(tr, { title: `🎞️ 명작 예고편 — '${m.en}' 예고편`, noBodyCount: true });
+    if (turn && !turn.running) turn.remaining = Math.max(0, turn.remaining - Math.min(sec, Math.round((Date.now() - t0) / 1000)));
+    return { gold: skewLow(100, 5000, 10), msg: `🎞️ '${m.en}' 예고편 잘 봤습니다!` };
 }
 
 // ------------------------------------------------------------------ ❓ guess the player

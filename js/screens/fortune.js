@@ -90,7 +90,8 @@ const answerNode = a => {
 };
 const answerText = a => {
     if (a.q === "outface") return `안개 속에서 ${nm(a.pid)}의 얼굴이 떠오릅니다… 이번 라운드 탈락자의 모습이라고 점쟁이가 속삭입니다.`;
-    if (a.q === "vs") return a.yes ? `수정구슬에 당신의 얼굴이 남았습니다 — ${nm(a.target)}보다 더 오래 버틸 운명입니다.` : `수정구슬에 ${nm(a.target)}의 얼굴만 남았습니다… 그쪽이 더 오래 갈 운명입니다.`;
+    // the answer names who goes out FIRST (not "who lasts longer")
+    if (a.q === "vs") return a.yes ? `수정구슬에 당신의 얼굴이 남았습니다 — ${nm(a.target)} 플레이어가 먼저 탈락합니다.` : `수정구슬에 ${nm(a.target)}의 얼굴만 남았습니다… ${a.asker != null ? `${nm(a.asker)} 플레이어(당신)` : "당신"}가 먼저 탈락합니다.`;
     if (a.q === "avoid") return a.yes ? `다음 라운드에는 ${LOC_BY_ID[a.loc]?.emoji || ""} ${LOC_BY_ID[a.loc]?.name}에 발을 들이지 마세요…` : "피해야 할 맵은 보이지 않습니다. 발길 닿는 대로 가세요.";
     if (a.q === "buy") return a.yes ? `${ITEM_BY_ID[a.item]?.emoji || ""} ${ITEM_BY_ID[a.item]?.name}… 그것이 당신을 구할 것입니다.` : "지금 꼭 사야 할 물건은 없습니다. 지갑을 아끼세요.";
     const T = { out: ["이번 라운드… 당신의 이름이 탈락자 명단에 보입니다.", "이번 라운드는 무사히 넘어갑니다."], win: ["왕관이… 당신의 머리 위에 보입니다.", "왕관은 다른 이의 것입니다."],

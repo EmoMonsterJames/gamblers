@@ -1,10 +1,10 @@
 // =====================================================================
 // 🔮 Fortune Teller (2026-11) — the state side (UI: screens/fortune.js)
-//   🔮 점보기 (10,000G · once a season): 8 questions → YES / NO or a profile / map / item in the amethyst ball.
+//   🔮 점보기 (2,000G · once a season): 8 questions → YES / NO or a profile / map / item in the amethyst ball.
 //        Just for fun — when the answer is already settled (eliminated / winner known), it is right only 50% of the time.
-//   🃏 타로카드 (20,000G · Fortune Teller shop · used once a season): 5 situational questions, answered by one of
+//   🃏 타로카드 (5,000G · Fortune Teller shop · used once a season): 5 situational questions, answered by one of
 //        20 tarot cards (much more reliable than the ball)
-//   🥠 포춘쿠키 (5,000G · used once a round): a one-line message + 식량 +20 · HP +10
+//   🥠 포춘쿠키 (3,000G · used once a round): a one-line message + 식량 +20 · HP +10
 //   35 maps that have a shop carry the corner (fortuneHere) — under 🛒 상점
 // =====================================================================
 import { Store } from "../core/store.js";
@@ -21,7 +21,7 @@ const wallet = ps => (ps?.money || 0) + (ps?.loanGold || 0);
 const payGold = (ps, g) => { const fromLoan = Math.min(ps.loanGold || 0, g); ps.loanGold = (ps.loanGold || 0) - fromLoan; ps.money -= g - fromLoan; };
 const aliveIds = () => (S()?.roster || []).filter(pid => !S().ps[pid]?.out);
 
-export const FORTUNE_FEE = 10000, TAROT_PRICE = 20000, COOKIE_PRICE = 5000;
+export const FORTUNE_FEE = 2000, TAROT_PRICE = 5000, COOKIE_PRICE = 3000; // (2026-12: was 10,000 · 20,000 · 5,000)
 export const WARNING = "본인의 운명은 항상 달라질 수 있으니, 100% 점쟁이의 견해를 믿지는 마세요";
 export const COOKIE_WARNING = "포춘쿠키가 하는 덕담은 100%로 믿지마세요";
 
@@ -98,7 +98,7 @@ export function askFortune(pid, qid, target = null) {
         const score = x => (ps_(x)?.hp || 0) + (ps_(x)?.money || 0) / 2000 + (ps_(x)?.points || 0) / 5;
         const truth = score(pid) >= score(+target);
         out.yes = rnd() < 0.6 ? truth : !truth;
-        out.kind = "profile"; out.pid = out.yes ? pid : +target; out.target = +target;
+        out.kind = "profile"; out.pid = out.yes ? pid : +target; out.target = +target; out.asker = +pid;
     }
     ps.fortuneSeason = s.number; ps.fortuneQ = { q: q.id, at: Date.now(), round: s.round, ans: { ...out } };
     G.log(`🔮 ${G.name(pid)} 점보기 (${FORTUNE_FEE.toLocaleString()}G): "${q.text.replace("[플레이어]", G.name(target || pid))}"`);

@@ -15,7 +15,7 @@ import { captureConfig, shopStock, labStock, emoItem, cat as emoCat } from "../e
 import { helpHere, friendsHere } from "../game/social.js";
 import { FOOD_CORNERS, LODGES, ENTRY_KINDS } from "../data/life.js";
 
-export const EARN_TEXT = { blood: "🩸 헌혈", labor: "⛏️ 노동", poop: "💩 똥", sell: "🛍️ 팔기", music: "🎧 음악 감상", survival: "⚔️ 서바이벌", guess: "❓ 플레이어 이름 맞추기" };
+export const EARN_TEXT = { blood: "🩸 헌혈", labor: "⛏️ 노동", poop: "💩 똥", sell: "🛍️ 팔기", trailer: "🎞️ 명작 예고편 감상", survival: "⚔️ 서바이벌", guess: "❓ 플레이어 이름 맞추기" };
 const rankText = k => HONOR_KINDS[k].rank === 1 ? "우승" : `TOP ${HONOR_KINDS[k].rank}`;
 const doorText = { fee: "입장료 1,000G", random: "랜덤 문 60%", free: "무료 입장" };
 

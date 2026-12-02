@@ -117,3 +117,10 @@
     .lshow-pool, .lshow-pool.n20 { grid-template-columns: repeat(6, 40px); }
     .lp-prize { font-size: 32px; } .lshow-title { font-size: 28px; }
 }
+/* 🎟️ 로또 당첨자 확인 popup · many slots on screen at once (비시즌 20 · 연금 30) */
+.lotto-gate { display: grid; justify-items: center; gap: 8px; padding: 10px 6px; text-align: center; }
+.lotto-gate .lg-ico { font-size: 64px; } .lotto-gate b { font-size: 20px; }
+.lshow-row.many { gap: 6px; max-width: min(900px, 94vw); }
+.lshow-card.sm { min-width: 70px; padding: 5px; border-radius: 12px; }
+.lshow-card.sm small { font-size: 10px; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lshow-card.sm.out::after { font-size: 40px; }

@@ -9,6 +9,8 @@ import { frameDeco } from "./frames.js";
 import { FOOD_START, FOOD_MAX } from "../data/life.js";
 import { specialBadges } from "../game/specialSeason.js";
 import { residencyOf } from "../game/nation.js";
+import { movieById, BRAND_BY_ID } from "../data/vhs.js";
+import { species, monImg, typesOfSpecies, EMO, cat as emoCat, loadCatalog } from "../emomon/data.js";
 
 // 🦠 every disease a player can have (game/extra.js DISEASES — kept here too so the picture never needs the season rules)
 export const DISEASE_ICON = { flu: { emoji: "🤧", name: "독감" }, cancer: { emoji: "🎗️", name: "암" } };
@@ -130,19 +132,57 @@ export function playerCard(pid, ps = null, { compact = false } = {}) {
         ps ? h("div.pcard-money",
             h("div.stat.gold", h("small", "보유금액"), h("b", fmt(ps.money) + " G")),
             h("div.stat.pts", h("small", "포인트"), h("b", fmt(ps.points) + " P"))) : null,
-        compact ? null : h("div.pcard-info", info.map(([k, v]) => h("div", h("small", k), h("span", v)))),
-        compact ? null : seasonLog(pid),
-        ps && !compact ? h("div.pcard-gear",
-            h("div.gear-pet",
-                h("small", "펫"),
-                pet ? h("div.row", petView(pet.id, pfx?.id, 56), h("div",
-                    h("b", pet.name), h("div.muted", `${pet.kind === "special" ? "특수펫" : "일반펫"} +${pet.boost}%`),
-                    pfx ? h("div.muted", `효과: ${pfx.name} +${pfx.boost}%${pfx.kind === "special" ? " (특수)" : ""}`) : null)) : h("div.muted", "없음")),
-            h("div.gear-weapons",
-                h("small", `무기 (${ps.weapons.length}/${CONFIG.MAX_WEAPONS} · 공격 ${attackCount(ps.weapons)}/${CONFIG.MAX_ATTACK_WEAPONS})`),
-                ps.weapons.length ? h("div.wlist", ps.weapons.map(w => weaponChip(w))) : h("div.muted", `없음 — ${BASIC_ATTACK.name} (ATK ${BASIC_ATTACK.atk} / ACC ${BASIC_ATTACK.acc})`)),
-            itemsLine(ps)) : null
+        compact ? null : profileTabs(pid, ps, [
+            h("div.pcard-info", info.map(([k, v]) => h("div", h("small", k), h("span", v)))),
+            seasonLog(pid),
+            ps ? h("div.pcard-gear",
+                h("div.gear-pet",
+                    h("small", "펫"),
+                    pet ? h("div.row", petView(pet.id, pfx?.id, 56), h("div",
+                        h("b", pet.name), h("div.muted", `${pet.kind === "special" ? "특수펫" : "일반펫"} +${pet.boost}%`),
+                        pfx ? h("div.muted", `효과: ${pfx.name} +${pfx.boost}%${pfx.kind === "special" ? " (특수)" : ""}`) : null)) : h("div.muted", "없음")),
+                h("div.gear-weapons",
+                    h("small", `무기 (${ps.weapons.length}/${CONFIG.MAX_WEAPONS} · 공격 ${attackCount(ps.weapons)}/${CONFIG.MAX_ATTACK_WEAPONS})`),
+                    ps.weapons.length ? h("div.wlist", ps.weapons.map(w => weaponChip(w))) : h("div.muted", `없음 — ${BASIC_ATTACK.name} (ATK ${BASIC_ATTACK.atk} / ACC ${BASIC_ATTACK.acc})`)),
+                itemsLine(ps)) : null])
     );
+}
+// 🗂️ profile tabs: 📋 정보 (info · season log · gear) · 📼 보유 비디오 · 🐾 이모몬스터
+function profileTabs(pid, ps, infoKids) {
+    const vids = (Store.vhs?.own?.[pid] || []).map(x => movieById(x.id) || x.m).filter(Boolean);
+    const mons = ps?.emo?.mons || [];
+    const body = h("div.pcard-tabbody");
+    const tabs = [["info", "📋 정보"], ["vhs", `📼 보유 비디오 ${vids.length}`], ["emo", `🐾 이모몬스터 ${mons.length}`]];
+    const bar = h("div.pcard-tabs");
+    const show = k => {
+        bar.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+        body.replaceChildren(...(k === "vhs" ? [vhsList(vids)] : k === "emo" ? [emoList(ps, mons)] : infoKids.filter(Boolean)));
+        // the EmoMon catalog (names · pictures) loads on first use outside the season screen
+        if (k === "emo" && mons.length && !emoCat()) loadCatalog().then(() => { if (body.isConnected && bar.querySelector(".on")?.dataset.k === "emo") body.replaceChildren(emoList(ps, mons)); }).catch(() => { });
+    };
+    bar.append(...tabs.map(([k, label]) => h("button.pcard-tab", { "data-k": k, onclick: () => show(k) }, label)));
+    show("info");
+    return h("div.pcard-tabwrap", bar, body);
+}
+function vhsList(vids) {
+    if (!vids.length) return h("p.muted.pcard-empty", "보유한 비디오가 없습니다.");
+    return h("div.pcard-vhs", h("small", `📼 보유 비디오 ${vids.length}개`),
+        h("table.pcard-vtable", h("thead", h("tr", ["제목", "영어 원제", "영화사", "희귀성", "장르"].map(t => h("th", t)))),
+            h("tbody", vids.map(m => h("tr", h("td", h("b", m.ko || "-")), h("td", m.en || "-"), h("td", BRAND_BY_ID[m.brand]?.name || m.brand || "-"),
+                h("td.pcard-stars", "★".repeat(m.stars || 0)), h("td", (m.genres || []).join(" · ") || "-"))))));
+}
+function emoList(ps, mons) {
+    if (!ps) return h("p.muted.pcard-empty", "이모몬스터는 시즌에 참가 중일 때 보입니다.");
+    if (!mons.length) return h("p.muted.pcard-empty", "보유한 이모몬스터가 없습니다.");
+    return h("div.pcard-emo", h("small", `🐾 이모몬스터 ${mons.length}마리`),
+        h("div.pcard-emo-list", mons.map(m => {
+            const s = species(m.sid);
+            const types = (m.types?.length ? m.types : typesOfSpecies(s)).filter(Boolean);
+            return h("div.pcard-mon" + (ps.emo?.battle === m.uid ? ".battle" : ""),
+                s && monImg(s) ? h("img", { src: monImg(s), alt: s.name, width: 52, height: 52, onerror: e => { e.target.style.visibility = "hidden"; } }) : h("span.pcard-mon-q", "?"),
+                h("b", s?.name || `#${m.sid}`), h("small", EMO.STARS(s?.rarity)), h("small.muted", types.join(" · ")),
+                m.rent ? h("small.muted", "🏷️ 대여중") : null, ps.emo?.battle === m.uid ? h("i.pcard-mon-tag", "⚔ BATTLE") : null);
+        })));
 }
 // 📜 season log: every finished season the player was in — which season, which place (+ the season running now)
 export function seasonLog(pid) {

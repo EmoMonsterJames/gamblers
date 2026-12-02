@@ -642,8 +642,9 @@ for (const [sid, lid] of Object.entries(MYTH_HOME)) { const l = LOCATIONS.find(x
 }
 
 // earn corners: `earn: true` (old saves) = the classic four
-export const EARN_ALL = ["blood", "labor", "poop", "sell", "music", "survival", "guess"];
-export const earnKinds = loc => !loc?.earn ? [] : Array.isArray(loc.earn) ? loc.earn : ["blood", "labor", "poop", "sell", "guess"];
+export const EARN_ALL = ["blood", "labor", "poop", "sell", "trailer", "survival", "guess"];
+// 🎧 "music" (음악 감상, removed 2026-12) → 🎞️ "trailer" (명작 예고편 감상) — saved map settings keep working
+export const earnKinds = loc => !loc?.earn ? [] : Array.isArray(loc.earn) ? [...new Set(loc.earn.map(k => k === "music" ? "trailer" : k))] : ["blood", "labor", "poop", "sell", "guess"];
 
 // map passes: one per map. A pass lets its holder in (nationals-only maps)
 // AND teleports straight to that map when used at the start of a turn.

@@ -90,11 +90,11 @@ export const EMO_ITEMS = [
     { id: "BALL_DUNG", kind: "ball", name: "Dung Ball", emoji: "💩", rate: 1, gold: 500, img: "images/icons/g/dung_ball.svg", note: "똥 모양 볼 · 포획 확률 1%" },
     // Repeat Ball: 5% on the first throw at a monster, +5% each further Repeat Ball at the same monster, up to 50% (10th throw on)
     { id: "BALL_REPEAT", kind: "ball", name: "Repeat Ball", emoji: "🔁", rate: 5, repeat: { step: 5, max: 50 }, gold: 15000, img: "images/icons/g/repeat_ball.svg", note: "처음 5% · 같은 몬스터에 던질 때마다 +5% (10번째부터 최대 50%)" },
-    // 📡 radars: used with 📡 Scan in a Capture corner instead of Find (one Capture try) — monster chance +boost% for that scan
-    { id: "RADAR_1", kind: "radar", name: "Monster Radar", emoji: "📡", boost: 10, gold: 50000, img: "images/icons/g/radar.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +10%" },
-    { id: "RADAR_2", kind: "radar", name: "Super Monster Radar", emoji: "📡", boost: 30, gold: 200000, img: "images/icons/g/radar_super.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +30%" },
-    { id: "RADAR_3", kind: "radar", name: "Mega Monster Radar", emoji: "📡", boost: 50, pts: 300, img: "images/icons/g/radar_mega.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +50%" },
-    { id: "RADAR_4", kind: "radar", name: "Legendary Monster Radar", emoji: "🌟", boost: 100, pts: 500, img: "images/icons/g/radar_legend.svg", note: "Capture에서 Scan — 이모몬스터 1마리가 무조건 바로 등장" },
+    // 📡 radars: used with 📡 Scan in a Capture corner instead of Find (one Capture try) — monster chance +boost% for that scan (2026-12: every radar half price)
+    { id: "RADAR_1", kind: "radar", name: "Monster Radar", emoji: "📡", boost: 10, gold: 25000, img: "images/icons/g/radar.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +10%" },
+    { id: "RADAR_2", kind: "radar", name: "Super Monster Radar", emoji: "📡", boost: 30, gold: 100000, img: "images/icons/g/radar_super.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +30%" },
+    { id: "RADAR_3", kind: "radar", name: "Mega Monster Radar", emoji: "📡", boost: 50, pts: 150, img: "images/icons/g/radar_mega.svg", note: "Capture에서 Scan — 몬스터 출현 확률 +50%" },
+    { id: "RADAR_4", kind: "radar", name: "Legendary Monster Radar", emoji: "🌟", boost: 100, pts: 250, img: "images/icons/g/radar_legend.svg", note: "Capture에서 Scan — 이모몬스터 1마리가 무조건 바로 등장" },
     // attribute balls: 45,000G for the common types, 50,000G for the rest
     ...TYPE_LIST.map(t => ({ id: "BALL_" + t.toUpperCase(), kind: "ball", name: `${t} Ball`, emoji: "⚪", attr: t, rate: 45, rateOff: 5, gold: CHEAP_ATTR.has(t) ? 45000 : 50000, img: `images/icons/balls/attr_${t.toLowerCase()}.svg`, note: `${t} 속성 몬스터 포획 확률 45% (다른 몬스터는 5%)` })),
     { id: "EMO_HP10", kind: "potion", name: "몬스터 HP 약 +10", emoji: "🧪", hp: 10, gold: 7940 },

@@ -305,6 +305,7 @@ export function startVote() {
     s.status = "vote";
     s.mission = { id: "vote", type: "vote", tier: null, text: `🗳️ 투표 탈락 — ${live.length}명 중 친밀도 투표로 1명 탈락` };
     s.turn = null; s.candidates = [];
+    s.exempt = []; s.shielded = []; // a vote round has no ⭐ 면제 / 🛡️ 제외권 (the last mission's were showing up on the voted-out player)
     s.votedAt = [...(s.votedAt || []), live.length];
     s.vote = { size: live.length, voters: [...live].sort(() => Math.random() - 0.5), idx: 0, cast: {}, phase: "voting", round: s.round };
     log(`🗳️ 라운드 ${s.round}: ${live.length}명 남음 — 미션 대신 투표로 탈락자를 정합니다`);

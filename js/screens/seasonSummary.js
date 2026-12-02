@@ -44,11 +44,18 @@ function detail(d, r) {
         return h("div.ss-how", round, mission, h("div.ss-res", opp != null ? [chip(opp), ` ${wa(opp)} 배틀에서 패배`] : "배틀에서 패배"));
     }
     const others = (e.candidates || []).filter(x => x !== pid);
+    // 🎯 최종 후보: who was still there when the loser was picked (the claw's 3 → 🛟 one rescued → the last 2) — recorded from 2026-12
+    const fin = (e.picked?.length ? e.picked : e.final || []).filter(x => +x !== +pid);
+    const finTag = x => +x === +e.rescued ? "🛟 구제" : (e.final || []).some(y => +y === +x) ? "😮‍💨 최후의 2명 · 생존" : "";
+    // a vote round has no ⭐ 면제 / 🛡️ 제외권 (older records copied the previous mission's by mistake)
+    const vote = m.type === "vote";
     return h("div.ss-how", round, mission,
         h("div.ss-res", `탈락 후보 ${(e.candidates || []).length}명 중 최종 탈락`, others.length ? h("span.muted", " · 함께 남은 후보:") : null),
         others.length ? h("div.ss-cands", others.map(chip)) : null,
-        e.exempt?.length ? h("div.ss-res.muted", "⭐ 면제: ", e.exempt.map(chip)) : null,
-        e.shielded?.length ? h("div.ss-res.muted", "🛡️ 제외권: ", e.shielded.map(chip)) : null);
+        fin.length ? h("div.ss-res.ss-final", "🎯 최종 후보 (최종 탈락자 선정 때 함께 남은 후보):") : null,
+        fin.length ? h("div.ss-cands.final", fin.map(x => h("span.ss-fin", chip(x), finTag(x) ? h("small.ss-fin-tag", finTag(x)) : null))) : null,
+        !vote && e.exempt?.length ? h("div.ss-res.muted", "⭐ 면제: ", e.exempt.map(chip)) : null,
+        !vote && e.shielded?.length ? h("div.ss-res.muted", "🛡️ 제외권: ", e.shielded.map(chip)) : null);
 }
 
 

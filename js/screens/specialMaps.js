@@ -23,7 +23,8 @@ import { applyHarm, extraLocks, stayWaivers, diseasesOf, DISEASES } from "../gam
 import { account } from "../game/bank.js";
 import { avatar, displayName, playerCard } from "../ui/profile.js";
 import { customNpc } from "./corners2.js";
-import { canPay, pay, priceLabel, checkGoods, giveGoods, art as shopArt, desc as shopDesc } from "./shop.js";
+import { canPay, pay, priceLabel, checkGoods, giveGoods, art as shopArt, desc as shopDesc, shopView } from "./shop.js";
+import { planeDiscountItems } from "../data/catalogAdmin.js";
 import { pointManiaView } from "./pointMania.js";
 import { isSandbox, addTestBots } from "../game/sandbox.js";
 import { passportSection, visaShop } from "./passport.js";
@@ -64,6 +65,7 @@ export function tabs(loc, t, pid) {
         if (loc.gate === 3) out.push(["x:lounge", "🛋️ 공항 라운지"]);
     }
     if (loc.plane) out.push(["x:planesvc", "🛎️ 기내 서비스"]);
+    if (loc.plane && TR.isVip(pid)) out.push(["x:vipshop", "🏷️ VIP 디스카운트 상점"]); // 👑 VIP 1등석 only
     if (isFloor(loc)) {
         out.unshift(["x:panel", "🛗 계기판"]);
         if (loc.elevShop) out.push(["x:elevshop", "🛗 특별상점"]);
@@ -95,6 +97,7 @@ export function corner(id, c) {
         case "x:clinic": return clinicView(c);
         case "x:lounge": return loungeView(c);
         case "x:planesvc": return planeServiceView(c);
+        case "x:vipshop": return TR.isVip(pid) ? h("div.sm-vipshop", h("p.notice", "👑 VIP 1등석 전용 · 비행(라운드)마다 상품 5개가 새로 바뀝니다"), shopView("discount", pid, loc.id, c.refresh, () => planeDiscountItems(`${G.S().number}-${G.S().round}`))) : h("p.notice", "👑 VIP 1등석 승객만 이용할 수 있습니다");
         case "x:panel": return panelView(c);
         case "x:elevshop": return elevShopView(c);
         case "x:elevweapons": return elevWeaponView(c);

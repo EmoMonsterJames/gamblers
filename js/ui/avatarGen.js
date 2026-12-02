@@ -578,13 +578,16 @@ export function buildAvatar(opts = {}) {
     // 🎬 nudeFull (VHS films only — grown-ups): nothing on at all, bare feet · drawn cute (ui/avatarExtra.js nudeBits)
     const nudeFull = !!o.nudeFull && humanoid && !o.baby;
     const topless = (!!o.topless || nudeFull) && humanoid && female && !o.baby;
+    // 🎬 a grown-up man "topless" (VHS films): bare-chested, his own trousers still on
+    const manBare = !!o.topless && !nudeFull && humanoid && !female && !o.baby;
     const swimG = o.swimAs === "female" || o.swimAs === "male" ? o.swimAs : female ? "female" : "male";
     const manBody = { muscle: "muscle", fat: "fat", chubby: "belly", skinny: "slim" }[o.bt] || "normal";
     const swim = topless ? ["", "topless", "#000", "#000", o.jiggle ? "jiggle" : ""]
-        : nudeFull ? ["", manBody, "#000", "#000", "nude"]
+        : nudeFull || manBare ? ["", manBody, "#000", "#000", "nude"]
         : o.season === "swim" && swimOk(race.id) ? swimSpec(swimG, o.outfit) : null;
     const fit = nudeFull ? { ...outfit(female ? "female" : "male", o.season === "swim" ? "summer" : o.season, o.outfit), top: { ko: "", sl: 0 }, bot: BOT.none }
         : topless ? { ...outfit("female", o.season === "swim" ? "summer" : o.season, o.outfit), top: { ko: "", sl: 0 } }
+        : manBare ? { ...outfit("male", o.season === "swim" ? "summer" : o.season, o.outfit), top: { ko: "", sl: 0 } }
         : swim ? { top: { ko: "", sl: 0 }, tc: swim[2], bot: BOT.none, bc: swim[2] } : outfit(female ? "female" : "male", o.season === "swim" ? "summer" : o.season, o.outfit);
     const season = o.season === "swim" ? "summer" : o.season;
     // 🐑 curly fur: soft wavy edges + curl texture on the ears, face and body

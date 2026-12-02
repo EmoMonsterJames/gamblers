@@ -148,14 +148,6 @@
 @keyframes dgYes { from { transform: scale(.4); } }
 @keyframes dgThink { 50% { transform: translateX(10px) rotate(6deg); } }
 .npc-warn { margin-left: 8px; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #7f1d1d; border: 1px solid #f87171; color: #fecaca; animation: jpPulse .6s infinite alternate; }
-/* 🎧 music corner: the profile nods along with headphones on */
-.task-scene.listen { position: relative; }
-.listener { position: relative; animation: listenNod .55s ease-in-out infinite alternate; }
-.listener .headphones { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 70px; filter: drop-shadow(0 4px 6px #000a); }
-.listen-notes { position: absolute; inset: 0; pointer-events: none; }
-.listen-notes span { position: absolute; bottom: 20%; font-size: 30px; animation: noteRise 2.4s linear infinite; animation-delay: calc(var(--i) * .3s); }
-@keyframes listenNod { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-6px); } }
-@keyframes noteRise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-260px) rotate(30deg); opacity: 0; } }
 /* 🏝️ survival */
 .surv-label { font: 900 22px 'Lilita One', sans-serif; color: #fde047; text-align: center; margin-bottom: 12px; }
 .surv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 640px; }
@@ -616,7 +608,10 @@
 
 /* 📡 Abyssal Trench — round green/gold sonar screen with a sweeping beam */
 .cabinet.skin-sonar .reels { position: relative; background: radial-gradient(circle, #052e16 0 30%, #14532d 30.5% 31%, #052e16 31.5% 60%, #14532d 60.5% 61%, #000 62%); border: 6px solid #ca8a04; border-radius: 50% / 40%; overflow: hidden; }
-.cabinet.skin-sonar .reels::after { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, #4ade8066, #0000 22%); animation: sonarSweep 3s linear infinite; pointer-events: none; z-index: 2; }
+/* the sweep turns INSIDE a fixed box (an oversized rotating layer made the board's scroll size change every frame → the fit-to-frame zoom kept growing / shrinking the board) */
+@property --sonar-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.cabinet.skin-sonar .reels::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from var(--sonar-a), #4ade8066, #0000 22%); animation: sonarTurn 3s linear infinite; pointer-events: none; z-index: 2; }
+@keyframes sonarTurn { to { --sonar-a: 360deg; } }
 @keyframes sonarSweep { to { transform: rotate(360deg); } }
 .cabinet.skin-sonar .reel .sym { background: none; filter: drop-shadow(0 0 6px #4ade80); }
 .cabinet.skin-sonar .jp-bar .jp, .cabinet.skin-sonar .jp-text { background: #052e16; border: 2px solid #ca8a04; color: #4ade80; }

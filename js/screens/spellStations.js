@@ -44,13 +44,18 @@ function wordChainView(pid, { turn, onChange }) {
     const wrap = h("div.word-chain");
     const wc = SB.wordChain(), st = SB.wcState(pid), head = SB.chainHead(wc), c = wc.cond;
     SB.wcTimeout(pid);
+    const shown = !!(st.started || st.done); // 🙈 the chain word stays covered until START is pressed
     wrap.append(
         h("div.sb-head", h("span.sb-bee", "🔗"), h("div", h("b", "WORD CHAIN"), h("small", "단어의 끝 알파벳으로 시작하는 새 단어를 이으면 꿀벌이 알파벳 버킷에서 알파벳 하나를 무료로 줍니다!"))),
-        h("div.wc-board",
+        h("div.wc-dict", `📖 단어장 단어 수: `, h("b", `${fmt(SB.WC_DICT_SIZE)}개`)),
+        shown ? h("div.wc-board",
             h("div.wc-word", [...head.w].map(L => letterCard(L, 34))),
             h("div.wc-cond", h("small", "이번 조건"), h("b", `${c.letter}`), h("span", `로 시작하는 `), h("b", `${c.syl}음절`), h("span", " "), h("b", SB.posName(c.pos))),
-            head.pid != null ? h("small.muted", "이 단어를 이은 플레이어: ", who(head.pid)) : h("small.muted", "🎲 랜덤으로 뽑힌 시작 단어")),
-        chainList(wc),
+            head.pid != null ? h("small.muted", "이 단어를 이은 플레이어: ", who(head.pid)) : h("small.muted", "🎲 랜덤으로 뽑힌 시작 단어"))
+            : h("div.wc-board.wc-hidden",
+                h("div.wc-word", [...head.w].map(() => h("span.wc-cover", "?"))),
+                h("div.wc-cond", h("small", "이번 조건"), h("b", "🙈 START를 누르면 공개됩니다"))),
+        shown ? chainList(wc) : null,
         h("ul.sb-rules",
             h("li", `입장은 랜덤 (${Math.round(SB.WC_ADMIT * 100)}% 허용) · 라운드당 1회만 참여할 수 있습니다.`),
             h("li", `START를 누르면 ${SB.WC_SECONDS}초 제한시간이 시작됩니다. 시간 안에는 여러 번 제출해 볼 수 있어요.`),

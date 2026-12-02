@@ -45,6 +45,7 @@ export function bucketLetter() {
 }
 
 // ---------------------------------------------------------------- 🔗 Word Chain
+export const WC_DICT_SIZE = CHAIN_WORDS.length; // 📖 words in the dictionary (shown on the station)
 export const WC_ADMIT = 0.6, WC_SECONDS = 60;   // 1 minute (was 15 s) — an accepted word ends it right away
 export const posName = p => POS_NAME[p] || p;
 export const condText = c => c ? `${c.letter}로 시작하는 ${c.syl}음절 ${posName(c.pos)}` : "";

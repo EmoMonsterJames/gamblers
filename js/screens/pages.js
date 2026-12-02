@@ -92,7 +92,7 @@ const reqText = r => !r ? "누구나 입장 가능"
     : r.fee != null ? `💰 입장료 ${fmt(r.fee)}G`
     : r.feePts != null ? `💎 입장료 ${r.feePts}P`
     : r.random ? `🎲 랜덤 입장 (50%)${r.races?.length ? ` · ${r.races.join(", ")} 종족은 프리패스` : ""}` : "누구나 입장 가능";
-const EARN_NAME = { blood: "헌혈", labor: "노동", poop: "똥", sell: "팔기", music: "음악 감상", survival: "서바이벌", guess: "플레이어 이름 맞추기" };
+const EARN_NAME = { blood: "헌혈", labor: "노동", poop: "똥", sell: "팔기", trailer: "명작 예고편 감상", music: "음악 감상", survival: "서바이벌", guess: "플레이어 이름 맞추기" };
 
 export function mapPage() {
     let region = REGIONS.find(r => !r.off)?.id || "cl1";

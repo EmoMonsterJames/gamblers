@@ -1868,3 +1868,96 @@
 .vb-sr-shout { margin: 0; text-align: center; font: 400 10.5px/1.25 'Black Han Sans', sans-serif; color: #fef08a; letter-spacing: .02em; text-shadow: 0 0 4px #facc15, 0 0 10px #38bdf8; animation: vpElec 2s steps(1) infinite; }
 .vhs-back.l-sarah .vb-plot { font-size: 6.6px; line-height: 1.34; overflow: hidden; }
 .vhs-back.l-sarah .vb-info { font-size: 8px; } .vhs-back.l-sarah .vb-info dt { color: #7dd3fc; }
+
+/* 🚫 covers are still pictures: no moving letters, sparks, drips or glows on any 중간표지 · 앞표지 · 뒷표지 (the film keeps its animation) */
+.vhs-spine, .vhs-spine *, .vhs-spine *::before, .vhs-spine *::after,
+.vhs-front *, .vhs-front *::before, .vhs-front *::after,
+.vhs-back *, .vhs-back *::before, .vhs-back *::after { animation: none !important; }
+/* 사라 앞표지: the burnt doll in the middle · electric bolts spreading out round her (still) */
+.vf-sr-doll { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 0; overflow: hidden; }
+.vf-sr-burst { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 0 3px #38bdf8); }
+.vf-sr-burst svg { display: block; width: 100%; height: 100%; }
+.vf-sr-glow { position: absolute; left: 50%; top: 54%; width: 70%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #e0f2fe66, #38bdf833 35%, transparent 68%); pointer-events: none; }
+.vf-sr-doll .vfig { position: relative; z-index: 1; filter: drop-shadow(0 0 6px #38bdf8) drop-shadow(0 0 2px #fef08a) contrast(1.15) saturate(.7); }
+
+/* 🎞️ 명작 예고편: promo cards + the closing title card ('English title' 예고편) */
+.vp-tcard, .vp-ttitle { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 6%; background: radial-gradient(ellipse at 50% 50%, #1f2937, #000 75%); color: #f8fafc; }
+.vp-tcard b { font: 400 clamp(22px, 4.6vw, 44px)/1.2 'Black Han Sans', sans-serif; letter-spacing: .04em; text-shadow: 0 0 18px #fff4; animation: vpTcard 2s ease both; }
+.vp-tcard small, .vp-ttitle small { font-size: clamp(12px, 1.8vw, 16px); opacity: .85; letter-spacing: .08em; }
+.vp-ttitle b { font: 400 clamp(30px, 6.4vw, 64px)/1.1 'Lilita One', sans-serif; letter-spacing: .03em; text-shadow: 0 0 24px #fde68a88, 3px 3px 0 #000; animation: vpTtitle 1.2s ease both; }
+.vp-ttitle span { font: 400 clamp(16px, 2.6vw, 24px)/1 'Black Han Sans', sans-serif; padding: 4px 14px; border: 2px solid currentColor; border-radius: 4px; letter-spacing: .3em; }
+.vp-tcard.t-horror, .vp-ttitle.t-horror { background: radial-gradient(ellipse at 50% 60%, #450a0a, #000 72%); color: #fecaca; }
+.vp-tcard.t-thriller, .vp-ttitle.t-thriller { background: radial-gradient(ellipse at 50% 50%, #0f172a, #000 75%); color: #bae6fd; }
+.vp-tcard.t-action, .vp-ttitle.t-action { background: radial-gradient(ellipse at 50% 60%, #7c2d12, #0c0a09 72%); color: #fed7aa; }
+.vp-tcard.t-comedy, .vp-ttitle.t-comedy { background: radial-gradient(circle at 50% 50%, #facc15, #f97316 70%); color: #1e1b4b; }
+.vp-tcard.t-comedy b, .vp-ttitle.t-comedy b { text-shadow: 3px 3px 0 #fff; }
+.vp-tcard.t-musical, .vp-ttitle.t-musical { background: radial-gradient(circle at 50% 40%, #a78bfa, #4c1d95 72%); color: #fdf4ff; }
+.vp-tcard.t-drama, .vp-ttitle.t-drama { background: radial-gradient(ellipse at 50% 50%, #44403c, #0c0a09 75%); color: #fef3c7; }
+@keyframes vpTcard { 0% { opacity: 0; transform: scale(1.15); filter: blur(6px); } 25%, 80% { opacity: 1; transform: none; filter: none; } 100% { opacity: .2; } }
+@keyframes vpTtitle { 0% { opacity: 0; transform: scale(.7); } 60% { transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+
+/* ================================================================ 🎈 타드의대소동 (What's Up, Ted?) — kids'-poster covers · the balloon-pop title */
+/* 만화체 letters (font "toon"): each its own bright colour, outlined in navy, tilted and bobbing a little */
+.vs-ko .tn, .vk-title .tn { display: inline-block; font-style: normal; color: var(--c); -webkit-text-stroke: 1.4px #1e3a8a; paint-order: stroke fill; filter: drop-shadow(2px 2px 0 #1e3a8a); }
+.vs-ko .tn { transform: rotate(var(--r)) translateX(var(--y)); }
+.vk-title .tn { transform: rotate(var(--r)) translateY(var(--y)); }
+.vhs-spine.f-toon { background: radial-gradient(circle, #fff7 0 2px, transparent 3px) 0 0 / 16px 16px, linear-gradient(180deg, #38bdf8, #a78bfa 50%, #f472b6 80%, #fde047); color: #1e3a8a; }
+.vhs-spine.f-toon .vs-top small { color: #1e3a8a; }
+.vhs-spine.f-toon .vs-ko { font-family: 'Jua', 'Poor Story', sans-serif; text-shadow: none; letter-spacing: 0; }
+.vk-confetti { position: absolute; inset: 0; pointer-events: none; opacity: .75;
+    background: radial-gradient(circle, #f43f5e 0 2px, transparent 3px) 8px 14px / 46px 38px, radial-gradient(circle, #22c55e 0 2px, transparent 3px) 30px 4px / 52px 44px,
+        radial-gradient(circle, #facc15 0 2.5px, transparent 3.5px) 18px 26px / 40px 50px, radial-gradient(circle, #a855f7 0 2px, transparent 3px) 2px 2px / 36px 58px; }
+/* 앞표지: a sky-blue → sunny-yellow poster · the logo · the big title · one still in a white frame (a little sparse on purpose) */
+.vhs-front.l-kidz { grid-template-rows: auto auto 1fr auto; background: linear-gradient(180deg, #7dd3fc, var(--fb) 45%, #fde047); }
+.vhs-front.l-kidz > :not(.vk-confetti):not(.vk-balloons) { position: relative; }
+.vk-balloons { position: absolute; right: 8px; top: 6px; font-style: normal; font-size: 24px; transform: rotate(10deg); letter-spacing: -8px; }
+.vk-logo { padding: 7px 8px 0; }
+.vk-title { text-align: center; padding: 6px 4px 4px; font: 400 32px/1.1 'Jua', 'Poor Story', sans-serif; white-space: nowrap; }
+.vk-still { align-self: center; margin: 0 22px 12px; padding: 4px; background: #fff; border-radius: 10px; transform: rotate(-3deg); box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px #0005; }
+.vk-still .vstill { border-radius: 7px; }
+/* 뒷표지: a sunny-yellow → pink → lilac poster · the logo + the English title small · 2 tilted stills · the plot · 주연 · 제작년월일 */
+.vhs-back.l-kidz { grid-template-rows: auto auto 1fr auto auto; gap: 6px; padding: 0; background: linear-gradient(180deg, #fde047, #f9a8d4 50%, #a78bfa); color: #1e1b4b; }
+.vhs-back.l-kidz > :not(.vk-confetti) { position: relative; }
+.vk-bhead { display: flex; align-items: center; gap: 7px; padding: 7px 8px 0; }
+.vk-en { font: 400 12px/1 'Lilita One', 'Jua', sans-serif; color: #1e3a8a; letter-spacing: .03em; }
+.vk-bstills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 12px; }
+.vk-bstill { padding: 3px; background: #fff; border-radius: 8px; box-shadow: 0 3px 0 #1e3a8a, 0 4px 8px #0004; }
+.vk-bstill.l { transform: rotate(-3deg); } .vk-bstill.r { transform: rotate(3deg); }
+.vk-bstill .vstill { border-radius: 6px; }
+.vhs-back.l-kidz .vb-plot { align-self: start; margin: 0 9px; background: #fffc; color: #1e1b4b; border-radius: 8px; font-size: 9.5px; line-height: 1.45; padding: 5px 7px; }
+.vhs-back.l-kidz .vb-info { padding: 0 10px 4px; font-size: 9px; }
+.vhs-back.l-kidz .vb-info dt { color: #be185d; }
+
+/* ---- 🎬 the balloon-pop title: balloons drift up a pastel sky · a man pops the bunches → the titles, then each cast card */
+.vp-title.s-balloons { display: block; overflow: hidden; background: linear-gradient(180deg, #7dd3fc, #c4b5fd 55%, #fbcfe8); }
+.vp-bl-sky { position: absolute; inset: 0; }
+.vp-bl { position: absolute; width: 34px; height: 42px; border-radius: 50% 50% 47% 47% / 56% 56% 44% 44%; font-style: normal;
+    background: radial-gradient(circle at 32% 28%, #fffa 0 11%, transparent 12%), var(--c); box-shadow: inset -4px -6px 0 #0002; }
+.vp-bl::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 24px; background: #fffb; }
+.vp-bl.float { left: var(--x); bottom: -80px; opacity: .55; transform: scale(var(--s)); animation: vpBlRise var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes vpBlRise { to { bottom: 112%; } }
+.vp-bl-head { position: absolute; left: 0; right: 0; top: 7%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.vp-bl-stage { position: absolute; left: 30%; right: 3%; top: 50%; height: 36%; display: grid; place-items: center; }
+.vp-bl-stage > .vp-bl-card { grid-area: 1 / 1; }
+.vp-bl-card { position: relative; display: grid; justify-items: center; gap: 3px; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .35s; }
+.vp-bl-card.in { opacity: 1; transform: none; }
+.vp-bl-card.out { opacity: 0; transform: translateY(-34px) scale(.9); }
+.vp-bl-card > :not(.vp-bl-bunch) { visibility: hidden; }
+.vp-bl-card.pop > :not(.vp-bl-bunch) { visibility: visible; animation: vpBlReveal .5s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes vpBlReveal { from { transform: scale(.25); } }
+.vp-bl-card.c-ko b { font: 400 clamp(34px, 7vw, 68px)/1 'Jua', 'Black Han Sans', sans-serif; color: #fff; -webkit-text-stroke: 2px #1e3a8a; paint-order: stroke fill; text-shadow: 4px 4px 0 #1e3a8a; }
+.vp-bl-card.c-en b { font: 400 clamp(18px, 3.6vw, 34px)/1 'Lilita One', 'Arial Black', sans-serif; color: #1e3a8a; text-shadow: 2px 2px 0 #fff; }
+.vp-bl-card.c-cast { padding: 8px 18px; background: #fffd; border-radius: 16px; box-shadow: 0 4px 0 #1e3a8a; color: #1e1b4b; }
+.vp-bl-card.c-cast small { padding: 1px 10px; border-radius: 99px; background: #ec4899; color: #fff; font: 800 12px/1.5 'Noto Sans KR', sans-serif; }
+.vp-bl-card.c-cast b { font: 400 clamp(20px, 3.8vw, 34px)/1.1 'Jua', sans-serif; }
+.vp-bl-card.c-cast span { font: 700 clamp(12px, 2vw, 17px)/1.2 'Lilita One', 'Noto Sans KR', sans-serif; color: #7c3aed; }
+.vp-bl-bunch { position: absolute; inset: -16px -14px; z-index: 2; pointer-events: none; }
+.vp-bl-bunch .vp-bl { left: var(--x); top: 50%; width: 30%; height: auto; aspect-ratio: .82; max-width: 96px; transform: translate(-50%, calc(-50% + var(--y))) rotate(var(--r)); }
+.vp-bl-card.c-cast .vp-bl-bunch .vp-bl { width: 36%; }
+.vp-bl-card.pop .vp-bl-bunch .vp-bl { animation: vpBlPop .28s ease-out forwards; }
+.vp-bl-card.pop .vp-bl-bunch .vp-bl:nth-child(2n) { animation-delay: .05s; }
+@keyframes vpBlPop { 45% { transform: translate(-50%, calc(-50% + var(--y))) rotate(var(--r)) scale(1.25); opacity: 1; } to { transform: translate(-50%, calc(-50% + var(--y))) rotate(var(--r)) scale(1.7); opacity: 0; } }
+.vp-bl-man { position: absolute; left: 3%; bottom: -2%; z-index: 3; }
+.vp-bl-man.jab { animation: vpBlJab .35s ease; }
+@keyframes vpBlJab { 40% { transform: translateX(16px) rotate(5deg); } }
+.vp-bl-pin { position: absolute; right: -8px; top: 36%; font-style: normal; font-size: 24px; transform: rotate(-30deg); }

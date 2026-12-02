@@ -204,18 +204,17 @@ export function drawSeason() {
     return { list, winner: win, where };
 }
 
-// 비시즌 / 연금: 5 candidates → 2 out → 1 out → 1 of the last 2
+// 비시즌 / 연금: every registered slot is a candidate — shown as an elimination (screens/lotto.js):
+//   비시즌 3 at a time · 연금 5 at a time, down to the last 3 → 1 more out → the winner out of the last 2
+//   order: the elimination order (the last one is the winner)
+export const ELIM_STEP = { season: 1, off: 3, pension: 5 };
 export function drawBig(kind) {
     const s = S(), K = LOTTO[kind], b = board(kind);
     if (!isFull(kind)) return null;
     const list = entries(kind);
-    const cands = [...list].sort(() => Math.random() - 0.5).slice(0, Math.min(5, list.length));
-    const order = [...cands].sort(() => Math.random() - 0.5); // elimination order: the first ones go out first
-    const n = cands.length;
-    const winner = order[n - 1] || null;
-    const final = order.slice(n - Math.min(2, n));
-    const rest = order.slice(0, n - final.length);
-    const out2 = rest.slice(-1), out1 = rest.slice(0, rest.length - out2.length);
+    const order = [...list].sort(() => Math.random() - 0.5);
+    const winner = order[order.length - 1] || null;
+    const cands = order;
     const where = winner ? pay(winner.pid, K.prize) : null;
     if (winner && K.pension) L().pensioners[winner.pid] = (L().pensioners[winner.pid] || 0) + 1;
     record(kind, winner?.pid ?? null, { cands: cands.map(c => c.pid) });
@@ -226,7 +225,7 @@ export function drawBig(kind) {
     b.slots = Array(K.size).fill(null);
     b.openAt = G.alive().length <= 3 ? { season: s.number + 1, round: 1 } : { season: s.number, round: s.round + 1 };
     save(); Store.saveSeason(true);
-    return { slots, cands, out1, out2, final, winner, where };
+    return { slots, order, winner, where };
 }
 
 // 🏦 pension: every round a pension winner plays, they get 10,000G per win
