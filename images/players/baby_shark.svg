@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #892 아기상어뚜루루뚜루 — a small round blue baby shark: big shiny eyes, rosy cheeks, a happy open smile with two tiny teeth -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="blu" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#7fd0ff"/><stop offset=".7" stop-color="#3ea5f0"/><stop offset="1" stop-color="#2386d4"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#fff6d6"/>
+<g clip-path="url(#cc)">
+<circle cx="50" cy="90" r="8" fill="none" stroke="#7fd0ff" stroke-width="3"/><circle cx="206" cy="70" r="6" fill="none" stroke="#7fd0ff" stroke-width="3"/><circle cx="214" cy="120" r="4" fill="none" stroke="#7fd0ff" stroke-width="3"/>
+<!-- tail fin -->
+<path d="M196 196L238 170L230 214L240 246L196 222Z" fill="url(#blu)" stroke="#173a5c" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- dorsal fin -->
+<path d="M114 64L140 30L152 70Z" fill="#2386d4" stroke="#173a5c" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- round baby body -->
+<ellipse cx="128" cy="150" rx="84" ry="86" fill="url(#blu)" stroke="#173a5c" stroke-width="4"/>
+<!-- light belly -->
+<path d="M66 168Q128 120 190 168Q182 226 128 232Q74 226 66 168Z" fill="#e8f6ff"/>
+<!-- little side fins (hands) -->
+<path d="M50 176Q30 186 32 204Q46 202 62 190Z" fill="#2386d4" stroke="#173a5c" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M206 176Q226 186 224 204Q210 202 194 190Z" fill="#2386d4" stroke="#173a5c" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- big eyes -->
+<ellipse cx="98" cy="134" rx="17" ry="20" fill="#fff" stroke="#173a5c" stroke-width="3"/>
+<ellipse cx="158" cy="134" rx="17" ry="20" fill="#fff" stroke="#173a5c" stroke-width="3"/>
+<circle cx="100" cy="138" r="11" fill="#14213d"/><circle cx="156" cy="138" r="11" fill="#14213d"/>
+<circle cx="104" cy="132" r="4.5" fill="#fff"/><circle cx="160" cy="132" r="4.5" fill="#fff"/><circle cx="96" cy="143" r="2" fill="#fff"/><circle cx="152" cy="143" r="2" fill="#fff"/>
+<!-- cheeks -->
+<ellipse cx="76" cy="166" rx="11" ry="7" fill="#ff9ec4" opacity=".75"/><ellipse cx="180" cy="166" rx="11" ry="7" fill="#ff9ec4" opacity=".75"/>
+<!-- happy mouth, two tiny teeth -->
+<path d="M106 168Q128 196 150 168Z" fill="#b91c4a" stroke="#173a5c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M114 169L118 176L122 169ZM134 169L138 176L142 169Z" fill="#fff"/>
+<path d="M118 184Q128 190 138 184" stroke="#ff8fb5" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g>
+<circle cx="128" cy="128" r="124" fill="none" stroke="#173a5c" stroke-opacity=".15" stroke-width="2"/>
+</svg>

@@ -13,7 +13,7 @@ import { LOC_BY_ID, ITEM_BY_ID } from "../data/catalog.js";
 import { KIDNAP_ROOM } from "../data/regions.js";
 import { CM_BY_ID, COMMENT_FEE, COMMUNITY_OK } from "../data/community.js";
 import { categoryOf } from "../data/races.js";
-import { S, log, name, alive, killPlayer, setLocation, noteRefuse, emitEvent } from "./season.js";
+import { S, log, name, alive, killPlayer, setLocation, noteRefuse, emitEvent, hpToll } from "./season.js";
 
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const ps_ = pid => S()?.ps?.[pid];
@@ -119,6 +119,21 @@ export function useCureItem(pid, itemId) {
     cure(pid, kind, ITEM_BY_ID[itemId].name);
     return { ok: true, kind };
 }
+// 🦠 while playing a turn, a sick player keeps losing HP: every DISEASE_PLAY_SEC of play → HP −(each disease's hp)
+export const DISEASE_PLAY_SEC = 60;
+// one second of play → null | { list, dmg, hp } | { list, dmg, dead } | { list, shield }
+export function diseasePlayTick(t) {
+    const list = diseasesOf(t.pid);
+    const life = (t.life ||= { sec: 0 });
+    if (!list.length) { life.disSec = 0; return null; }
+    life.disSec = (life.disSec || 0) + 1;
+    if (life.disSec < DISEASE_PLAY_SEC) return null;
+    life.disSec = 0;
+    const dmg = list.reduce((a, k) => a + DISEASES[k].hp, 0);
+    const r = hpToll(t.pid, dmg, list.map(k => `${DISEASES[k].emoji} ${DISEASES[k].name}`).join(" · "));
+    return { list, dmg, ...r };
+}
+export const diseaseNextIn = t => DISEASE_PLAY_SEC - (t?.life?.disSec || 0);
 // new round: every sick player loses HP (flu −5 · cancer −10); HP 0 → dead
 export function diseaseTick() {
     const s = S(), out = [];

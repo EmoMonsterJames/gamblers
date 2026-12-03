@@ -194,9 +194,23 @@ export function payCover(pid, m) {
     Store.saveSeason(true);
     return { ok: true, fee };
 }
-// 📚 a VHS Collection holds at most 10 videos — '비디오 회수하기' frees a place (and pays back gold)
-export const COLLECTION_MAX = 10;
-export const collectionFull = pid => collection(pid).length >= COLLECTION_MAX;
+// 📚 a VHS Collection holds 10 videos — each extra slot costs 10,000G (up to 20) · full → buy a slot or recall one
+export const COLLECTION_MAX = 10, COLLECTION_CAP = 20, SLOT_FEE = 10000;
+export const collectionMax = pid => Math.min(COLLECTION_CAP, COLLECTION_MAX + (Store.vhs?.slots?.[pid] || 0));
+export const collectionFull = pid => collection(pid).length >= collectionMax(pid);
+export function buySlot(pid) {
+    const ps = ps_(pid);
+    if (!ps) return { ok: false, why: "시즌 참가자만 슬롯을 늘릴 수 있습니다" };
+    if (collectionMax(pid) >= COLLECTION_CAP) return { ok: false, why: `VHS Collection은 최대 ${COLLECTION_CAP}칸입니다` };
+    if ((ps.money || 0) < SLOT_FEE) return { ok: false, why: `골드가 부족합니다 (${SLOT_FEE.toLocaleString()}G)` };
+    ps.money -= SLOT_FEE;
+    Store.vhs ||= { own: {}, movies: [] };
+    Store.vhs.slots = { ...(Store.vhs.slots || {}), [pid]: (Store.vhs.slots?.[pid] || 0) + 1 };
+    log(`📚 ${name(pid)} VHS Collection 슬롯 +1 → ${collectionMax(pid)}칸 (${SLOT_FEE.toLocaleString()}G)`);
+    Store.saveSeason(true);
+    Store.saveKey("vhs");
+    return { ok: true, max: collectionMax(pid) };
+}
 // 🔁 recall: 1,000G (★1 rarity · ★7 quality) … 30,000G (★7 rarity · ★1 quality) — rarer and worse films pay more
 export const RECALL_PAY = [1000, 30000];
 export function recallPay(m) {
@@ -220,7 +234,7 @@ export function buy(pid, m) {
     if (!v || v.status !== "in") return { ok: false, why: "비디오 가게 안에서만 살 수 있습니다" };
     if (!unlocked(pid, m)) return { ok: false, why: "연령 제한 비디오입니다 — VHS 띠 이용권이 필요합니다" };
     if (owns(pid, m.id)) return { ok: false, why: "이미 VHS Collection에 있는 비디오입니다" };
-    if (collectionFull(pid)) return { ok: false, why: `VHS Collection은 최대 ${COLLECTION_MAX}개까지입니다 — 📚 VHS Collection에서 비디오를 회수한 뒤 사세요` };
+    if (collectionFull(pid)) return { ok: false, why: `VHS Collection이 가득 찼습니다 (${collectionMax(pid)}칸) — 슬롯을 늘리거나 (${SLOT_FEE.toLocaleString()}G, 최대 ${COLLECTION_CAP}칸) 비디오 1개를 회수한 뒤 사세요` };
     if ((ps.money || 0) < price) return { ok: false, why: `골드가 부족합니다 (${price.toLocaleString()}G)` };
     ps.money -= price;
     Store.vhs ||= { own: {}, movies: [] };

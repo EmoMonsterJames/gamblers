@@ -76,7 +76,13 @@ export const PLAYER_ART = {
     754: "images/players/polka_rabbit.svg",         // 점박이토끼 — spotted white rabbit, soft make-up, flower pin
     755: "images/players/polka_bear.svg",           // 점박이곰돌이 — spotted white bear
     756: "images/players/polka_dungi.svg",          // 점박덩이 — spotted yellow Dungi, heavy make-up, lingerie
-    757: "images/players/kaihole_woman.svg"         // 카이홀우먼 — big round head with a grey face hole, skirt
+    757: "images/players/kaihole_woman.svg",        // 카이홀우먼 — big round head with a grey face hole, skirt
+    845: "images/players/white_shark_kuku.svg",     // 백상어쿠쿠 — big white great-white shark, scary eyes + teeth, tank top + trunks
+    865: "images/players/inverted_triangle.svg",    // 역삼각형 — the Triangle race flipped upside-down
+    868: "images/players/freaky_rabbit.svg",        // 엽기토끼 — chubby white rabbit, flat slit eyes
+    869: "images/players/freaky_bear.svg",          // 엽기곰돌이 — bear with the 엽기토끼 slit eyes
+    891: "images/players/white_shark_kumi.svg",     // 백상어쿠미 — white girl shark, make-up, ribbon
+    892: "images/players/baby_shark.svg"            // 아기상어뚜루루뚜루 — cute blue baby shark
 };
 // 🎨 extras added on top of a generated picture (generator options — see extrasBack / extrasFront in ui/avatarGen.js)
 export const PLAYER_EXTRAS = {
@@ -88,7 +94,7 @@ export const PLAYER_EXTRAS = {
 };
 // 🚫 "No Image" (admin → 플레이어 관리) wins over the hand-drawn pictures too
 // 📦 ordered pictures that have been delivered: these players were saved as "No Image" while waiting, their art wins now
-const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512, 703, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757]);
+const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512, 703, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 845, 865, 868, 869, 891, 892]);
 const playerImage = p => isNoImage(p.profile_image) && !ART_DELIVERED.has(p.id) ? p.profile_image : ART_DELIVERED.has(p.id) && isNoImage(p.profile_image) ? PLAYER_ART[p.id] : PLAYER_ART[p.id] && (!p.profile_image || String(p.profile_image).startsWith("data:")) ? PLAYER_ART[p.id] : freshAvatar(p.profile_image, p.ethnicity, { ...(PLAYER_EXTRAS[p.id] || {}), baby: String(p.age_group || "").trim().toLowerCase() === "baby" }); // 👶 Baby players are drawn smaller
 
 const LS = "gamblers.v1";
@@ -144,6 +150,8 @@ export const Store = {
     stash: {},       // 🎒 every player's belongings carried between seasons: { <pid>: { season, items, pet, petEffect, weapons, emo, lotto } } (game/season.js)
     highlights: { list: [], seen: {} }, // 🎬 Gamblers Highlight replays (screens/highlight.js) + who watched in which season
     residency: {},  // 🪪 영주권: { pid: [country, …] } (settings key "residency")
+    boards: {},     // 📊 extra ranking data (settings key "boards"): { petGold: { pid: G }, frame: { season, pids }, paid: { season: true } }
+    gamecorner: {}, // 🎮 Game corner boss clears (settings key "gamecorner"): { clear: { pid: { bossId: season } }, zones: { pid: { zone: season } }, all: { pid: season } }
     vhs: { own: {}, movies: [] }, // 📼 동행 VHS: { own: { pid: [{ id, at, season }] }, movies: [admin-made movies] } (settings key "vhs")
     lotto: {},       // 🎟️ lotto corner (persistent across seasons): see game/lotto.js
     gameplays: { counts: {}, seasons: [] }, // 🔥 all-time plays per game of finished seasons ("slot:<id>" / "casino:<id>": n) — Hot badges (game/gameBadges.js)
@@ -179,6 +187,8 @@ export const Store = {
         this.stash = L.stash || {};
         this.highlights = L.highlights || { list: [], seen: {} };
         this.residency = L.residency || {};
+        this.boards = L.boards || {};
+        this.gamecorner = L.gamecorner || {};
         this.vhs = L.vhs || { own: {}, movies: [] };
         this.season = L.season || null;
         this.fillHandlers();
@@ -268,6 +278,8 @@ export const Store = {
         this.stash = settings.find(r => r.key === "stash")?.value || {};
         this.highlights = settings.find(r => r.key === "highlights")?.value || { list: [], seen: {} };
         this.residency = settings.find(r => r.key === "residency")?.value || {};
+        this.boards = settings.find(r => r.key === "boards")?.value || this.boards || {};
+        this.gamecorner = settings.find(r => r.key === "gamecorner")?.value || this.gamecorner || {};
         this.vhs = settings.find(r => r.key === "vhs")?.value || { own: {}, movies: [] };
         const s = seasons?.[0];
         this.seasonCount = s?.number || 0;
@@ -280,7 +292,7 @@ export const Store = {
     saveLocal() {
         if (this.sandbox) return; // test mode (game/sandbox.js): nothing is saved
         try {
-            localStorage.setItem(LS, JSON.stringify({ decor: this.decor, hall: this.hall, results: this.results, jackpots: this.jackpots, machines: this.machines, season: this.season, seasonCount: this.seasonCount, jpLog: this.jpLog.slice(-500), catalog: this.catalog, games: this.games, maps: this.maps, wallets: this.wallets, bank: this.bank, emodex: this.emodex, community: this.community, emokeep: this.emokeep, lotto: this.lotto, stash: this.stash, highlights: this.highlights, residency: this.residency, vhs: this.vhs, gameplays: this.gameplays, playerEdits: this.playerEdits, archive: this.archive }));
+            localStorage.setItem(LS, JSON.stringify({ decor: this.decor, hall: this.hall, results: this.results, jackpots: this.jackpots, machines: this.machines, season: this.season, seasonCount: this.seasonCount, jpLog: this.jpLog.slice(-500), catalog: this.catalog, games: this.games, maps: this.maps, wallets: this.wallets, bank: this.bank, emodex: this.emodex, community: this.community, emokeep: this.emokeep, lotto: this.lotto, stash: this.stash, highlights: this.highlights, residency: this.residency, boards: this.boards, gamecorner: this.gamecorner, vhs: this.vhs, gameplays: this.gameplays, playerEdits: this.playerEdits, archive: this.archive }));
         } catch (e) { console.warn(e); }
     },
 

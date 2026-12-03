@@ -1961,3 +1961,195 @@
 .vp-bl-man.jab { animation: vpBlJab .35s ease; }
 @keyframes vpBlJab { 40% { transform: translateX(16px) rotate(5deg); } }
 .vp-bl-pin { position: absolute; right: -8px; top: 36%; font-style: normal; font-size: 24px; transform: rotate(-30deg); }
+
+/* ================================================================ 💾 네크로 칩 (Necro Chip) */
+/* sets: Lab · Shooting Range · Government Office · the secret storeroom · Joe's shabby room · Boss Jay's resort */
+.bg-lab { background:
+    linear-gradient(180deg, #0f172a 0 100%) 50% 16% / 30% 30% no-repeat,
+    repeating-linear-gradient(90deg, #22d3ee55 0 2px, transparent 2px 14px) 50% 16% / 30% 30% no-repeat,
+    linear-gradient(180deg, #94a3b8 0 100%) 8% 30% / 12% 36% no-repeat, linear-gradient(180deg, #94a3b8 0 100%) 92% 30% / 12% 36% no-repeat,
+    linear-gradient(180deg, #e2e8f0 0 100%) 50% 84% / 60% 9% no-repeat,
+    linear-gradient(180deg, #334155 0 66%, #1e293b 66% 67%, #475569 67%); }
+.vp-scene.bg-lab .vp-deco::before { content: "☢️"; position: absolute; left: 50%; top: 18%; translate: -50% 0; font-size: clamp(26px, 6vw, 60px); filter: drop-shadow(0 0 10px #facc15); }
+.vp-scene.bg-lab .vp-deco::after { content: "🧪 💻 🧪 💻"; position: absolute; left: 3%; right: 3%; top: 34%; display: flex; justify-content: space-between; font-size: clamp(12px, 2.4vw, 22px); letter-spacing: 1.6em; }
+.bg-range { background:
+    radial-gradient(circle, #dc2626 0 8%, #fff 8% 16%, #dc2626 16% 24%, #fff 24% 32%, #111 32% 36%, transparent 37%) 22% 26% / 13% 24% no-repeat,
+    radial-gradient(circle, #dc2626 0 8%, #fff 8% 16%, #dc2626 16% 24%, #fff 24% 32%, #111 32% 36%, transparent 37%) 50% 22% / 13% 24% no-repeat,
+    radial-gradient(circle, #dc2626 0 8%, #fff 8% 16%, #dc2626 16% 24%, #fff 24% 32%, #111 32% 36%, transparent 37%) 78% 26% / 13% 24% no-repeat,
+    repeating-linear-gradient(90deg, #44403c 0 3px, transparent 3px 25%) 0 58% / 100% 8% no-repeat,
+    linear-gradient(180deg, #57534e 0 58%, #a8a29e 58% 62%, #3f3f46 62%); }
+.bg-govoffice { background:
+    linear-gradient(90deg, #1d4ed8 0 33%, #f8fafc 33% 66%, #dc2626 66%) 10% 14% / 9% 14% no-repeat,
+    linear-gradient(180deg, #a16207 0 100%) 10.6% 14% / .6% 40% no-repeat,
+    linear-gradient(180deg, #fef3c7 0 100%) 62% 14% / 26% 32% no-repeat,
+    linear-gradient(180deg, #78350f 0 100%) 50% 86% / 56% 12% no-repeat,
+    repeating-linear-gradient(90deg, #d6d3d1 0 2px, #e7e5e4 2px 64px) 0 0 / 100% 64% no-repeat, #7c2d12; }
+.vp-scene.bg-govoffice .vp-deco::after { content: "🏛️ GOVERNMENT"; position: absolute; left: 62%; top: 20%; translate: -50% 0; font: 900 clamp(9px, 1.6vw, 16px)/1 'Lilita One', sans-serif; letter-spacing: .14em; color: #78350f; white-space: nowrap; }
+.bg-vault { background:
+    repeating-linear-gradient(180deg, transparent 0 30px, #78350f 30px 34px) 6% 12% / 26% 54% no-repeat,
+    repeating-linear-gradient(90deg, #a16207 0 22px, #92400e 22px 26px) 6% 12% / 26% 54% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 30px, #78350f 30px 34px) 94% 12% / 26% 54% no-repeat,
+    repeating-linear-gradient(90deg, #a16207 0 22px, #92400e 22px 26px) 94% 12% / 26% 54% no-repeat,
+    radial-gradient(circle, #9ca3af 0 40%, #4b5563 41% 46%, #374151 47% 60%, transparent 61%) 50% 18% / 18% 34% no-repeat,
+    linear-gradient(180deg, #27272a 0 66%, #18181b 66%); }
+.vp-scene.bg-vault .vp-deco::after { content: "🔒 TOP SECRET"; position: absolute; left: 50%; top: 4%; translate: -50% 0; font: 900 clamp(9px, 1.6vw, 15px)/1 'Lilita One', sans-serif; letter-spacing: .14em; color: #f87171; white-space: nowrap; }
+.bg-shabby { background:
+    linear-gradient(180deg, #1e293b 0 100%) 74% 16% / 18% 28% no-repeat,
+    linear-gradient(90deg, transparent 0 48%, #57534e 48% 52%, transparent 52%) 74% 16% / 18% 28% no-repeat,
+    linear-gradient(180deg, #44403c 0 100%) 16% 80% / 30% 14% no-repeat,
+    repeating-linear-gradient(90deg, #57534e 0 3px, #78716c 3px 46px) 0 0 / 100% 66% no-repeat,
+    linear-gradient(180deg, #57534e 0 66%, #292524 66%); }
+.vp-scene.bg-shabby .vp-deco::before { content: "💡"; position: absolute; left: 40%; top: 0; font-size: clamp(16px, 3vw, 30px); filter: drop-shadow(0 0 12px #fde047); }
+.bg-resort { background:
+    radial-gradient(circle at 82% 16%, #fef08a 0 5%, transparent 6%),
+    linear-gradient(180deg, #38bdf8 0 100%) 50% 76% / 70% 14% no-repeat,
+    repeating-linear-gradient(90deg, #7dd3fc55 0 10px, transparent 10px 30px) 50% 76% / 70% 14% no-repeat,
+    linear-gradient(180deg, #f97316 0 30%, #fb7185 52%, #fde68a 64%, #fef3c7 64% 70%, #e7e5e4 70%); }
+.vp-scene.bg-resort .vp-deco::before { content: "🌴"; position: absolute; left: 3%; top: 8%; font-size: clamp(40px, 9vw, 96px); }
+.vp-scene.bg-resort .vp-deco::after { content: "🌴"; position: absolute; right: 3%; top: 10%; font-size: clamp(36px, 8vw, 86px); transform: scaleX(-1); }
+/* 🔫 title "barrel": dots → the rifled barrel tracks the hitman → the shot → red runs down → the chip spins in → the titles */
+.vp-title.s-barrel { background: #000; overflow: hidden; }
+.vp-dots { position: absolute; left: 0; right: 0; top: 50%; height: 0; z-index: 1; }
+.vp-dots i { position: absolute; top: 0; left: -10%; width: clamp(14px, 2.4vw, 24px); aspect-ratio: 1; border-radius: 50%; background: #fff; translate: 0 -50%; opacity: 0; animation: vpDot 1.5s ease-in-out forwards; }
+.vp-dots i:nth-child(2) { animation-delay: .12s; } .vp-dots i:nth-child(3) { animation-delay: .24s; } .vp-dots i:nth-child(4) { animation-delay: .36s; animation-name: vpDotLast; animation-fill-mode: forwards; }
+@keyframes vpDot { 10% { opacity: 1; } 80% { opacity: 1; } to { left: 110%; opacity: 0; } }
+@keyframes vpDotLast { 10% { opacity: 1; } to { left: 50%; opacity: 1; translate: -50% -50%; } }
+.vp-barrel { position: absolute; left: 50%; top: 50%; z-index: 2; width: min(62vh, 52%); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; overflow: hidden; opacity: 0; transform: scale(.04);
+    background: radial-gradient(circle, #f8fafc 0 44%, #cbd5e1 46%, #94a3b8 52%, #334155 64%, #0f172a 72%, #000 74%);
+    animation: vpBarrelOpen .6s ease-out 1.6s forwards, vpBarrelTrack 2.6s ease-in-out 2.2s forwards, vpBarrelGone .5s ease 5.6s forwards; }
+.vp-rifling { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, #0f172a55 0 8deg, transparent 8deg 30deg); mask: radial-gradient(circle, transparent 0 46%, #000 48%); -webkit-mask: radial-gradient(circle, transparent 0 46%, #000 48%); animation: vpRifle 6s linear infinite; }
+.vp-barrel-man { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; filter: brightness(0); animation: vpWalkTurn 2.6s ease-in-out 2.2s both; }
+@keyframes vpBarrelOpen { to { opacity: 1; transform: scale(1); } }
+@keyframes vpBarrelTrack { 0% { left: 50%; } 50% { left: 40%; } 85% { left: 56%; } to { left: 50%; } }
+@keyframes vpBarrelGone { to { opacity: 0; transform: scale(1.1); } }
+@keyframes vpRifle { to { transform: rotate(360deg); } }
+@keyframes vpWalkTurn { 0% { translate: -120% 0; } 70% { translate: -50% 0; transform: scaleX(1); } 76% { transform: scaleX(-1); } to { translate: -50% 0; transform: scaleX(-1); } }
+.vp-redrun { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, #b91c1c, #7f1d1d 70%, #450a0a); clip-path: inset(0 0 100% 0); animation: vpRedRun 1.4s ease-in 4.4s forwards, vpRedAway .8s ease 6s forwards; }
+@keyframes vpRedRun { to { clip-path: inset(0 0 0 0); } }
+@keyframes vpRedAway { to { opacity: .0; } }
+.vp-chip { position: absolute; left: 50%; top: 30%; z-index: 4; width: 24%; aspect-ratio: 1; translate: -50% -50%; opacity: 0; transform: scale(.2) rotate(-180deg); animation: vpChipIn 1.2s cubic-bezier(.2, 1.3, .4, 1) 6.2s forwards, vpChipGlow 1.6s ease-in-out 7.4s infinite alternate; }
+.vp-chip svg { width: 100%; height: 100%; display: block; }
+@keyframes vpChipIn { to { opacity: 1; transform: none; } }
+@keyframes vpChipGlow { to { filter: drop-shadow(0 0 18px #ef4444); } }
+.vp-title.s-barrel .vp-en { position: absolute; z-index: 5; left: 50%; top: 56%; translate: -50% 0; white-space: nowrap; font-size: clamp(22px, 4.6vw, 48px); opacity: 0; animation: vpSpyIn 1s ease 7s forwards; font-family: 'Lilita One', sans-serif; font-weight: 400; letter-spacing: .3em; color: #e5e7eb; text-shadow: 0 0 10px #000, 2px 2px 0 #7f1d1d; }
+@keyframes vpSpyIn { from { opacity: 0; letter-spacing: 1em; } to { opacity: 1; } }
+.vp-title.s-barrel .vp-ko { position: absolute; z-index: 5; left: 50%; top: 70%; translate: -50% 0; white-space: nowrap; transform: scale(2.4); filter: blur(10px); transition: opacity .5s, transform .7s cubic-bezier(.2, 1.3, .4, 1), filter .7s; }
+.vp-title.s-barrel .vp-ko.show { opacity: 1; transform: none; filter: none; }
+/* spine / film font "spy": steel-and-gold action letters */
+.vp-ko.f-spy, .vhs-spine.f-spy .vs-ko, .vf-nc-title b, .vb-tt-title b { font-family: 'Black Han Sans', sans-serif; background: linear-gradient(180deg, #fff7d6 0 30%, #facc15 48%, #a16207 52%, #fde68a 78%, #78350f); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: .6px #1c1917; filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px #dc262688); text-shadow: none; }
+.vhs-spine.f-spy { background: linear-gradient(180deg, #0b0b0f, #1c1917 60%, #450a0a); color: #e5e7eb; }
+.vhs-spine.f-spy .vs-ko { letter-spacing: 0; }
+.vhs-spine.f-spy .vs-en-side { font: 400 12px/1 'Lilita One', sans-serif; color: #e5e7eb; letter-spacing: .18em; opacity: 1; }
+/* 📼 front "necro": rays · the logo + 주연 · the titles big · back to back with guns drawn · the chip blown up between them · the promo */
+.vhs-front.l-necro { grid-template-rows: auto auto 1fr auto auto; background: radial-gradient(ellipse at 50% 58%, #3f0d0d, var(--fb) 70%); }
+.vhs-front.l-necro > * { position: relative; }
+.vf-nc-rays { position: absolute !important; inset: 0; opacity: .35; background: repeating-conic-gradient(from 0deg at 50% 60%, #dc262655 0 6deg, transparent 6deg 18deg); }
+.vf-nc-title { text-align: center; line-height: 1; padding: 0 6px; }
+.vf-nc-title b { display: block; font-size: 38px; white-space: nowrap; }
+.vf-nc-title small { display: block; margin-top: 2px; font: 400 21px/1 'Lilita One', sans-serif; letter-spacing: .22em; color: #f5f5f4; text-transform: uppercase; text-shadow: 2px 2px 0 #7f1d1d; }
+.vf-nc-art { position: relative; min-height: 0; display: flex; justify-content: center; align-items: end; overflow: hidden; }
+.vf-nc-chip { position: absolute; left: 50%; top: 4%; width: 54%; aspect-ratio: 1; translate: -50% 0; filter: drop-shadow(0 0 10px #ef4444); }
+.vf-nc-chip svg { width: 100%; height: 100%; display: block; }
+.vf-nc-hero { position: relative; z-index: 1; filter: drop-shadow(0 0 6px #000); }
+.vf-nc-hero.l { transform: scaleX(-1); margin-right: -26px; }
+.vf-nc-hero.r { margin-left: -26px; }
+.vf-nc-promo { margin: 2px 6px 4px; padding: 3px 4px; text-align: center; font: 400 15px/1.1 'Black Han Sans', sans-serif; color: #fde047; background: linear-gradient(90deg, transparent, #7f1d1dcc 15% 85%, transparent); text-shadow: 2px 2px 0 #000; letter-spacing: .02em; }
+/* 📼 back "titled": the logo · the titles across · the stills · the plot · 제작년월일 · the promo (neon) */
+.vhs-back.l-titled { grid-template-rows: auto auto 1fr auto auto auto; gap: 4px; background: linear-gradient(180deg, #0b0b0f, var(--fb) 120%); }
+.vb-tt-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px; }
+.vb-tt-title { text-align: center; line-height: 1; }
+.vb-tt-title b { display: block; font: 900 24px/1.05 'Black Han Sans', sans-serif; white-space: nowrap; color: #fff; text-shadow: 2px 2px 0 #000; }
+.vb-tt-title small { display: block; font: 400 10px/1.2 'Lilita One', sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.vhs-back.l-titled.en-big .vb-tt-title small { font-size: 15px; letter-spacing: .2em; }
+.vhs-back.l-titled.en-big .vb-tt-title b { font-size: 26px; }
+.vb-tt-stills { display: grid; gap: 3px; }
+.vb-tt-stills.n3 { grid-template-columns: 1fr 1fr 1fr; } .vb-tt-stills.n4, .vb-tt-stills.n2 { grid-template-columns: 1fr 1fr; }
+.vhs-back.l-titled .vb-plot { align-self: start; font-size: 9.5px; }
+.vb-tt-promo { margin: 0; text-align: center; font: 400 16px/1.1 'Black Han Sans', sans-serif; color: #fde047; }
+.vb-tt-promo.neon { font-family: 'Black Han Sans', sans-serif; color: #fff; letter-spacing: .04em; padding: 3px 0;
+    text-shadow: 0 0 2px #fff, 0 0 6px #ff2bd6, 0 0 12px #ff2bd6, 0 0 20px #00e5ff; border: 1.5px solid #ff7ae6; border-radius: 6px; box-shadow: 0 0 6px #ff2bd6, inset 0 0 6px #ff2bd6; }
+/* 💀 body count screenshots */
+.vp-bc-list.shots { gap: 8px; }
+.vp-bc-list.shots .vp-bc-row { display: flex; align-items: center; gap: 8px; }
+.vp-bc-shot { flex: none; position: relative; display: grid; place-items: end center; width: clamp(54px, 9vw, 78px); aspect-ratio: 4 / 3; overflow: hidden; border: 2px solid #f5f5f4; border-radius: 3px; box-shadow: 0 2px 6px #000; filter: saturate(.7) contrast(1.1); }
+.vp-bc-shot .vfig { --fs: 46px; }
+.vp-bc-shot .vfig.act-dead .vfig-in { transform: rotate(-80deg) translate(-10%, 18%); filter: brightness(.6); }
+.vp-bc-shot::after { content: "✕"; position: absolute; right: 2px; top: 0; font: 900 12px/1 sans-serif; color: #ef4444; text-shadow: 0 0 2px #000; }
+
+/* ================================================================ 💗 이쁜이 수술 (Vaginoplasty) */
+/* sets: the operating room · Mason's office · the smoking lounge · the therapist's office · the clinic consulting room */
+.bg-surgery { background:
+    radial-gradient(ellipse, #fffbeb 0 30%, #fef3c7 34%, #a8a29e 36% 40%, transparent 42%) 50% 0 / 34% 26% no-repeat,
+    linear-gradient(180deg, #f1f5f9 0 100%) 50% 84% / 54% 8% no-repeat,
+    linear-gradient(180deg, #64748b 0 100%) 50% 100% / 4% 16% no-repeat,
+    linear-gradient(180deg, #99f6e4 0 100%) 10% 26% / 14% 34% no-repeat,
+    linear-gradient(180deg, #ccfbf1 0 68%, #5eead4 68% 69%, #99f6e4 69%); }
+.vp-scene.bg-surgery .vp-deco::after { content: "🩺 💉 🩹"; position: absolute; right: 6%; top: 26%; font-size: clamp(12px, 2.4vw, 22px); letter-spacing: .5em; }
+.bg-devoffice { background:
+    repeating-linear-gradient(90deg, #1e293b 0 15%, transparent 15% 25%) 10% 30% / 80% 22% no-repeat,
+    linear-gradient(180deg, #cbd5e1 0 100%) 50% 54% / 86% 5% no-repeat,
+    linear-gradient(180deg, #e0f2fe 0 62%, #94a3b8 62%); }
+.vp-scene.bg-devoffice .vp-deco::after { content: "💻 🖥️ 💻 🖥️"; position: absolute; left: 6%; right: 6%; top: 34%; display: flex; justify-content: space-between; font-size: clamp(14px, 2.8vw, 26px); }
+.bg-smoking { background:
+    repeating-linear-gradient(90deg, #bae6fd88 0 2px, transparent 2px 25%) 0 0 / 100% 64% no-repeat,
+    radial-gradient(ellipse 30% 18% at 50% 18%, #e5e7eb88, transparent),
+    linear-gradient(180deg, #94a3b8 0 64%, #475569 64%); }
+.vp-scene.bg-smoking .vp-deco::before { content: "🚬 SMOKING AREA"; position: absolute; left: 50%; top: 6%; translate: -50% 0; font: 900 clamp(9px, 1.6vw, 15px)/1 'Lilita One', sans-serif; letter-spacing: .14em; color: #f8fafc; white-space: nowrap; background: #16a34a; padding: 3px 8px; border-radius: 4px; }
+.vp-scene.bg-smoking .vp-deco::after { content: "🪣"; position: absolute; left: 50%; bottom: 6%; translate: -50% 0; font-size: clamp(16px, 3vw, 28px); }
+.bg-therapy { background:
+    linear-gradient(180deg, #be185d 0 100%) 14% 82% / 30% 14% no-repeat,
+    linear-gradient(180deg, #fbcfe8 0 100%) 74% 18% / 18% 26% no-repeat,
+    linear-gradient(180deg, #fdf2f8 0 64%, #a16207 64% 65%, #d6d3d1 65%); }
+.vp-scene.bg-therapy .vp-deco::after { content: "💗 COUNSELING"; position: absolute; left: 74%; top: 26%; translate: -50% 0; font: 900 clamp(8px, 1.4vw, 13px)/1 'Lilita One', sans-serif; letter-spacing: .1em; color: #9d174d; white-space: nowrap; }
+.bg-clinic { background:
+    linear-gradient(180deg, #f8fafc 0 100%) 74% 16% / 18% 30% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 10px, #93c5fd 10px 12px) 74% 18% / 14% 24% no-repeat,
+    linear-gradient(180deg, #e2e8f0 0 100%) 50% 84% / 50% 10% no-repeat,
+    linear-gradient(180deg, #eff6ff 0 64%, #60a5fa 64% 65%, #bfdbfe 65%); }
+.vp-scene.bg-clinic .vp-deco::after { content: "🏥"; position: absolute; left: 10%; top: 12%; font-size: clamp(20px, 4vw, 40px); }
+/* 🏥 title "clinic": the operating room · a lamp · Amy on the table · the camera closes in on her face · comic wobbly titles */
+.vp-title.s-clinic { overflow: hidden; background: #ccfbf1; }
+.vp-clinic { position: absolute; inset: 0; z-index: 0; transform-origin: 30% 38%; animation: vpCloseIn 11s ease-in forwards; }
+@keyframes vpCloseIn { to { transform: scale(2.3); } }
+.vp-oplamp { position: absolute; left: 30%; top: -6%; width: 30%; aspect-ratio: 2 / 1; translate: -50% 0; border-radius: 0 0 999px 999px; background: radial-gradient(ellipse at 50% 0, #fff, #fef3c7 60%, #a8a29e 62%); box-shadow: 0 30px 80px #fffbeb; }
+.vp-optable { position: absolute; left: 6%; right: 46%; bottom: 8%; height: 10%; border-radius: 6px; background: linear-gradient(180deg, #f1f5f9, #94a3b8); box-shadow: 0 6px 0 #475569; }
+.vp-clinic-fig { position: absolute; left: 30%; bottom: 14%; translate: -50% 0; animation: vpTremble .12s linear infinite alternate; }
+@keyframes vpTremble { to { transform: translateX(2px); } }
+.vp-sweat { position: absolute; left: 36%; top: 24%; font-style: normal; font-size: clamp(18px, 3vw, 30px); animation: vpTremble .2s linear infinite alternate; }
+.vp-title.s-clinic .vp-en { position: absolute; z-index: 2; right: 5%; top: 58%; font: 400 clamp(20px, 3.8vw, 40px)/1 'Lilita One', sans-serif; color: #be185d; text-shadow: 2px 2px 0 #fff; animation: vhsBounce .9s ease infinite alternate; }
+.vp-title.s-clinic .vp-ko { position: absolute; z-index: 2; right: 4%; top: 22%; transform: scale(.2) rotate(-30deg); transition: opacity .3s, transform .9s cubic-bezier(.2, 1.8, .4, 1); }
+.vp-title.s-clinic .vp-ko.show { opacity: 1; transform: rotate(-6deg); }
+/* font "wobble": comic, wobbly letters (one colour) — the film's title, the spine, the covers */
+.vp-ko.f-wobble { font-family: 'Jua', 'Poor Story', sans-serif; font-size: clamp(40px, 8vw, 84px); color: #fde047; -webkit-text-stroke: 2px #9d174d; paint-order: stroke fill; text-shadow: 4px 4px 0 #9d174d; }
+.vp-ko.f-wobble.show { animation: vpWobble .6s ease-in-out infinite alternate; }
+@keyframes vpWobble { from { rotate: -3deg; } to { rotate: 3deg; } }
+.wb { display: inline-block; font-style: normal; transform: rotate(var(--r)) translateY(var(--y)) scale(var(--s)); }
+.vs-ko .wb { transform: rotate(var(--r)) translateX(var(--y)) scale(var(--s)); }
+.vhs-spine.f-wobble { background: radial-gradient(circle, #fff6 0 2px, transparent 3px) 0 0 / 14px 14px, linear-gradient(180deg, #f472b6, #fb7185 50%, #fde047); color: #4a044e; }
+.vhs-spine.f-wobble .vs-top small { color: #4a044e; }
+.vhs-spine.f-wobble .vs-ko { font-family: 'Jua', 'Poor Story', sans-serif; color: #fff; -webkit-text-stroke: 1.2px #9d174d; paint-order: stroke fill; text-shadow: 2px 2px 0 #9d174d; letter-spacing: 0; }
+.vhs-spine.f-wobble .vs-en-side { font: 400 12px/1 'Lilita One', sans-serif; color: #9d174d; opacity: 1; letter-spacing: .08em; }
+/* 📼 front "vag": a bright comic burst · the logo + 주연 · the wobbly title · Amy's face big, swirls round her · the promo · 제작년월일 */
+.vhs-front.l-vag { grid-template-rows: auto auto 1fr auto auto auto; background: var(--fb); color: #4a044e; }
+.vhs-front.l-vag > * { position: relative; }
+.vhs-front.l-vag .vf-head small { color: #4a044e; text-shadow: none; font-weight: 800; }
+.vf-vg-burst { position: absolute !important; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 62%, #f472b6 0 10deg, #fde047 10deg 20deg); opacity: .55; }
+.vf-vg-title { text-align: center; line-height: 1; }
+.vf-vg-title b { display: block; font: 400 40px/1.05 'Jua', 'Poor Story', sans-serif; color: #fff; -webkit-text-stroke: 1.6px #9d174d; paint-order: stroke fill; text-shadow: 3px 3px 0 #9d174d; white-space: nowrap; }
+.vf-vg-title small { display: block; font: 400 11px/1.2 'Lilita One', sans-serif; letter-spacing: .1em; color: #9d174d; }
+.vf-vg-face { position: relative; min-height: 0; display: flex; justify-content: center; align-items: end; overflow: hidden; }
+.vf-vg-swirl { position: absolute; z-index: 2; font-style: normal; font-size: 22px; transform: rotate(var(--r)) scale(var(--s)); filter: drop-shadow(1px 1px 0 #fff); }
+.vf-vg-promo { margin: 2px 6px 0; padding: 3px 5px; text-align: center; font: 400 13px/1.15 'Jua', sans-serif; color: #fff; background: #db2777; border-radius: 8px; transform: rotate(-2deg); box-shadow: 0 2px 0 #831843; }
+.vf-vg-date { text-align: center; font-size: 9px; padding: 2px 0 3px; color: #4a044e; } .vf-vg-date b { color: #be185d; }
+.vhs-back.l-titled.f-wobble { background: linear-gradient(180deg, #fbcfe8, #fde68a); color: #4a044e; }
+.vhs-back.l-titled.f-wobble .vb-tt-title b { font-family: 'Jua', 'Poor Story', sans-serif; font-weight: 400; color: #fff; -webkit-text-stroke: 1.2px #9d174d; paint-order: stroke fill; text-shadow: 2px 2px 0 #9d174d; background: none; filter: none; }
+.vhs-back.l-titled.f-wobble .vb-tt-title small { color: #9d174d; }
+.vhs-back.l-titled.f-wobble .vb-plot { background: #fff9; color: #4a044e; }
+.vhs-back.l-titled.f-wobble .vb-info dt { color: #be185d; }
+.vhs-back.l-titled.f-wobble .vb-foot { color: #4a044e; }
+/* 🖤 leather · 🥼 coat overlays */
+.vfig-leather, .vfig-coat { z-index: 1; }
+.vhs-back.l-titled .vb-plot.long { font-size: 8.4px; line-height: 1.3; padding: 3px 5px; }
+.vp-title.s-barrel .vp-dots { animation: vpDotsOff .2s linear 2.1s forwards; }
+@keyframes vpDotsOff { to { opacity: 0; } }
+.vp-title.s-barrel .vp-ko.f-spy { font-size: clamp(40px, 8vw, 86px); }

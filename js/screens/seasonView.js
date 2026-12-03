@@ -18,7 +18,7 @@ import { CASINO_BY_ID } from "../data/casino.js";
 import { SLOT_BY_ID } from "../slots/configs.js";
 import * as G from "../game/season.js";
 import * as SP from "../game/specialSeason.js";
-import { avatar, playerCard, miniPlayer, displayName, petView, weaponChip, diseaseChips } from "../ui/profile.js";
+import { avatar, playerCard, miniPlayer, displayName, petView, weaponChip, diseaseChips, sickInfo } from "../ui/profile.js";
 import { reelMachine } from "../ui/reelpick.js";
 import { worldMap, regionMap } from "../ui/map.js";
 import { openCasino } from "./casino.js";
@@ -46,8 +46,11 @@ import { captureView, hospitalView, labView, monsterShopView, rentShopView, emoD
 import { emoInventory } from "../emomon/ui.js";
 import { regionWarning, extraEntry, arrivalExtra, deathWheel, mapEffects, kidnapView, communityView, arenaView, extraInventory, sickTickNotice, cursedConfig } from "./extraCorners.js";
 import { promoAtTurn } from "./promo.js";
+import { rankRewardAtTurn } from "../game/boards.js";
+import { gameCornerView } from "./gameCorner.js";
+import { gameCornerAt } from "../data/gameZones.js";
 import { bunkerFallback, bunkerArm, bunkerKeyDue, bunkerKeyFound, askAccessCard, richFallback, RICH_FALLBACK_TEXT } from "./bunker.js";
-import { endLocked, endLockText, END_LOCK_LEFT, kidnapLockLeft, escapeTried, stayLockLeft } from "../game/extra.js";
+import { endLocked, endLockText, END_LOCK_LEFT, kidnapLockLeft, escapeTried, stayLockLeft, diseasePlayTick, diseaseNextIn, diseasesOf, DISEASES as DIS } from "../game/extra.js";
 import { lottoView, seasonLottoCheck } from "./lotto.js";
 import { highlightView } from "./highlight.js";
 import { deptView, gotchaView } from "./gotcha.js";
@@ -414,7 +417,7 @@ function preTurn(s) {
         h("h2.stage-title", `${s.turnIdx + 1}번째 플레이어`),
         playerCard(pid, ps),
         h("div.row.center",
-            h("button.btn.gold.huge", { onclick: async () => { G.startTurn(); render(); await seasonLottoCheck(); render(); await promoAtTurn(pid); render(); await employAtTurn(pid); render(); } }, "🌍 턴 시작 — 지역 뽑기"),
+            h("button.btn.gold.huge", { onclick: async () => { G.startTurn(); render(); await seasonLottoCheck(); render(); await promoAtTurn(pid); render(); await employAtTurn(pid); render(); await rankRewardAtTurn(pid); render(); } }, "🌍 턴 시작 — 지역 뽑기"),
             h("button.btn.ghost", { onclick: async () => { if (await confirmBox(`${displayName(Store.player(pid))}의 턴을 건너뛸까요? (미션 실패 처리)`)) { G.startTurn(); G.endTurn(); render(); } } }, "턴 건너뛰기")));
 }
 
@@ -847,7 +850,7 @@ function locationStage(s) {
     const tabList0 = () => loc.kidnap ? [["kidnap", "⛓️ 납치 공간"], ["inv", "🎒 인벤토리"], ["card", "🪪 프로필"]] : loc.arcade ? arcadeTabs() : [["games", "🎰 게임"], ...(loc.community ? [["community", "💬 커뮤니티"]] : []), ...(loc.arena ? [["arena", "🏟️ 아레나"]] : []), ...locationShops(loc).map(sid => ["shop:" + sid, SHOPS[sid].icon + " " + SHOPS[sid].name]),
         ...(loc.discount ? [["shop:discount", "🏷️ 할인 상점"]] : []),
         ...(fortuneHere(loc) && !rev ? [["x:fortune", "🔮 점보기"]] : []), // 🔮 35 maps: under 🛒 상점
-        ...(earnKinds(loc).length ? [["earn", "💪 돈벌기"], ["cinema", "🎬 영화관"]] : []), ...(loc.job ? [["job", "💼 직업"]] : []), ...(loc.beg ? [["beg", "🥺 구걸"]] : []), ...(loc.spell ? [["spell", "🐝 Spelling Bee"]] : []),
+        ...(earnKinds(loc).length ? [["earn", "💪 돈벌기"], ["cinema", "🎬 영화관"]] : []), ...(!rev && gameCornerAt(loc, earnKinds) ? [["gamecorner", "🎮 GAME"]] : []), ...(loc.job ? [["job", "💼 직업"]] : []), ...(loc.beg ? [["beg", "🥺 구걸"]] : []), ...(loc.spell ? [["spell", "🐝 Spelling Bee"]] : []),
         ...honorKinds(loc).map(k => ["honor:" + k, `${HONOR_KINDS[k].emoji} ${HONOR_KINDS[k].name}`]),
         ...(loc.region === "survival" ? [] : hshopKinds(loc).map(k => ["honor:shop_" + k, `${HSHOP[k].emoji} ${HSHOP[k].name}`])), // 🏅 TOP N 전용 상점
         ...(loc.bank ? [["bank", "🏦 Business Bank"]] : []), ...(bizHubHere(loc) ? [["bizhub", "🏪 Self-Business"]] : []), ...bizTabs(loc),
@@ -974,6 +977,7 @@ function locationStage(s) {
         else if (id === "vhscol") content = collectionView(pid, { onWatch: earnKinds(loc).length ? () => tabBody("cinema") : null, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "vhsfind") content = releaseSearchView();
         else if (id === "vhsrew") content = rewardView(pid, { onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
+        else if (id === "gamecorner") content = gameCornerView(pid, t, { hold: lottoHold, onChange: () => { updateHud(); side.replaceChildren(sideCard()); } });
         else if (id === "earn") content = earnView(pid, () => { updateHud(); side.replaceChildren(sideCard()); tabBody("earn"); }, { loc, turn: t, updateHud });
         else if (id === "job") content = jobView(pid, t, () => { updateHud(); tabBody("job"); if (t.remaining <= 0) timeUp(); });
         else if (id === "beg") content = begView(pid, () => { updateHud(); tabBody("beg"); });
@@ -1004,11 +1008,22 @@ function locationStage(s) {
         const bar = h("div.sub-tabs", list.map(([k, label]) => h("button.sub-tab" + (k === subPick[gid] ? ".on" : ""), { onclick: () => { if (k === subPick[gid]) return; Sound.click(); tabBody(k); } }, label)));
         return h("div.sub-corner.grp-corner", bar, h("div.sub-pane", cornerContent(subPick[gid])));
     }
+    // ☣️ sick: a big blinking hazard sign on the profile — click → which disease · what it does · how to cure it
+    const hazardSign = () => {
+        const list = diseasesOf(pid);
+        if (!list.length) return null;
+        return h("button.hazard-sign", { title: "눌러서 질병 · 치료 방법 보기", onclick: () => sickInfo(pid) },
+            h("span.hz-ico", "☣️"),
+            h("span.hz-txt", h("b", "HAZARD · 질병 감염"), h("small", list.map(k => `${DIS[k].emoji} ${DIS[k].name} (1분마다 HP −${DIS[k].hp})`).join(" · ")),
+                h("small.hz-next", `다음 HP 감소까지 ${fmtTime(diseaseNextIn(t))}`)),
+            h("span.hz-i", "i"));
+    };
     const sideCard = () => h("div.loc-side-inner",
         avatar(pid, 120),
         h("div.ls-name", displayName(Store.player(pid)), companyMark(pid, 20)),
         vitals(ps),
         LF.sheltered(pid, loc.id) ? h("div.ls-shelter", LF.tentAt(pid, loc.id) && !LF.stayOf(pid, loc.id) ? `⛺ 텐트 안 — 날씨 · NPC 공격 보호` : `🏨 숙소에 머무는 중 — 날씨 · NPC 공격 보호`) : null,
+        hazardSign(),
         diseaseChips(pid),
         arizalBox(pid, t, () => { updateHud(); side.replaceChildren(sideCard()); }),
         h("div.ls-pet", ps.pet ? petView(ps.pet, ps.petEffect, 90) : h("div.muted", "펫 없음")),
@@ -1155,6 +1170,11 @@ function locationStage(s) {
         if (fd?.dead) { clearInterval(timer); fx.stop(); gameLayer?.remove(); gameLayer = null; Sound.boom(); starvePopup(pid).then(() => render()); return; }
         if (fd?.starveHit || fd?.shield) { Sound.hit?.(); toast(`🍽️ 굶주림… HP −${fd.starveHit || 0}${fd.shield ? " (🎭 보호)" : ""} (남은 HP ${Math.round(fd.hp)})`, "warn", 3200); side.replaceChildren(sideCard()); }
         if (!G.S().turn) { clearInterval(timer); fx.stop(); gameLayer?.remove(); gameLayer = null; render(); return; }
+        // 🦠 sick: HP drains on the clock while playing (every 1:00 — flu −5 · cancer −10)
+        const dz = diseasePlayTick(t);
+        const hzn = side.querySelector(".hz-next"); if (hzn) hzn.textContent = `다음 HP 감소까지 ${fmtTime(diseaseNextIn(t))}`;
+        if (dz?.dead || (dz && !G.S().turn)) { clearInterval(timer); fx.stop(); gameLayer?.remove(); gameLayer = null; Sound.boom(); render(); return; }
+        if (dz?.dmg) { Sound.hit?.(); toast(`☣️ ${dz.list.map(k => `${DIS[k].emoji} ${DIS[k].name}`).join(" · ")} — HP −${dz.dmg}${dz.shield ? " (🎭 보호)" : ""}${dz.hp != null ? ` (남은 HP ${Math.round(dz.hp)})` : ""} · ⚠️ 눌러서 치료법 보기`, "warn", 3600); side.replaceChildren(sideCard()); }
         if (!loc.kidnap && !(loc.arcade && ["boss", "pausedBoss"].includes(arcadeInst?.mode))) {   // 🏰 no weather in the arcade boss room
             const w = LF.weatherTick(t);
             if (w?.sheltered) toast(`${w.w.emoji} ${w.w.name}! 🏨 숙소 덕분에 무사합니다`, "ok", 2600);

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #845 백상어쿠쿠 — a big white great-white shark: scary narrow eyes, a wide jaw of sharp teeth, sleeveless tank + swim trunks -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ee"/><stop offset=".55" stop-color="#f7f9fb"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#cfe9f7"/>
+<g clip-path="url(#cc)">
+<path d="M0 200Q40 188 80 200T160 200T256 200V256H0Z" fill="#7cc4e8" opacity=".6"/>
+<!-- dorsal fin -->
+<path d="M118 34L150 0L160 44Z" fill="#c9d3dd" stroke="#2a3440" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- arms -->
+<path d="M58 168Q34 184 30 214L46 220Q54 196 72 184Z" fill="url(#skin)" stroke="#2a3440" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M198 168Q222 184 226 214L210 220Q202 196 184 184Z" fill="url(#skin)" stroke="#2a3440" stroke-width="3.6" stroke-linejoin="round"/>
+<!-- body + tank top -->
+<path d="M70 160Q66 210 72 256H184Q190 210 186 160Z" fill="url(#skin)" stroke="#2a3440" stroke-width="3.6"/>
+<path d="M84 168Q90 186 92 196Q128 214 164 196Q166 186 172 168Q182 200 180 256H76Q74 200 84 168Z" fill="#1f2937" stroke="#111" stroke-width="3"/>
+<path d="M98 214H158" stroke="#ef4444" stroke-width="5"/>
+<!-- swim trunks peeking -->
+<path d="M76 240H180V256H76Z" fill="#f97316" stroke="#111" stroke-width="3"/>
+<!-- head -->
+<path d="M128 40C70 40 40 80 42 120C44 160 84 182 128 182C172 182 212 160 214 120C216 80 186 40 128 40Z" fill="url(#skin)" stroke="#2a3440" stroke-width="4"/>
+<!-- grey back of the head -->
+<path d="M46 108C52 64 94 42 128 42C162 42 204 64 210 108C190 96 166 90 128 90C90 90 66 96 46 108Z" fill="#b9c4cf"/>
+<!-- gills -->
+<path d="M58 130Q62 140 58 150M66 128Q70 140 66 152M198 130Q194 140 198 150M190 128Q186 140 190 152" stroke="#8a96a3" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- scary eyes: narrow, angry brows -->
+<path d="M70 98L112 112" stroke="#1b2128" stroke-width="7" stroke-linecap="round"/>
+<path d="M186 98L144 112" stroke="#1b2128" stroke-width="7" stroke-linecap="round"/>
+<path d="M76 112Q94 106 108 118Q92 126 76 112Z" fill="#fff" stroke="#1b2128" stroke-width="3"/>
+<path d="M180 112Q162 106 148 118Q164 126 180 112Z" fill="#fff" stroke="#1b2128" stroke-width="3"/>
+<circle cx="96" cy="115" r="5" fill="#111"/><circle cx="160" cy="115" r="5" fill="#111"/>
+<circle cx="96" cy="115" r="1.6" fill="#ef4444"/><circle cx="160" cy="115" r="1.6" fill="#ef4444"/>
+<!-- big mouth full of teeth -->
+<path d="M66 136Q128 128 190 136Q178 176 128 178Q78 176 66 136Z" fill="#7f1d1d" stroke="#1b2128" stroke-width="3.6"/>
+<path d="M72 138L80 152L88 136L96 152L104 135L112 152L120 134L128 152L136 134L144 152L152 135L160 152L168 136L176 152L184 138Z" fill="#fff" stroke="#1b2128" stroke-width="2" stroke-linejoin="round"/>
+<path d="M84 168L92 156L100 171L108 157L116 173L124 158L132 173L140 158L148 172L156 157L164 170L172 156" fill="#fff" stroke="#1b2128" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<circle cx="128" cy="128" r="124" fill="none" stroke="#2a3440" stroke-opacity=".15" stroke-width="2"/>
+</svg>

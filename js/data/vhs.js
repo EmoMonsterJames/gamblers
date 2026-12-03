@@ -141,7 +141,7 @@ export const creatorOf = m => m.creator || "James";
 const bcRole = e => typeof e === "string" ? e : e?.r;
 export const bodyCountInfo = m => (m.bodyCount || []).map(e => {
     const c = m.cast.find(x => x.role === bcRole(e) || x.short === bcRole(e));
-    return c ? { c, scene: e?.scene || "", how: e?.how || "", off: !!e?.off } : null;
+    return c ? { c, scene: e?.scene || "", how: e?.how || "", off: !!e?.off, shot: e?.shot || null } : null;   // shot: { bg } — a little screenshot of them beside the line
 }).filter(Boolean);
 export const bodyCountOf = m => bodyCountInfo(m).map(x => x.c);
 
@@ -3150,7 +3150,352 @@ const whatsUpTed = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 네크로 칩 (Necro Chip · Dylan)
+//   a spy-action thriller: a microchip that can fire the nukes · the hitman Joe and the secretary Jenny, both betrayed, settle the score
+//   title: { style: "barrel" } — a gun-barrel opening (dots → the barrel follows the hitman → a shot → red runs down) · the chip spins in, then the titles
+//   music: necro · necrolab · necrorange · necrooffice · necrofight · necroresort · necroend (screens/vhs.js STYLES)
+//   cover: spine font "spy" · front { necro } (back to back, guns drawn, the chip blown up between them) · back { titled } (neon promo)
+const necroChip = () => {
+    const P = n => findPid(n);
+    const JOE = "Joe", JENNY = "Jenny", HENRY = "Henry", JAY = "Boss Jay", LEO = "Leopard", LADY = "Jay's Lady", SCI = "Scientist", GUARD = "Security Guard";
+    const DEAD = { expr: "dizzy", act: "dead", hold: "", pose: "down" };
+    const UW = { outfit: "bikini" };   // Jay's Lady in her underwear
+    return {
+        id: "m_necro_chip", builtin: true,
+        en: "Necro Chip", ko: "네크로 칩",
+        brand: "hyhg", nation: "Emo World", date: "1205-12-14", creator: "Dylan", stock: { maps: 48, shops: 59, spread: true },
+        // 💀 Body Count (in the order they die) · shot: the little screenshot shown beside each one
+        bodyCount: [
+            { r: GUARD, scene: "Scene 4 · 국토부 비밀 창고", how: "Joe의 총에 맞아 죽은 채로 발견됨.", off: true, shot: { bg: "vault" } },
+            { r: LEO, scene: "Scene 5 · Joe의 집", how: "Joe의 총에 맞아 즉사함.", shot: { bg: "shabby" } },
+            { r: JAY, scene: "Scene 6 · Boss Jay의 리조트", how: "Joe의 총에 맞아 즉사함.", shot: { bg: "resort" } },
+            { r: HENRY, scene: "Scene 7 · 정부청사", how: "Jenny의 총에 맞아 즉사함.", shot: { bg: "govoffice" } }
+        ],
+        genres: ["액션"], rating: "yellow", stars: 2, quality: 4, lgbtq: false,
+        cast: [
+            { ko: "나쁜스마일", pid: P("나쁜스마일"), role: JOE, part: "lead" },
+            { ko: "공토끼", pid: P("공토끼"), role: JENNY, part: "lead" },
+            { ko: "이모부", pid: P("이모부"), role: HENRY, part: "lead" },
+            { ko: "천사파10호", pid: P("천사파10호"), role: JAY, part: "support" },
+            { ko: "말차곰", pid: P("말차곰"), role: LEO, part: "support" },
+            { ko: "제니잉", pid: P("제니잉"), role: LADY, part: "extra", sexy: true },
+            { ko: "백발노인이모부", pid: P("백발노인이모부"), role: SCI, part: "extra", look: { coat: true } },
+            { ko: "흑 (형)", pid: P("흑 (형)"), role: GUARD, part: "extra" }
+        ],
+        plot: "전세계를 재앙으로 몰아넣을 수 있는 핵폭발 실행 코드가 담긴 마이크로칩, 일명 네크로 칩! 네크로 칩을 손에 넣으려는 자들과 이를 지키려는 자들 간의 흥미진진한 한판 승부!",
+        tagline: "상상초월 액션! 충격이 도가니!",
+        music: "necro",
+        cover: {
+            // 중간표지: the logo · the Korean title big and vertical (steel-and-gold action letters) · the English title small, sideways · 1 still
+            spine: { font: "spy", sub: "side", still: { bg: "range", who: [{ r: JOE, expr: "cool", pose: "point", hold: "gun" }] } },
+            // 앞표지: the logo + 주연 · both titles big across · Joe & Jenny back to back, guns drawn · the Necro Chip blown up between them · the promo line (no still · no plot)
+            front: { bg: "#07080d", necro: { promo: "상상초월 액션! 충격이 도가니!",
+                left: { r: JOE, expr: "cool", pose: "point", hold: "gun" }, right: { r: JENNY, expr: "angry", pose: "point", hold: "gun" } } },
+            // 뒷표지: the logo · both titles big across · 3 stills · the plot · 제작년월일 · the promo line in neon (no cast)
+            back: { titled: { en: "big", promo: "아무도 감히 상상하지 못했다!", promoStyle: "neon" }, stills: [
+                { bg: "vault", who: [{ r: JOE, expr: "angry", pose: "point", hold: "gun" }, { r: JENNY, expr: "scared", pose: "both", hold: "chip" }] },
+                { bg: "resort", props: ["🌴"], who: [{ r: JAY, expr: "sweat", pose: "both" }, { r: JOE, expr: "angry", pose: "point", hold: "gun" }] },
+                { bg: "govoffice", who: [{ r: JENNY, expr: "cool", pose: "point", hold: "gun" }, { r: HENRY, expr: "shock", pose: "both" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            { k: "title", style: "barrel", font: "spy", peek: JOE, sec: 13, koAt: 8200, music: "necro" },
+            { k: "cast", sec: 15, parts: ["lead", "support"] },
+            // Scene 1 · Lab — the scientist finishes the chip · Henry takes charge of it, with his own plans
+            { k: "scene", n: 1, place: "Lab · 극비 연구소", music: "necrolab", sec: 52, bg: "lab", who: [SCI, HENRY],
+                cast: { [SCI]: { expr: "blank", hold: "chip" }, [HENRY]: { expr: "happy" } },
+                lines: [
+                    ["", "극비 연구소. 백발의 과학자가 마침내 하나의 마이크로칩을 완성한다.", { set: { [SCI]: { expr: "excited" } } }],
+                    [SCI, "드디어 완성했어… 핵폭발 기구를 마음대로 조종하는 마스터 칩, 네크로 칩이야!", { expr: "excited", pose: "both", hold: "chip", pop: { e: "✨", at: SCI } }],
+                    [SCI, "이 칩 하나면 핵무기의 버튼을 누를 수 있지. 그래서 오직 고위층 정부 관료만 지닐 수 있다네.", { expr: "blank", pose: "point", hold: "chip" }],
+                    [HENRY, "물론입니다, 박사님. 제가 책임지고 안전하게 보관하겠습니다.", { expr: "happy", pose: "wave" }],
+                    ["", "하지만 고위층 정부 관료 Henry의 속마음은 달랐다…", { sfx: "sting", set: { [HENRY]: { expr: "evil" } } }],
+                    [HENRY, "(속으로) 크크… 이 칩만 손에 넣으면, 세상의 권력은 모두 내 것이다.", { expr: "evil", pose: "hips" }]] },
+            // Scene 2 · Shooting Range — Joe at target practice · Boss Jay's order: kill Henry, bring back the chip
+            { k: "scene", n: 2, place: "Shooting Range · 사격장", music: "necrorange", sec: 32, bg: "range", who: [JOE, JAY], props: ["🎯"],
+                cast: { [JOE]: { expr: "cool", pose: "point", hold: "gun" }, [JAY]: { expr: "smug", gone: true } },
+                lines: [
+                    ["", "같은 시각, 사격장. 킬러 Joe가 묵묵히 사격 연습을 하고 있다."],
+                    ["", "탕! 탕! 탕!", { sfx: ["shot", "burst"], flash: true, pop: { e: "🎯", at: JOE } }],
+                    [JAY, "역시 실력은 녹슬지 않았군, Joe.", { expr: "smug", pose: "hips", set: { [JAY]: { gone: false } } }],
+                    [JOE, "무슨 일입니까, 보스.", { expr: "cool", hold: "gun", pose: "down" }],
+                    [JAY, "특명이다. 정부 관료 Henry를 죽이고, 그가 가진 네크로 칩을 빼앗아 와.", { expr: "evil", pose: "point", to: JOE }],
+                    [JOE, "…알겠습니다.", { expr: "cool", pose: "point", hold: "gun", sfx: "shot", flash: true }]] },
+            // Scene 3 · Government Office — Henry sends his secretary Jenny to the secret storeroom (his trap)
+            { k: "scene", n: 3, place: "Government Office · 정부청사", music: "necrooffice", sec: 58, bg: "govoffice", who: [HENRY, JENNY],
+                cast: { [HENRY]: { expr: "happy" }, [JENNY]: { expr: "happy" } },
+                lines: [
+                    ["", "정부청사, Henry의 집무실."],
+                    [HENRY, "Jenny, 국토부 비밀 창고에 좀 다녀와 주겠나?", { expr: "happy", pose: "wave" }],
+                    [JENNY, "비밀 창고요? 무슨 일로요?", { expr: "shock" }],
+                    [HENRY, "낡은 사무용품들을 폐기해야 하거든. 출입 절차는 내가 미리 처리해 두지.", { expr: "smug", pose: "hips" }],
+                    [JENNY, "네, 알겠습니다. 다녀올게요!", { expr: "happy", pose: "wave" }],
+                    ["", "평소처럼 Henry의 일을 처리하기 위해 길을 나서는 Jenny.", { set: { [JENNY]: { act: "run", gone: true } } }],
+                    ["", "하지만 이것은 Henry의 계략이었다.", { sfx: "sting", set: { [HENRY]: { expr: "evil" } } }],
+                    ["", "불미스러운 일이 생겨도 자신은 빠질 수 있도록, 비서 Jenny에게 칩을 가져오게 한 것이다.", { set: { [HENRY]: { expr: "evil", pose: "hips" } } }],
+                    [HENRY, "크크… 잘 부탁해, Jenny.", { expr: "evil" }]] },
+            // Scene 4 · 국토부 비밀 창고 — the guard who opens the door is Joe · the chip · Leopard's shots · out through the secret passage
+            { k: "scene", n: 4, place: "국토부 비밀 창고", music: "sneaky", sec: 91, bg: "vault", dark: true, who: [GUARD, JENNY, JOE, LEO], props: ["📦"],
+                cast: { [GUARD]: { ...DEAD, gone: true }, [JENNY]: { expr: "happy" }, [JOE]: { expr: "blank", tag: "경비원", gone: true }, [LEO]: { expr: "evil", hold: "gun", gone: true } },
+                lines: [
+                    ["", "국토부 비밀 창고. 까다로운 보안을 Henry의 도움으로 통과한 Jenny."],
+                    [JENNY, "실례합니다~ 폐기품 정리하러 왔어요.", { expr: "happy", pose: "wave" }],
+                    ["", "끼익— 창고 문을 열어 준 경비원은…", { sfx: "door", set: { [JOE]: { gone: false } } }],
+                    ["", "다름 아닌 킬러 Joe! 진짜 경비원을 처리하고, 몰래 경비원으로 위장한 것이다.", { sfx: "sting", set: { [JOE]: { expr: "cool", tag: "Joe" } } }],
+                    ["", "창고 구석에는 진짜 경비원이 죽은 채 쓰러져 있었다…", { set: { [GUARD]: { gone: false } } }],
+                    [JOE, "(무덤덤하게) 들어가시죠.", { expr: "blank", pose: "point" }],
+                    ["", "아무것도 모른 채, Henry가 말한 폐기품 상자를 뒤지는 Jenny.", { set: { [JENNY]: { expr: "blank" } } }],
+                    [JENNY, "어? 이건 뭐지… 작은 칩이네?", { expr: "shock", hold: "chip", set: { [JENNY]: { hold: "chip" } } }],
+                    ["", "탕!!! 탕!!!", { sfx: ["shot", "burst"], flash: "red", music: "necrofight", set: { [JENNY]: { expr: "scared", act: "shake" }, [JOE]: { expr: "angry", act: "shake", hold: "gun" } } }],
+                    [JENNY, "꺄아아악!!!", { sfx: "scream", expr: "scared", pose: "both", act: "shake" }],
+                    [JOE, "엎드려! …누구냐?!", { expr: "angry", pose: "point", hold: "gun", set: { [JENNY]: { act: "" }, [JOE]: { act: "" } } }],
+                    ["", "총성의 주인공은 Leopard! Joe와 Jenny를 죽이고 칩을 가로채려는 또 다른 킬러였다!", { set: { [LEO]: { gone: false, pose: "point" } } }],
+                    [LEO, "크크크… 그 칩, 이리 내놔!", { expr: "evil", pose: "point", hold: "gun", to: JENNY }],
+                    [JOE, "이쪽이야! 비밀 통로로!", { expr: "angry", act: "run", to: JENNY }],
+                    ["", "Joe와 Jenny는 비밀 통로를 이용해 재빨리 국토부 건물을 빠져나온다.", { sfx: "door", set: { [JOE]: { act: "run", gone: true }, [JENNY]: { act: "run", gone: true }, [LEO]: { expr: "angry", act: "stomp" } } }]] },
+            // Scene 5 · Joe의 집 — the truth about the chip and Henry · Leopard again · the shin · "Boss Jay sent me!" · Joe finishes him
+            { k: "scene", n: 5, place: "Joe의 집", music: "noir", sec: 86, bg: "shabby", dark: true, who: [JENNY, JOE, LEO], props: ["🪟"],
+                cast: { [JENNY]: { expr: "scared", hold: "chip" }, [JOE]: { expr: "cool", hold: "gun" }, [LEO]: { expr: "evil", hold: "gun", gone: true } },
+                lines: [
+                    ["", "허름한 Joe의 집. 네크로 칩을 손에 쥔 채 이곳으로 피신한 Jenny."],
+                    [JENNY, "도대체 이게 다 무슨 일이에요? 이건 그냥 폐기품이잖아요!", { expr: "scared", hold: "chip" }],
+                    [JOE, "그건 폐기품이 아니야. 핵무기를 조종할 수 있는 네크로 칩이다.", { expr: "cool", pose: "point" }],
+                    [JOE, "Henry는 당신을 이용한 거야. 일이 틀어지면 당신이 모든 걸 뒤집어쓰도록.", { expr: "blank" }],
+                    [JENNY, "말도 안 돼… Henry가 나를…?", { expr: "cry" }],
+                    ["", "탕!! 쨍그랑!!", { sfx: ["shot", "burst"], flash: "red", music: "necrofight", set: { [LEO]: { gone: false, pose: "point" }, [JENNY]: { expr: "scared", act: "shake" } } }],
+                    [LEO, "도망쳐 봤자 소용없어!", { expr: "evil", hold: "gun", pose: "point" }],
+                    ["", "탕!— 사격의 달인 Joe가 Leopard의 정강이를 정확히 쏜다!", { sfx: "shot", flash: true, pop: { e: "🩸", at: LEO }, set: { [JOE]: { pose: "point", expr: "cool" }, [LEO]: { expr: "cry", act: "shake", hold: "", pose: "down" }, [JENNY]: { act: "" } } }],
+                    [LEO, "으아아악!!! 내 다리!!!", { expr: "cry", act: "shake", sfx: "scream" }],
+                    [JOE, "말해! 누가 보냈어?!", { expr: "angry", pose: "point", hold: "gun", to: LEO }],
+                    [LEO, "Boss Jay가 시켰어!!!! 그를 믿지 마!!!!", { expr: "scared", act: "shake" }],
+                    [LEO, "그리고 제발, 나를 살려줘!!!!!", { expr: "cry", pose: "both", act: "shake" }],
+                    ["", "자신 역시 Jenny처럼 배신당했다는 것을 눈치챈 Joe.", { music: "stop", set: { [JOE]: { expr: "blank" } } }],
+                    ["", "탕!!", { sfx: "shot", flash: "red", set: { [LEO]: DEAD, [JOE]: { expr: "cool", pose: "point" } } }],
+                    [JENNY, "꺄아아아악!!!", { sfx: "scream", expr: "scared", pose: "both", act: "shake" }]] },
+            // Scene 6 · Boss Jay's Resort — Jay with his lady · the shots · "why?" · Joe kills him · the lady is let go
+            { k: "scene", n: 6, place: "Boss Jay's Resort · 리조트", music: "necroresort", sec: 84, bg: "resort", who: [LADY, JAY, JENNY, JOE], props: ["🍹"],
+                cast: { [LADY]: { ...UW, expr: "love", act: "wiggle" }, [JAY]: { expr: "love" }, [JENNY]: { expr: "angry", gone: true }, [JOE]: { expr: "angry", hold: "gun", gone: true } },
+                lines: [
+                    ["", "주사위는 이미 던져졌다! 자신을 죽이려 한 Boss Jay를 찾아 그의 리조트에 온 Joe와 Jenny."],
+                    ["", "마침 Boss Jay는 속옷 차림의 여인과 즐거운 시간을 보내고 있다."],
+                    [LADY, "자기야~ 오늘 밤은 나랑만 있는 거지?", { expr: "love", act: "wiggle", to: JAY }],
+                    [JAY, "흐흐흐… 물론이지~", { expr: "love" }],
+                    ["", "탕! 탕! 탕!", { sfx: ["shot", "burst"], flash: true, music: "necrofight", set: { [JOE]: { gone: false, pose: "point" }, [JENNY]: { gone: false }, [JAY]: { expr: "shock", act: "shake" }, [LADY]: { expr: "scared", act: "shake" } } }],
+                    [LADY, "꺄아아악!!!", { sfx: "scream", expr: "scared", pose: "both", act: "run" }],
+                    [JAY, "히, 히익…!", { expr: "scared", act: "run", set: { [LADY]: { act: "shake" } } }],
+                    ["", "Jenny가 도망치려는 Boss Jay의 앞을 막아선다.", { set: { [JENNY]: { expr: "angry", pose: "both", act: "stomp" }, [JAY]: { act: "shake" } } }],
+                    [JOE, "왜 나를 배신했지?", { expr: "angry", pose: "point", hold: "gun", to: JAY, set: { [JENNY]: { act: "" } } }],
+                    [JAY, "어… 어쩔 수 없었어! 정말이야, 어쩔 수 없었다고!", { expr: "sweat", pose: "both", act: "shake" }],
+                    [JAY, "나도 어쩔 수 없었단 말이야!!", { expr: "cry", act: "shake" }],
+                    ["", "탕!!", { sfx: "shot", flash: "red", music: "stop", set: { [JAY]: DEAD } }],
+                    [JENNY, "꺄아악!!!", { sfx: "scream", expr: "scared", pose: "both", set: { [LADY]: { expr: "scared", act: "shake" } } }],
+                    [LADY, "꺄아아악!!!", { sfx: "scream", expr: "scared", act: "shake" }],
+                    [LADY, "흐흑… 전 아무 잘못 없어요… 제발 살려 주세요…", { expr: "cry", pose: "both", sfx: "sob" }],
+                    [JOE, "…가.", { expr: "blank", hold: "gun", pose: "down" }],
+                    ["", "Joe는 속옷 차림으로 흐느끼는 Jay's Lady를 놓아주기로 한다.", { set: { [LADY]: { act: "run", gone: true } } }]] },
+            // Scene 7 · Government Office — Jenny takes the gun · Henry waiting for his chip · a bullet in his forehead · out with the chip
+            { k: "scene", n: 7, place: "Government Office · 정부청사", music: "noir", sec: 77, bg: "govoffice", who: [JOE, JENNY, HENRY],
+                cast: { [JOE]: { expr: "cool", hold: "gun" }, [JENNY]: { expr: "angry", hold: "chip" }, [HENRY]: { expr: "happy", gone: true } },
+                lines: [
+                    ["", "이제 남은 건 단 한 사람. 자신들을 배신한 Henry를 응징할 시간이다."],
+                    [JENNY, "이번엔 제가 할게요. 제 손으로 끝내고 싶어요.", { expr: "angry" }],
+                    ["", "Joe가 말없이 Jenny에게 총을 건넨다.", { set: { [JENNY]: { hold: "gun" }, [JOE]: { hold: "" } } }],
+                    ["", "정부청사, Henry의 집무실. 네크로 칩을 기다리고 있던 Henry.", { set: { [HENRY]: { gone: false } } }],
+                    [HENRY, "오, Jenny! 기다리고 있었어. 어서 그걸 이리 줘.", { expr: "excited", pose: "wave", to: JENNY }],
+                    ["", "Jenny가 천천히… Henry를 향해 총구를 겨눈다.", { music: "tense", set: { [JENNY]: { hold: "gun", pose: "point", expr: "angry" } } }],
+                    [HENRY, "Je… Jenny? 이게 무슨 짓이야?!", { expr: "shock", pose: "both", act: "shake" }],
+                    ["", "탕!!—", { sfx: "shot", flash: "red", music: "stop", set: { [HENRY]: DEAD } }],
+                    ["", "일말의 망설임도 없이 Henry의 이마에 총알을 꽂아 넣는 Jenny.", { set: { [JENNY]: { expr: "cool", pose: "point" } } }],
+                    [JOE, "…대단한 솜씨군.", { expr: "shock" }],
+                    [JENNY, "이제 끝났어요. 가요, Joe.", { expr: "cool", hold: "chip", pose: "down" }],
+                    ["", "네크로 칩을 손에 쥔 채, 함께 정부청사를 빠져나가는 Joe와 Jenny.", { music: "necro", set: { [JOE]: { act: "run" }, [JENNY]: { act: "run", hold: "chip" } } }]] },
+            { k: "end", sec: 6, text: "The End", music: "necroend" }
+        ]
+    };
+};
+// ---------------------------------------------------------------- ⭐ built-in movie: 이쁜이 수술 (Vaginoplasty · Dylan)
+//   a romantic sex comedy: a couple unhappy in bed · whose surgery will it be — hers or his? · the cheaper quote loses…
+//   title: { style: "clinic" } — a hospital, comic music · the camera slowly closes in on Amy's scared face on the operating table
+//   music: vagtitle · vagflop · vagoffice · vagtherapy · vagdebate · vagclinic · vagpanic · vagdom (screens/vhs.js STYLES)
+//   cover: spine font "wobble" (comic, wobbly letters) · front { vag } (Amy screaming, swirls round her face) · back { titled } (4 stills)
+const vaginoplasty = () => {
+    const P = n => findPid(n);
+    const AMY = "Amy", MASON = "Mason", VAG = "Dr. Vag", JJ = "JJ", BIG = "Dr. Big", SEXT = "Sex Therapist", PAT = "Vaginoplasty Patient";
+    const UW = { outfit: "bikini" };   // the therapist down to her underwear
+    return {
+        id: "m_vaginoplasty", builtin: true,
+        en: "Vaginoplasty", ko: "이쁜이 수술",
+        brand: "hyhg", nation: "Emo World", date: "17-02-21", creator: "Dylan", stock: { maps: 43, shops: 56, spread: true }, bodyCount: [],
+        genres: ["로맨스", "코미디"], rating: "hyhg", stars: 2, quality: 4, lgbtq: false,
+        cast: [
+            { ko: "하댕이이모", pid: P("하댕이이모"), role: AMY, part: "lead", nude: true },
+            { ko: "축구공아빠", pid: P("축구공아빠"), role: MASON, part: "lead", nude: true },
+            { ko: "신발끈사다리꼴", pid: P("신발끈사다리꼴"), role: VAG, part: "support", look: { coat: true } },
+            { ko: "천재곰돌이", pid: P("천재곰돌이"), role: JJ, part: "support" },
+            { ko: "흐몽이구름", pid: P("흐몽이구름"), role: BIG, part: "support", look: { coat: true } },
+            { ko: "버찌토끼", pid: P("버찌토끼"), role: SEXT, part: "support", sexy: true },
+            { ko: "빼빼마른이모", pid: P("빼빼마른이모"), role: PAT, part: "extra", nude: true }
+        ],
+        plot: "남편이 잠자리에서 만족감을 느끼지 못해 질 축소술을 계획 중인 Amy. 그녀는 질 축소술에 관하여 병원 및 가격 정보 등을 알아보던 중, 남편의 음경 확대 수술이 더 적합하겠다고 판단하고, 자신의 질 축소술이 아닌 남편의 음경 확대 수술 쪽으로 밀어붙이기로 한다. 더 나은 침실 생활을 위해 두 남녀 사이에서 누가 수술을 강행할지에 관한 팽팽한 긴장감이 흐르는데!",
+        tagline: "하댕이이모, 콧대 높은 그녀가 홀딱 벗었다!!!",
+        music: "vagtitle",
+        cover: {
+            // 중간표지: the logo · the Korean title big and vertical in comic, wobbly letters · the English title small, sideways · 1 still
+            spine: { font: "wobble", sub: "side", still: { bg: "surgery", who: [{ r: AMY, expr: "scared", pose: "both" }, { r: VAG, expr: "happy", pose: "wave" }] } },
+            // 앞표지: the logo + 주연 · the Korean title big (comic) · the English title small · Amy screaming, swirls round her face · 제작년월일 · the promo line
+            front: { bg: "#fde047", vag: { promo: "하댕이이모, 콧대 높은 그녀가 홀딱 벗었다!!!", face: { r: AMY, expr: "scared", pose: "both" } } },
+            // 뒷표지: the logo · the Korean title big · the English title small · 4 stills · the plot · 제작년월일 (no cast · no promo)
+            back: { titled: { en: "small", font: "wobble" }, stills: [
+                { bg: "bedroom", mosaic: true, who: [{ r: AMY, expr: "annoyed", nude: true }, { r: MASON, expr: "sad", pose: "shrug", nude: true }] },
+                { bg: "therapy", props: ["🪴"], who: [{ r: SEXT, expr: "angry", pose: "point", ...UW }, { r: AMY, expr: "sweat", pose: "shrug" }] },
+                { bg: "clinic", props: ["💉"], who: [{ r: BIG, expr: "excited", pose: "both" }, { r: MASON, expr: "excited", pose: "both" }] },
+                { bg: "livingroom", who: [{ r: AMY, expr: "evil", pose: "hips", hold: "whip", leather: true }, { r: MASON, expr: "scared", pose: "both" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 3 },
+            { k: "title", style: "clinic", font: "wobble", peek: AMY, sec: 12, koAt: 1800, music: "vagtitle" },
+            { k: "cast", sec: 18, parts: ["lead", "support"] },
+            // Scene 1 · 병원 수술실 — "nervous?" · Amy, in tears, nods · [5 months earlier]
+            { k: "scene", n: 1, place: "병원 수술실", music: "tense", sec: 17, bg: "surgery", who: [VAG, AMY],
+                cast: { [VAG]: { expr: "happy" }, [AMY]: { expr: "scared" } },
+                lines: [
+                    [VAG, "긴장되시나요, Amy 씨?", { expr: "happy", pose: "wave", to: AMY }],
+                    ["", "눈물 범벅이 된 Amy가 고개를 끄덕끄덕…", { sfx: "sob", set: { [AMY]: { expr: "cry", act: "shake" } } }],
+                    [AMY, "(끄덕끄덕) 흐흑…", { expr: "cry" }],
+                    ["", "[ 불과 5개월 전 ]", { light: "black", sfx: "whoosh", music: "stop" }]] },
+            // Scene 2 · Amy의 집, 침실 — making love, both faces gloomy · his size · her tightness · they give up
+            { k: "scene", n: 2, place: "Amy의 집, 침실", music: "vagflop", sec: 37, bg: "bedroom", dark: true, who: [AMY, MASON], nude: [AMY, MASON],
+                cast: { [AMY]: { expr: "annoyed", act: "kiss" }, [MASON]: { expr: "sad", act: "kiss" } },
+                lines: [
+                    ["", "침대 위, 홀딱 벗은 채 사랑을 나누는 Amy와 Mason. 그런데 두 사람의 표정이 영 어둡다…"],
+                    [AMY, "자기야… 솔직히 말할게. 자기 물건은 크기도 작고, 힘도 영 시원찮아.", { expr: "annoyed", act: "" }],
+                    [MASON, "뭐? 그러는 당신은! 조임이 예전 같지 않잖아!", { expr: "angry", act: "" }],
+                    [AMY, "뭐라고?!", { expr: "angry", act: "stomp", to: MASON }],
+                    [MASON, "…에휴. 오늘은 그만하자.", { expr: "sad", pose: "shrug" }],
+                    ["", "두 사람은 서둘러 잠자리를 끝낸다…", { sfx: "wahwah", set: { [AMY]: { expr: "annoyed", act: "" }, [MASON]: { expr: "sad", act: "" } } }]] },
+            // Scene 3 · Mason의 회사, 사무실 — the computer engineer · a smoke break with JJ
+            { k: "scene", n: 3, place: "Mason의 회사, 사무실", music: "vagoffice", sec: 19, bg: "devoffice", who: [MASON, JJ], props: ["💻"],
+                cast: { [MASON]: { expr: "sad" }, [JJ]: { expr: "happy" } },
+                lines: [
+                    ["", "컴퓨터 엔지니어로 일하는 Mason. 오늘도 모니터 앞에서 한숨만 푹푹 쉰다."],
+                    [JJ, "Mason, 담배 한 대 피우러 가자.", { expr: "happy", pose: "wave", to: MASON }],
+                    [MASON, "그래, 좋지… 머리 좀 식히자.", { expr: "sad" }]] },
+            // Scene 4 · Mason의 회사, 흡연라운지 — Mason's complaint · JJ's girlfriend had the surgery · the text message to Amy
+            { k: "scene", n: 4, place: "Mason의 회사, 흡연라운지", music: "vagoffice", sec: 38, bg: "smoking", who: [MASON, JJ],
+                cast: { [MASON]: { expr: "sad", hold: "cig" }, [JJ]: { expr: "smug", hold: "cig" } },
+                lines: [
+                    [MASON, "요즘 와이프랑 잠자리가 영 별로야. 서로 불만만 쌓이고…", { expr: "sad", hold: "cig" }],
+                    [JJ, "그래? 내 여자친구는 얼마 전에 이쁜이 수술 받았잖아.", { expr: "smug", hold: "cig" }],
+                    [JJ, "만족도가 완전 최상이야! 요즘은 매일 밤이 기다려진다니까~", { expr: "love", act: "hop", hold: "cig" }],
+                    [MASON, "…부럽다, 정말.", { expr: "sad", hold: "cig" }],
+                    ["", "부러움을 이기지 못한 Mason은 Amy에게 문자를 보낸다.", { set: { [MASON]: { hold: "phone", expr: "blank" } } }],
+                    ["", "📱 \"너 이쁜이 수술 받으면 좋을 것 같아.\"", { sfx: "pop", pop: { e: "💬", at: MASON } }]] },
+            // Scene 5 · Sex Therapist Office — the text · the therapist furious, takes her top off · "he should have the surgery!" · Amy comes round
+            { k: "scene", n: 5, place: "Sex Therapist Office · 상담실", music: "vagtherapy", sec: 71, bg: "therapy", who: [AMY, SEXT], props: ["🪴"],
+                cast: { [AMY]: { expr: "sad" }, [SEXT]: { expr: "happy", pose: "hips" } },
+                lines: [
+                    ["", "마침 그 시각, Sex Therapist에게 상담을 받고 있던 Amy."],
+                    [AMY, "남편과의 잠자리가 너무 불만족스러워요…", { expr: "sad" }],
+                    ["", "띠링— Amy의 휴대폰에 도착한 남편의 문자.", { sfx: "ring", pop: { e: "💬", at: AMY }, set: { [AMY]: { hold: "phone" } } }],
+                    [AMY, "선생님… 이것 좀 보세요.", { expr: "sad", hold: "phone", to: SEXT }],
+                    [SEXT, "뭐라고요?! 이쁜이 수술을 받으라고요?!", { expr: "shock", pose: "both", act: "shake", sfx: "sting" }],
+                    [SEXT, "같은 여자로서 이건 너무 불공평해요!!! 너무 화가 나서 열이 올라요!!!", { expr: "angry", act: "stomp" }],
+                    ["", "열이 오른다며 윗옷을 훌러덩 벗어 버리는 Sex Therapist!", { sfx: "whoosh", set: { [SEXT]: { ...UW, expr: "angry" }, [AMY]: { expr: "shock", hold: "" } } }],
+                    [AMY, "(당황) 저… 선생님…? 어떻게 하면 좋을까요?", { expr: "sweat", pose: "shrug" }],
+                    [SEXT, "오히려 남편분이 음경 확대 수술을 받아야죠!", { expr: "angry", pose: "point" }],
+                    [SEXT, "그게 바로 여성과 남성이 평등한 사회로 가는 길이에요!", { expr: "excited", pose: "both" }],
+                    [AMY, "듣고 보니… 그 말도 맞는 것 같아요.", { expr: "smug" }]] },
+            // Scene 6 · Amy의 집, 거실 — "you have it" · "no, YOU have it" · the cold war · the cheaper quote decides
+            { k: "scene", n: 6, place: "Amy의 집, 거실", music: "vagdebate", sec: 65, bg: "livingroom", who: [AMY, MASON], props: ["🍵"],
+                cast: { [AMY]: { expr: "blank" }, [MASON]: { expr: "blank" } },
+                lines: [
+                    ["", "진지한 이야기를 하기 위해 거실 테이블에 마주 앉은 Amy와 Mason."],
+                    [MASON, "여보, 우리 진지하게 얘기 좀 하자. 당신… 이쁜이 수술 받아 보는 게 어때?", { expr: "blank", to: AMY }],
+                    ["", "순간, 얼굴이 빨개지는 Amy.", { pop: { e: "💢", at: AMY }, set: { [AMY]: { expr: "angry" } } }],
+                    [AMY, "수술은 당신이 받아야지! 음경 확대 수술!", { expr: "angry", pose: "point", to: MASON }],
+                    [AMY, "당신 거시기는 쪼막만한 난쟁이 똥자루보다도 못하다고!", { expr: "angry", act: "stomp" }],
+                    [MASON, "뭐, 뭐라고?! 어이가 없네 정말!", { expr: "roll", pose: "shrug" }],
+                    ["", "티격태격 말다툼은 결국 냉랭한 신경전으로 번지고…", { music: "stop", set: { [AMY]: { expr: "annoyed" }, [MASON]: { expr: "annoyed" } } }],
+                    ["", "……"],
+                    [AMY, "좋아. 그럼 이렇게 하자. 두 수술 중에 견적이 더 싼 쪽이 수술하는 거야.", { expr: "smug", pose: "point", music: "vagdebate" }],
+                    [AMY, "병원은 집 근처 전문 병원으로 알아보고.", { expr: "blank" }],
+                    [MASON, "…좋아, 콜!", { expr: "cool", pose: "point" }]] },
+            // Scene 7 · 여성 병원 상담실 — a little pain · about 3,000,000 won
+            { k: "scene", n: 7, place: "여성 병원 상담실", music: "vagclinic", sec: 31, bg: "clinic", who: [VAG, AMY], props: ["🩺"],
+                cast: { [VAG]: { expr: "blank" }, [AMY]: { expr: "sweat" } },
+                lines: [
+                    ["", "Amy가 먼저 여성 병원 상담실을 찾는다."],
+                    [VAG, "질 축소술은 약간의 고통이 따를 수 있습니다.", { expr: "blank", pose: "point" }],
+                    [AMY, "그… 그렇군요. 그럼 최종 금액은 얼마인가요?", { expr: "sweat" }],
+                    [VAG, "대략 300만 원 정도 생각하시면 됩니다.", { expr: "happy", pose: "wave" }],
+                    [AMY, "(속으로) 300만 원이라… 제발 남편 쪽이 더 싸지 않기를…", { expr: "scared", pose: "both" }]] },
+            // Scene 8 · 남성 병원 상담실 — Dr. Big · about 3,300,000 won · Mason wins · Amy on the phone: ruined
+            { k: "scene", n: 8, place: "남성 병원 상담실", music: "vagclinic", sec: 49, bg: "clinic", who: [BIG, MASON], props: ["💉"], call: AMY, callLate: true,
+                cast: { [BIG]: { expr: "smug", pose: "hips" }, [MASON]: { expr: "sweat" } },
+                lines: [
+                    ["", "같은 시각, 남성 병원을 찾은 Mason."],
+                    [BIG, "음경 확대 수술 말씀이시죠? 제가 이 분야 전문입니다.", { expr: "smug", pose: "hips" }],
+                    [MASON, "그래서… 최종 금액은 얼마죠?", { expr: "sweat" }],
+                    [BIG, "최종 금액은 바로…", { music: "stop", sfx: "drum" }],
+                    [BIG, "대략 330만 원 정도입니다!", { expr: "excited", pose: "both" }],
+                    [MASON, "푸하하하! 30만 원 차이! 내가 이겼다!!!", { expr: "excited", act: "hop", pose: "both", sfx: "laugh", music: "victory" }],
+                    ["", "더 저렴한 Amy의 이쁜이 수술 당첨! Mason은 곧장 이 소식을 Amy에게 알린다.", { sfx: "ring", set: { [MASON]: { hold: "phone", expr: "evil" } } }],
+                    [MASON, "여보~ 당신 수술이 30만 원 더 싸대~!", { expr: "evil", hold: "phone" }],
+                    [AMY, "……완전 망했다.", { expr: "cry", sfx: "wahwah" }]] },
+            // Scene 9 · 병원 수술실 — back to now · the other patient screaming · "shut up and run!!!" · Amy bolts, naked
+            { k: "scene", n: 9, place: "병원 수술실", music: "tense", sec: 44, bg: "surgery", who: [PAT, AMY, VAG], nude: [PAT, AMY],
+                cast: { [PAT]: { expr: "cry", gone: true }, [AMY]: { expr: "scared" }, [VAG]: { expr: "happy" } },
+                lines: [
+                    ["", "다시 현재. 그리고 병원 수술실 안."],
+                    [VAG, "자, Amy 씨. 차분히 누워 계세요.", { expr: "happy", pose: "wave", to: AMY }],
+                    ["", "옆 수술대 위에는 발가벗은 채 고통에 몸부림치는 또 다른 환자가…", { set: { [PAT]: { gone: false, act: "shake", expr: "cry" } } }],
+                    [PAT, "으아아아악!!! 아파!!!", { expr: "cry", act: "shake", sfx: "scream" }],
+                    [AMY, "저… 저기요, 많이 아파요?", { expr: "scared", to: PAT }],
+                    [PAT, "닥치고 어서 도망쳐!!!!!", { expr: "angry", pose: "point", act: "stomp", to: AMY, sfx: "sting" }],
+                    ["", "망치로 머리를 맞은 듯, 발가벗은 채 수술대를 박차고 뛰쳐나가는 Amy!", { music: "vagpanic", set: { [AMY]: { act: "run", expr: "scared", pose: "both" } } }],
+                    [VAG, "Amy 씨!!! 어디 가세요?!", { expr: "shock", pose: "both", act: "run", to: AMY, set: { [AMY]: { gone: true } } }]] },
+            // Scene 10 · Amy의 집, 거실 — no surgery: toys instead · and sometimes a whip · Mason gives in
+            { k: "scene", n: 10, place: "Amy의 집, 거실", music: "romance", sec: 31, bg: "livingroom", who: [AMY, MASON], props: ["🍵"],
+                cast: { [AMY]: { expr: "sad" }, [MASON]: { expr: "blank" } },
+                lines: [
+                    ["", "다시 거실 테이블에 진지하게 마주 앉은 Amy와 Mason."],
+                    [AMY, "여보, 우리 수술 말고… 다른 방법을 찾아보자.", { expr: "sad" }],
+                    [MASON, "다른 방법?", { expr: "shock" }],
+                    [AMY, "서로의 만족을 위해 보조 기구를 써 보는 거야. 때에 따라서는… 채찍 같은 SM 도구도!", { expr: "evil", hold: "whip" }],
+                    [MASON, "채, 채찍…?! …그, 그래. 알았어.", { expr: "sweat", pose: "shrug" }]] },
+            // Scene 11 · Mason의 회사, 흡연라운지 — "so, how is it?" · "perfect!" (a lie) · a scared look
+            { k: "scene", n: 11, place: "Mason의 회사, 흡연라운지", music: "vagoffice", sec: 24, bg: "smoking", who: [JJ, MASON],
+                cast: { [JJ]: { expr: "smug", hold: "cig" }, [MASON]: { expr: "blank", hold: "cig" } },
+                lines: [
+                    [JJ, "그래서, Amy 씨 이쁜이 수술 받고 나서 좀 달라졌어?", { expr: "smug", hold: "cig", to: MASON }],
+                    [MASON, "어? 어… 그럼! 요즘 잠자리가 아주 완벽해~ 하하하!", { expr: "sweat", hold: "cig", act: "laugh" }],
+                    [JJ, "거봐, 내 말이 맞지~?", { expr: "excited" }],
+                    ["", "하지만 어딘가 두려워 보이는 Mason의 표정…", { set: { [MASON]: { expr: "scared", act: "shake" } } }]] },
+            // Scene 12 · Amy의 집, 거실 — home from work · Amy in black leather, whip in hand · the crack · his scream (close-up)
+            { k: "scene", n: 12, place: "Amy의 집, 거실", music: "vagdom", sec: 22, bg: "livingroom", dark: true, who: [MASON, AMY],
+                cast: { [MASON]: { expr: "happy" }, [AMY]: { expr: "evil", leather: true, hold: "whip", pose: "hips", gone: true } },
+                lines: [
+                    ["", "회사 일을 마치고 집으로 돌아온 Mason.", { sfx: "door" }],
+                    [MASON, "여보, 나 왔어~", { expr: "happy", pose: "wave" }],
+                    ["", "거실에서 그를 반기는 건… 가죽 본디지 복장의 Amy!", { sfx: "sting", light: "on", set: { [AMY]: { gone: false }, [MASON]: { expr: "shock" } } }],
+                    [AMY, "자기~ 준비됐어?", { expr: "evil", pose: "hips", hold: "whip", to: MASON }],
+                    ["", "휘리릭— 찰싹!!", { sfx: "whip", flash: true, pop: { e: "💥", at: MASON }, set: { [AMY]: { pose: "both", act: "slap" }, [MASON]: { expr: "scared", act: "shake" } } }]] },
+            { k: "scene", n: 12, place: "Amy의 집, 거실", music: "vagdom", sec: 5, bg: "livingroom", dark: true, close: true, who: [MASON],
+                cast: { [MASON]: { expr: "scared", act: "shake" } },
+                lines: [[MASON, "으아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream" }]] },
+            // 엔딩 — a dark bedroom: his screams, her moans · The End · the cast rolls up
+            { k: "scene", label: "엔딩", place: "불 꺼진 침실", music: "vagdom", sec: 16, bg: "bedroom", dark: true, who: [],
+                lines: [
+                    ["", "불 꺼진 침실…", { light: "black" }],
+                    ["", "(찰싹!) 으아아아악!!!", { sfx: ["whip", "scream"] }],
+                    ["", "아~ 좋아~♡", { sfx: "kiss" }],
+                    ["", "(찰싹!) 으아아아악!!! 아~ 좋아~♡", { sfx: ["whip", "scream"] }]] },
+            { k: "end", sec: 5, text: "The End", music: "vagtitle" },
+            { k: "credits", sec: 10, parts: ["lead", "support", "extra"] }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

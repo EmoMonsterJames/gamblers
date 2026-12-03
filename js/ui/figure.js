@@ -20,9 +20,9 @@ export const EXPR_KO = {
     beast: "🐺 야수 (붉은 눈 · 송곳니)", redeye: "🔴 붉은 눈"
 };
 export const POSE_KO = { down: "기본", wave: "한 손 들기", both: "두 손 들기", point: "가리키기", hips: "허리에 손", shrug: "으쓱" };
-export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선" };
+export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선", chip: "💾 네크로 칩", whip: "➰ 채찍", cig: "🚬 담배" };
 const MARK = { beast: "🐺", redeye: "🔴", angry: "💢", annoyed: "💢", sweat: "💦", scared: "💦", shock: "❗", love: "💕", sad: "💧", cry: "💧", excited: "✨", happy: "♪", evil: "ㅋ", cool: "✨", dizzy: "💫", sleepy: "💤", shy: "💗", roll: "…", smug: "♪", wink: "♪", tongue: "♪" };
-const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈" };
+const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈", chip: "💾", whip: "➰", cig: "🚬" };
 
 const cache = new Map();
 // a cleaner picture the full-body figure is drawn from, for a profile picture the redrawer can't read well
@@ -289,6 +289,12 @@ export function setFigure(el, c, o = {}) {
     // 🛁 towel (films): a bath towel wrapped round from the chest to the thighs
     el.querySelector(".vfig-towel")?.remove();
     if (o.towel) { const w = h("i.vfig-wolf.vfig-towel"); w.innerHTML = TOWEL; el.querySelector(".vfig-in").append(w); }
+    // 🖤 leather (films · 이쁜이 수술): a black leather bondage outfit — corset with silver studs, a studded collar, long gloves on the forearms
+    // 🥼 coat: a doctor's / scientist's white coat over the clothes (open at the front)
+    el.querySelector(".vfig-leather")?.remove();
+    if (o.leather) { const w = h("i.vfig-wolf.vfig-leather"); w.innerHTML = LEATHER; el.querySelector(".vfig-in").append(w); }
+    el.querySelector(".vfig-coat")?.remove();
+    if (o.coat && !o.nude && !o.leather && !o.outfit) { const w = h("i.vfig-wolf.vfig-coat"); w.innerHTML = COAT; el.querySelector(".vfig-in").append(w); }
 }
 // 🧸 the doll's soot and scorch marks, a stitched seam · alive: little lightning bolts round it (they flicker — css .vfig-doll .zap)
 function dollSvg(kind) {
@@ -305,6 +311,19 @@ function dollSvg(kind) {
 const TOWEL = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><path d="M78 122Q128 112 178 122L180 204Q128 214 76 204Z" fill="#f8fafc" stroke="#2a1a1e" stroke-width="3.5" stroke-linejoin="round"/>` +
     `<path d="M80 188Q128 196 178 188M80 196Q128 204 179 196" fill="none" stroke="#93c5fd" stroke-width="3"/>` +
     `<path d="M150 120Q156 136 146 146" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><path d="M100 140Q104 170 98 198M158 150Q160 176 156 200" fill="none" stroke="#e2e8f0" stroke-width="2.4"/></svg>`;
+const LEATHER = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">` +
+    `<path d="M86 124Q128 112 170 124L176 168Q178 192 168 204Q128 214 88 204Q78 192 80 168Z" fill="#111" stroke="#000" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M128 120V206M100 128Q104 166 96 202M156 128Q152 166 160 202" fill="none" stroke="#3f3f46" stroke-width="2"/>` +
+    `<path d="M112 136l32 10M112 150l32 10M112 164l32 10M144 136l-32 10M144 150l-32 10M144 164l-32 10" stroke="#a1a1aa" stroke-width="1.4"/>` +
+    [[94, 134], [162, 134], [92, 160], [164, 160], [96, 188], [160, 188], [128, 202]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#e5e7eb" stroke="#52525b" stroke-width="1"/>`).join("") +
+    `<path d="M100 112Q128 122 156 112" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round"/>` +
+    [106, 117, 128, 139, 150].map((x, i) => `<circle cx="${x}" cy="${[114, 117, 118, 117, 114][i]}" r="2.2" fill="#e5e7eb"/>`).join("") +
+    `<path d="M120 116l8 8 8 -8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1"/></svg>`;
+const COAT = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">` +
+    `<path d="M92 122Q102 116 116 118L122 210H88Q80 170 84 140Q86 128 92 122Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round"/>` +
+    `<path d="M164 122Q154 116 140 118L134 210H168Q176 170 172 140Q170 128 164 122Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.6" stroke-linejoin="round"/>` +
+    `<path d="M116 118l-8 18 10 2M140 118l8 18 -10 2" fill="none" stroke="#cbd5e1" stroke-width="2"/>` +
+    `<rect x="146" y="150" width="14" height="10" rx="1.5" fill="none" stroke="#cbd5e1" stroke-width="1.6"/><path d="M150 147v6" stroke="#2563eb" stroke-width="2"/></svg>`;
 // 🐺 overlays in the figure's 256×256 frame · "half": ears + fur + claws · "claws": only long claws growing out of the hands
 function wolfHalf(kind, pose) {
     const hands = DRAWN_ARMS[pose] || DRAWN_ARMS.down;

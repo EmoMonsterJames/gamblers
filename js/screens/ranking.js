@@ -13,7 +13,9 @@ const BOARDS = [
     ["emo", "🐾 이모몬스터 보유"],
     ["emoRare", "💎 희귀 이모몬스터"],
     ["vhs", "📼 비디오 콜렉터"],
-    ["vhsRare", "🌟 희귀 비디오 콜렉터"]
+    ["vhsRare", "🌟 희귀 비디오 콜렉터"],
+    ["pet", "🐶 Pet Ranking"],
+    ["frame", "🖼️ Frame Ranking"]
 ];
 const players = () => Store.allPlayers?.length ? Store.allPlayers : Store.players;
 
@@ -71,6 +73,10 @@ function rows(board, genre) {
         .sort((a, b) => b.v.length - a.v.length || tie(a, b)).map(x => ({ p: x.p, main: `${x.v.length}개`, sub: starsText(starCounts(x.v, m => m.stars || 1, 7)) }));
     if (board === "vhsRare") return ps.map(p => ({ p, c: starCounts(videosOf(p.id, genre), m => m.stars || 1, 7) })).filter(x => x.c.length)
         .sort((a, b) => byStars(a.c, b.c) || tie(a, b)).map(x => ({ p: x.p, main: `★${x.c[0][0]} ×${x.c[0][1]}`, sub: starsText(x.c) }));
+    if (board === "pet") return ps.map(p => ({ p, g: petGold(p.id) })).filter(x => x.g > 0)
+        .sort((a, b) => b.g - a.g || tie(a, b)).map(x => ({ p: x.p, main: `${x.g.toLocaleString("en-US")}G`, sub: "펫 · 특수펫 · 펫효과 덕분에 슬롯에서 번 돈" }));
+    if (board === "frame") return framePids().map(id => Store.player(id)).filter(Boolean)
+        .map(p => ({ p, main: "🎲 추첨", sub: `프레임 ${(Store.getDecor(p.id).ownedFrames || []).length}개 · 효과 ${(Store.getDecor(p.id).ownedEffects || []).length}개 보유` }));
     return [];
 }
 // every place is its own (ties are already broken above)
@@ -98,6 +104,41 @@ export function rankingPage() {
     loadCatalog().then(() => { if (board.startsWith("emo")) draw(); }).catch(() => {});
     return h("div.page.ranking",
         h("div.row.between", h("h2.page-title", "📊 랭킹"), h("a.btn.ghost", { href: "#/hall" }, "🏆 명예의 전당 보기")),
+        h("p.notice.small", "🎁 랭킹 보상: 시즌이 시작되면 순위에 든 참가자에게 10위 5,000G ~ 1위 50,000G (랭킹마다 · 비디오 랭킹은 전체 + 장르별 모두) — 시즌에 참여하지 않으면 받지 않습니다 · 🖼️ Frame Ranking은 프레임 · 프로필 효과를 산 플레이어 중 10명을 시즌이 끝날 때마다 새로 추첨"),
         h("p.muted.small", "Top 10 · 희귀 순위는 가장 높은 ★을 가장 많이 가진 순서 (같으면 다음 ★으로 비교) · 동점이면 먼저 시즌에 출연한 사람 → 같은 시즌이면 전적이 높은 사람이 위"),
         tabs, chips, list);
+}
+
+// ---------------------------------------------------------------- 🐶 Pet Ranking · 🖼️ Frame Ranking data (settings key "boards")
+// pet gold = finished seasons (added at season end) + what pets earned in the running season
+export const petGold = pid => (Store.boards?.petGold?.[pid] || 0) + (Store.season && Store.season.status !== "done" ? (Store.season.ps?.[pid]?.petHelp?.gold || 0) : 0);
+// frame / profile-effect buyers
+const frameBuyers = () => players().filter(p => { const d = Store.getDecor(p.id) || {}; return (d.ownedFrames || []).length || (d.ownedEffects || []).length; }).map(p => p.id);
+// 10 random buyers, drawn again every time a season ends (the same player can come back)
+export function drawFrameBoard(season = Store.seasonCount || 0) {
+    const pool = frameBuyers().slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    Store.boards ||= {};
+    Store.boards.frame = { season, pids: pool.slice(0, TOP) };
+    Store.saveKey("boards");
+    return Store.boards.frame.pids;
+}
+const framePids = () => Store.boards?.frame?.pids || (frameBuyers().length ? drawFrameBoard() : []);
+
+// ---------------------------------------------------------------- 🎁 ranking rewards (paid at the start of a season)
+//   every Top 10 place of every board pays (10위 5,000G … 1위 50,000G) · video boards pay for 전체 and for each genre
+//   a player on many boards is paid many times · only players in the season get paid
+export const RANK_REWARD = place => (TOP + 1 - place) * 5000;
+export async function rankRewardsSnapshot(roster) {
+    try { await loadCatalog(); } catch { }
+    const inSeason = new Set((roster || []).map(Number)), out = {};
+    const add = (label, list) => placed(list).slice(0, TOP).forEach(x => {
+        if (!inSeason.has(+x.p.id)) return;
+        (out[x.p.id] ||= []).push({ board: label, place: x.place, gold: RANK_REWARD(x.place) });
+    });
+    for (const [id, label] of BOARDS) {
+        if (id === "vhs" || id === "vhsRare") for (const g of [null, ...GENRES]) add(`${label} · ${g ? `${GENRE_EMOJI[g]} ${g}` : "🎞️ 전체"}`, rows(id, g));
+        else add(label, rows(id, null));
+    }
+    return out;
 }

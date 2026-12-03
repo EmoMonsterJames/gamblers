@@ -273,3 +273,18 @@
 .vb-arrow { opacity: .7; font-weight: 900; }
 .vb-mode { margin-left: auto; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f472b622; color: #f9a8d4; }
 .vb-mode.next, .vb-mode.random { background: #38bdf822; color: #7dd3fc; }
+/* ---------- ☣️ hazard sign on a sick player's side card (click → disease info) */
+.hazard-sign { display: flex; align-items: center; gap: 8px; width: 100%; margin: 6px 0; padding: 7px 10px; border-radius: 12px; border: 2px solid #facc15; background: repeating-linear-gradient(135deg, #1c1917 0 10px, #422006 10px 20px); color: #fef08a; cursor: pointer; text-align: left; animation: hzBlink 1s steps(2, jump-none) infinite; box-shadow: 0 0 12px #facc1566; }
+.hazard-sign .hz-ico { font-size: 28px; filter: drop-shadow(0 0 6px #facc15); }
+.hazard-sign .hz-txt { display: grid; gap: 1px; flex: 1; }
+.hazard-sign .hz-txt b { font-size: 12.5px; letter-spacing: .04em; color: #fde047; }
+.hazard-sign .hz-txt small { font-size: 11px; color: #fde68a; }
+.hazard-sign .hz-next { color: #fca5a5 !important; font-weight: 800; }
+.hazard-sign .hz-i { width: 18px; height: 18px; border-radius: 50%; background: #facc15; color: #1c1917; font-weight: 900; font-size: 12px; display: grid; place-items: center; font-style: italic; }
+@keyframes hzBlink { 0% { border-color: #facc15; box-shadow: 0 0 14px #facc15aa; } 100% { border-color: #ef4444; box-shadow: 0 0 4px #ef444455; } }
+/* ---------- 🎁 ranking reward popup */
+.rank-reward { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.rr-table { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 13px; }
+.rr-table td { padding: 5px 8px; border-bottom: 1px solid #ffffff1a; text-align: left; }
+.rr-table .rr-g { color: #fde047; font-weight: 800; text-align: right; }
+.rr-total { font-size: 20px; font-weight: 900; color: #fbbf24; margin: 0; }

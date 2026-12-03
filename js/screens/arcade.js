@@ -40,7 +40,7 @@ const NOTE = { C: 0, "C#": 1, D: 2, "D#": 3, E: 4, F: 5, "F#": 6, G: 7, "G#": 8,
 const seq = s => s.replace(/\|/g, " ").trim().split(/\s+/).map(x => { if (x === ".") return 0; if (x === "-") return -1; const m = /^([A-G]#?)(\d)$/.exec(x); return m ? 12 * (+m[2] + 1) + NOTE[m[1]] : 0; });
 // parts: 4-bar sections { lead, bass, drums? } (32 eighths each) · form: the order they play in, e.g. "A B A C D B"
 // → a long loop (~45–75 s) instead of one short phrase repeating
-function chipSong(name, { bpm, parts, form, drums: baseDrums, leadType = "square", leadVol = 0.045, bassType = "triangle", bassVol = 0.1, extra }) {
+export function chipSong(name, { bpm, parts, form, drums: baseDrums, leadType = "square", leadVol = 0.045, bassType = "triangle", bassVol = 0.1, extra }) {
     const order = form.split(/\s+/);
     const Ld = seq(order.map(p => parts[p].lead).join(" ")), B = seq(order.map(p => parts[p].bass).join(" "));
     const drums = order.map(p => (parts[p].drums || baseDrums).repeat(4)).join("");
@@ -62,7 +62,7 @@ function chipSong(name, { bpm, parts, form, drums: baseDrums, leadType = "square
         }
     };
 }
-const ARCADE_BGM = {
+export const ARCADE_BGM = {
     // 🌊 bouncy D-major sea shanty with bubble blips
     sea: chipSong("arcade_sea", {
         bpm: 132, leadType: "triangle", leadVol: 0.07, drums: "k.h.s.h.k.k.s.h.", form: "A B A C D B C A",

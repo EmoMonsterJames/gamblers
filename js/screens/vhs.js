@@ -11,7 +11,7 @@ import * as D from "../data/vhs.js";
 import { makeBattler } from "../emomon/game.js";
 import { emoFight } from "./emoCorners.js";
 
-import { spine, front, back, vhsBox, brandLogo, cropStyle } from "./vhsCover.js";
+import { spine, front, back, vhsBox, brandLogo, cropStyle, CHIP_SVG } from "./vhsCover.js";
 import { figure, setFigure } from "../ui/figure.js";
 import { ambience, ambFor } from "./vhsAudio.js";
 export { spine, front, back, vhsBox, brandLogo };
@@ -183,7 +183,7 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
         showSide();
         const pm = modal(h("div.vhs-pull", h("div.vhs-look", stage, h("div.row.center", flip), note),
             h("div.vhs-pull-info", h("b", D.titleText(m)), h("small", `${m.genres.join(" · ")} · 희귀도 ${stars(m.stars)} · ${D.ratingText(m.rating)}`),
-                !owned && V.collectionFull(pid) ? h("small.vhs-full-note", `📚 VHS Collection이 가득 찼습니다 (${V.COLLECTION_MAX}/${V.COLLECTION_MAX}) — 비디오를 회수해야 살 수 있습니다`) : null,
+                !owned && V.collectionFull(pid) ? h("small.vhs-full-note", `📚 VHS Collection이 가득 찼습니다 (${V.collectionMax(pid)}/${V.collectionMax(pid)}) — 📚 VHS Collection에서 슬롯을 늘리거나 (${fmt(V.SLOT_FEE)}G · 최대 ${V.COLLECTION_CAP}칸) 비디오 1개를 회수해야 살 수 있습니다`) : null,
                 h("button.btn.gold.big", { disabled: owned || V.collectionFull(pid), onclick: async () => {
                     if (!(await confirmBox(`${m.ko}을(를) ${fmt(price)}G에 살까요?`, "구입", "취소"))) return;
                     const r = V.buy(pid, m);
@@ -204,11 +204,18 @@ export function collectionView(pid, { onWatch = null, onChange = () => { } } = {
     let by = "genre";
     const draw = () => {
         const own = V.collection(pid);
+    const slotBtn = () => V.collectionMax(pid) >= V.COLLECTION_CAP ? h("small.muted", `📚 최대 ${V.COLLECTION_CAP}칸`) : h("button.btn.small.gold", { onclick: async () => {
+        if (!(await confirmBox(`📚 VHS Collection 슬롯을 1칸 늘릴까요?\n${fmt(V.SLOT_FEE)}G · 지금 ${V.collectionMax(pid)}칸 → ${V.collectionMax(pid) + 1}칸 (최대 ${V.COLLECTION_CAP}칸)`, `➕ ${fmt(V.SLOT_FEE)}G 지불`, "취소"))) return;
+        const r = V.buySlot(pid);
+        if (!r.ok) return toast(r.why, "warn");
+        Sound.cash(); toast(`📚 VHS Collection ${r.max}칸!`, "ok"); onChange?.(); draw();
+    } }, `➕ 슬롯 늘리기 (${fmt(V.SLOT_FEE)}G · ${V.collectionMax(pid)}/${V.COLLECTION_CAP}칸)`);
         const groups = {};
         for (const x of own) { const m = x.m; const key = by === "genre" ? m.genres[0] : `★${m.stars}`; (groups[key] ||= []).push(m); }
         const keys = Object.keys(groups).sort((a, b) => by === "genre" ? D.GENRES.indexOf(a) - D.GENRES.indexOf(b) : b.localeCompare(a));
         put(wrap,
-            h("div.vhs-head", h("div.big", "📚"), h("div", h("h3", `VHS Collection (${own.length}/${V.COLLECTION_MAX})`), h("p.muted.small", `소장 비디오 ${own.length}개 · 최대 ${V.COLLECTION_MAX}개까지 모을 수 있습니다 · 비디오를 눌러 꺼내면 앞표지 → 뒷표지 순서로 볼 수 있습니다 (시즌이 바뀌어도 계속 보관됩니다) · 🔁 비디오 회수하기: 희귀도가 높을수록 · 작품성이 낮을수록 많이 돌려받습니다 (${fmt(V.RECALL_PAY[0])}~${fmt(V.RECALL_PAY[1])}G)`))),
+            h("div.vhs-head", h("div.big", "📚"), h("div", h("h3", `VHS Collection (${own.length}/${V.collectionMax(pid)})`), h("p.muted.small", `소장 비디오 ${own.length}개 · 기본 ${V.COLLECTION_MAX}칸 · 슬롯마다 ${fmt(V.SLOT_FEE)}G로 최대 ${V.COLLECTION_CAP}칸까지 늘릴 수 있습니다 (가득 차면 슬롯을 늘리거나 1개를 회수) · 비디오를 눌러 꺼내면 앞표지 → 뒷표지 순서로 볼 수 있습니다 (시즌이 바뀌어도 계속 보관됩니다) · 🔁 비디오 회수하기: 희귀도가 높을수록 · 작품성이 낮을수록 많이 돌려받습니다 (${fmt(V.RECALL_PAY[0])}~${fmt(V.RECALL_PAY[1])}G)`))),
+            Store.season?.ps?.[pid] && !Store.season.ps[pid].out ? h("div.row", slotBtn()) : null,
             h("div.bk-tabs", [["genre", "🎭 장르별"], ["stars", "⭐ 희귀도별"]].map(([k, l]) => h("button.bk-tab" + (k === by ? ".on" : ""), { onclick: () => { by = k; draw(); } }, l))),
             own.length ? h("div.vhs-cabinet", keys.map(k => h("div.vhs-cab-row", h("div.vhs-cab-label", by === "genre" ? `${D.GENRE_EMOJI[k] || ""} ${k}` : k), h("div.vhs-shelf", groups[k].sort((a, b) => b.stars - a.stars).map(m => spine(m, { onclick: () => look(m) }))))))
                 : h("p.notice", "아직 비디오가 없습니다. 📼 동행 코너에서 비디오 가게를 찾아 보세요."));
@@ -374,7 +381,9 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     park: "공원", cafe: "까페", livingroom: "거실", basement: "지하실", yacht: "고급 요트", labfront: "DNA 연구센터 · 리셉션", dnalab: "DNA 연구실",
     planet: "미지의 행성", planetfar: "행성 반대편", shipdeck: "우주선", gym: "우주선 헬스장", cabin: "우주선 객실", shiplab: "우주선 연구소", cockpit: "우주선 조종석", planetred: "붉은 행성",
     restaurant: "식당", alley: "길거리 구석", library: "도서관", bookstore: "서점",
-    cottage: "허름한 전원 주택", garden: "전원 주택의 정원", bathroom: "전원 주택의 화장실" };
+    cottage: "허름한 전원 주택", garden: "전원 주택의 정원", bathroom: "전원 주택의 화장실",
+    lab: "극비 연구소", range: "사격장", govoffice: "정부청사", vault: "비밀 창고", shabby: "허름한 집", resort: "리조트",
+    surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실" };
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -522,6 +531,26 @@ const STYLES = {
     sarahshower: { ko: "🚿 사라 (샤워실 서스펜스)", bpm: 92, wave: "triangle", mel: [12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 12, 13, 18, _, 17, _, 12, 13, 12, 13, 12, 13, 12, 13, 19, 18, 17, 16, 15, 14, 13, _], bass: [0, 0, 1, 1], drums: "k___k___", low: true },
     sarahcellar: { ko: "🕯️ 사라 (지하실)", bpm: 54, wave: "triangle", mel: [0, _, _, 1, _, _, 0, _, 6, _, _, _, 5, _, 1, _, 0, _, 3, _, 1, _, 0, _, 7, _, 6, _, _, _, _, _], bass: [0, 1, 0, 6], drums: "k_______", low: true },
     sarahzap:    { ko: "⚡ 사라 (스파크)", bpm: 168, wave: "sawtooth", mel: [12, 24, 13, 25, 12, 24, 18, 30, 17, 29, 12, 24, 13, 25, 6, 18], bass: [0, 0, 1, 6], drums: "kskskkss", vol: 0.016 },
+    // 💾 네크로 칩 (Necro Chip): a cool surf-guitar spy riff in a minor key (the title · the getaway) · a cold, ticking lab · the range: a march of shots
+    //   · the office: a sly walking bass · the gunfights: a pounding chase · the resort: a slinky lounge · the end: the spy riff slowing to a stop
+    necro:       { ko: "💾 네크로 칩 (스파이 액션)", bpm: 132, wave: "sawtooth", mel: [0, _, 3, _, 7, _, 10, 8, 7, _, 3, _, 5, 6, 7, _, 12, _, 10, _, 8, _, 7, _, 3, _, 5, _, 2, _, 0, _], bass: [0, 0, 5, 5, 8, 8, 7, 7], drums: "k_hsk_hs", vol: 0.015 },
+    necrolab:    { ko: "🧪 네크로 칩 (극비 연구소)", bpm: 96, wave: "triangle", mel: [24, _, 27, _, 24, _, 30, _, 29, _, 24, _, 27, _, 26, _], bass: [0, _, 6, _], drums: "h_h_h_h_", low: true },
+    necrorange:  { ko: "🎯 네크로 칩 (사격장)", bpm: 112, wave: "square", mel: [12, _, _, 12, 15, _, 12, _, 10, _, _, 10, 12, _, _, _], bass: [0, 0, 3, 5], drums: "k_s_kks_" },
+    necrooffice: { ko: "🏛️ 네크로 칩 (정부청사의 음모)", bpm: 88, wave: "triangle", mel: [7, _, 8, _, 7, _, 3, _, 5, _, 7, _, 2, _, _, _, 7, _, 8, _, 10, _, 8, _, 7, _, 5, _, 3, _, _, _], bass: [0, 5, 3, 7], drums: "k_h_s_h_", swing: true },
+    necrofight:  { ko: "🔫 네크로 칩 (총격전)", bpm: 168, wave: "sawtooth", mel: [12, 12, 15, 12, 18, 17, 15, 12, 12, 12, 15, 12, 19, 18, 17, 15], bass: [0, 0, 3, 6], drums: "kskskkss", vol: 0.016 },
+    necroresort: { ko: "🍹 네크로 칩 (리조트 라운지)", bpm: 90, wave: "sine", mel: [16, _, 19, 21, _, 19, 23, _, 21, _, 19, _, 16, _, _, _, 14, _, 17, 19, _, 17, 21, _, 19, _, 17, _, 14, _, _, _], bass: [0, 9, 5, 7, 2, 9, 7, 0], drums: "k_hs_h_h", swing: true, vol: 0.013 },
+    necroend:    { ko: "🌅 네크로 칩 (엔딩)", bpm: 100, wave: "sawtooth", mel: [0, _, 3, _, 7, _, 10, _, 12, _, _, _, 15, _, 12, _, 7, _, 10, _, 12, _, _, _, _, _, _, _, _, _, _, _], bass: [0, 5, 8, 0], drums: "k___s___", vol: 0.014 },
+    // 💗 이쁜이 수술 (Vaginoplasty): a bouncy, honking comedy tune (the title) · a deflated, droopy bedroom waltz · the office: a plain, plodding tune
+    //   · the therapist: a smooth, sultry groove · the argument: a bickering back-and-forth · the clinics: a sterile little ditty
+    //   · the escape: a frantic comic gallop · the dominatrix: a slinky, heavy, swaggering strut
+    vagtitle:    { ko: "💗 이쁜이 수술 (타이틀)", bpm: 150, wave: "square", mel: [12, _, 16, 12, 19, _, 16, _, 17, 16, 14, 12, 14, _, 7, _, 12, _, 16, 12, 19, _, 21, _, 19, 17, 16, 14, 12, _, _, _], bass: [0, 7, 5, 7, 0, 7, 5, 0], drums: "k_s_khs_" },
+    vagflop:     { ko: "😮‍💨 이쁜이 수술 (시들한 밤)", bpm: 66, wave: "triangle", mel: [12, _, 11, _, 10, _, 9, _, 8, _, _, _, 7, _, _, _], bass: [0, 8, 5, 7], drums: "k_______" },
+    vagoffice:   { ko: "💻 이쁜이 수술 (회사)", bpm: 110, wave: "triangle", mel: [12, _, 12, 14, 16, _, 14, _, 12, _, 9, _, 7, _, _, _], bass: [0, 5, 7, 0], drums: "k_h_k_h_" },
+    vagtherapy:  { ko: "🛋️ 이쁜이 수술 (상담실)", bpm: 84, wave: "sine", mel: [15, _, 19, _, 22, 20, 19, _, 17, _, 15, _, 12, _, _, _], bass: [0, 5, 3, 7], drums: "k__hs__h", swing: true, vol: 0.013 },
+    vagdebate:   { ko: "🗯️ 이쁜이 수술 (티격태격)", bpm: 140, wave: "square", mel: [12, 19, 12, 19, 13, 18, 13, 18, 12, 19, 14, 17, 12, _, 7, _], bass: [0, 1, 0, 6], drums: "kskssksk" },
+    vagclinic:   { ko: "🩺 이쁜이 수술 (병원 상담실)", bpm: 104, wave: "sine", mel: [24, _, 28, _, 31, _, 28, _, 26, _, 29, _, 24, _, _, _], bass: [0, 5, 7, 0], drums: "h___h___" },
+    vagpanic:    { ko: "🏃‍♀️ 이쁜이 수술 (도망쳐!!!)", bpm: 196, wave: "square", mel: [24, 23, 24, 23, 24, 19, 16, 12, 24, 23, 24, 23, 26, 24, 21, 19], bass: [0, 0, 7, 7], drums: "kskskkss", vol: 0.016 },
+    vagdom:      { ko: "🖤 이쁜이 수술 (가죽 채찍)", bpm: 92, wave: "sawtooth", mel: [12, _, _, 15, _, 12, 17, _, 15, _, 12, _, 10, _, 12, _], bass: [0, 0, 3, 5], drums: "k_skk_s_", vol: 0.014 },
     sarahkill:   { ko: "🔌 사라 (전기 살인)", bpm: 150, wave: "sawtooth", mel: [12, _, 12, 13, _, 12, 18, _, 17, _, 13, _, 12, _, 11, _, 12, _, 12, 13, _, 19, 18, _, 17, _, 13, 12, 11, _, 6, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
@@ -570,6 +599,9 @@ function sfx(kind) {
     // ⚡ an electric spark: a crackle of noise, a high buzz falling away, a low mains hum · 🚨 police sirens (two wailing up and down, a little apart)
     else if (kind === "zap") { for (let i = 0; i < 12; i++) drum(i % 3 ? "h" : "s", i * 0.03 + Math.random() * 0.02); tone(3200, 0.4, { type: "sawtooth", vol: 0.03, glide: -2600 }); tone(60, 0.9, { type: "square", vol: 0.04 }); tone(120, 0.9, { type: "sawtooth", vol: 0.02, at: 0.05 }); }
     else if (kind === "siren") { for (let r = 0; r < 3; r++) { tone(620, 0.7, { type: "sine", vol: 0.04, at: r * 1.4, glide: 380 }); tone(1000, 0.7, { type: "sine", vol: 0.04, at: r * 1.4 + 0.7, glide: -380 }); tone(700, 0.55, { type: "triangle", vol: 0.02, at: r * 1.4 + 0.35, glide: 300 }); } }
+    // ➰ a whip crack (a fast whoosh, then a sharp snap) · 🎺 a sad "wah wah wah wahhh" (falling, droopy notes)
+    else if (kind === "whip") { tone(500, 0.18, { type: "sawtooth", vol: 0.02, glide: 1600 }); drum("s", 0.18); drum("h", 0.18); tone(3000, 0.05, { type: "square", vol: 0.04, at: 0.18 }); }
+    else if (kind === "wahwah") { [[-2, 0], [-3, 0.45], [-4, 0.9]].forEach(([n, t]) => tone(NOTE(n), 0.42, { type: "sawtooth", vol: 0.03, at: t })); tone(NOTE(-5), 1.4, { type: "sawtooth", vol: 0.03, at: 1.35, glide: -14 }); }
     else if (kind === "beam") { tone(NOTE(24), 1.2, { type: "sine", vol: 0.04, glide: 400 }); tone(NOTE(31), 1.2, { type: "sine", vol: 0.03, at: 0.1, glide: 300 }); }
 }
 export const MUSIC_STYLES = Object.entries(STYLES).map(([k, s]) => [k, s.ko]);
@@ -777,6 +809,27 @@ export function playMovie(m, opts = {}) {
                             deco.push(...HOLES.map(([x, y, t]) => h("i.vp-hole", { style: { "--x": x + "%", "--y": y + "%", "--d": t + "s" } })));
                             for (const [, , t] of HOLES) if (t >= from) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("shot"); }, (t - from) * 1000);
                         }
+                        // 🔫 "barrel" (네크로 칩): white dots slide across a black screen · the last one opens into a rifled gun barrel that tracks
+                        //   the hitman (part.peek, a black silhouette) as he walks · he turns and fires — 탕! — red runs down the screen
+                        //   · the Necro Chip spins in, glowing · the English title, then the Korean title in steel and gold
+                        if (part.style === "barrel") {
+                            const pc = roleCast(m, part.peek), H = screen.clientHeight || 450;
+                            const chip = h("i.vp-chip"); chip.innerHTML = CHIP_SVG;
+                            deco.push(h("div.vp-dots", h("i"), h("i"), h("i"), h("i")),
+                                h("div.vp-barrel", h("i.vp-rifling"), pc ? h("div.vp-barrel-man", figure(pc, { ...(pc.look || {}), expr: "cool", pose: "point", hold: "gun", size: Math.round(Math.min(220, H * 0.46)) })) : null),
+                                h("i.vp-redrun"), chip);
+                            if (from < 0.4) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("whoosh"); }, (0.4 - from) * 1000);
+                            if (from < 4.3) setTimeout(() => { if (en.isConnected && !filmPaused) { sfx("shot"); sfx("burst"); } }, (4.3 - from) * 1000);
+                            if (from < 6.2) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("beam"); }, (6.2 - from) * 1000);
+                        }
+                        // 🏥 "clinic" (이쁜이 수술): a bright hospital, an operating lamp overhead · Amy (part.peek) on the operating table,
+                        //   the camera slowly closing in on her scared face while the comic titles bounce in
+                        if (part.style === "clinic") {
+                            const pc = roleCast(m, part.peek), H = screen.clientHeight || 450;
+                            deco.push(h("div.vp-clinic.bg-surgery", h("i.vp-oplamp"), h("i.vp-optable"),
+                                pc ? h("div.vp-clinic-fig", figure(pc, { ...(pc.look || {}), expr: "scared", pose: "both", size: Math.round(Math.min(300, H * 0.62)) })) : null,
+                                h("i.vp-sweat", "💦")));
+                        }
                         if (part.style === "lipscript" && from < 4.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("kiss"); }, (4.6 - from) * 1000);
                         // 📜 "book": an ancient book bound in cracked leather, a skull on its cover · the cover opens, the pages turn (a rustle each)
                         //   · on a blank page the English title bleeds out in red ink, running down · then the Korean title fades in over it and away
@@ -860,7 +913,9 @@ export function playMovie(m, opts = {}) {
                     } else if (part.k === "bodycount") {
                         // 💀 after The End and the credits: the Body Count, in the order they died
                         put(screen, h("div.vp-end.vp-bodycount", h("b", "💀 Body Count"), h("div.vp-bc-total", `Body Count: 총 ${deaths.length}명`),
-                        h("div.vp-bc-list", deaths.map((d, i) => h("div.vp-bc-row", { style: { "--d": (0.6 + i * 0.9) + "s" } },
+                        h("div.vp-bc-list" + (deaths.some(d => d.shot) ? ".shots" : ""), deaths.map((d, i) => h("div.vp-bc-row", { style: { "--d": (0.6 + i * 0.9) + "s" } },
+                            // 📸 shot: a little screenshot of the victim, as they were found (on their set, dead)
+                            d.shot ? h("span.vp-bc-shot.bg-" + (d.shot.bg || "street"), figure(d.c, { ...(d.c.look || {}), expr: d.shot.expr || "dizzy", act: "dead", upper: true, size: 46 })) : null,
                             d.scene ? h("span.vp-bc-scene", `'${d.scene}', `) : null, h("b", d.c.role), ` (${d.c.ko}) `, h("span.vp-bc-dots", "......."),
                             h("span", d.how || "사망."), d.off ? h("i.vp-bc-off", " (Off Screen)") : null)))));
                         sfx("sting");

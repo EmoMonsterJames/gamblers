@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #868 엽기토끼 — a chubby white line-art rabbit: long thin upright ears, one round blob head,
+     the signature eyes: small dark half-closed eyes under heavy lids that droop down toward the outside (tired / glum),
+     a tiny dark nose dot (no triangle), short arms tucked in front -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="fur" cx=".45" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#fbfaf8"/><stop offset="1" stop-color="#e9e6e1"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#eef3f7"/>
+<g clip-path="url(#cc)" stroke-linecap="round" stroke-linejoin="round">
+<!-- long thin ears, slightly apart and a little bent -->
+<path d="M100 74Q88 40 92 10Q98 0 106 8Q114 36 116 72Z" fill="url(#fur)" stroke="#222" stroke-width="3.4"/>
+<path d="M142 72Q146 38 158 10Q166 2 172 10Q168 42 158 76Z" fill="url(#fur)" stroke="#222" stroke-width="3.4"/>
+<path d="M100 40Q98 26 100 16M162 20Q158 32 154 44" stroke="#222" stroke-width="1.6" fill="none" opacity=".35"/>
+<!-- pear body -->
+<path d="M66 160Q50 214 62 256H194Q206 214 190 160Z" fill="url(#fur)" stroke="#222" stroke-width="3.4"/>
+<!-- big round head (merges into the body) -->
+<path d="M48 136Q46 78 128 70Q210 78 208 136Q206 182 128 186Q50 182 48 136Z" fill="url(#fur)" stroke="#222" stroke-width="3.8"/>
+<!-- little arms held in front -->
+<path d="M90 194Q80 206 88 218Q100 222 106 210Q106 200 98 192" fill="url(#fur)" stroke="#222" stroke-width="3.2"/>
+<path d="M166 194Q176 206 168 218Q156 222 150 210Q150 200 158 192" fill="url(#fur)" stroke="#222" stroke-width="3.2"/>
+<!-- the eyes: heavy lids drooping to the outside, small dark half-closed eye under each -->
+<path d="M80 128Q88 115 108 117Q104 129 92 131Q84 132 80 128Z" fill="#1a1a1a"/>
+<path d="M74 129Q86 108 112 114" stroke="#1a1a1a" stroke-width="5" fill="none"/>
+<path d="M176 128Q168 115 148 117Q152 129 164 131Q172 132 176 128Z" fill="#1a1a1a"/>
+<path d="M182 129Q170 108 144 114" stroke="#1a1a1a" stroke-width="5" fill="none"/>
+<circle cx="100" cy="121" r="2" fill="#fff"/><circle cx="156" cy="121" r="2" fill="#fff"/>
+<!-- tiny dark nose -->
+<ellipse cx="128" cy="142" rx="6" ry="4.5" fill="#1a1a1a"/>
+</g>
+<circle cx="128" cy="128" r="124" fill="none" stroke="#222" stroke-opacity=".15" stroke-width="2"/>
+</svg>

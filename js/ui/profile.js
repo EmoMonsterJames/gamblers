@@ -55,7 +55,7 @@ export function avatar(pid, size = 64, { effect = true, frame = true, cls = "" }
     return el;
 }
 // ⚠️ on a sick player's picture → which diseases, what they do, how to cure them
-async function sickInfo(pid) {
+export async function sickInfo(pid) {
     const { DISEASES } = await import("../game/extra.js"); // lazy: game/extra.js pulls in the season rules
     const ps = Store.season?.ps?.[pid];
     const list = Object.keys(ps?.dis || {}).filter(k => ps.dis[k]);
@@ -65,6 +65,7 @@ async function sickInfo(pid) {
         return h("div.sick-card",
             h("div.sick-card-head", h("span.sick-ico", d.emoji), h("div", h("b", `${d.name}${d.en ? ` (${d.en})` : ""}`), h("small", "감염 중"))),
             h("ul",
+                d.hp ? h("li", `🩸 턴을 플레이하는 동안 1분마다 HP −${d.hp}`) : null,
                 d.hp ? h("li", `🩸 라운드가 시작될 때마다 HP −${d.hp}`) : null,
                 h("li", "☠️ HP가 0이 되면 바로 사망합니다"),
                 h("li", "💊 치료 방법:"),

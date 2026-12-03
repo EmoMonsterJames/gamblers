@@ -16,6 +16,17 @@ const norm = s => typeof s === "string" ? { r: s } : (s || {});
 const spec = (c, o = {}) => ({ r: c.short || c.role, expr: "happy", ...o });
 // 🎈 만화체 (font "toon"): every letter its own bright colour, tilted and bobbing a little its own way (a kids' poster)
 const TOON = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
+// 🤪 흔들 글씨 (font "wobble"): comic letters, each tilted, lifted and sized a little its own way, as if they were wobbling (one colour)
+export const wobble = t => Array.from(String(t)).map((ch, i) => /\s/.test(ch) ? " " : h("i.wb", { style: { "--r": [-10, 7, -5, 11, -8, 4][i % 6] + "deg", "--y": [0, -5, 3, -3, 5, -2][i % 6] + "px", "--s": [1, 1.12, 0.92, 1.06, 0.96, 1.1][i % 6] } }, ch));
+// 💾 the Necro Chip: a black microchip with gold pins and a red glowing core, a circuit pattern round it (the film's title · the front cover)
+export const CHIP_SVG = `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ncGlow"><stop offset="0" stop-color="#ef4444" stop-opacity=".75"/><stop offset=".55" stop-color="#ef4444" stop-opacity=".18"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="ncBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f3f46"/><stop offset=".5" stop-color="#18181b"/><stop offset="1" stop-color="#09090b"/></linearGradient><radialGradient id="ncCore"><stop offset="0" stop-color="#fecaca"/><stop offset=".4" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient></defs>` +
+    `<circle cx="100" cy="100" r="98" fill="url(#ncGlow)"/>` +
+    `<g fill="none" stroke="#d4a017" stroke-width="2" opacity=".55"><path d="M10 60H40L52 48M10 140H36L50 154M190 60H160L148 48M190 140H164L150 154M60 10V34M140 10V34M60 190V166M140 190V166"/><circle cx="52" cy="48" r="3"/><circle cx="50" cy="154" r="3"/><circle cx="148" cy="48" r="3"/><circle cx="150" cy="154" r="3"/></g>` +
+    `<g stroke="#eab308" stroke-width="5" stroke-linecap="round">` + [62, 78, 94, 110, 126, 142].map(d => `<path d="M${d} 46V36M${d} 154V164M46 ${d}H36M154 ${d}H164"/>`).join("") + `</g>` +
+    `<rect x="46" y="46" width="108" height="108" rx="8" fill="url(#ncBody)" stroke="#000" stroke-width="3"/><rect x="52" y="52" width="96" height="96" rx="5" fill="none" stroke="#52525b" stroke-width="1.5"/>` +
+    `<rect x="78" y="78" width="44" height="44" rx="4" fill="url(#ncCore)" stroke="#fca5a5" stroke-width="2"/><path d="M84 92h32M84 100h32M84 108h32" stroke="#7f1d1d" stroke-width="1.5" opacity=".6"/>` +
+    `<text x="100" y="140" text-anchor="middle" font-family="'Lilita One', sans-serif" font-size="11" letter-spacing="2" fill="#a1a1aa">NECRO-01</text><circle cx="60" cy="60" r="4" fill="#71717a"/></svg>`;
 const toon = (t, k = 0) => Array.from(String(t)).map((ch, i) => /\s/.test(ch) ? " " : h("i.tn", { style: { "--c": TOON[(i + k) % TOON.length], "--r": [-8, 6, -4, 9, -6, 4][i % 6] + "deg", "--y": [0, -4, 3, -2, 4, -3][i % 6] + "px" } }, ch));
 
 // ---------------------------------------------------------------- 🏷️ brand logo (뽀리: a star-tipped magic wand beside it)
@@ -72,7 +83,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
     const cloudy = t => Array.from(t).map((ch, i) => h("i.cl", { style: { "--r": [-9, 7, -4, 10, -7, 5][i % 6] + "deg", "--y": [0, -3, 2, -2, 3, -1][i % 6] + "px" } }, ch));
-    const vKo = (t, fs, cls = "") => h("span.vs-v.vs-ko" + cls, { style: { fontSize: fs + "px" } }, SP.font === "cloud" && !cls ? cloudy(t) : SP.font === "toon" && !cls ? toon(t) : t);
+    const vKo = (t, fs, cls = "") => h("span.vs-v.vs-ko" + cls, { style: { fontSize: fs + "px" } }, SP.font === "cloud" && !cls ? cloudy(t) : SP.font === "toon" && !cls ? toon(t) : SP.font === "wobble" && !cls ? wobble(t) : t);
     const vEn = (t, fs, cls = "") => h("span.vs-v.vs-en-big" + cls, { style: { fontSize: fs + "px" } }, t);
     let title;
     // a movie can ask for its own spine: main "en" (the English title big) with sub "ko" (the Korean title small, sideways beside it)
@@ -425,6 +436,31 @@ export function front(m) {
             ratingBand(m)); }
     // FR.kidz: { still } — a playful kids'-poster front: confetti and balloons · the logo · the Korean title big across in bouncy cartoon letters
     //   (no English title) · 1 still · nothing else (no cast · no plot · no promo)
+    // FR.necro: { promo, left, right } — 네크로 칩: the logo + 주연 · both titles big across (steel and gold) · the two leads back to back,
+    //   guns drawn outwards (left faces left, right faces right) · the Necro Chip blown up between them · the promo line (no still · no plot)
+    if (FR.necro) { const N = FR.necro, chip = h("i.vf-nc-chip"); chip.innerHTML = CHIP_SVG;
+        return h("div.vhs-front.l-necro", { style: { "--fb": FR.bg || "#07080d" } },
+            h("i.vf-nc-rays"),
+            h("div.vf-head", brandLogo(b, 28), h("small", `주연: ${castLine(leads(m), true)}`)),
+            h("div.vf-nc-title", h("b", m.ko), h("small", m.en)),
+            h("div.vf-nc-art", chip,
+                h("div.vf-nc-hero.l", F(m, N.left, 118)), h("div.vf-nc-hero.r", F(m, N.right, 118))),
+            h("div.vf-nc-promo", N.promo || m.tagline || ""),
+            ratingBand(m)); }
+    // FR.vag: { promo, face } — 이쁜이 수술: the logo + 주연 · the Korean title big in comic wobbly letters · the English title small
+    //   · Amy's face big, screaming, swirl icons scattered round it · 제작년월일 · the promo line (no still · no plot)
+    if (FR.vag) { const V = FR.vag;
+        const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
+        const SW = [[8, 30, -20, 1.2], [80, 26, 30, 1], [16, 64, 50, 0.8], [84, 60, -40, 1.3], [46, 22, 10, 0.7], [30, 84, -60, 0.9], [70, 86, 70, 1.1], [92, 44, 15, 0.75], [4, 48, 80, 0.85]];
+        return h("div.vhs-front.l-vag", { style: { "--fb": FR.bg || "#fde047" } },
+            h("i.vf-vg-burst"),
+            h("div.vf-head", brandLogo(b, 28), h("small", `주연: ${castLine(leads(m), true)}`)),
+            h("div.vf-vg-title", h("b", wobble(m.ko)), h("small", m.en)),
+            h("div.vf-vg-face", SW.map(([x, y, r, s]) => h("i.vf-vg-swirl", { style: { left: x + "%", top: y + "%", "--r": r + "deg", "--s": s } }, "🌀")),
+                F(m, V.face || (leads(m)[0] && spec(leads(m)[0], { expr: "scared", pose: "both" })), 210, { upper: true })),
+            h("div.vf-vg-promo", V.promo || m.tagline || ""),
+            h("div.vf-vg-date", h("b", "제작년월일"), ` ${date}`),
+            ratingBand(m)); }
     if (FR.kidz) return h("div.vhs-front.l-kidz", { style: { "--fb": FR.bg || "#38bdf8" } },
         h("i.vk-confetti"), h("i.vk-balloons", "🎈🎈"), h("div.vk-logo", brandLogo(b, 30)),
         h("div.vk-title", toon(m.ko)),
@@ -484,6 +520,18 @@ export function back(m) {
     }
     // BK.kidz: the kids'-poster back — the logo + the English title (small, across · no Korean title) · 2 stills (BK.stills), a little tilted
     //   · the plot · 주연 only · 제작년월일 (no promo)
+    // BK.titled: { en: "big" | "small", font, promo, promoStyle } — the logo · the Korean title big across (+ the English title big or small)
+    //   · the stills (BK.stills: 3 in a row · 4 in a 2 × 2 grid) · the plot · 제작년월일 · the promo line ("neon": a glowing neon sign) — no cast
+    if (BK.titled) {
+        const T = BK.titled, S0 = (BK.stills || L).slice(0, 4);
+        return h("div.vhs-back.l-titled" + (T.font ? ".f-" + T.font : "") + (T.en === "big" ? ".en-big" : ""), { style: { "--fb": m.cover?.front?.bg || b.color, "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-tt-head", brandLogo(b, 26), h("div.vb-tt-title", h("b", T.font === "wobble" ? wobble(m.ko) : m.ko), h("small", m.en))),
+            h("div.vb-tt-stills.n" + S0.length, S0.map(s => still(m, s, { hgt: S0.length > 3 ? 42 : 50, narrow: S0.length === 3 }))),
+            h("p.vb-plot" + (String(m.plot || "").length > 140 ? ".long" : ""), m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            T.promo ? h("p.vb-tt-promo" + (T.promoStyle ? "." + T.promoStyle : ""), T.promo) : null,
+            h("div.vb-foot", brandLogo(b, 24), h("b", b.name), ratingBand(m)));
+    }
     if (BK.kidz) return h("div.vhs-back.l-kidz", { style: { "--fb": m.cover?.front?.bg || "#38bdf8" } },
         h("i.vk-confetti"),
         h("div.vk-bhead", brandLogo(b, 26), h("small.vk-en", m.en)),
