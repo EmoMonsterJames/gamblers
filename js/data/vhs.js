@@ -1755,7 +1755,11 @@ const moonchild4 = () => {
         ]
     };
 };
-export const scriptSeconds = m =>(m.script || []).reduce((a, p) => a + (p.sec || 0), 0);
+// 🎬 the studio opening (part k "brand") is as long as the studio's own intro (screens/vhsIntro.js) — every film, built-in or made later
+//   HYHG Film · B-Movie Entertainment · Black & White keep the script's own length
+export const BRAND_INTRO_SEC = { ghost: 5.5, mj: 5.5, dung: 4.5, ground: 5.5, emo: 4.6, poly: 5.4, jolja: 5, ppori: 4.8, samsaek: 4.4, goodfilm: 4.4, myeongjak: 4.8, moviescreen: 4, action123: 4.4, kidz: 4.6, adultfilms: 5, redlips: 4.6, cinematheque: 4.4, crazy: 5.4, dodo: 5, rgb: 4.4, spookies: 6 };
+export const partSec = (m, p) => p.k === "brand" && BRAND_INTRO_SEC[m.brand] ? Math.max(p.sec || 0, BRAND_INTRO_SEC[m.brand]) : (p.sec || 0);
+export const scriptSeconds = m => (m.script || []).reduce((a, p) => a + partSec(m, p), 0);
 // 🎞️ the whole film as it plays: the script + the 💀 Body Count roll at the end (4s + 2s a death)
 export const bodyCountSeconds = m => (n => n ? 4 + n * 2 : 0)(bodyCountInfo(m).length);
 export const filmSeconds = m => scriptSeconds(m) + bodyCountSeconds(m);
@@ -1771,9 +1775,10 @@ export function allMovies() {
     return cache;
 }
 // 📖 reading pace: every subtitle stays up at least as long as a person needs to read it out clearly (또박또박)
-//   1s + 1s per 5 characters (spaces not counted) · never under 2s — a scene too short for its lines is stretched to fit
+//   0.7s + 1s per 6 characters (spaces not counted) · never under 1.6s (sped up a little) — a scene too short for its lines is stretched to fit
 //   (lines with their own meta.sec keep it) · applies to every film, old and new
-export const READ_BASE = 1, READ_CPS = 5, READ_MIN = 2;
+export const READ_BASE = 0.7, READ_CPS = 6, READ_MIN = 1.6;
+const oldReadSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(2, 1 + n / 5) : 2; }; // the pace before
 export const readSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(READ_MIN, READ_BASE + n / READ_CPS) : READ_MIN; };
 export function paceScript(m) {
     if (!m?.script?.length) return m;
@@ -1781,7 +1786,10 @@ export function paceScript(m) {
     const script = m.script.map(p => {
         if (p.k !== "scene" || !p.lines?.length) return p;
         const need = p.lines.reduce((a, l) => a + (l[2]?.sec || readSec(l[1])), 0);
-        if (need <= (p.sec || 0)) return p;
+        // a scene sized for the old, slower pace (≤ 1.35× its old reading time) gets the faster pace too, in proportion
+        const was = p.lines.reduce((a, l) => a + (l[2]?.sec || oldReadSec(l[1])), 0), sec = p.sec || 0;
+        if (sec > need && sec <= was * 1.35 && was > need) { changed = true; return { ...p, sec: Math.max(Math.ceil(need), Math.round(sec * need / was)) }; }
+        if (need <= sec) return p;
         changed = true;
         return { ...p, sec: Math.ceil(need) };
     });
@@ -3330,7 +3338,7 @@ const vaginoplasty = () => {
         cast: [
             { ko: "하댕이이모", pid: P("하댕이이모"), role: AMY, part: "lead", nude: true },
             { ko: "축구공아빠", pid: P("축구공아빠"), role: MASON, part: "lead", nude: true },
-            { ko: "신발끈사다리꼴", pid: P("신발끈사다리꼴"), role: VAG, part: "support", look: { coat: true } },
+            { ko: "신발끈사다리꼴", pid: P("신발끈사다리꼴"), role: VAG, part: "support" }, // no doctor's gown (a 사다리꼴 shape: the coat looked wrong on it)
             { ko: "천재곰돌이", pid: P("천재곰돌이"), role: JJ, part: "support" },
             { ko: "흐몽이구름", pid: P("흐몽이구름"), role: BIG, part: "support", look: { coat: true } },
             { ko: "버찌토끼", pid: P("버찌토끼"), role: SEXT, part: "support", sexy: true },
@@ -3495,7 +3503,293 @@ const vaginoplasty = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 감자도둑과 찐빵도둑 (Cherry & Bukie · HYHG Film · James)
+//   title: { style: "bundle" } — a bulging 보따리 is flung in, bursts (potatoes · buns flying), the English title shakes in, the Korean title under it
+//   music: cbtitle (a bouncy, honking comedy tune) · every scene: no music (only the sets' own sounds)
+//   new sets: realty (부동산) · apartment (아파트 객실) · aptout (아파트 복도 · 이사 당일) · fx "poosea" (the office turns into a sea of 물똥: add "poo-on")
+//   cover: images/movies/cherry_bukie.jpg (1024×1024 — the photo of the two over a city street, its printed title has a typo, so only the photo part is used)
+//     spine: hand-lettered Korean title (font "hand") · the photo as the still · front { cherry } (promo in 만화체 on top · the photo · the corrected titles) · back side3
+const CB_PIC = "images/movies/cherry_bukie.jpg", CB_SIZE = [1024, 1024], CB_PHOTO = [0.052, 0.046, 0.952, 0.744];
+const cherryBukie = () => {
+    const P = n => findPid(n);
+    const CHERRY = "Cherry", BUKIE = "Bukie", DAVE = "Dave", ALICE = "Alice", SEC = "Secretary";
+    return {
+        id: "m_cherry_bukie", builtin: true,
+        en: "Cherry & Bukie", ko: "감자도둑과 찐빵도둑",
+        brand: "hyhg", nation: "Emo World", date: "54-07-23", creator: "James", stock: { maps: 101, shops: 163, spread: true }, bodyCount: [],
+        genres: ["코미디"], rating: "white", stars: 1, quality: 6, lgbtq: false,
+        cast: [
+            { ko: "꽃찌", pid: P("꽃찌"), role: CHERRY, part: "lead" },
+            { ko: "스마일", pid: P("스마일"), role: BUKIE, part: "lead" },
+            { ko: "무지개오빠", pid: P("무지개오빠"), role: DAVE, part: "lead" },
+            { ko: "대머리이모", pid: P("대머리이모"), role: ALICE, part: "support" },
+            { ko: "젬마데빌", pid: P("젬마데빌"), role: SEC, part: "extra" }
+        ],
+        plot: "사고뭉치 두 콤비인 Cherry와 Bukie에게 갖가지 웃지못할 해프닝이 벌어진다.",
+        tagline: "배꼽잡는 두 콤비가 떴다!!!",
+        music: "cbtitle",
+        cover: {
+            // 중간표지: the logo · the Korean title (vertical · big · hand-lettered like the picture's, typo fixed) · no English title · 1 still: the two from the picture
+            spine: { font: "hand", sub: "none", roomAdd: 50, bg: "linear-gradient(180deg, #f7f3ea, #efe7d6)", picStill: { src: CB_PIC, size: CB_SIZE, box: [0.05, 0.12, 0.95, 0.75] } },
+            // 앞표지: the promo line on top (만화체) · the picture (the city street) · the logo · the Korean title big across · the English title small under it
+            front: { bg: "#f7f3ea", cherry: { src: CB_PIC, size: CB_SIZE, box: CB_PHOTO, promo: "배꼽잡는 두 콤비가 떴다!!!" } },
+            // 뒷표지: 3 stills down the left · the plot · 주연 · 조연 · 제작 (date) on the right · the logo (no titles · no promo)
+            back: { layout: "side3", stills: [
+                { bg: "park", who: [{ r: CHERRY, expr: "tongue", pose: "both" }, { r: BUKIE, expr: "excited", pose: "shrug" }] },
+                { bg: "apartment", props: ["📝"], who: [{ r: DAVE, expr: "evil", pose: "hips" }, { r: CHERRY, expr: "happy", hold: "paper" }] },
+                { bg: "realty", props: ["💩"], who: [{ r: DAVE, expr: "dizzy", pose: "both" }, { r: BUKIE, expr: "excited", pose: "point" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 8, style: "bundle", music: "cbtitle", koAt: 3800 },
+            { k: "cast", sec: 6, parts: ["lead"] },
+            // Scene 1 · 공원 — funny faces · Bukie laughs, Cherry doesn't · the rent runs out · let's find a new place together
+            { k: "scene", n: 1, place: "공원", music: "stop", sec: 20, bg: "park", who: [CHERRY, BUKIE],
+                cast: { [CHERRY]: { expr: "happy" }, [BUKIE]: { expr: "happy" } },
+                lines: [
+                    [CHERRY, "Bukie, 내 웃긴 표정 볼래? 짜잔~!", { expr: "tongue", pose: "both", act: "wiggle", sfx: "pop", to: BUKIE }],
+                    [BUKIE, "푸하하하! 완전 못생겼어!", { expr: "excited", act: "laugh", sfx: "laugh", set: { [CHERRY]: { expr: "tongue" } } }],
+                    [BUKIE, "나도 질 수 없지! 이건 어때?!", { expr: "dizzy", pose: "both", act: "wiggle", set: { [CHERRY]: { expr: "blank" } } }],
+                    [CHERRY, "……응, 웃기네.", { expr: "sad" }],
+                    [BUKIE, "왜 그래? 무슨 고민 있어?", { expr: "shock", to: CHERRY }],
+                    [CHERRY, "집 렌트가 곧 끝나…", { expr: "sad", pose: "shrug" }],
+                    [BUKIE, "그럼 당장 같이 알아보자!", { expr: "excited", pose: "point", act: "hop" }],
+                    [CHERRY, "좋아!", { expr: "happy", act: "hop" }]] },
+            // Scene 2 · 부동산 — the secretary · Dave the broker · a one-room place for a woman living alone
+            { k: "scene", n: 2, place: "부동산", sec: 13, bg: "realty", who: [SEC, DAVE, CHERRY, BUKIE],
+                cast: { [SEC]: { expr: "happy" }, [DAVE]: { expr: "smug", pose: "hips" } },
+                lines: [
+                    [SEC, "어서 오세요~ 반가워요!", { expr: "happy", pose: "wave", sfx: "door" }],
+                    [DAVE, "중개인 Dave입니다. 어떤 방을 찾으세요?", { expr: "smug", pose: "hips", to: CHERRY }],
+                    [CHERRY, "여자 혼자 살기 좋은 1인실이요.", { expr: "happy" }],
+                    [DAVE, "안전하고 좋은 매물이 있어요. 가시죠!", { expr: "excited", pose: "point" }]] },
+            // Scene 3 · 아파트 객실 내부 — the clean bathroom · the big living room · 15% off · she signs (close-up) · Dave's grin · Bukie's doubt
+            { k: "scene", n: 3, place: "아파트 객실 내부", sec: 15, bg: "apartment", who: [DAVE, CHERRY, BUKIE],
+                cast: { [DAVE]: { expr: "smug", pose: "point" } },
+                lines: [
+                    [DAVE, "깨끗한 화장실, 넓은 거실! 치안도 최고예요.", { expr: "excited", pose: "point", sfx: "door" }],
+                    [CHERRY, "음… 어떡하지…", { expr: "sweat", pose: "shrug" }],
+                    [BUKIE, "할인은 안 되나요?", { expr: "blank", pose: "point", to: DAVE }],
+                    [DAVE, "특별히 시세보다 15% 싸게 드릴게요!", { expr: "excited", pose: "both" }],
+                    [CHERRY, "……계약할게요!", { expr: "happy", hold: "paper" }]] },
+            { k: "scene", n: 3, place: "아파트 객실 내부", sec: 3, bg: "apartment", close: true, who: [CHERRY],
+                cast: { [CHERRY]: { expr: "happy", hold: "paper" } },
+                lines: [["", "(사각사각) 서명하는 Cherry.", { pop: { e: "✍️", at: CHERRY } }]] },
+            { k: "scene", n: 3, place: "아파트 객실 내부", sec: 3, bg: "apartment", close: true, who: [DAVE],
+                cast: { [DAVE]: { expr: "evil" } },
+                lines: [[DAVE, "(크크크… 걸려들었군.)", { expr: "evil" }]] },
+            { k: "scene", n: 3, place: "아파트 객실 내부", sec: 6, bg: "apartment", who: [DAVE, CHERRY, BUKIE],
+                cast: { [DAVE]: { expr: "evil", pose: "hips" }, [CHERRY]: { expr: "happy", hold: "paper" }, [BUKIE]: { expr: "sweat" } },
+                lines: [
+                    [BUKIE, "(뭔가 이상한데… 뭐, 이미 끝났으니.)", { expr: "sweat", set: { [BUKIE]: { expr: "blank" } } }]] },
+            // Scene 4 · 이사 당일 — Alice from next door · 1,200,000G vs 480,000G · Dave tricked them · Bukie's plan
+            { k: "scene", n: 4, place: "이사 당일 · 아파트 복도", sec: 26, bg: "aptout", who: [CHERRY, BUKIE, ALICE], props: ["📦", "🛋️", "📦"],
+                cast: { [CHERRY]: { hold: "bag" }, [BUKIE]: { hold: "bag" }, [ALICE]: { expr: "happy" } },
+                lines: [
+                    [ALICE, "어머, 새로 이사 왔어요? 옆집 Alice예요~", { expr: "happy", pose: "wave", to: CHERRY, sfx: "whoosh" }],
+                    [CHERRY, "네! 오늘 이사 왔어요.", { expr: "happy", hold: "bag" }],
+                    [ALICE, "여기만큼 싸고 좋은 데 없죠. 렌트 얼마예요?", { expr: "smug", pose: "hips" }],
+                    [CHERRY, "120만 골드요!", { expr: "excited", hold: "bag" }],
+                    [ALICE, "뭐?! 난 20% 할인받아서 48만 골드인데!", { expr: "shock", pose: "both", act: "shake", sfx: "sting" }],
+                    [ALICE, "어떻게 두 배나 냈어요… 쯧쯧.", { expr: "sad", pose: "shrug" }],
+                    [BUKIE, "Dave 녀석이 우릴 속였어!!", { expr: "angry", act: "stomp", hold: "" }],
+                    [BUKIE, "골탕 먹일 작전이 있어. 크크크…", { expr: "evil", pose: "point", to: CHERRY }]] },
+            // Scene 5 · 부동산 — the bag of buns · potatoes and buns for Dave · the runs that won't stop · the sea of 물똥 · the crying secretary · "potato or bun?"
+            { k: "scene", n: 5, place: "부동산", sec: 36, bg: "realty", fx: "poosea", who: [SEC, DAVE, CHERRY, BUKIE],
+                cast: { [SEC]: { expr: "happy" }, [DAVE]: { expr: "smug", pose: "hips" }, [CHERRY]: { hold: "bag" }, [BUKIE]: { hold: "bag" } },
+                lines: [
+                    [SEC, "어머, 그 봉다리 가득 든 건 뭐예요?", { expr: "shock", pose: "point", sfx: "door" }],
+                    [CHERRY, "찐빵이에요! 하나 드셔 보세요~", { expr: "happy", hold: "bag", pop: { e: "🥟", at: SEC } }],
+                    [DAVE, "아이고, 입주는 잘 하셨어요?", { expr: "smug", pose: "wave" }],
+                    [CHERRY, "고마워서 감자랑 찐빵 쪄 왔어요!", { expr: "happy", hold: "bag", to: DAVE, pop: { e: "🥔", at: DAVE } }],
+                    [DAVE, "(우걱우걱) 맛있네요! …으윽, 배가…!!", { expr: "scared", act: "shake", sfx: "growl" }],
+                    ["", "뿌지지직!!! 멈추지 않는 물똥!", { sfx: "splash", flash: true, add: "poo-on", pop: { e: "💩", at: DAVE, stay: true }, set: { [DAVE]: { expr: "dizzy", act: "shake" }, [SEC]: { expr: "shock" } } }],
+                    [BUKIE, "푸하하! 다시는 돈 갖고 장난치지 마!", { expr: "excited", act: "laugh", sfx: "laugh", hold: "" }],
+                    ["", "물똥을 뒤집어쓰고 우는 비서…", { add: "poo-sec", pop: { e: "💩", at: SEC, stay: true }, set: { [SEC]: { expr: "cry", act: "shake" } } }],
+                    [CHERRY, "감자가 더 맛있었어요? 찐빵이 더 맛있었어요?", { expr: "smug", to: SEC }],
+                    [SEC, "으아아앙!!!", { expr: "cry", act: "shake", sfx: "sob" }]] },
+            { k: "end", sec: 6, text: "The End", music: "cbtitle" }
+        ]
+    };
+};
+// ---------------------------------------------------------------- ⭐ built-in movie: 42항공모함특수단 (Air Fleet 42 · Ghost Reels · Dylan)
+//   an air-force action film: the 42 Corps air base of Foggy Nation · the Polynesian 도형 항공 모함 (a flying carrier made of shapes)
+//   title: { style: "jets" } — fighter jets streak across a stormy sky, contrails crossing · the titles rise from below
+//   music: airtitle · airbase · airpit · airfight · airgrim · airsoar · airend (screens/vhs.js STYLES)
+//   new sets: tower (사령탑) · jetpit (조종실) · airsky (하늘) · snowpeak (설산) · briefing (작전 회의실) · airdeck (이착륙 데크)
+//   new fx: fight2 / fight1 (S2 / S1 against the shape carrier — add "shoot-a" · "shoot-b" · "hit-a" · "dodge-a" · "behind" · "shoot-a2" · "hit-b")
+//     · crash (add "crash-go" · "crash-boom") · cruise (S1 crossing the sky, a contrail behind — add "away") · liftoff (add "lift") · landing (add "land")
+//   cover: spine (no logo · bold gothic titles · 1 still) · front { jet } (S1 crossing a sky full of contrails) · back { jet } (2 stills · plot · date)
+const airFleet42 = () => {
+    const P = n => findPid(n);
+    const JASON = "Jason", NICK = "Nick", KENNY = "Kenny", HAYDEN = "Hayden", JOHN = "John", PILOT = "Polynesian Pilot";
+    return {
+        id: "m_air_fleet_42", builtin: true,
+        en: "Air Fleet 42", ko: "42항공모함특수단",
+        brand: "ghost", nation: "Foggy Nation", date: "145-04-13", creator: "Dylan", stock: { maps: 27, shops: 31, spread: true },
+        bodyCount: [
+            { r: HAYDEN, scene: "Scene 4 · 안개나라의 설산 꼭대기", how: "도형 항공 모함의 미사일에 의해 항공기 날개 부분이 격추당하면서, 추락 및 폭발 사고로 즉사함.", shot: { bg: "snowpeak" } },
+            { r: PILOT, scene: "Scene 10 · 하늘 (방공 식별 구역)", how: "42 항공 모함 S1의 미사일에 의해 뒷부분이 격추당하면서, 추락 및 폭발 사고로 즉사함.", shot: { bg: "airsky" } }
+        ],
+        genres: ["액션"], rating: "yellow", stars: 3, quality: 3, lgbtq: false,
+        cast: [
+            { ko: "큰고스트", pid: P("큰고스트"), role: JASON, part: "lead" },
+            { ko: "닉고스트", pid: P("닉고스트"), role: NICK, part: "support" },
+            { ko: "재물복고스트", pid: P("재물복고스트"), role: KENNY, part: "support" },
+            { ko: "또이또이고스트", pid: P("또이또이고스트"), role: HAYDEN, part: "support" },
+            { ko: "차차누가고스트", pid: P("차차누가고스트"), role: JOHN, part: "extra" },
+            { ko: "S네모", pid: P("S네모"), role: PILOT, part: "extra" }
+        ],
+        plot: "안개나라의 공군기지, '42 Corps'. 이곳에서 작전 사령관으로 근무하는 Jason. 그는 과거에 격투기 파일럿으로 20년 동안 복역하다가 최근에 공로를 인정받아 작전 사령관으로 부임한 신출 장교이다. 최근 폴리네시아와 안개나라 사이의 영공을 벗어나 도형 항공 모함이 침투했다는 긴급 공지를 하달받는다. 급하게 42 항공 모함 S2을 보내는 Jason. 하지만 방공 식별 구역에서 Jason이 보낸 42 항공 모함 S2가 도형 항공 모함에 의해 격파됐다는 비보를 전해듣는데......",
+        music: "airtitle",
+        cover: {
+            // 중간표지: no logo · the Korean title vertical, big, bold gothic · the English title small, sideways · 1 still · a stern steel-grey look
+            spine: { font: "bold", sub: "side", noLogo: true, bg: "linear-gradient(180deg, #1e293b, #0f172a 55%, #1c1917)", koColor: "#e2e8f0", enColor: "#facc15",
+                still: { bg: "jetpit", who: [{ r: JASON, expr: "cool", pose: "point", hold: "radio" }] } },
+            // 앞표지: the logo + 주연 · the Korean title big across (bold gothic) · the English title small · S1 crossing a sky full of contrails · 제작년월일
+            front: { bg: "#0b1a33", jet: {} },
+            // 뒷표지: the logo · 2 stills · the plot · 제작년월일 (no titles · no cast · no promo) — the same sky as the front
+            back: { jet: {}, stills: [
+                { bg: "briefing", who: [{ r: KENNY, expr: "angry", pose: "point" }, { r: JASON, expr: "sweat", pose: "shrug" }, { r: NICK, expr: "scared" }] },
+                { bg: "airdeck", who: [{ r: NICK, expr: "excited", pose: "both" }, { r: JASON, expr: "cool", pose: "hips" }, { r: KENNY, expr: "happy", pose: "wave" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 11, style: "jets", music: "airtitle", koAt: 6200 },
+            { k: "cast", sec: 16, parts: ["lead", "support"] },
+            // Scene 1 · 42 공군 기지 사령탑 — the alert: the shape carrier is over the border · Nick, send S2!
+            { k: "scene", n: 1, place: "42 공군 기지 사령탑", music: "airbase", sec: 30, bg: "tower", who: [JASON, NICK],
+                cast: { [JASON]: { expr: "blank", pose: "hips" }, [NICK]: { expr: "happy", hold: "radio" } },
+                lines: [
+                    ["", "안개나라의 공군기지 '42 Corps', 사령탑.", { sfx: "alarm" }],
+                    ["", "📡 긴급 작전 명령: 폴리네시아의 도형 항공 모함이 영공을 벗어나 안개나라 영토로 침투!", { pop: { e: "🚨", at: JASON } }],
+                    [JASON, "뭐라고?! 도형 항공 모함이 우리 영토에?!", { expr: "shock", pose: "both" }],
+                    [JASON, "Nick! 당장 42 항공 모함 S2를 출격시켜!", { expr: "angry", pose: "point", to: NICK }],
+                    [NICK, "네, 사령관님! 42 항공 모함 S2, 출격 준비!", { expr: "excited", pose: "wave", hold: "radio" }],
+                    [JASON, "도형 항공 모함을 반드시 격추한다!", { expr: "cool", pose: "point" }]] },
+            // Scene 2 · 42 항공 모함 S2 조종실 안 — Hayden hears the order on the radio · off into the sky
+            { k: "scene", n: 2, place: "42 항공 모함 S2 조종실 안", music: "airpit", sec: 20, bg: "jetpit", who: [HAYDEN], call: JASON,
+                cast: { [HAYDEN]: { expr: "cool", hold: "radio" } },
+                lines: [
+                    ["", "42 항공 모함 S2 조종실. 파일럿 Hayden이 조종간을 잡는다.", { sfx: "engine" }],
+                    [JASON, "Hayden, 들리나? 방공 식별 구역의 도형 항공 모함을 격추하라!", {}],
+                    [HAYDEN, "라저! 42 항공 모함 S2, 출격합니다!", { expr: "cool", pose: "point", hold: "radio" }],
+                    ["", "콰아아앙— 창공을 가로지르며 날아오르는 S2!", { sfx: "whoosh", add: "boost", hangup: true }]] },
+            // Scene 3 · 하늘 (방공 식별 구역) — S2 fires in a hurry · the shape carrier strikes back · the wing is hit · S2 falls
+            { k: "scene", n: 3, place: "하늘 (방공 식별 구역)", music: "airfight", sec: 26, bg: "airsky", fx: "fight2", who: [],
+                lines: [
+                    ["", "방공 식별 구역. 영토를 침범한 도형 항공 모함이 눈앞에!", { sfx: "engine" }],
+                    [HAYDEN, "타깃 확인! 미사일 발사!!", { sfx: "whoosh", add: "shoot-a" }],
+                    [PILOT, "어림없지! 반격이다!", { sfx: "whoosh", add: "shoot-b", sec: 2.4 }],
+                    ["", "콰광!!! 도형 항공 모함의 미사일이 S2의 날개에 명중!", { sfx: "boom", flash: true, add: "hit-a" }],
+                    [HAYDEN, "날개가… 날개가 당했다!! 중심을 잃는다!!", { sfx: "alarm" }]] },
+            // Scene 4 · 안개나라의 설산 꼭대기 — Hayden's scream (close-up) · S2 crashes into the snowy peak and blows up
+            { k: "scene", n: 4, place: "42 항공 모함 S2 조종실 안", sec: 4, bg: "jetpit", close: true, cls: "alarm-red", who: [HAYDEN],
+                cast: { [HAYDEN]: { expr: "scared", act: "shake" } },
+                lines: [[HAYDEN, "으아아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream" }]] },
+            { k: "scene", n: 4, place: "안개나라의 설산 꼭대기", music: "stop", sec: 16, bg: "snowpeak", fx: "crash", who: [],
+                lines: [
+                    ["", "중심을 잃고 곤두박질치는 42 항공 모함 S2.", { add: "crash-go", sfx: "whoosh" }],
+                    ["", "콰콰콰쾅!!! 설산 한가운데에 추락해 폭발하고 만다.", { add: "crash-boom", sfx: "boom", flash: "red" }],
+                    ["", "Hayden은 그 자리에서 목숨을 잃고 말았다…", { music: "sad" }]] },
+            // Scene 5 · 42 공군 기지 사령탑 — the radio goes dead · Hayden is dead · Jason's grim face · Kenny calls
+            { k: "scene", n: 5, place: "42 공군 기지 사령탑", music: "airgrim", sec: 26, bg: "tower", who: [NICK, JASON],
+                cast: { [NICK]: { expr: "scared", hold: "radio" }, [JASON]: { expr: "blank", pose: "hips" } },
+                lines: [
+                    ["", "치지직— 폭발음과 함께 무전이 끊긴다.", { sfx: "tvoff" }],
+                    [NICK, "S2 응답하라! Hayden! Hayden!!", { expr: "scared", hold: "radio", act: "shake" }],
+                    ["", "📻 \"…S2 추락. 파일럿 Hayden 사망 확인…\"", {}],
+                    [NICK, "사령관님… Hayden이… 전사했습니다.", { expr: "cry", hold: "radio" }],
+                    ["", "상황을 직감한 Jason의 얼굴이 굳어진다.", { set: { [JASON]: { expr: "annoyed" } } }],
+                    ["", "띠리리링— 작전팀 중령 Kenny의 긴급 호출.", { sfx: "ring", set: { [JASON]: { expr: "sweat" } } }]] },
+            // Scene 6 · 42 공군 기지 작전 회의실 — Kenny roars · only S1 can stop them · only Jason can fly S1 · he remembers
+            { k: "scene", n: 6, place: "42 공군 기지 작전 회의실", music: "airgrim", sec: 34, bg: "briefing", who: [KENNY, JASON, NICK],
+                cast: { [KENNY]: { expr: "angry" }, [JASON]: { expr: "sweat" }, [NICK]: { expr: "scared" } },
+                lines: [
+                    [KENNY, "42 항공 모함 S2를 보낸 건 Jason, 자네의 실수야!!!!", { expr: "angry", pose: "point", act: "stomp", to: JASON }],
+                    [KENNY, "도형 항공 모함과 맞서려면, 42 항공 모함 S1을 보냈었어야 돼!!!!", { expr: "angry", pose: "both" }],
+                    [KENNY, "폴리네시아 새끼들이 더 들어오기 전까지 빨리 이 사단을 막으라고!!!! 42 항공 모함 S1 밖에 없어!!!!", { expr: "angry", act: "stomp" }],
+                    ["", "하지만 42 항공 모함 S1을 조종할 수 있는 파일럿은 Jason뿐…", { set: { [NICK]: { expr: "sweat" } } }],
+                    [JASON, "(난감)……", { expr: "sweat", pose: "shrug" }],
+                    ["", "Jason은 파일럿으로 일했던 시절을 떠올린다…", { sfx: "whoosh", music: "stop" }]] },
+            // Scene 7 · 하늘 (안개나라 영토) — the memory: S1's last flight · John's congratulations · the contrail
+            { k: "scene", n: 7, place: "하늘 (안개나라 영토) · 회상", music: "airsoar", sec: 9, bg: "airsky", fx: "cruise", cls: "flashback", who: [],
+                lines: [
+                    ["", "[ 회상 ] 안개나라 영토 위의 하늘.", { sfx: "engine" }],
+                    ["", "42 항공 모함 S2보다 몸집이 3배 이상 큰 거대한 항공 모함, 42 항공 모함 S1."]] },
+            { k: "scene", n: 7, place: "42 항공 모함 S1 조종실 · 회상", sec: 26, bg: "jetpit", cls: "flashback big", who: [JASON, JOHN],
+                cast: { [JASON]: { expr: "excited", pose: "both" }, [JOHN]: { expr: "happy" } },
+                lines: [
+                    [JASON, "야호~!!! 마지막 비행이다!!!", { expr: "excited", pose: "both", act: "hop" }],
+                    [JOHN, "작전 사령관 진급, 축하드립니다!", { expr: "happy", pose: "wave", to: JASON }],
+                    [JOHN, "이제 더 이상 조종기 핸들 잡을 일 없으셔서 좋으시겠습니다!!!!", { expr: "excited" }],
+                    [JASON, "고마워 John, 20년이나 잡았으면 이제 됐지 않나??? 나도 이제 지긋지긋해.", { expr: "smug", pose: "shrug" }],
+                    [JASON, "사령탑에 편히 앉아서 날씨 예보나 들어야지!!!", { expr: "cool", act: "laugh" }]] },
+            { k: "scene", n: 7, place: "하늘 (안개나라 영토) · 회상", sec: 7, bg: "airsky", fx: "cruise", cls: "flashback", who: [],
+                lines: [["", "아름다운 비행운을 남기며 유유자적하게 사라지는 42 항공 모함 S1.", { add: "away" }]] },
+            // Scene 8 · 42 공군 기지 작전 회의실 — back to now · "so what will you do?" · "I'll fly S1…" · Nick, take the tower
+            { k: "scene", n: 8, place: "42 공군 기지 작전 회의실", music: "airgrim", sec: 30, bg: "briefing", who: [KENNY, JASON, NICK],
+                cast: { [KENNY]: { expr: "annoyed", pose: "hips" }, [JASON]: { expr: "blank" }, [NICK]: { expr: "sweat" } },
+                lines: [
+                    ["", "다시 현실. 회의실 분위기는 삭막하기만 하다.", { sfx: "whoosh" }],
+                    ["", "Nick은 Kenny와 Jason의 눈치만 살핀다.", { set: { [NICK]: { expr: "sweat", act: "shake" } } }],
+                    [KENNY, "그래서 어떻게 할 작정이냐고!!!!!", { expr: "angry", pose: "point", act: "stomp", to: JASON }],
+                    [JASON, "하… 제, 제가 하겠습니다. 42 항공 모함 S1… 운전대 다시 잡아야죠…", { expr: "sweat", pose: "shrug" }],
+                    [NICK, "네?! 사령관님이 직접요?!", { expr: "shock", pose: "both" }],
+                    [JASON, "Nick, 사령탑을 잠시 부탁한다.", { expr: "cool", pose: "wave", to: NICK }],
+                    ["", "Jason이 회의실을 떠난다.", { sfx: "door", set: { [JASON]: { gone: true } } }]] },
+            // Scene 9 · 42 항공 모함 S1 조종실 안 — the wheel again · the engines · S1 slowly lifts · Nick watches from the tower
+            { k: "scene", n: 9, place: "42 항공 모함 S1 조종실 안", music: "airpit", sec: 18, bg: "jetpit", cls: "big", who: [JASON],
+                cast: { [JASON]: { expr: "blank" } },
+                lines: [
+                    ["", "오랜만에 잡아 보는 42 항공 모함 S1의 운전대.", {}],
+                    [JASON, "후우… 마음의 준비는 끝났다.", { expr: "cool" }],
+                    ["", "부우우웅— 엔진에 시동이 걸린다.", { sfx: "engine" }]] },
+            { k: "scene", n: 9, place: "42 공군 기지 이착륙 데크", sec: 8, bg: "airdeck", fx: "liftoff", who: [],
+                lines: [["", "서서히 떠오르기 시작하는 42 항공 모함 S1.", { add: "lift", sfx: "engine" }]] },
+            { k: "scene", n: 9, place: "42 공군 기지 사령탑", sec: 9, bg: "tower", who: [NICK],
+                cast: { [NICK]: { expr: "scared", hold: "radio" } },
+                lines: [
+                    ["", "사령탑에서 이 모습을 불안하게 지켜보는 Nick.", {}],
+                    [NICK, "사령관님… 제발 무사히…", { expr: "scared", hold: "radio", act: "shake" }]] },
+            // Scene 10 · 하늘 (방공 식별 구역) — the carrier fires · a steep climb, the missile misses · from behind: two missiles · the pilot screams, falls
+            { k: "scene", n: 10, place: "하늘 (방공 식별 구역)", music: "airfight", sec: 32, bg: "airsky", fx: "fight1", who: [],
+                lines: [
+                    ["", "도형 항공 모함이 활개를 치는 방공 식별 구역으로 진입하는 S1!", { sfx: "engine" }],
+                    [PILOT, "또 왔군! 이번에도 떨어뜨려 주마!", {}],
+                    [PILOT, "발사!!", { sfx: "whoosh", add: "shoot-b dodge-a", sec: 2 }],
+                    [JASON, "어딜!!", { sfx: "whoosh" }],
+                    ["", "가파른 급상승! 아슬아슬하게 미사일을 피하는 S1!", {}],
+                    [JASON, "이제 내 차례다. 뒤를 잡았어!", { add: "behind" }],
+                    ["", "슈슈숙— 도형 항공 모함의 뒤로 미사일 2발 발사!", { add: "shoot-a2", sfx: "burst", sec: 3.4 }],
+                    ["", "콰광!!!", { add: "hit-b", sfx: "boom", flash: true }]] },
+            { k: "scene", n: 10, place: "도형 항공 모함 조종석", sec: 7, bg: "jetpit", close: true, cls: "alarm-red foe", who: [PILOT],
+                cast: { [PILOT]: { expr: "scared", act: "shake" } },
+                lines: [
+                    [PILOT, "으아아아악!!!", { expr: "scared", act: "shake", sfx: "scream" }],
+                    ["", "Polynesian Pilot은 비명을 지르며 항공 모함과 함께 추락한다.", { sfx: "boom", flash: "red" }]] },
+            // Scene 11 · 42 공군 기지 사령탑 — Nick cheers · Kenny slowly claps
+            { k: "scene", n: 11, place: "42 공군 기지 사령탑", music: "victory", sec: 18, bg: "tower", who: [NICK, KENNY],
+                cast: { [NICK]: { expr: "scared", hold: "radio" }, [KENNY]: { expr: "blank", pose: "hips" } },
+                lines: [
+                    ["", "📻 \"도형 항공 모함, 격추 확인!\"", {}],
+                    [NICK, "와아아아!!! 해냈다!!! 사령관님이 해내셨어요!!!", { expr: "excited", pose: "both", act: "jump" }],
+                    ["", "옆에 서 있던 Kenny가 흡족한 표정으로 천천히 박수를 친다.", { sfx: "clap", set: { [KENNY]: { expr: "smug", pose: "both", act: "hop" } } }],
+                    [KENNY, "훌륭하군, Jason.", { expr: "smug", pose: "both" }]] },
+            // Scene 12 · 42 공군 기지 이착륙 데크 — S1 lands · Jason, helmet off · the three hug
+            { k: "scene", n: 12, place: "42 공군 기지 이착륙 데크", music: "airsoar", sec: 24, bg: "airdeck", fx: "landing", who: [NICK, JASON, KENNY],
+                cast: { [JASON]: { expr: "cool", pose: "hips", gone: true }, [NICK]: { expr: "excited" }, [KENNY]: { expr: "smug", pose: "hips" } },
+                lines: [
+                    ["", "하늘을 가로지르던 42 항공 모함 S1이 천천히 데크에 착륙한다.", { add: "land", sfx: "engine" }],
+                    ["", "헬멧을 벗으며 멋진 폼으로 걸어 나오는 Jason.", { sfx: "whoosh", pop: { e: "🪖", at: JASON }, set: { [JASON]: { gone: false, expr: "cool", pose: "hips" } } }],
+                    [NICK, "사령관님!!!", { expr: "excited", pose: "both", act: "run", to: JASON }],
+                    [KENNY, "잘 돌아왔네, Jason!", { expr: "happy", pose: "wave", to: JASON }],
+                    ["", "세 사람은 서로를 껴안고 승리의 기쁨을 함께 즐긴다.", { music: "victory", sfx: "clap", set: { [NICK]: { act: "hug", expr: "love" }, [JASON]: { act: "hug", expr: "excited" }, [KENNY]: { act: "hug", expr: "excited" } } }]] },
+            { k: "end", sec: 14, text: "The End", fade: "airsky", credits: true, music: "airend" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

@@ -23,6 +23,7 @@ import * as G from "../game/season.js";
 import { account } from "../game/bank.js";
 import { avatar, displayName } from "../ui/profile.js";
 import { foodArt } from "../ui/foodArt.js";
+import { entryGauge } from "../ui/entryGauge.js";
 
 const nm = pid => displayName(Store.player(pid));
 const timeOk = t => !t || t.remaining > 0 || (toast("⏰ 플레이 시간이 끝났습니다", "warn"), false);
@@ -56,9 +57,9 @@ export function foodGaugeInfo() {
         h("button.btn.gold", { onclick: () => m.close() }, "확인")), { title: "🍚 식량 게이지 정보" });
 }
 // 🎡 the food corner entry roulette (a wheel cut by the odds; spinTo(i) lands on segment i)
-const segLabel = s => s.kind === "free" ? "무료 입장" : s.kind === "paid" ? `${fmt(s.fee)}G` : "입장 거절";
+export const segLabel = s => s.kind === "free" ? "무료 입장" : s.kind === "paid" ? `${fmt(s.fee)}G` : "입장 거절";
 const SEG_COLOR = s => s.kind === "free" ? "#22c55e" : s.kind === "no" ? "#ef4444" : ({ 1000: "#facc15", 3000: "#f59e0b", 5000: "#f97316", 10000: "#a855f7" }[s.fee] || "#eab308");
-function entryWheelEl(wheel, landed = null) {
+export function entryWheelEl(wheel, landed = null) {
     const total = wheel.reduce((a, s) => a + s.w, 0);
     let a = 0;
     const segs = wheel.map(s => { const from = a / total * 360; a += s.w; return { s, from, to: a / total * 360 }; });
@@ -110,8 +111,10 @@ export function foodCornerView(pid, corner, key, { turn = null, onChange = () =>
         }
         if (!door) {
             const label = corner.entry === "paid" && corner.fee ? `💰 입장료 ${fmt(corner.fee)}G 내고 입장` : corner.entry === "random" ? "🎲 입장 시도 (60%)" : "🚪 입장하기";
+            // 🎛️ a random door: the 입장계기판 — the corner opens only on 입장
+            const randomGauge = corner.entry === "random" ? entryGauge({ chance: Math.round(L.RANDOM_ENTRY * 100), name: corner.name, decide: () => { const d = LF.foodDoor(pid, key, corner); if (d.short) { toast(d.why, "warn"); return false; } return !!d.in; }, onDone: () => { onChange(); render(); } }) : null;
             wrap.replaceChildren(head, note ? h("p.notice", note) : null, h("div.fc-door", h("div.fc-door-ico", "🚪"), h("p", `${corner.name}에 오신 것을 환영합니다!`),
-                h("button.btn.gold.big", { onclick: enter }, label)));
+                randomGauge || h("button.btn.gold.big", { onclick: enter }, label)));
             return;
         }
         if (!door.in) { wrap.replaceChildren(head, h("div.fc-door.no", h("div.fc-door-ico", "🙅"), h("p", "입장 거절… 이번 라운드에는 이 코너에 들어갈 수 없습니다."))); return; }
@@ -199,8 +202,8 @@ export function lodgeView(pid, loc, lodge, { turn, onChange = () => { } } = {}) 
     const wrap = h("div.lg-view", { style: { "--lg": lodge.color || "#eab308" } });
     let rounds = 1, inner = null, rolling = null; // rolling: the room type whose doors are being shuffled right now
     const discount = lodge.id === "hotel" || lodge.k === "hotel" ? EP.hotelDiscount(pid) : 0;
-    // 🙈 a random (or free) door is rolled only when the player pays for a room — the result is not shown before that
-    const hiddenDoor = lodge.entry !== "paid";
+    // 🎛️ a random door: the 입장계기판 first — the rooms open only on 입장 · 🙈 a free door is settled when the player pays for a room
+    const hiddenDoor = lodge.entry === "free";
     const render = () => {
         const door = LF.lodgeDoorOf(turn, loc.id, lodge);
         const stay = LF.stayOf(pid, loc.id), mine = stay && stay.k === lodge.k;
@@ -211,7 +214,9 @@ export function lodgeView(pid, loc, lodge, { turn, onChange = () => { } } = {}) 
             lodge.needTypes ? h("small.lg-need" + (need.ok ? ".ok" : ""), `🐾 ${lodge.needTypes.join(" / ")} 속성 이모몬스터 필요`) : null,
             lodge.freeTypes ? h("small.lg-need.ok", `🐾 ${lodge.freeTypes.join(" / ")} 속성 이모몬스터 보유자는 무료`) : null,
             discount ? h("small.lg-need.ok", `🏙️ HYHG Corp. 직원 할인 ${Math.round(discount * 100)}%`) : null,
-            lodge.owner ? h("small.lg-need.ok", "🔑 이 맵의 Self-Business 오너 전용 · 시즌 내내 무료 (입장만 랜덤)") : null));
+            lodge.owner ? h("small.lg-need.ok", "🔑 이 맵의 Self-Business 오너 전용 · 시즌 내내 무료 (입장만 랜덤)") : null,
+            lodge.needPet ? h("small.lg-need" + (need.ok ? ".ok" : ""), `🐾 펫 보유자 전용 · 입장 ${Math.round(lodge.chance * 100)}% (펫 + 펫효과 함께 보유 시 ${Math.round(lodge.comboChance * 100)}%)`) : null,
+            lodge.needFrame ? h("small.lg-need" + (need.ok ? ".ok" : ""), `🖼️ 프레임 착용자 전용 · 입장 ${Math.round(lodge.chance * 100)}% (프레임 + 프레임효과 함께 착용 시 ${Math.round(lodge.comboChance * 100)}%)`) : null));
         const where = stay && stay.locId !== loc.id ? ` (${LOC_BY_ID[stay.locId]?.name || stay.locId}에서 예약)` : "";
         const stayBox = stay ? h("div.lg-stay" + (mine ? ".mine" : ""), avatar(pid, 40, { effect: false }),
             h("div", h("b", mine ? `🛏️ ${lodge.name} ${stay.key.split("-")[1]}번에 머무는 중${where}` : `🛏️ ${stay.lodge || "숙소"}에 머무는 중${where}`),
@@ -219,6 +224,11 @@ export function lodgeView(pid, loc, lodge, { turn, onChange = () => { } } = {}) 
             mine ? h("button.btn.small.red.lg-out", { onclick: checkout }, "🧳 체크아웃") : null) : null;
         const kids = [head, stayBox];
         if (!need.ok) { wrap.replaceChildren(...kids, h("p.notice.warn", `🚫 ${need.why}`), roomBoard(false)); return; }
+        if (!door && lodge.entry === "random") {
+            const chance = Math.round(LF.lodgeChance(pid, lodge) * 100);
+            wrap.replaceChildren(...kids, h("div.fc-door", h("div.fc-door-ico", lodge.emoji), entryGauge({ chance, name: lodge.name, decide: () => { if (!timeOk(turn)) return false; const d = LF.lodgeDoor(pid, turn, loc.id, lodge); if (d.why && !d.in) toast(d.why, "warn"); return !!d.in; }, onDone: () => { onChange(); render(); } })), roomBoard(false));
+            return;
+        }
         if (!door && !hiddenDoor) {
             const label = lodge.fee && !LF.freeStay(pid, lodge) ? `💰 입장료 ${fmt(lodge.fee)}G 내고 입장` : "🚪 입장하기";
             wrap.replaceChildren(...kids, h("div.fc-door", h("div.fc-door-ico", lodge.emoji), h("button.btn.gold.big", { onclick: enter }, label)), roomBoard(false));
@@ -366,6 +376,7 @@ export function employView(pid, { turn = null, onChange = () => { } } = {}) {
             !acc ? h("p.notice.warn", "🏦 Business Bank 계좌가 없습니다 — 은행에서 계좌를 먼저 만드세요") : h("p.notice", `🏦 내 계좌 ${acc.code} · 이번 시즌 지원 ${mine.length}/${L.APPLY_PER_SEASON}`),
             offers.length ? h("div.ep-offer", h("b", "🎉 최종 합격 통보가 있습니다!"), h("button.btn.gold", { onclick: async () => { await offerFlow(pid); onChange(); render(); } }, "입사 결정하기")) : null,
             arizalBox(pid, turn, () => { onChange(); render(); }),
+            EP.flightPending(pid) && turn ? h("div.ep-offer", h("b", "✈️ Gamblers Airlines 1차 비행테스트를 아직 치르지 않았습니다!"), h("button.btn.gold", { onclick: async () => { await flightTest(pid); onChange(); render(); } }, "✈️ 비행테스트 시작")) : null,
             h("div.ep-list", L.COMPANY_LIST.map(C => {
                 const st = EP.applyStatus(pid, C.id), c = EP.cohort(C.id), prog = EP.inProcess(C.id);
                 const staff = EP.staffOf(C.id);
@@ -388,11 +399,71 @@ export function employView(pid, { turn = null, onChange = () => { } } = {}) {
         const r = EP.applyTo(pid, C.id);
         if (!r.ok) return toast(r.why, "warn");
         if (r.instant) { Sound.coin(); await volWait(pid, C); onChange(); render(); return; }
+        if (C.flightTest) { Sound.coin(); await flightTest(pid); onChange(); render(); return; }
         Sound.coin(); toast(r.full ? `📨 지원 완료! 지원자 ${L.APPLY_MAX}명이 모여 심사가 시작됩니다 (다음 라운드에 1차 결과)` : `📨 지원 완료! (지원자 ${r.n}/${L.APPLY_MAX} — 다 차면 심사 시작)`, "ok", 4200);
         onChange(); render();
     }
     render();
     return wrap;
+}
+// ✈️ Gamblers Airlines 1차 비행테스트: a sky-blue flappy flight — tap / click / SPACE to climb, slip through the gaps
+//   between the clouds and towers, stay up for 30 s. Hitting anything (or the ground / the top) ends it.
+export async function flightTest(pid) {
+    const SEC = L.FLIGHT_TEST_SEC, W = 480, H = 320;
+    const cv = h("canvas.ft-canvas", { width: W, height: H });
+    const info = h("div.ft-info", h("b", `⏱️ ${SEC}.0`), h("small", "클릭 · 터치 · SPACE = 상승"));
+    const body = h("div.ft-wrap", h("p.muted.small", `✈️ ${SEC}초 동안 장애물에 부딪히지 않고 비행하면 통과입니다 (한 번만 응시 가능)`), info, cv,
+        h("div.ft-start", h("button.btn.gold.big", "🛫 비행 시작")));
+    const m = modal(body, { title: "✈️ Gamblers Airlines · 1차 비행테스트", closable: false, wide: true });
+    const g = cv.getContext("2d");
+    const P = { x: 110, y: H / 2, vy: 0 }, GRAV = 900, FLAP = -290, SPEED = 150, GAP = 120, EVERY = 1.75;
+    let pipes = [], t = 0, spawn = 0.6, alive = true, started = false, last = 0, clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 90, y: 20 + (i * 47) % 140, s: 0.6 + (i % 3) * 0.3 }));
+    const flap = () => { if (!started || !alive) return; P.vy = FLAP; Sound.tick?.(); };
+    const key = e => { if (e.code === "Space" || e.key === " ") { e.preventDefault(); flap(); } };
+    cv.addEventListener("pointerdown", flap);
+    document.addEventListener("keydown", key);
+    const draw = () => {
+        const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#38bdf8"); sky.addColorStop(1, "#e0f2fe");
+        g.fillStyle = sky; g.fillRect(0, 0, W, H);
+        g.font = "28px serif"; g.globalAlpha = 0.85; for (const c of clouds) g.fillText("☁️", c.x, c.y); g.globalAlpha = 1;
+        for (const p of pipes) {
+            g.fillStyle = "#64748b"; g.fillRect(p.x, 0, 46, p.top); g.fillRect(p.x, p.top + GAP, 46, H - p.top - GAP);
+            g.fillStyle = "#94a3b8"; g.fillRect(p.x - 4, p.top - 14, 54, 14); g.fillRect(p.x - 4, p.top + GAP, 54, 14);
+            g.fillStyle = "#fde047"; for (let y = 8; y < p.top - 20; y += 22) g.fillRect(p.x + 10, y, 8, 8); for (let y = p.top + GAP + 24; y < H - 8; y += 22) g.fillRect(p.x + 26, y, 8, 8);
+        }
+        g.fillStyle = "#65a30d"; g.fillRect(0, H - 10, W, 10);
+        g.save(); g.translate(P.x, P.y); g.rotate(Math.max(-0.5, Math.min(0.7, P.vy / 500))); g.font = "34px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✈️", 0, 0); g.restore();
+    };
+    const hit = () => P.y < 10 || P.y > H - 22 || pipes.some(p => P.x + 14 > p.x && P.x - 14 < p.x + 46 && (P.y - 12 < p.top || P.y + 12 > p.top + GAP));
+    draw();
+    const result = await new Promise(res => {
+        body.querySelector(".ft-start button").onclick = e => {
+            e.currentTarget.parentNode.remove(); started = true; last = performance.now(); P.vy = FLAP;
+            const step = now => {
+                if (!alive) return;
+                const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+                P.vy += GRAV * dt; P.y += P.vy * dt;
+                spawn -= dt; if (spawn <= 0) { spawn = EVERY; pipes.push({ x: W + 10, top: 40 + Math.random() * (H - GAP - 90) }); }
+                for (const p of pipes) p.x -= SPEED * dt;
+                pipes = pipes.filter(p => p.x > -60);
+                for (const c of clouds) { c.x -= SPEED * c.s * 0.3 * dt; if (c.x < -40) c.x = W + 20; }
+                draw();
+                info.firstChild.textContent = `⏱️ ${Math.max(0, SEC - t).toFixed(1)}`;
+                if (hit()) { alive = false; Sound.boom(); return res({ ok: false, sec: t }); }
+                if (t >= SEC) { alive = false; return res({ ok: true, sec: SEC }); }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        };
+    });
+    document.removeEventListener("keydown", key);
+    EP.recordFlight(pid, result.ok, result.sec);
+    result.ok ? (Sound.fanfare(), confetti(50, ["✈️", "☁️", "✨"])) : Sound.lose();
+    body.replaceChildren(h("div.ft-result" + (result.ok ? ".ok" : ".no"), h("div.big", result.ok ? "🛬" : "💥"),
+        h("h3", result.ok ? "비행테스트 성공!" : "비행테스트 실패…"),
+        h("p", result.ok ? `${SEC}초를 무사히 비행했습니다. 지원자가 다 차면 심사에서 1차 결과가 확정됩니다.` : `${result.sec.toFixed(1)}초에 충돌했습니다. (지원료는 돌려받지 못합니다)`),
+        h("div.row.end", h("button.btn.gold", { onclick: () => m.close() }, "확인"))));
+    await m.closed;
 }
 // 🤲 Voluntary Inc.: the 30-second wait for the result — closing this window (or ending the turn) before it = 탈락
 async function volWait(pid, C) {
@@ -476,7 +547,7 @@ export function companyView(pid, { turn = null, onChange = () => { } } = {}) {
         wrap.replaceChildren(
             coCard(C, h("div.ep-co-body",
                 h("div.ep-badge-big", companyMark(pid, 44), h("div", h("b", `${nm(pid)} — ${EP.teamOf(pid) ? `${EP.teamOf(pid).emoji} ${EP.teamOf(pid).name} ` : ""}${EP.roleLabel(x)}${x.promos ? ` · 호봉 ${x.promos}/3` : ""}${x.warns ? ` · ⚠️ 경고 ${x.warns}/${L.WARN_MAX}` : ""}`), h("small.muted", `입사 ${new Date(x.at).toLocaleDateString()}${x.season ? ` (시즌 ${x.season})` : ""} · 급여 계좌 ${x.code}`))),
-                h("div.ep-pay", h("div", h("small", "라운드 급여"), h("b", `${fmt(x.pay)} G`)), C.pts ? h("div", h("small", "라운드 포인트"), h("b", `${C.pts} P`)) : null, h("div", h("small", "급여 입금"), h("b", `🏦 ${x.code}`))),
+                h("div.ep-pay", h("div", h("small", "라운드 급여"), h("b", `${fmt(EP.payOf(x))} G`)), C.pts ? h("div", h("small", "라운드 포인트"), h("b", `${C.pts} P`)) : null, h("div", h("small", "급여 입금"), h("b", `🏦 ${x.code}`))),
                 h("ul.ep-perks", C.perks.map(p => h("li", p)), h("li.muted", C.promoText)),
                 missionBox(pid),
                 promoBox(pid, render),
@@ -556,7 +627,7 @@ function promoBox(pid, rerender) {
         modal(h("div.co-promo-result" + (r.promoted ? ".win" : ".lose"), avatar(pid, 96), h("h3", r.promoted ? `🎉 ${r.seat.label} 진급!` : "📉 진급 불합격"),
             h("ul.co-promo-checks", r.checks.map(c => h("li" + (c.ok ? ".ok" : ".no"), `${c.ok ? "✅" : "❌"} ${c.label}`, h("small.muted", ` — ${c.text}`)))),
             h("div.co-promo-parts", r.parts.map(([k, v]) => h("span", `${k} ${v >= 0 ? "+" : ""}${v}%`)), h("b", `= ${r.chance}%`)),
-            h("p", r.promoted ? `급여 ${fmt(EP.employer(pid)?.pay || 0)}G` : r.basic ? `심사 결과 ${r.roll} ≥ ${r.chance} — 사내 미션을 1회 더 성공하면 다시 도전할 수 있습니다` : "기본 조건을 채우지 못했습니다")),
+            h("p", r.promoted ? `급여 ${fmt(EP.payOf(EP.employer(pid)))}G` : r.basic ? `심사 결과 ${r.roll} ≥ ${r.chance} — 사내 미션을 1회 더 성공하면 다시 도전할 수 있습니다` : "기본 조건을 채우지 못했습니다")),
             { title: `${C.emoji} ${C.name} 진급 심사 결과` });
         rerender();
     }

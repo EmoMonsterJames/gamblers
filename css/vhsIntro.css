@@ -1,0 +1,318 @@
+/* =====================================================================
+   🎬 영화사 오프닝 (js/screens/vhsIntro.js) — one look per studio
+   ===================================================================== */
+.vp-brand.vi { display: block; overflow: hidden; animation: none; --ink: #fff; }
+.vi > * { position: absolute; }
+.vi-logo { left: 50%; top: 50%; translate: -50% -50%; z-index: 6; display: grid; justify-items: center; gap: 6px; opacity: 0; color: var(--ink); text-align: center;
+    animation: viLogoIn .7s cubic-bezier(.3, 1.5, .5, 1) var(--at, 0s) both; }
+.vi-logo b { font: 900 30px 'Lilita One', sans-serif; text-shadow: 0 2px 8px #0009; white-space: nowrap; }
+.vi-logo small { letter-spacing: .4em; opacity: .8; font-weight: 700; }
+.vi-logo.low { top: 70%; } .vi-logo.top { top: 24%; } .vi-logo.below { top: 80%; } .vi-logo.right { left: 68%; }
+.vi-logo.corner { left: auto; right: 4%; top: auto; bottom: 6%; translate: none; }
+@keyframes viLogoIn { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+@keyframes viFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes viFadeOut { to { opacity: 0; visibility: hidden; } }
+.vi-burst { width: 0; height: 0; z-index: 3; }
+.vi-burst i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); opacity: 0;
+    animation: viBurst 1.1s ease-out var(--at) both; }
+@keyframes viBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.2); } 80% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) translateY(20px) scale(.4); } }
+
+/* 👻 Ghost Reels */
+.vi-ghost { background: radial-gradient(circle at 50% 50%, #1e293b, #020617 75%); }
+.vi-reel { width: 120px; height: 120px; left: 3%; top: 4%; animation: viSpin .5s linear 6 forwards; z-index: 2; }
+.vi-reel.r2 { left: auto; right: 3%; width: 90px; height: 90px; animation-duration: .4s; animation-iteration-count: 7; }
+.vi-reel svg, .vi-monster svg, .vi-claw svg, .vi-dancer svg, .vi-trophy svg, .vi-lips svg, .vi-kiss svg, .vi-rainbow svg, .vi-bigwand svg, .vi-shp svg, .vi-mshape svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes viSpin { to { rotate: 360deg; } }
+.vi-strip { left: 0; right: 0; top: 34%; height: 30%; overflow: hidden; background: #111; border-block: 10px dashed #475569; z-index: 1; animation: viFadeOut .3s linear 2.8s forwards; }
+.vi-strip-run { position: absolute; left: 0; top: 0; bottom: 0; display: flex; gap: 8px; padding: 6px; animation: viRun .25s linear 11; }
+.vi-frame { flex: none; width: 110px; height: 100%; background: #d6c7a1; filter: sepia(.8) blur(1px); display: grid; place-items: center; font-size: 46px; font-style: normal; }
+@keyframes viRun { from { translate: 0 0; } to { translate: -118px 0; } }
+.vi-gframe { left: 50%; top: 50%; width: 62%; height: 62%; translate: -50% -50%; z-index: 2; display: grid; place-items: center; background: #d6c7a1; border: 12px solid #111;
+    box-shadow: 0 0 0 4px #475569, 0 0 60px #cbd5e180; filter: sepia(.7); opacity: 0; animation: viFramePop .25s steps(2) 2.8s both, viFlicker .14s steps(2) 3.1s infinite; }
+.vi-gframe span { font-size: 120px; opacity: .85; animation: viGhostWob 1.4s ease-in-out infinite alternate; }
+.vi-scratch { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 37%, #0003 37% 37.5%, transparent 37.5% 71%, #fff4 71% 71.3%, transparent 71.3%); }
+@keyframes viFramePop { from { opacity: 0; scale: 1.4; } to { opacity: 1; scale: 1; } }
+@keyframes viFlicker { 50% { filter: sepia(.7) brightness(1.18); } }
+@keyframes viGhostWob { from { translate: -8px 4px; rotate: -6deg; } to { translate: 8px -6px; rotate: 6deg; } }
+.vi-gh { font-size: 42px; font-style: normal; bottom: 4%; z-index: 4; opacity: 0; animation: viGhostUp 2.6s ease-out var(--at) both; }
+@keyframes viGhostUp { 0% { opacity: 0; translate: 0 30px; } 25% { opacity: .9; } 100% { opacity: .75; translate: var(--dx) -220px; rotate: 10deg; } }
+.vi-ghost .vi-logo { background: #0f172acc; padding: 10px 22px; border-radius: 14px; box-shadow: 0 0 30px #e2e8f080; }
+
+/* 🌈 MJ Films */
+.vi-mj { background: linear-gradient(180deg, #7dd3fc, #e0f2fe 70%, #bbf7d0); --ink: #3b0764; }
+.vi-rainbow { left: 50%; bottom: -2%; width: 92%; translate: -50% 0; }
+.vi-rainbow path { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: viDraw .7s ease-out calc(var(--i) * .17s) forwards; }
+@keyframes viDraw { to { stroke-dashoffset: 0; } }
+.vi-faces { left: 50%; top: 20%; translate: -50% 0; display: flex; gap: 26px; z-index: 3; }
+.vi-face { display: grid; justify-items: center; gap: 4px; opacity: 0; animation: viPop .5s cubic-bezier(.3, 1.8, .5, 1) var(--at) both; }
+.vi-face img, .vi-face span { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: #fff; border: 4px solid #fff; box-shadow: 0 4px 14px #0004; display: grid; place-items: center; font-size: 50px; }
+.vi-face small { font: 900 14px 'Lilita One', sans-serif; color: #581c87; background: #fff; padding: 1px 10px; border-radius: 99px; }
+@keyframes viPop { from { opacity: 0; scale: 0; } to { opacity: 1; scale: 1; } }
+.vi-mj .vi-logo b { text-shadow: 0 2px 0 #fff, 0 0 12px #fff; }
+
+/* 🏘️ Dung Films */
+.vi-dung { background: #1c1004; --ink: #fde68a; }
+.vi-town { left: 50%; top: 50%; width: 100%; height: 100%; translate: -50% -50%; background: linear-gradient(180deg, #7dd3fc, #fef3c7 58%, #a3e635 58%, #4d7c0f);
+    overflow: hidden; transform-origin: 50% 50%; animation: viShrink 2.7s cubic-bezier(.6, 0, .4, 1) .3s both, viFadeOut .4s ease 3.1s forwards; scale: 2.6; }
+@keyframes viShrink { from { scale: 2.6; border-radius: 0; } 70% { border-radius: 30%; } to { scale: .16; border-radius: 50%; box-shadow: 0 0 0 20px #92400e; } }
+.vi-sun { position: absolute; right: 10%; top: 6%; width: 60px; height: 60px; border-radius: 50%; background: #fde047; box-shadow: 0 0 30px #fde047; }
+.vi-houses { position: absolute; left: 0; right: 0; top: 36%; display: grid; grid-template-columns: repeat(14, 1fr); justify-items: center; font-size: 36px; row-gap: 4px; }
+.vi-houses span { rotate: var(--r); }
+.vi-road { position: absolute; left: 0; right: 0; bottom: 10%; height: 9%; background: repeating-linear-gradient(90deg, #57534e 0 40px, #fde047 40px 60px, #57534e 60px 100px); background-size: 100% 4px; background-color: #57534e; background-repeat: repeat-x; background-position: 0 50%; }
+
+/* 🐜 Ground Cinema */
+.vi-ground { background: linear-gradient(180deg, #a5f3fc, #fef9c3 55%, #a16207 55%, #713f12); --ink: #fefce8; }
+.vi-dirt { left: 0; right: 0; bottom: 0; height: 45%; background: radial-gradient(circle, #78350f 2px, transparent 3px) 0 0 / 22px 18px; opacity: .6; }
+.vi-haul { left: 105%; top: 40%; display: flex; align-items: flex-end; gap: 6px; z-index: 3; animation: viHaul 4s steps(14, end) 0s forwards; }
+@keyframes viHaul { to { left: 50%; translate: -50% 0; } }
+.vi-board { width: 280px; padding: 14px 10px; background: #111827; border: 6px solid #a16207; border-radius: 8px; position: relative; box-shadow: 0 10px 0 #0005; rotate: -3deg; animation: viTug .35s ease-in-out infinite alternate; }
+.vi-board b { display: block; text-align: center; font: 900 30px 'Lilita One', sans-serif; color: #fde047; text-shadow: 0 0 10px #facc15, 0 0 2px #fff; letter-spacing: .04em; }
+.vi-bulbs { position: absolute; inset: -4px; display: flex; flex-wrap: wrap; justify-content: space-between; pointer-events: none; }
+.vi-bulbs i { width: 8px; height: 8px; border-radius: 50%; background: #fef08a; box-shadow: 0 0 6px #fde047; animation: viBlink .4s steps(2) infinite; }
+.vi-bulbs i:nth-child(2n) { animation-delay: .2s; }
+@keyframes viBlink { 50% { opacity: .25; } }
+@keyframes viTug { to { rotate: -1deg; translate: 0 3px; } }
+.vi-ants { display: flex; gap: 2px; padding-bottom: 4px; }
+.vi-ant { font-size: 34px; position: relative; display: inline-block; transform: scaleX(-1); animation: viStrain .3s ease-in-out var(--d) infinite alternate; }
+.vi-sweat { position: absolute; font-size: 14px; top: -8px; left: 2px; font-style: normal; animation: viDrip .6s linear infinite; }
+@keyframes viStrain { from { translate: 0 0; rotate: 8deg; } to { translate: 0 -4px; rotate: 16deg; } }
+@keyframes viDrip { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 6px 14px; } }
+
+/* 🎆 Emo Screen */
+.vi-emo { background: radial-gradient(circle at 50% 60%, #4a044e, #0b0016 70%); }
+.vi-spin { inset: 0; animation: viSpinIn 1.4s cubic-bezier(.2, .8, .3, 1) both; perspective: 600px; z-index: 4; }
+.vi-spin .vi-logo { animation: none; opacity: 1; }
+@keyframes viSpinIn { from { rotate: -1080deg; scale: 0; } to { rotate: 0deg; scale: 1; } }
+.vi-emo .vi-logo b { color: #fbcfe8; text-shadow: 0 0 14px #ec4899; }
+
+/* 🔺 Polycinema */
+.vi-poly { background: radial-gradient(circle, #0c4a6e, #082f49 70%); }
+.vi-orbit { left: 50%; top: 44%; width: 0; height: 0; z-index: 3; animation: viSpin 1.1s linear 3 both; }
+.vi-shp { width: 70px; height: 70px; left: -35px; top: -35px; animation: viOrbitIn 3s cubic-bezier(.6, 0, .9, .4) both, viFadeOut .2s linear 3s forwards; }
+.vi-shp.s0 { --a: 0deg; } .vi-shp.s1 { --a: 120deg; } .vi-shp.s2 { --a: 240deg; }
+@keyframes viOrbitIn { from { transform: rotate(var(--a)) translateX(150px) rotate(calc(var(--a) * -1)); } to { transform: rotate(var(--a)) translateX(0) rotate(calc(var(--a) * -1)) scale(.6); } }
+.vi-flash { inset: 0; background: radial-gradient(circle at 50% 44%, #fff, transparent 50%); opacity: 0; z-index: 4; animation: viFlash .7s ease-out 2.95s both; }
+@keyframes viFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.vi-morph { left: 50%; top: 44%; width: 150px; height: 150px; translate: -50% -50%; z-index: 5; opacity: 0; animation: viPop .5s cubic-bezier(.3, 1.6, .5, 1) 3.05s both; }
+.vi-mshape { inset: 0; opacity: 0; animation: viCycle 1.8s steps(1) 3.05s infinite; }
+.vi-mshape.m1 { animation-delay: 3.65s; } .vi-mshape.m2 { animation-delay: 4.25s; }
+@keyframes viCycle { 0% { opacity: 1; } 33.3% { opacity: 0; } }
+.vi-mlogo { position: absolute; left: 50%; top: 56%; translate: -50% -50%; filter: drop-shadow(0 2px 4px #0008); }
+
+/* 👁️ 拙作 ENT */
+.vi-jolja { background: radial-gradient(circle, #292524, #0c0a09 75%); }
+.vi-bomb { left: 50%; top: 52%; translate: -50% -50%; z-index: 3; animation: viFadeOut .05s linear 3.2s forwards; }
+.vi-eye { width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #e7e5e4 60%, #a8a29e); border: 5px solid #1c1917; position: relative; overflow: hidden;
+    box-shadow: 0 0 0 4px #57534e, 0 14px 40px #000; animation: viShake .06s linear 2.6s 10; }
+.vi-iris { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #111 0 30%, #b91c1c 32%, #7f1d1d 70%); display: grid; place-items: center;
+    animation: viLook 1.6s ease-in-out infinite alternate; }
+.vi-iris b { font: 900 26px 'Song Myung', serif; color: #fef2f2; text-shadow: 0 0 6px #000; }
+@keyframes viLook { from { translate: -62% -50%; } to { translate: -38% -50%; } }
+.vi-lid { position: absolute; left: 0; right: 0; height: 51%; background: #57534e; z-index: 2; scale: 1 0; }
+.vi-lid.top { top: 0; transform-origin: 50% 0; } .vi-lid.bot { bottom: 0; transform-origin: 50% 100%; }
+.vi-lid { animation: viBlinkLid .3s ease-in-out .5s 2 alternate, viBlinkLid .3s ease-in-out 1.1s 2 alternate; }
+@keyframes viBlinkLid { to { scale: 1 1; } }
+@keyframes viShake { 50% { translate: 3px -2px; } }
+.vi-fuse { position: absolute; left: 50%; top: -70px; width: 8px; height: 76px; translate: -50% 0; background: repeating-linear-gradient(170deg, #a16207 0 6px, #713f12 6px 10px); border-radius: 4px; transform-origin: 50% 100%; rotate: 18deg; }
+.vi-spark { position: absolute; left: 50%; top: 0; width: 22px; height: 22px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, #fff, #fde047 40%, #f97316 70%, transparent);
+    opacity: 0; animation: viFuse 1.5s linear 1.7s both, viBlink .08s steps(2) 1.7s infinite; }
+@keyframes viFuse { 0% { opacity: 1; top: 0; } 100% { opacity: 1; top: 100%; } }
+.vi-boomflash { inset: 0; z-index: 5; background: radial-gradient(circle, #fff, #fde047 30%, #f97316 55%, transparent 75%); opacity: 0; animation: viBoom .9s ease-out 3.2s both; }
+@keyframes viBoom { 0% { opacity: 0; scale: .2; } 15% { opacity: 1; scale: 1.3; } 100% { opacity: 0; scale: 2; } }
+.vi-debris { left: 50%; top: 52%; width: 14px; height: 10px; background: #78716c; z-index: 5; opacity: 0; animation: viDebris 1.2s ease-out 3.2s both; }
+@keyframes viDebris { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(400deg); } }
+.vi-jolja .vi-logo { animation-name: viLogoIn, viShakeIn; }
+@keyframes viShakeIn { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 75% { rotate: 4deg; } }
+
+/* 🪄 뽀리 */
+.vi-ppori { background: radial-gradient(circle at 50% 45%, #fdf2f8, #fbcfe8 50%, #f9a8d4); --ink: #831843; }
+.vi-twk { color: #fff; font-style: normal; font-size: 16px; text-shadow: 0 0 6px #f472b6; animation: viTwinkle 1.2s ease-in-out var(--at) infinite alternate; opacity: .2; }
+@keyframes viTwinkle { to { opacity: 1; scale: 1.4; } }
+.vi-spell { left: 50%; top: 44%; translate: -50% -50%; z-index: 3; clip-path: circle(0% at 50% 50%); animation: viReveal 2.6s ease-in-out .5s forwards, viGlow 1s ease-in-out 3.1s infinite alternate; }
+.vi-spell .vb-wand { opacity: 0; }
+@keyframes viReveal { 20% { clip-path: circle(12% at 30% 30%); } 45% { clip-path: circle(28% at 70% 40%); } 70% { clip-path: circle(45% at 40% 70%); } to { clip-path: circle(80% at 50% 50%); } }
+@keyframes viGlow { to { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 6px #f472b6); } }
+.vi-trail i { position: absolute; font-style: normal; font-size: 22px; opacity: 0; animation: viSparkle .9s ease-out var(--at) both; }
+@keyframes viSparkle { 0% { opacity: 0; scale: .2; } 30% { opacity: 1; scale: 1.2; } 100% { opacity: 0; scale: .6; translate: 0 18px; } }
+.vi-bigwand { width: 46px; height: 76px; z-index: 5; left: 50%; top: 40%; animation: viWandPath 2.8s ease-in-out .4s both; transform-origin: 50% 100%; }
+@keyframes viWandPath {
+    0% { left: 20%; top: 60%; rotate: -30deg; } 15% { left: 68%; top: 26%; rotate: 20deg; } 30% { left: 80%; top: 60%; rotate: 40deg; } 45% { left: 30%; top: 30%; rotate: -20deg; }
+    60% { left: 46%; top: 66%; rotate: 10deg; } 75% { left: 70%; top: 40%; rotate: 30deg; } 90% { left: 58%; top: 34%; rotate: -10deg; } 100% { left: 62%; top: 30%; rotate: 24deg; } }
+
+/* 🚦 삼색시네마 */
+.vi-tri-bg { inset: 0; animation: viTri .9s steps(1) infinite, viTriSlow 1s linear 3s forwards; }
+@keyframes viTri { 0% { background: #dc2626; } 33.3% { background: #facc15; } 66.6% { background: #16a34a; } }
+@keyframes viTriSlow { to { filter: brightness(.55); } }
+.vi-tri-bars { inset: 0; display: flex; }
+.vi-tri-bars i { flex: 1; opacity: 0; animation: viBar .45s steps(1) calc(var(--i) * .15s) infinite; }
+.vi-tri-bars i:nth-child(1) { background: #ef4444aa; } .vi-tri-bars i:nth-child(2) { background: #fde047aa; } .vi-tri-bars i:nth-child(3) { background: #22c55eaa; }
+@keyframes viBar { 0% { opacity: 1; } 33% { opacity: 0; } }
+.vi-logo.pulse { background: #000a; padding: 12px 24px; border-radius: 16px; }
+.vi-logo.pulse b { animation: viPulse .45s ease-in-out .9s infinite alternate; }
+@keyframes viPulse { to { scale: 1.08; color: #fde047; } }
+
+/* 🚗 Good Film! */
+.vi-goodfilm { background: linear-gradient(180deg, #fde68a, #fdba74 55%, #a8a29e 55%, #78716c); --ink: #14532d; }
+.vi-hills { left: 0; right: 0; top: 34%; height: 22%; background: radial-gradient(ellipse at 20% 100%, #65a30d 40%, transparent 41%), radial-gradient(ellipse at 70% 100%, #4d7c0f 45%, transparent 46%); }
+.vi-lane { left: 0; right: 0; top: 74%; height: 6px; background: repeating-linear-gradient(90deg, #fff 0 40px, transparent 40px 80px); }
+.vi-car { font-size: 90px; top: 52%; left: -20%; z-index: 4; transform: scaleX(-1); animation: viDrive 1.6s cubic-bezier(.4, 0, .7, 1) .2s forwards; }
+@keyframes viDrive { 0% { left: -20%; } 100% { left: 115%; } }
+.vi-dust { top: 58%; width: 120px; height: 90px; border-radius: 50%; background: radial-gradient(circle, #d6d3d1, #a8a29ecc 50%, transparent 70%); opacity: 0; z-index: 5;
+    animation: viDust 2.6s ease-out var(--at) both; scale: var(--s); }
+@keyframes viDust { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .95; } 60% { opacity: .85; translate: -20px -40px; scale: calc(var(--s) * 1.8); } 100% { opacity: 0; translate: -40px -70px; scale: calc(var(--s) * 2.4); } }
+.vi-logo.dusty { animation: viDusty 1.4s ease-out var(--at) both; }
+@keyframes viDusty { from { opacity: 0; filter: blur(10px) sepia(1); } to { opacity: 1; filter: none; } }
+.vi-goodfilm .vi-logo b { text-shadow: 0 2px 0 #fff; }
+
+/* 📖 명작시네마 */
+.vi-myeongjak { background: radial-gradient(circle at 50% 45%, #22c55e, #15803d 55%, #052e16); --ink: #422006; }
+.vi-grunge { inset: 0; background: radial-gradient(circle at 20% 30%, #0004 0 6%, transparent 9%), radial-gradient(circle at 80% 70%, #0003 0 8%, transparent 12%), radial-gradient(circle at 65% 20%, #fff2 0 4%, transparent 7%),
+    repeating-linear-gradient(8deg, #0001 0 2px, transparent 2px 9px); box-shadow: inset 0 0 120px #000c; }
+.vi-book { left: 50%; top: 52%; width: 440px; height: 270px; translate: -50% -50%; perspective: 1200px; z-index: 3; }
+.vi-spread { position: absolute; inset: 0; display: flex; border-radius: 6px; box-shadow: 0 20px 40px #000a; background: #7c2d12; padding: 8px; }
+.vi-pg { flex: 1; background: linear-gradient(90deg, #f5e6c4, #fdf6e3); display: grid; place-content: center; justify-items: center; gap: 6px; color: #422006; position: relative; }
+.vi-pg.l { border-right: 2px solid #c2a878; } .vi-pg.l small { font: 900 46px 'Song Myung', serif; opacity: .25; }
+.vi-pg.r b { font: 900 20px 'Lilita One', sans-serif; } .vi-pg.r small { letter-spacing: .3em; font-size: 10px; }
+.vi-pg.r { opacity: 0; animation: viFadeIn .6s ease 3s both; }
+.vi-lines { position: absolute; inset: 22px 18px; background: repeating-linear-gradient(180deg, transparent 0 12px, #a16207 12px 13px); opacity: .25; }
+.vi-leaf, .vi-cover { position: absolute; left: 50%; top: 8px; bottom: 8px; width: calc(50% - 8px); transform-origin: 0 50%; z-index: var(--z, 4); backface-visibility: hidden;
+    background: linear-gradient(90deg, #ead7a8, #f5e6c4); animation: viTurn .65s ease-in-out var(--at) both; }
+.vi-cover { z-index: 5; background: linear-gradient(135deg, #7c2d12, #431407); border: 3px solid #b45309; display: grid; place-content: center; justify-items: center; color: #fbbf24; top: 0; bottom: 0; width: 50%; }
+.vi-cover b { font: 900 54px 'Song Myung', serif; } .vi-cover small { letter-spacing: .5em; }
+@keyframes viTurn { from { transform: rotateY(0); } to { transform: rotateY(-180deg); visibility: hidden; } }
+
+/* 🎬 Movie Screen */
+.vi-slate { background: radial-gradient(circle, #134e4a, #042f2e 75%); }
+.vi-clap { left: 50%; top: 50%; width: 320px; translate: -50% -50%; z-index: 3; animation: viSlateIn .6s cubic-bezier(.3, 1.4, .5, 1) .2s both, viSlateOut .4s ease-in 2s forwards; }
+@keyframes viSlateIn { from { translate: -50% 160%; rotate: -20deg; } to { translate: -50% -50%; rotate: 0deg; } }
+@keyframes viSlateOut { to { translate: -50% -50%; scale: .3; opacity: 0; } }
+.vi-stick { height: 34px; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(120deg, #111 0 26px, #f8fafc 26px 52px); border: 3px solid #111; transform-origin: 2% 100%; rotate: -28deg;
+    animation: viClapShut .15s cubic-bezier(.8, 0, 1, 1) 1.4s forwards; }
+@keyframes viClapShut { to { rotate: 0deg; } }
+.vi-board2 { background: #111; border: 3px solid #111; padding: 10px 14px 14px; color: #f8fafc; border-top: 8px solid #f8fafc; animation: viShake .05s linear 1.55s 4; }
+.vi-board2 b { display: block; font: 900 30px 'Lilita One', sans-serif; text-align: center; letter-spacing: .06em; border-bottom: 2px solid #f8fafc; padding-bottom: 4px; }
+.vi-rows { display: flex; justify-content: space-between; margin-top: 8px; font: 700 14px 'Nanum Pen Script', cursive; font-size: 22px; }
+
+/* 🔫 Action 123 */
+.vi-action { background: repeating-linear-gradient(90deg, #52525b 0 2px, #71717a 2px 4px, #a1a1aa 4px 5px), linear-gradient(180deg, #e4e4e7, #52525b); background-blend-mode: multiply; }
+.vi-action .vi-logo { background: #18181bdd; padding: 14px 26px; border: 3px solid #f97316; border-radius: 10px; }
+.vi-action .vi-logo b { color: #fb923c; }
+.vi-plate { inset: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.vi-shard { position: static !important; background: linear-gradient(135deg, #f4f4f5, #a1a1aa 40%, #e4e4e7 55%, #71717a); box-shadow: inset 0 0 0 1px #fff6, inset 0 0 30px #0004;
+    animation: viShatter 1s cubic-bezier(.5, 0, .9, .5) 2.8s forwards; }
+.vi-shard:nth-child(1) { --rx: -80px; --rr: -30deg; } .vi-shard:nth-child(2) { --rx: 90px; --rr: 35deg; } .vi-shard:nth-child(3) { --rx: -60px; --rr: -50deg; } .vi-shard:nth-child(4) { --rx: 70px; --rr: 40deg; }
+@keyframes viShatter { to { translate: var(--rx) 500px; rotate: var(--rr); opacity: 0; } }
+.vi-hole { width: 44px; height: 44px; translate: -50% -50%; z-index: 5; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #000 0 18%, #3f3f46 22%, #d4d4d8 34%, transparent 40%), repeating-conic-gradient(from 10deg, #52525b 0 3deg, transparent 3deg 40deg);
+    animation: viHole .15s ease-out var(--at) both, viFadeOut 1s linear 3.4s forwards; }
+@keyframes viHole { from { opacity: 0; scale: 2; } to { opacity: 1; scale: 1; } }
+
+/* 🎁 Kidz! */
+.vi-kidz { background: radial-gradient(circle, #fef9c3, #fde047 60%, #facc15); --ink: #1e3a8a; }
+.vi-box { left: 50%; bottom: 10%; width: 200px; height: 170px; translate: -50% 0; z-index: 3; }
+.vi-boxbody { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(90deg, #b91c1c, #ef4444 50%, #b91c1c); border-radius: 6px; animation: viShake .07s linear .2s 8; }
+.vi-boxlid { position: absolute; left: -10px; right: -10px; top: 0; height: 42px; background: linear-gradient(90deg, #991b1b, #dc2626 50%, #991b1b); border-radius: 6px; z-index: 2;
+    animation: viLidPop .8s cubic-bezier(.2, .8, .4, 1) 2s forwards; }
+@keyframes viLidPop { to { translate: 140px -260px; rotate: 70deg; opacity: 0; } }
+.vi-band { position: absolute; background: #fde047; box-shadow: inset 0 0 0 2px #ca8a04; }
+.vi-band.v { left: 50%; top: 0; bottom: 0; width: 22px; translate: -50% 0; }
+.vi-band.h { left: 0; right: 0; top: 74px; height: 20px; animation: viRibbonOff .6s ease-in 1.3s forwards; }
+@keyframes viRibbonOff { to { scale: 1.4 0; opacity: 0; } }
+.vi-bow { left: 50%; top: -36px; width: 90px; height: 50px; translate: -50% 0; z-index: 3; animation: viUntie .9s ease-in-out .7s forwards; }
+.vi-bow i { position: absolute; background: #fde047; border: 3px solid #ca8a04; }
+.vi-bow .l, .vi-bow .r { top: 4px; width: 40px; height: 34px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.vi-bow .l { left: 2px; rotate: -20deg; } .vi-bow .r { right: 2px; rotate: 20deg; } .vi-bow .k { left: 50%; top: 14px; width: 18px; height: 18px; translate: -50% 0; border-radius: 4px; }
+@keyframes viUntie { 0% { rotate: 0; } 30% { rotate: -14deg; } 55% { rotate: 14deg; scale: 1.1; } 100% { translate: -150% 200px; rotate: -120deg; opacity: 0; } }
+.vi-jack { inset: 0; z-index: 4; }
+.vi-logo.spring { top: 40%; animation: viSpring .9s cubic-bezier(.3, 1.9, .5, 1) var(--at) both; }
+@keyframes viSpring { from { opacity: 0; translate: -50% 60%; scale: .2 .2; } 60% { scale: 1.1 .9; } to { opacity: 1; translate: -50% -50%; scale: 1; } }
+.vi-confetti { top: 40%; width: 9px; height: 14px; background: var(--c); opacity: 0; z-index: 5; rotate: var(--r); animation: viConfetti 2.4s ease-out var(--at) both; }
+@keyframes viConfetti { 0% { opacity: 1; translate: 0 0; } 30% { translate: 0 -180px; } 100% { opacity: 0; translate: 30px 260px; rotate: calc(var(--r) + 720deg); } }
+
+/* 💃 Adult Films */
+.vi-adult { background: radial-gradient(ellipse at 50% 40%, #fb7185, #be123c 45%, #4c0519 85%); }
+.vi-spot { inset: 0; background: radial-gradient(ellipse at 32% 60%, #ffe4e680, transparent 40%); animation: viBlink 2.2s ease-in-out infinite; }
+.vi-dancer { left: 22%; bottom: 0; width: 140px; height: 280px; z-index: 3; transform-origin: 50% 90%; animation: viSway .9s ease-in-out infinite alternate; filter: drop-shadow(0 0 16px #fda4af); }
+.vi-dancer .arm-r { transform-origin: 70px 58px; animation: viArm .45s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes viSway { from { rotate: -6deg; translate: -10px 0; } to { rotate: 6deg; translate: 10px 0; } }
+@keyframes viArm { to { rotate: -25deg; } }
+.vi-fly { left: 30%; top: 30%; font-size: 40px; font-style: normal; z-index: 4; opacity: 0; animation: viFly 1.6s ease-out var(--at) both; }
+@keyframes viFly { 0% { opacity: 0; scale: .3; translate: 0 0; } 20% { opacity: 1; scale: 1.2; } 100% { opacity: 0; scale: 1.6; translate: calc(var(--dx) * -1 + 160px) var(--dy); } }
+.vi-adult .vi-logo b { font-family: 'Yellowtail', cursive; font-size: 40px; color: #ffe4e6; text-shadow: 0 0 14px #f43f5e; }
+
+/* 📺 Red Lips */
+.vi-redlips { background: radial-gradient(circle, #3f0a1a, #0a0204 75%); }
+.vi-tv { left: 50%; top: 50%; width: 400px; height: 290px; translate: -50% -50%; background: linear-gradient(180deg, #78350f, #451a03); border-radius: 26px; padding: 20px 90px 20px 20px; box-shadow: 0 16px 40px #000; z-index: 2; }
+.vi-tvscreen { position: relative; width: 100%; height: 100%; border-radius: 22px / 30px; overflow: hidden; background: #111; box-shadow: inset 0 0 30px #000; }
+.vi-static { position: absolute; inset: -50%; background: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, #000 1px 2px, #888 2px 3px), repeating-linear-gradient(0deg, #fff3 0 1px, transparent 1px 3px);
+    animation: viNoise .12s steps(4) 18, viFadeOut .2s linear 2.15s forwards; }
+@keyframes viNoise { 25% { translate: 8% -6%; } 50% { translate: -10% 4%; } 75% { translate: 4% 10%; } 100% { translate: -6% -8%; } }
+.vi-roll { position: absolute; left: 0; right: 0; height: 30%; background: linear-gradient(180deg, transparent, #fff3, transparent); animation: viRoll .7s linear 3, viFadeOut .2s linear 2.15s forwards; }
+@keyframes viRoll { from { top: -30%; } to { top: 100%; } }
+.vi-kiss { left: 50%; top: 40%; width: 150px; height: 100px; translate: -50% -50%; z-index: 3; opacity: 0; rotate: -12deg; animation: viStamp .35s cubic-bezier(.3, 1.6, .5, 1) 2.2s both; }
+@keyframes viStamp { from { opacity: 0; scale: 2.6; } to { opacity: 1; scale: 1; } }
+.vi-tvscreen .vi-logo { top: 74%; } .vi-tvscreen .vi-logo b { font-size: 22px; color: #fecdd3; } .vi-tvscreen .vi-logo .vb-logo { display: none; }
+.vi-knob { right: 30px; top: 50px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #d6d3d1, #57534e); box-shadow: 0 2px 0 #0008; }
+.vi-knob.k2 { top: 110px; }
+
+/* 🌧️ Cinematheque */
+.vi-cq { background: linear-gradient(180deg, #020617, #0f172a 60%, #1e293b); }
+.vi-city { left: 0; right: 0; bottom: 0; height: 32%; background: linear-gradient(90deg, #020617 0 8%, transparent 8% 10%, #020617 10% 22%, transparent 22% 25%, #020617 25% 33%, transparent 33% 36%, #020617 36% 52%, transparent 52% 55%, #020617 55% 70%, transparent 70% 72%, #020617 72% 88%, transparent 88% 90%, #020617 90%);
+    -webkit-mask: linear-gradient(0deg, #000 60%, transparent 60%), repeating-linear-gradient(90deg, #000 0 30px, transparent 30px 60px); mask: linear-gradient(180deg, transparent 0 20%, #000 20%); }
+.vi-rain { inset: -20% 0 0; background: repeating-linear-gradient(105deg, transparent 0 18px, #93c5fd55 18px 19px); animation: viRain .4s linear infinite; }
+.vi-rain.r2 { background: repeating-linear-gradient(105deg, transparent 0 31px, #bfdbfe44 31px 32px); animation-duration: .6s; }
+@keyframes viRain { from { translate: 0 -40px; } to { translate: -10px 0; } }
+.vi-star { left: 80%; top: 6%; width: 160px; height: 4px; z-index: 3; border-radius: 4px; background: linear-gradient(90deg, #fff, #fde68a 20%, transparent); box-shadow: 0 0 12px #fff; rotate: -28deg; opacity: 0;
+    animation: viStar .9s ease-in 1.5s both; }
+@keyframes viStar { 0% { opacity: 1; left: 85%; top: 4%; } 100% { opacity: 1; left: 42%; top: 40%; } }
+.vi-glare { inset: 0; z-index: 4; background: radial-gradient(circle at 48% 42%, #fff 0 10%, #fef9c3aa 25%, transparent 60%); opacity: 0; animation: viFlash 1.2s ease-out 2.35s both; }
+.vi-logo.glow b { text-shadow: 0 0 18px #fff, 0 0 30px #93c5fd; }
+
+/* 👄 Crazy Films */
+.vi-crazy { background: repeating-conic-gradient(from 0deg at 50% 50%, #84cc16 0 15deg, #bef264 15deg 30deg); --ink: #111; }
+.vi-lips { left: 50%; top: 18%; width: 260px; height: 154px; translate: -50% 0; z-index: 3; animation: viLaughBob .22s ease-in-out infinite alternate; }
+.vi-lips .lip-bot, .vi-lips .mouth, .vi-lips .teeth { transform-box: view-box; transform-origin: 110px 62px; animation: viJaw .22s ease-in-out infinite alternate; }
+@keyframes viJaw { to { transform: translateY(16px) scaleY(1.15); } }
+@keyframes viLaughBob { to { translate: -50% -6px; rotate: 2deg; } }
+.vi-spat { left: 50%; top: 60%; translate: -50% 0; z-index: 4; display: flex; gap: 2px; }
+.vi-letter { font: 900 50px 'Lilita One', sans-serif; font-style: normal; color: #fef08a; -webkit-text-stroke: 3px #111; paint-order: stroke; display: inline-block; opacity: 0;
+    animation: viSpit .5s cubic-bezier(.3, 1.5, .5, 1) var(--at) both, viWobble .5s ease-in-out calc(var(--at) + .5s) infinite alternate; }
+@keyframes viSpit { from { opacity: 0; translate: calc(var(--n) * -34px) -150px; scale: .2; } to { opacity: 1; translate: 0 0; scale: 1; rotate: var(--r); } }
+@keyframes viWobble { from { rotate: var(--r); } to { rotate: calc(var(--r) * -1); translate: 0 -5px; } }
+
+/* 🏆 Dodo Movie */
+.vi-dodo { background: radial-gradient(circle, #0c4a6e, #082f49 70%); --ink: #e0f2fe; }
+.vi-rays { inset: -50%; background: repeating-conic-gradient(#38bdf822 0 10deg, transparent 10deg 20deg); animation: viSpin 12s linear infinite; }
+.vi-trophy { left: 50%; top: 40%; width: 130px; height: 175px; translate: -50% -50%; z-index: 3; animation: viRise .9s cubic-bezier(.3, 1.4, .5, 1) .1s both; filter: drop-shadow(0 0 20px #fde047aa); }
+@keyframes viRise { from { translate: -50% 200%; } to { translate: -50% -50%; } }
+.vi-ring { left: 50%; top: 40%; width: 0; height: 0; z-index: 4; animation: viSpin 1.2s linear .9s 2 both, viFadeOut .3s ease 3.3s forwards; }
+.vi-ringlogo { position: absolute; translate: -50% -50%; transform: rotate(var(--a)) translateX(110px) rotate(calc(var(--a) * -1)); opacity: 0; animation: viRingOut 3.4s ease-in .9s both; }
+@keyframes viRingOut { 0% { opacity: 0; transform: rotate(var(--a)) translateX(30px); } 15% { opacity: 1; transform: rotate(var(--a)) translateX(110px); } 75% { opacity: 1; transform: rotate(var(--a)) translateX(110px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(400px) scale(1.6); } }
+
+/* 🌈 R.G.B Screen */
+.vi-rgb { background: #030712; }
+.vi-scan { inset: 0; background: repeating-linear-gradient(90deg, #ef444411 0 2px, #22c55e11 2px 4px, #3b82f611 4px 6px); }
+.vi-rgbname { display: flex; }
+.vi-rgbname i { font-style: normal; color: #fff; animation: viHue 1.2s linear calc(1.2s + var(--i) * .08s) infinite; }
+@keyframes viHue { 0% { color: #ef4444; } 17% { color: #f97316; } 33% { color: #facc15; } 50% { color: #22c55e; } 67% { color: #3b82f6; } 83% { color: #a855f7; } 100% { color: #ef4444; } }
+.vi-rgb .vi-logo .vb-logo { animation: viHueBox 1.2s linear 1.2s infinite; }
+@keyframes viHueBox { to { filter: hue-rotate(360deg); } }
+
+/* 👹 Spookies */
+.vi-spookies { background: radial-gradient(circle at 50% 30%, #4c1d95, #1e1b4b 60%, #020617); }
+.vi-fog { left: -10%; right: -10%; bottom: 0; height: 40%; background: radial-gradient(ellipse at 30% 100%, #a78bfa55, transparent 60%), radial-gradient(ellipse at 75% 100%, #c4b5fd44, transparent 60%); animation: viGhostWob 3s ease-in-out infinite alternate; }
+.vi-prey { inset: 0; z-index: 4; animation: viEaten 1s cubic-bezier(.6, 0, .9, .5) 2.4s forwards; }
+@keyframes viEaten { 40% { translate: 0 30px; scale: .9; rotate: -6deg; } to { translate: 0 180px; scale: .15; rotate: 20deg; opacity: 0; } }
+.vi-prey .vi-logo b { color: #e9d5ff; text-shadow: 0 0 12px #a855f7; }
+.vi-monster { left: 50%; bottom: -10%; width: 300px; height: 272px; translate: -50% 110%; z-index: 3; animation: viMonsterUp .5s cubic-bezier(.3, 1.4, .5, 1) 1.6s forwards; }
+@keyframes viMonsterUp { to { translate: -50% 0; } }
+.vi-monster .jaw { transform-box: view-box; transform-origin: 110px 120px; animation: viChomp .35s ease-in-out 3.1s 5 alternate; }
+@keyframes viChomp { 0% { transform: scaleY(1.35); } 100% { transform: scaleY(.55); } }
+.vi-claw { width: 110px; height: 124px; z-index: 5; top: 36%; opacity: 0; }
+.vi-claw.l { left: 6%; animation: viClawL .6s cubic-bezier(.3, 1.4, .5, 1) 1.9s both, viFadeOut .3s ease 3s forwards; }
+.vi-claw.r { right: 6%; transform: scaleX(-1); animation: viClawR .6s cubic-bezier(.3, 1.4, .5, 1) 1.9s both, viFadeOut .3s ease 3s forwards; }
+@keyframes viClawL { from { opacity: 0; translate: -120px 160px; } to { opacity: 1; translate: 90px 0; rotate: 20deg; } }
+@keyframes viClawR { from { opacity: 0; translate: 120px 160px; } to { opacity: 1; translate: -90px 0; rotate: -20deg; } }
+.vi-crumb { left: 50%; top: 66%; width: 10px; height: 10px; background: #4c1d95; border: 2px solid #e9d5ff; z-index: 4; opacity: 0; animation: viCrumb .8s ease-out var(--at) both; }
+@keyframes viCrumb { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: var(--dx) 120px; rotate: 300deg; } }
+.vi-logo.after { top: 14%; } .vi-logo.after b { color: #d8b4fe; text-shadow: 0 0 12px #a855f7; }

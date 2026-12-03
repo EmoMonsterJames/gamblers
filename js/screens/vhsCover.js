@@ -5,6 +5,7 @@
 import { h } from "../core/util.js";
 import * as D from "../data/vhs.js";
 import { figure } from "../ui/figure.js";
+import { S1_SVG, S2_SVG, SHAPE_SVG } from "../ui/filmArt.js";
 
 const brandOf = m => D.BRAND_BY_ID[m.brand] || D.BRANDS[0];
 const rateOf = m => D.RATING_BY_ID[m.rating] || D.RATINGS[0];
@@ -75,12 +76,14 @@ export function spine(m, { onclick = null, small = false } = {}) {
     if (m.cover?.whole) return wholeSpine(m, m.cover.whole, small, onclick);
     const b = brandOf(m), S = D.brandStyle(b.id), r = rateOf(m);
     const SP = m.cover?.spine || {};
-    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill), showBand = S.band && SP.band !== false;
+    // (a still the movie draws itself — SP.still as an object — shows even where the brand has none)
+    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
     const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
-    const room = small ? 104 : 300 - 52 - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
+    // roomAdd: px more for the big title (a short picture still leaves room to spare)
+    const room = small ? 104 : (SP.roomAdd || 0) + 300 - (SP.noLogo ? 14 : 52) - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
     // 구름 글씨 (font "cloud"): every letter puffed up and tilted a little its own way, so the title floats and sways
     const cloudy = t => Array.from(t).map((ch, i) => h("i.cl", { style: { "--r": [-9, 7, -4, 10, -7, 5][i % 6] + "deg", "--y": [0, -3, 2, -2, 3, -1][i % 6] + "px" } }, ch));
     const vKo = (t, fs, cls = "") => h("span.vs-v.vs-ko" + cls, { style: { fontSize: fs + "px" } }, SP.font === "cloud" && !cls ? cloudy(t) : SP.font === "toon" && !cls ? toon(t) : SP.font === "wobble" && !cls ? wobble(t) : t);
@@ -122,7 +125,8 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
     return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
         { style: { "--sc": b.color, "--si": b.ink, ...(SP.bg ? { background: SP.bg, color: "#f5f5f4" } : {}) }, title: D.titleText(m), ...(onclick ? { onclick } : {}) },
-        h("div.vs-top", brandLogo(b, small ? 22 : 30), small ? null : h("small", SP.brandName || b.name)),
+        // noLogo: no studio logo / name at the top of the spine
+        SP.noLogo ? h("i.vs-top.none") : h("div.vs-top", brandLogo(b, small ? 22 : 30), small ? null : h("small", SP.brandName || b.name)),
         showBand ? h("div.vs-band", { style: { background: r.color, color: r.ink } }, small ? r.name.replace(/띠$/, "") : r.name) : null,
         // font "plain": the titles sit on a plain label (black, ordinary letters)
         SP.font === "plain" ? h("div.vs-label", title, sub) : [title, sub],
@@ -461,6 +465,27 @@ export function front(m) {
             h("div.vf-vg-promo", V.promo || m.tagline || ""),
             h("div.vf-vg-date", h("b", "제작년월일"), ` ${date}`),
             ratingBand(m)); }
+    // FR.cherry: { src, size, box, promo } — 감자도둑과 찐빵도둑: the promo line across the very top (만화체) · the movie's photo (the city street)
+    //   with the logo in its corner · the Korean title big across (hand-lettered · the picture's typo fixed) · the English title small under it (no cast · no plot)
+    if (FR.cherry) { const C = FR.cherry;
+        return h("div.vhs-front.l-cherry", { style: { "--fb": FR.bg || "#f7f3ea" } },
+            h("div.vf-cb-promo", toon(C.promo || m.tagline || "")),
+            h("div.vf-cb-photo", cropEl("i.vf-cb-pic", C.src, C.box), h("div.vf-cb-logo", brandLogo(b, 26))),
+            h("div.vf-cb-title", h("b", m.ko), h("small", m.en)),
+            ratingBand(m)); }
+    // FR.jet: 42항공모함특수단 — a sky criss-crossed by contrails · S1 cutting across it (big) · S2s far off · the logo + 주연 (lead only)
+    //   · the Korean title big across (bold gothic) · the English title small · 제작년월일 (no still · no plot · no promo)
+    if (FR.jet) {
+        const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
+        const pic = (tag, svg) => { const e = h(tag); e.innerHTML = svg; return e; };
+        return h("div.vhs-front.l-jet", { style: { "--fb": FR.bg || "#0b1a33" } },
+            h("i.vf-jt-sky"), h("i.vf-jt-trail.a"), h("i.vf-jt-trail.b"), h("i.vf-jt-trail.c"),
+            pic("i.vf-jt-far.a", S2_SVG), pic("i.vf-jt-far.b", S2_SVG),
+            h("div.vf-head", brandLogo(b, 28), h("small", `주연: ${castLine(leads(m), true)}`)),
+            h("div.vf-jt-title", h("b", m.ko), h("small", m.en)),
+            h("div.vf-jt-art", h("i.vf-jt-mytrail"), pic("i.vf-jt-s1", S1_SVG)),
+            h("div.vf-jt-date", h("b", "제작년월일"), ` ${date}`),
+            ratingBand(m)); }
     if (FR.kidz) return h("div.vhs-front.l-kidz", { style: { "--fb": FR.bg || "#38bdf8" } },
         h("i.vk-confetti"), h("i.vk-balloons", "🎈🎈"), h("div.vk-logo", brandLogo(b, 30)),
         h("div.vk-title", toon(m.ko)),
@@ -531,6 +556,17 @@ export function back(m) {
             h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
             T.promo ? h("p.vb-tt-promo" + (T.promoStyle ? "." + T.promoStyle : ""), T.promo) : null,
             h("div.vb-foot", brandLogo(b, 24), h("b", b.name), ratingBand(m)));
+    }
+    // BK.jet: 42항공모함특수단 — the same contrail sky as the front · the logo · 2 stills (BK.stills) · the plot · 제작년월일 (no titles · no cast · no promo)
+    if (BK.jet) {
+        const pic = (tag, svg) => { const e = h(tag); e.innerHTML = svg; return e; };
+        return h("div.vhs-back.l-jet", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("i.vf-jt-sky"), h("i.vf-jt-trail.a"), h("i.vf-jt-trail.c"), pic("i.vb-jt-foe", SHAPE_SVG),
+            h("div.vb-jt-head", brandLogo(b, 26), h("b", b.name)),
+            h("div.vb-jt-stills", (BK.stills || L).slice(0, 2).map(s => still(m, s, { hgt: 62 }))),
+            h("p.vb-plot" + (String(m.plot || "").length > 140 ? ".long" : ""), m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            ratingBand(m));
     }
     if (BK.kidz) return h("div.vhs-back.l-kidz", { style: { "--fb": m.cover?.front?.bg || "#38bdf8" } },
         h("i.vk-confetti"),

@@ -20,6 +20,7 @@ import * as BK from "../game/bank.js";
 import { avatar, displayName } from "../ui/profile.js";
 import { art, checkGoods, giveGoods, priceLabel } from "./shop.js";
 import { codeSearch, dateOf } from "./bank.js";
+import { entryGauge } from "../ui/entryGauge.js";
 
 const nameOf = pid => displayName(Store.player(pid));
 const locName = id => { const l = LOC_BY_ID[id]; return l ? `${l.emoji || ""} ${l.name}`.trim() : id; };
@@ -185,7 +186,9 @@ export function bizView(pid, bizId, { turn = null, onChange = () => { } } = {}) 
             wrap.replaceChildren(head, h("div.bz-door",
                 u.paid ? h("p.notice.warn", T.entry.fee ? "🙅 이번 라운드에는 입장이 거절되었습니다. (입장료는 돌려받지 못해요)" : "🙅 이번 라운드에는 입장이 거절되었습니다. 다음 라운드에 다시 와 보세요.")
                     : [h("p", T.entry.fee ? `입장료 ${fmt(T.entry.fee)} G` : "입장 무료"), T.entry.chance < 1 ? h("small.muted", `${T.entry.fee ? "인기 가게라" : "예약이 꽉 차서"} 입장이 ${Math.round((1 - T.entry.chance) * 100)}% 확률로 거절될 수 있습니다`) : null,
-                        h("button.btn.gold.big", { disabled: ps.money < T.entry.fee, onclick: enter }, ps.money < T.entry.fee ? "골드 부족" : T.entry.fee ? "입장하기" : "🚪 입장 시도")]));
+                        T.entry.chance < 1 && ps.money >= T.entry.fee
+                            ? entryGauge({ chance: Math.round(T.entry.chance * 100), name: T.name, label: T.entry.fee ? `📡 입장 (${fmt(T.entry.fee)}G)` : "📡 입장", decide: () => { const r = BK.enterBiz(pid, BK.bizById(bizId)); if (r.why) toast(r.why, "warn"); return !!r.ok; }, onDone: ok => { if (ok) toast(`${T.emoji} 어서 오세요!`, "ok"); onChange(); render(); } })
+                            : h("button.btn.gold.big", { disabled: ps.money < T.entry.fee, onclick: enter }, ps.money < T.entry.fee ? "골드 부족" : T.entry.fee ? "입장하기" : "🚪 입장 시도")]));
             return;
         }
         let goods;

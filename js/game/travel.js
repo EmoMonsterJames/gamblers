@@ -291,6 +291,7 @@ function depart(pax) {
     // 💞 everyone on board together: +2 intimacy between each pair of passengers
     for (let i = 0; i < pax.length; i++) for (let j = i + 1; j < pax.length; j++)
         if (Store.player(pax[i]) && Store.player(pax[j])) adjustIntimacy(pax[i], pax[j], PLANE_INTIMACY, "✈️ 같은 비행기 탑승");
+    for (const pid of pax) G.emitEvent("takeoff", pid, { season: s.number }); // ✈️ flights flown (employ.js lifelog — Gamblers Airlines)
     G.log(`🛫 비행기 이륙! 탑승객 ${pax.length}명: ${pax.map(G.name).join(", ")} — Airport는 이번 시즌 동안 폐쇄됩니다`);
     Store.saveSeason(true);
     return pax;
@@ -438,6 +439,7 @@ export function applyCrash({ fate, victims, survivors, spared }) {
     // ☠️ rank order: kill the latest arrival first (they get the worst rank); the turn player is killed in that order too
     const cur = s.turn?.pid;
     const ordered = rankOrder(victims);
+    for (const pid of ordered) G.emitEvent("planeCrash", pid, { report }); // ✈️ Gamblers Airlines staff: death compensation (employ.js)
     for (const pid of ordered.filter(x => x !== cur)) G.killPlayer(pid, CRASH_WHY, { quiet: true, hl: "plane_crash" });
     if (ordered.includes(cur)) G.killPlayer(cur, CRASH_WHY, { quiet: true, hl: "plane_crash" });
     Store.saveSeason(true);

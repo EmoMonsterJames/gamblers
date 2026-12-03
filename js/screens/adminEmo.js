@@ -461,7 +461,7 @@ export async function rentManager(onSaved = () => { }) {
     const m = modal(body, { title: "🏷️ 이모몬스터 Rent Shop 관리", wide: true });
     const num = (v, on) => h("input.input.rent-num", { type: "number", min: 0, value: v, onchange: e => on(Math.max(0, +e.target.value || 0)) });
     const draw = () => put(body,
-        h("p.muted.small", `모든 대여샵이 같은 설정을 씁니다. 입장 60% · 시즌당 1회 · 1~${R.RENT_MAX_ROUNDS}라운드 · 등급 안에서 몬스터는 랜덤. 참가자 ${R.RENT_LATE_ALIVE}명 이하부터 라운드당 +${R.RENT_LATE_PTS}P 추가 · ${R.RENT_CLOSED_ALIVE}명 이하부터 대여 불가. 대여샵이 열리는 맵은 각 맵의 '🏷️ 대여샵' 체크로 정합니다 (기본: 몬스터 코너가 있는 맵 중 랜덤 ${LOCATIONS.filter(l => l.emorent).length}곳).`),
+        h("p.muted.small", `모든 대여샵이 같은 설정을 씁니다. 입장 60% · 시즌당 1회 · 1~${R.RENT_MAX_ROUNDS}라운드 · 등급 안에서 몬스터는 랜덤. 참가자 ${R.RENT_LATE_ALIVE}명 이하부터 라운드당 +${R.RENT_LATE_PTS}P 추가 · ${R.RENT_WHEEL_ALIVE}명 이하부터 🎡 입장 룰렛 (거절 50% · 무료 30% · 1,000G 10% · 3,000G 10%). 대여샵이 열리는 맵은 각 맵의 '🏷️ 대여샵' 체크로 정합니다 (기본: 몬스터 코너가 있는 맵 중 랜덤 ${LOCATIONS.filter(l => l.emorent).length}곳).`),
         ...cfg.tiers.map(t => {
             const rows = t.mons.map((ref, i) => { const s = R.speciesOfRef(ref);
                 return h("div.rent-mon" + (s ? "" : ".missing"), s ? monPic(s, 34) : h("span.big", "❔"), h("b", s ? s.name : String(ref)), s ? h("span", ...typesOfSpecies(s).map(typeChip)) : h("small.warn", "카탈로그에 없음 — 대여 목록에서 빠집니다"),

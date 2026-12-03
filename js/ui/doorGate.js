@@ -6,6 +6,7 @@
 import { h, sleep, put } from "../core/util.js";
 import { Sound } from "../core/sound.js";
 import { confetti } from "../core/fx.js";
+import { entryGauge } from "./entryGauge.js";
 
 export function doorGate({ name, emoji = "🚪", chance = 60, state, roll, refusedText = "", inside }) {
     const wrap = h("div.door-gate");
@@ -15,18 +16,9 @@ export function doorGate({ name, emoji = "🚪", chance = 60, state, roll, refus
         const st = state();
         if (st === true) return put(wrap, inside());
         if (st === false) return put(wrap, refused());
-        const btn = h("button.btn.gold.huge", { onclick: async () => {
-            btn.disabled = true;
-            put(wrap, h("div.entry-check.wait", h("div.bouncer.dg-think", "🕴️"), h("h2", "입장 심사 중…"), h("p.muted", "문지기가 들여보내 줄지 고민하고 있습니다")));
-            await sleep(1400);
-            const ok = roll();
-            if (!ok) { Sound.lose(); put(wrap, refused()); return; }
-            Sound.coin(); confetti(18, ["✨", "🎉"]);
-            put(wrap, h("div.entry-check.yes", h("div.bouncer", "🙆"), h("h2", `${name} 입장 승인!`), h("p.muted", "안으로 들어갑니다…")));
-            await sleep(900);
-            show();
-        } }, "🚪 입장하기");
-        put(wrap, h("div.entry-check", h("div.bouncer", emoji), h("h2", name), h("p", `문지기가 입장을 심사합니다 — 승인 ${chance}% · 거절 ${100 - chance}% (라운드마다 1번)`), btn));
+        // 🎛️ 입장계기판: 📡 입장 → communicating → 입장 / 거절 (ui/entryGauge.js) — the corner opens only on 입장
+        const gauge = entryGauge({ chance, name, decide: () => roll(), onDone: ok => { if (ok) confetti(18, ["✨", "🎉"]); show(); } });
+        put(wrap, h("div.entry-check", h("div.bouncer", emoji), h("h2", name), h("p", `입장계기판이 입장을 심사합니다 — 입장 ${chance}% · 거절 ${100 - chance}% (라운드마다 1번)`), gauge));
     };
     show();
     return wrap;

@@ -185,7 +185,11 @@ export const LODGES = {
     cube1: L("cube1", "1인용 큐브", "🟦", "#38bdf8", [room("cube", "큐브", 1, 3000, "direct")]),
     cube3: L("cube3", "3인용 큐브", "🟪", "#a78bfa", [room("cube", "큐브", 3, 3000)]),
     cube5: L("cube5", "5인용 큐브", "🟩", "#4ade80", [room("cube", "큐브", 5, 3000)]),
-    penthouse: L("penthouse", "펜트하우스", "🌇", "#f472b6", [room("ph", "펜트하우스", 5, 50000, "direct")], { foods: ["carrot_rest", "ricetower_rest"], entry: "paid" })
+    penthouse: L("penthouse", "펜트하우스", "🌇", "#f472b6", [room("ph", "펜트하우스", 5, 50000, "direct")], { foods: ["carrot_rest", "ricetower_rest"], entry: "paid" }),
+    // 🐾 펫 숙소 / 🖼️ 프레임 숙소: only pet owners / players wearing a frame get in — 입장계기판 60% · with the matching effect too 85%
+    // (not placed on any map by default — the admin adds them in ⚙️ 지역·맵 관리)
+    pet_lodge: L("pet_lodge", "펫 숙소", "🐾", "#f59e0b", [room("room", "펫 룸", 4, 5000), room("suite", "펫 스위트", 1, 15000, "direct")], { needPet: true, chance: 0.6, comboChance: 0.85 }),
+    frame_lodge: L("frame_lodge", "프레임 숙소", "🖼️", "#8b5cf6", [room("room", "프레임 룸", 4, 5000), room("suite", "갤러리 스위트", 1, 15000, "direct")], { needFrame: true, chance: 0.6, comboChance: 0.85 })
 };
 export const LODGE_LIST = Object.values(LODGES);
 export const MAX_RESERVE = 3;
@@ -279,7 +283,26 @@ export const COMPANIES = {
         instant: true, waitSec: 30, applyMax: 2, stages: ["chance"], guarantee: null, promoTop: 0, promoAdd: 0, mgrTop: 0, mgrPay: 12000,
         gifts: [], reqText: "무료 지원 (취소 불가) · 시즌당 최대 2회 지원 · 지원 후 30초 뒤 바로 결과 (대기 중 턴 종료 · 나가기 → 탈락)",
         perks: ["Voluntary 1~4팀 Worker 4,000G · 부매니저 8,000G · 총괄매니저 12,000G", "HR · 회계 · 비서팀 사원 6,000G · 매니저 10,000G", "청소부 3,000G (진급 없음)"],
-        promoText: "⚠️ 경고 3회 → 해고 · 👔 Worker → 부매니저 → 총괄매니저 (진급 신청)" }
+        promoText: "⚠️ 경고 3회 → 해고 · 👔 Worker → 부매니저 → 총괄매니저 (진급 신청)" },
+    // ✈️ Gamblers Airlines — 1차 비행테스트 (apply → a 30 s flappy-plane flight right away) · 2차 서류심사 · 3차 최종인터뷰
+    //   up to 3 hires a season, at least 2 (guarantee "min2") · a crash death while flying pays 1,000,000G to the account
+    airlines: { id: "airlines", warnAvg: 16, name: "Gamblers Airlines", emoji: "✈️", color: "#0284c7", cap: 50, perSeason: 3, minPerSeason: 2, fee: 4000, pay: 12000, pts: 0,
+        stages: ["flight", "chance", "chance"], stageLabels: ["1차 비행테스트", "2차 서류심사", "3차 최종인터뷰"], guarantee: "min2", flightTest: true, crashPay: 1000000, rankPay: { sub: 16000, head: 22000, manager: 20000 },
+        fireOver: 13, fullFire: 2, promoTop: 10, promoAdd: 2000, mgrTop: 3, mgrPay: 20000,
+        gifts: [{ item: "umbrella_1" }],
+        reqText: "🛂 여권 소지자 · ✈️ 비행기 이용 최소 1회 · 지원료 4,000G (취소 불가)",
+        perks: ["매 라운드 급여 12,000G · 비행팀 부매니저 16,000G · 총괄매니저 22,000G · 기타 팀 매니저 20,000G", "✈️ 비행기 이용 중 추락 사망 시 사망보상금 1,000,000G (계좌 입금)", "입사선물: 🌂 1회용 우산", "통번역팀 국가별 직원은 그 나라 출신 · 귀화자 · 영주권자만"],
+        promoText: "⚠️ 경고 3회 → 해고 · TOP 10마다 호봉 +2,000G (최대 3번) · 👔 승무원 → 부매니저 → 총괄매니저 (진급 신청)" },
+    // 🎬 HYHG Films — 1차 서류심사 · 2차 면접 · 3차 최종 면접 (영화 출연자 10명과의 친밀도 합계 순)
+    //   up to 2 hires a season, at least 1 · 영화배우팀 members get extra when a film they play in is watched
+    hyhgfilms: { id: "hyhgfilms", warnAvg: 15, name: "HYHG Films", emoji: "🎬", color: "#facc15", cap: 30, perSeason: 2, minPerSeason: 1, fee: 5000, pay: 20000, pts: 2,
+        stages: ["chance", "chance", "rank"], stageLabels: ["1차 서류심사", "2차 면접", "3차 최종 면접"], guarantee: "all",
+        fireOver: 15, fullFire: 1, promoTop: 6, promoAdd: 5000, mgrTop: 2, mgrPay: 28000,
+        gifts: [{ item: "flu_cure" }, { item: "hp_50" }, { item: "mission_pass" }], giftOne: true, pantry: true, hotelOff: 0.2, rankPay: { sub: 25000, head: 30000, manager: 28000 }, actorBonus: { staff: 1000, sub: 3000, manager: 5000 },
+        reqText: "📼 비디오 3개 이상 보유 · 지원료 5,000G (취소 불가)",
+        perks: ["매 라운드 급여 20,000G + 2P · 영화배우팀 부매니저 25,000G · 총괄매니저 30,000G · 기타 팀 매니저 28,000G", "입사선물: 감기치료제 / HP+50약 / 미션완료권 중 1개", "라운드당 HYHG Pantry 1회 무료 (입장 60%)", "호텔 일반 객실 · 스위트룸 20% 할인",
+            "🎭 영화배우팀이 출연한 영화를 누군가 감상하면 추가 지급: 배우 1,000G · 부매니저 3,000G · 총괄매니저 5,000G"],
+        promoText: "⚠️ 경고 3회 → 해고 · TOP 6마다 호봉 +5,000G (최대 3번) · 👔 매니저는 진급 신청으로 · HYHG Film School 출신 → 제작 / 디자인팀 · 배우 · 모델 · 엔터테이너 → 영화배우팀" }
 };
 export const COMPANY_LIST = Object.values(COMPANIES);
 // 🗂️ org charts: under the 🤖 CEO, teams of 1 manager seat + staff seats (managers + staff = the company's 정원)
@@ -294,7 +317,17 @@ export const ORG = {
     voluntary: [1, 2, 3, 4].map(i => TEAM(`vol${i}`, `Voluntary ${i}팀`, "🤲", 7, "work", { subs: 3, staffLabel: "Voluntary Worker", mgrLabel: "총괄매니저" }))
         .concat([TEAM("hr", "HR팀", "🤝", 2), TEAM("acct", "회계팀", "🧮", 2), TEAM("sec", "비서팀", "💼", 2), TEAM("clean", "청소부", "🧹", 1, "clean", { noMgr: true, noPromo: true, staffLabel: "청소부" })])
 };
-export const CEO_NAME = { hyhg: "HYHG-X1", gm: "GM-Bot 9000", arizal: "ARZ-Prime", poly: "Poly-Tron", robot: "Call-Bot Alpha", sparkle: "Sparkle-Bot", dungdung: "Dung-Bot Mk.II", voluntary: "Robot CEO" };
+// ✈️ 통번역팀: one seat per country (citizens · naturalized · 영주권자 of that country only)
+export const AIR_NATIONS = ["Emo World", "MJ World", "Polynesia", "Dung Town", "Ground Town", "Foggy Nation"];
+ORG.airlines = [1, 2, 3].map(i => TEAM(`flight${i}`, `비행 ${i}팀`, "✈️", 6, "work", { subs: 3, staffLabel: "승무원", mgrLabel: "총괄매니저" }))
+    .concat([TEAM("trans", "통번역팀", "🌐", AIR_NATIONS.length, "trans", { nations: AIR_NATIONS, staffLabel: "통번역 직원" }),
+        TEAM("hr", "HR 팀", "🤝", 2), TEAM("acct", "회계 팀", "🧮", 2), TEAM("sec", "비서 팀", "💼", 2), TEAM("mgmt", "경영 팀", "📊", 2),
+        TEAM("clean", "청소부", "🧹", 1, "clean", { noMgr: true, noPromo: true, staffLabel: "청소부" })]);
+ORG.hyhgfilms = [TEAM("prod", "영화제작팀", "🎥", 3, "prod"), TEAM("design", "영화디자인팀", "🎨", 3, "design"),
+    TEAM("actor", "영화배우팀", "🎭", 10, "actor", { subs: 2, staffLabel: "배우", mgrLabel: "총괄매니저" }),
+    TEAM("acct", "회계팀", "🧮", 2), TEAM("sec", "비서팀", "💼", 2), TEAM("mgmt", "경영팀", "📊", 2)];
+export const FILM_ACTOR_JOBS = ["actor", "actress", "model", "commercial model", "entertainer"];
+export const CEO_NAME = { hyhg: "HYHG-X1", gm: "GM-Bot 9000", arizal: "ARZ-Prime", poly: "Poly-Tron", robot: "Call-Bot Alpha", sparkle: "Sparkle-Bot", dungdung: "Dung-Bot Mk.II", voluntary: "Robot CEO", airlines: "ROBOT CEO", hyhgfilms: "ROBOT CEO" };
 // 🎯 in-company missions (one at a time, from the day of joining · deadline: before only 3 players are left in that season)
 export const CO_MISSIONS = [
     { id: "maxi", emoji: "💎", text: "SLOT 게임으로 MAXI 이상 잭팟 획득하기" },
@@ -333,7 +366,9 @@ export const PROMO = {
     robot: { need: 2, types: ["Robot", "Steel", "Power"], typeAdd: 20, types2: ["Water", "Fly", "Earth"], types2Add: 15, bonus: { kind: "emoWin", n: 2, add: 20, label: "입사 후 아레나 · Monster Capture 배틀 승리" } },
     sparkle: { need: 2, types: ["Normal", "Abnormal"], typeAdd: 20, otherAdd: 10, bonus: { kind: "jobs", jobs: ["dungsweep", "cleaner"], n: 10, add: 20, small: 5, smallAdd: 5, label: "똥쓸이 · 카지노청소부" } },
     dungdung: { need: 2, types: ["Grass", "Bug"], typeAdd: 20, otherAdd: 10, bonus: { kind: "emoWin", n: 2, add: 20, label: "입사 후 아레나 · Monster Capture 배틀 승리" } },
-    voluntary: { need: 2, types: ["Angel"], typeAdd: 20, bonus: { kind: "job", job: "volunteer", n: 8, add: 20, label: "봉사활동 알바" } }
+    voluntary: { need: 2, types: ["Angel"], typeAdd: 20, bonus: { kind: "job", job: "volunteer", n: 8, add: 20, label: "봉사활동 알바" } },
+    airlines: { need: 3, types: ["Air", "Fly"], typeAdd: 20, bonus: { kind: "emoWin", n: 2, add: 20, label: "입사 후 아레나 · Monster Capture 배틀 승리" } },
+    hyhgfilms: { need: 3, types: ["Magic", "Fairy", "Mind", "Light"], typeAdd: 20, bonus: { kind: "jp", tier: "MAXI", n: 1, add: 20, label: "입사 후 슬롯 MAXI 보너스" } }
 };
 // 💵 Voluntary Inc. pay by seat (other companies: C.pay · manager C.mgrPay)
 export const SEAT_PAY = { voluntary: { work: { staff: 4000, sub: 8000, manager: 12000 }, office: { staff: 6000, manager: 10000 }, clean: { staff: 3000 } } };
@@ -348,7 +383,9 @@ export const VOL_GRADE = { "A+": 10, A: 8, B: 7, C: 6, D: 5 };
 export const VOL_JOBS = ["voluntary worker", "voluntary clerk", "voluntary work part-timer"];
 // 👔 promotion request: 1 month after joining (and 1 month after a failed try)
 export const PROMO_WAIT_DAYS = 30;
-export const STAGE_LABEL = (co, i) => co.stages.length === 2 ? ["1차 서류심사", "최종 인터뷰"][i] : co.stages[i] === "test" ? "2차 Arizal Tech Test" : ["1차 서류심사", "2차 인터뷰", "3차 최종 인터뷰"][i];
+export const STAGE_LABEL = (co, i) => co.stageLabels?.[i] || (co.stages.length === 2 ? ["1차 서류심사", "최종 인터뷰"][i] : co.stages[i] === "test" ? "2차 Arizal Tech Test" : ["1차 서류심사", "2차 인터뷰", "3차 최종 인터뷰"][i]);
+// ✈️ Gamblers Airlines 비행테스트: 30 s of flying without hitting anything
+export const FLIGHT_TEST_SEC = 30;
 // 🧪 Arizal Tech Test: 60 s, bets of 100~300G only, win 10,000G or more (wins added up)
 export const ARIZAL_TEST = { sec: 60, min: 100, max: 300, goal: 10000 };
 

@@ -16,3 +16,4 @@
 .rk-score { text-align: right; }
 .rk-score b { color: var(--gold); }
 @media (max-width: 560px) { .rk-row { grid-template-columns: 32px 40px minmax(0, 1fr); } .rk-score { grid-column: 2 / -1; text-align: left; } }
+.rk-pet { flex: none; display: grid; place-items: center; margin-left: auto; }

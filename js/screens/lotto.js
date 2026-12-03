@@ -10,6 +10,7 @@ import { Store } from "../core/store.js";
 import * as G from "../game/season.js";
 import * as LT from "../game/lotto.js";
 import { avatar, displayName } from "../ui/profile.js";
+import { entryGauge } from "../ui/entryGauge.js";
 
 const nm = pid => displayName(Store.player(pid));
 let sub = "season";              // open sub-tab (kept between re-renders)
@@ -155,9 +156,10 @@ async function rollLight(grid, idx) {
 
 // 60% / 40% door
 async function gate(allowed) {
-    const door = h("div.lotto-door", h("div.ld-ico", "🚪"), h("div.ld-txt", "등록실 문지기가 확인 중…"));
+    const door = h("div.lotto-door");
     const m = modal(door, { title: "🎟️ 로또 등록실", closable: false });
-    for (let k = 0; k < 6; k++) { Sound.heartbeat(); await sleep(320); }
+    // 🎛️ 입장계기판 (the roll is already made — the dial shows it)
+    await new Promise(res => door.replaceChildren(entryGauge({ chance: Math.round(LT.ENTRY_CHANCE * 100), name: "로또 등록실", decide: () => allowed, onDone: res })));
     door.replaceChildren(h("div.ld-ico", allowed ? "🙆" : "🙅"), h("h2", allowed ? "등록실 입장 허가!" : "등록실 입장 거부!"),
         h("p", allowed ? "안으로 들어가 로또를 등록하세요" : "문지기가 막아섰습니다… 다음 기회에!"),
         h("button.btn.gold.big", { onclick: () => m.close() }, "확인"));

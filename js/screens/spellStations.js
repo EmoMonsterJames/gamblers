@@ -15,6 +15,7 @@ import * as SB from "../game/spellbee.js";
 import { letterCard } from "../ui/letterCard.js";
 import { avatar, displayName } from "../ui/profile.js";
 import { spellingView } from "./spelling.js";
+import { entryGauge } from "../ui/entryGauge.js";
 
 const picked = {}; // the station each player had open (kept while the corner redraws)
 const STATIONS = [["bee", "🐝 Spelling Bee"], ["chain", "🔗 Word Chain"], ["lounge", "🛋️ 라운지"]];
@@ -69,7 +70,7 @@ function wordChainView(pid, { turn, onChange }) {
     }
     if (st.gate == null) {
         wrap.append(h("div.sb-gate", h("div.sb-gate-ico", "🎟️"), h("b", "랜덤 입장 (60% 허용)"), h("p.muted", "라운드당 한 번 입장을 시도할 수 있습니다."),
-            h("button.btn.gold.big", { onclick: () => { const ok = SB.wcGate(pid); ok ? (Sound.bonus(), toast("✅ 입장 허용! START를 누르세요", "ok")) : (Sound.lose(), toast("⛔ 입장 거부 — 다음 라운드에 다시 오세요", "warn")); onChange(); } }, "🎟️ 입장 시도")));
+            entryGauge({ chance: Math.round(SB.WC_ADMIT * 100), name: "Word Chain", decide: () => SB.wcGate(pid), onDone: ok => { if (ok) toast("✅ 입장 허용! START를 누르세요", "ok"); onChange(); } })));
         return wrap;
     }
     if (!st.gate) { wrap.append(h("div.sb-gate", h("div.sb-gate-ico", "⛔"), h("b", "입장 거부! 이번 라운드에는 참여할 수 없습니다."))); return wrap; }

@@ -340,9 +340,17 @@ export function pitchTent(pid, locId) {
 export const staysOf = pid => { const s = S(), out = []; for (const [locId, byK] of Object.entries(s?.lodge || {})) for (const [k, rooms] of Object.entries(byK)) for (const [key, x] of Object.entries(rooms)) if (+x?.pid === +pid && x.until >= round()) out.push({ locId, k, key, ...x }); return out; };
 // can this player use this lodging at all (EmoMonster attribute rules)
 export function lodgeNeed(pid, lodge) {
+    if (lodge.needPet && !ps_(pid)?.pet) return { ok: false, why: "펫을 보유한 플레이어만 들어갈 수 있습니다 (펫효과만으로는 안 됩니다)" };
+    if (lodge.needFrame && !Store.getDecor(pid)?.frame) return { ok: false, why: "프레임을 착용한 플레이어만 들어갈 수 있습니다 (프레임효과만으로는 안 됩니다)" };
     if (lodge.owner) return activeBiz().some(b => b.owner === +pid) ? { ok: true } : { ok: false, why: "비즈니스 오너 전용" };
     if (lodge.needTypes && !ownsTypes(pid, lodge.needTypes)) return { ok: false, why: `${lodge.needTypes.join(" / ")} 속성 이모몬스터가 필요합니다` };
     return { ok: true };
+}
+// 🎛️ the chance at a random door: 60% · 🐾 펫 숙소 with a pet AND a pet effect / 🖼️ 프레임 숙소 with a frame AND a frame effect: 85%
+export function lodgeChance(pid, lodge) {
+    if (lodge.needPet) { const ps = ps_(pid); return ps?.pet && ps?.petEffect ? lodge.comboChance : lodge.chance; }
+    if (lodge.needFrame) { const d = Store.getDecor(pid); return d?.frame && d?.effect ? lodge.comboChance : lodge.chance; }
+    return lodge.chance ?? L.RANDOM_ENTRY;
 }
 export const freeStay = (pid, lodge) => !!(lodge.freeTypes && ownsTypes(pid, lodge.freeTypes));
 const doorKey = (locId, lodge) => `${locId}:${lodgeKey(lodge)}`;
@@ -358,7 +366,7 @@ export function lodgeDoor(pid, t, locId, lodge) {
     if (freeStay(pid, lodge)) fee = 0;
     if (fee && wallet(ps) < fee) return { in: false, why: `입장료 ${fee.toLocaleString()}G가 부족합니다`, short: true };
     if (fee) pay(ps, fee);
-    const ok = lodge.entry === "random" ? rnd() < L.RANDOM_ENTRY : true;
+    const ok = lodge.entry === "random" ? rnd() < lodgeChance(pid, lodge) : true;
     d[key] = { in: ok, fee, rolled: lodge.entry === "random" };
     if (ok) bump(pid, "lodgeIn"); else noteRefuse(pid); // 🏨 lodging missions · 🚪 refusals
     log(`${lodge.emoji} ${name(pid)} ${lodge.name} ${ok ? "입장" : "입장 거절"}${fee ? ` (입장료 ${fee.toLocaleString()}G)` : ""}`);

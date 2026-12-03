@@ -6,6 +6,8 @@
 import * as RV from "../game/revival.js";
 import { emoSlots } from "../game/extra.js";
 import * as RENT from "../game/emoRent.js";
+import { entryWheelEl, segLabel } from "./lifeCorners.js";
+import { entryGauge } from "../ui/entryGauge.js";
 import { h, fmt, sleep, put } from "../core/util.js";
 import { Sound } from "../core/sound.js";
 import { toast, confirmBox, modal, confetti, Activity } from "../core/fx.js";
@@ -85,13 +87,15 @@ export function captureView(pid, loc, { turn, onChange = () => { }, onLeave = nu
         const stage = h("div.emo-cap-stage");
         const draw = () => {
             const st = turn.emoDoor[loc.id];
+            const gateRoll = () => { if (turn.emoDoor[loc.id]) return turn.emoDoor[loc.id] === "in"; const ok = Math.random() < EMO.CAPTURE_RANDOM_OK; turn.emoDoor[loc.id] = ok ? "in" : "no"; if (!ok) G.noteRefuse(pid); Store.saveSeason(); return ok; };
             let gate = null;
             if (!st) gate = cfg.door === "free" ? (turn.emoDoor[loc.id] = "in", null)
                 : h("div.emo-gate", h("div.emo-gate-door", "🚪"),
                     cfg.door === "fee" ? [h("p", `희귀한 몬스터가 많은 곳! 입장료 ${fmt(EMO.CAPTURE_FEE)}G (이번 턴 동안 유효)`),
                         h("button.btn.gold.big", { disabled: ps.money < EMO.CAPTURE_FEE, onclick: () => { ps.money -= EMO.CAPTURE_FEE; turn.emoDoor[loc.id] = "in"; Sound.coin(); Store.saveSeason(); onChange(); draw(); } }, `🎟️ ${fmt(EMO.CAPTURE_FEE)}G 내고 입장`)]
-                        : [h("p", "문지기가 기분에 따라 들여보내 줍니다 (60%). 거절되면 이번 턴에는 못 들어갑니다."),
-                        h("button.btn.gold.big", { onclick: async e => { e.target.disabled = true; Sound.tease(); await sleep(900); const ok = Math.random() < EMO.CAPTURE_RANDOM_OK; turn.emoDoor[loc.id] = ok ? "in" : "no"; if (!ok) G.noteRefuse(pid); ok ? Sound.win() : Sound.lose(); toast(ok ? "🚪 문이 열렸습니다!" : "🚫 입장 거절! 이번 턴에는 들어갈 수 없습니다", ok ? "ok" : "warn"); Store.saveSeason(); draw(); } }, "🚪 문 두드리기")]);
+                        : [h("p", "입장계기판이 들여보낼지 정합니다 (60%). 거절되면 이번 턴에는 못 들어갑니다."),
+                        loc.region === "survival" ? h("button.btn.gold.big", { onclick: () => { gateRoll(); draw(); } }, "🚪 문 두드리기")
+                            : entryGauge({ chance: Math.round(EMO.CAPTURE_RANDOM_OK * 100), name: "EmoMon Capture", decide: gateRoll, onDone: () => { onChange(); draw(); } })]);
             else if (st === "no") gate = h("div.emo-gate.no", h("div.emo-gate-door", "🚫"), h("p", "입장이 거절되었습니다. 다음 턴에 다시 와 보세요."));
             if (gate) { put(wrap, head(), poolRow(), gate); return; }
             const left = M.findsLeft(pid);
@@ -592,19 +596,30 @@ export function rentShopView(pid, loc, { onChange = () => { } } = {}) {
         const wrap = h("div.emo-rent");
         let tierId = "normal", rounds = 1, payWith = "gold", busy = false;
         const head = () => h("div.emo-lab-head", h("div.big", "🏷️"), h("div", h("h3", `이모몬스터 Rent Shop · ${loc.name}`),
-            h("p.muted.small", `랜덤 입장 (60% 허용 · 40% 거절) · 시즌당 1회 · 1~${RENT.RENT_MAX_ROUNDS}라운드 대여 · 등급 안에서 몬스터는 랜덤 · 기간이 끝나면 자동 반납 · 참가자 ${RENT.RENT_CLOSED_ALIVE}명 이하부터 대여 불가`)));
+            h("p.muted.small", `${RENT.rentWheel() ? `🎡 입장 룰렛 (참가자 ${RENT.RENT_WHEEL_ALIVE}명 이하: 거절 50% · 무료 30% · 1,000G 10% · 3,000G 10%)` : "🎛️ 입장계기판 (60% 허용 · 40% 거절)"} · 시즌당 1회 · 1~${RENT.RENT_MAX_ROUNDS}라운드 대여 · 등급 안에서 몬스터는 랜덤 · 기간이 끝나면 자동 반납`)));
         const draw = () => {
             const door = RENT.doorOf(pid, loc.id);
             const mine = M.mons(pid).filter(m => m.rent);
-            if (RENT.rentClosed()) return put(wrap, head(), h("p.notice.warn", `🚫 참가자가 ${RENT.RENT_CLOSED_ALIVE}명 이하로 남아 이제 이모몬스터를 대여할 수 없습니다.`),
-                mine.length ? h("p.muted.small", `🏷️ 대여중: ${mine.map(m => `${M.sp(m)?.name} (라운드 ${m.rent.until}까지)`).join(", ")}`) : null,
-                ...mine.filter(m => m.rent.spin === "ready").map(m => h("button.btn.small.gold", { onclick: () => spin(m) }, `🎡 ${M.sp(m)?.name} 무기 룰렛 돌리기`)));
-            if (!door) return put(wrap, head(), h("div.fc-roll", h("button.btn.big.gold", { onclick: () => {
-                const d = RENT.rentDoor(pid, loc.id);
-                d.ok ? (Sound.coin(), toast("🙆 대여샵 입장 허가!", "ok")) : (Sound.lose(), toast("🙅 입장 거절! 다음 라운드에 다시 오세요", "warn"));
-                onChange(); draw();
-            } }, "🚪 입장 시도 (60%)")));
-            if (!door.ok) return put(wrap, head(), h("p.notice.warn", "🙅 이번 라운드에는 이 대여샵에 들어갈 수 없습니다 (입장 거절)."));
+            // 🚪 the door: 🎛️ 입장계기판 (60%) — or with 6 or fewer left, the 🎡 entry wheel (거절 50 · 무료 30 · 1,000G 10 · 3,000G 10)
+            const wheelBox = (landed, ...rest) => { const wh = entryWheelEl(RENT.RENT_WHEEL, landed); return [wh, h("div.fc-door.fc-wheel-box", wh.el, h("small.muted.fc-odds", RENT.RENT_WHEEL.map(s => `${segLabel(s)} ${s.w}%`).join(" · ")), ...rest)]; };
+            if (!door && RENT.rentWheel()) {
+                const btn = h("button.btn.gold.big", "🎡 입장 룰렛 돌리기");
+                const [wh, box] = wheelBox(null, btn);
+                btn.onclick = async () => {
+                    btn.disabled = true;
+                    const d = RENT.rentDoor(pid, loc.id);
+                    const done = Activity.hold();
+                    try { Sound.tease?.(); await wh.spinTo(d.i); } finally { done(); }
+                    d.ok ? (Sound.coin(), toast("🙆 무료 입장!", "ok")) : d.pay ? (Sound.tick(), toast(`💰 유료 입장 ${fmt(d.pay)}G`, "info")) : (Sound.lose(), toast("🙅 입장 거절! 다음 라운드에 다시 오세요", "warn"));
+                    onChange(); draw();
+                };
+                return put(wrap, head(), box);
+            }
+            if (!door) return put(wrap, head(), entryGauge({ chance: Math.round(RENT.RENT_DOOR_OK * 100), name: "이모몬스터 Rent Shop", decide: () => RENT.rentDoor(pid, loc.id).ok, onDone: () => { onChange(); draw(); } }));
+            if (door.pay) return put(wrap, head(), wheelBox(door.i, h("p", h("b", `💰 유료 입장 ${fmt(door.pay)}G`), " — 입장료를 내면 들어갈 수 있습니다"),
+                h("div.row.center", h("button.btn.gold.big", { disabled: ps.money < door.pay, onclick: () => { const r = RENT.rentPayDoor(pid, loc.id); if (!r.ok) return toast(r.why, "warn"); Sound.coin(); onChange(); draw(); } }, `💰 ${fmt(door.pay)}G 내고 입장`),
+                    h("button.btn.ghost", { onclick: () => { RENT.rentGiveUp(pid, loc.id); onChange(); draw(); } }, "포기하기")))[1]);
+            if (!door.ok) return put(wrap, head(), door.wheel ? wheelBox(door.i)[1] : null, h("p.notice.warn", door.gaveUp ? "입장료를 내지 않고 돌아갔습니다 — 이번 라운드에는 들어갈 수 없습니다." : "🙅 이번 라운드에는 이 대여샵에 들어갈 수 없습니다 (입장 거절)."));
             const used = RENT.rentedThisSeason(pid);
             const spinFor = mine.find(m => m.rent.spin === "ready");
             const late = RENT.lateFee();

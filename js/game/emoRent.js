@@ -3,7 +3,8 @@
 //   · the door: random entry — 60% in / 40% refused (one roll per player per map per round)
 //   · once per season per player: pick a grade (일반 / 프리미엄 / 럭셔리) and 1~6 rounds, pay gold OR points
 //     per round → a random monster of that grade joins the party, marked "대여중" (mon.rent)
-//   · 8 players or fewer left: every rental costs +10P per round on top · 6 or fewer: no rentals at all
+//   · 8 players or fewer left: every rental costs +10P per round on top
+//   · 6 or fewer: the shop stays open, but the door is a 🎡 entry wheel (거절 50% · 무료 30% · 1,000G 10% · 3,000G 10%)
 //   · renting at least 5 (일반) / 3 (프리미엄) / 2 (럭셔리) rounds → one spin of the weapon roulette
 //     (꽝 40% · 10 weapons 6% each) — a won weapon comes with the monster;
 //     one the monster cannot learn is swapped for Brace (Normal), which every monster gets
@@ -18,9 +19,10 @@ import { emoSlots } from "./extra.js";
 import * as M from "../emomon/game.js";
 import { cat, species } from "../emomon/data.js";
 
-export const RENT_DOOR_OK = 0.6, RENT_MAX_ROUNDS = 6, RENT_LATE_ALIVE = 8, RENT_LATE_PTS = 10, RENT_CLOSED_ALIVE = 6;
-// 🚫 6 players or fewer left: no more rentals at all
-export const rentClosed = () => alive().length <= RENT_CLOSED_ALIVE;
+export const RENT_DOOR_OK = 0.6, RENT_MAX_ROUNDS = 6, RENT_LATE_ALIVE = 8, RENT_LATE_PTS = 10, RENT_WHEEL_ALIVE = 6;
+// 🎡 6 players or fewer left: the door becomes an entry wheel (segments like the food corners': ui entryWheelEl)
+export const RENT_WHEEL = [{ kind: "no", w: 50 }, { kind: "free", w: 30 }, { kind: "paid", fee: 1000, w: 10 }, { kind: "paid", fee: 3000, w: 10 }];
+export const rentWheel = () => alive().length <= RENT_WHEEL_ALIVE;
 export const RENT_TIERS = [
     { id: "normal", name: "일반", emoji: "🥉", gold: 15000, pts: 15, minRounds: 5, mons: ["Poopi", "Fishy", "Mago", "Epie", "Eggie"] },
     { id: "premium", name: "프리미엄", emoji: "🥈", gold: 20000, pts: 20, minRounds: 3, mons: ["Flamo", "Leafy", "Galaxyon", "Hearty", "Droppie"] },
@@ -58,20 +60,39 @@ export function rentPrice(tier, rounds, payWith = "gold") {
     return payWith === "pts" ? { pts: (tier.pts || 0) * rounds + late } : { gold: (tier.gold || 0) * rounds, ...(late ? { pts: late } : {}) };
 }
 
-// 🚪 random entry: 60% in / 40% refused — rolled once per player per map per round
+// 🚪 random entry: 60% in / 40% refused (🎛️ 입장계기판) — or, with 6 or fewer left, the 🎡 entry wheel —
+// rolled once per player per map per round · door: { key, ok, wheel?, i? (wheel segment), pay? (fee to pay first), paid?, gaveUp? }
 export function rentDoor(pid, locId) {
     const st = rentState(pid), r = S().round;
     const key = `${r}:${locId}`;
-    if (st.door?.key !== key) { st.door = { key, ok: Math.random() < RENT_DOOR_OK }; Store.saveSeason(true); return { ...st.door, rolled: true }; }
-    return { ...st.door, rolled: false };
+    if (st.door?.key === key) return { ...st.door, rolled: false };
+    if (rentWheel()) {
+        let x = Math.random() * RENT_WHEEL.reduce((a, s) => a + s.w, 0), i = 0;
+        while (i < RENT_WHEEL.length - 1 && (x -= RENT_WHEEL[i].w) >= 0) i++;
+        const seg = RENT_WHEEL[i];
+        st.door = { key, wheel: true, i, ok: seg.kind === "free", pay: seg.kind === "paid" ? seg.fee : 0 };
+        log(`🎡 ${name(pid)} Rent Shop 입장 룰렛 → ${seg.kind === "free" ? "무료 입장" : seg.kind === "paid" ? `${seg.fee.toLocaleString()}G 입장` : "입장 거절"}`);
+    } else st.door = { key, ok: Math.random() < RENT_DOOR_OK };
+    Store.saveSeason(true);
+    return { ...st.door, rolled: true };
 }
+// 💰 the wheel landed on a paid entry: pay it (→ in) or give up (→ out for this round)
+export function rentPayDoor(pid, locId) {
+    const d = doorOf(pid, locId), ps = S().ps[pid];
+    if (!d?.pay) return { ok: false, why: "낼 입장료가 없습니다" };
+    if ((ps.money || 0) < d.pay) return { ok: false, why: "골드가 부족합니다" };
+    ps.money -= d.pay; d.paid = d.pay; d.pay = 0; d.ok = true;
+    log(`🏷️ ${name(pid)} Rent Shop 입장료 ${d.paid.toLocaleString()}G`);
+    Store.saveSeason(true);
+    return { ok: true };
+}
+export function rentGiveUp(pid, locId) { const d = doorOf(pid, locId); if (d?.pay) { d.pay = 0; d.gaveUp = true; Store.saveSeason(true); } }
 export const doorOf = (pid, locId) => { const d = rentState(pid).door; return d?.key === `${S().round}:${locId}` ? d : null; };
 
 export function rent(pid, tierId, rounds, payWith = "gold", locId = null) {
     const s = S(), ps = s.ps[pid], t = tierOf(tierId);
     rounds = Math.round(+rounds);
     if (!t) return { ok: false, why: "없는 등급입니다" };
-    if (rentClosed()) return { ok: false, why: `참가자가 ${RENT_CLOSED_ALIVE}명 이하로 남아 이모몬스터를 대여할 수 없습니다` };
     if (rentedThisSeason(pid)) return { ok: false, why: "이모몬스터 대여는 시즌당 1회만 할 수 있습니다" };
     if (locId != null && !doorOf(pid, locId)?.ok) return { ok: false, why: "대여샵에 입장하지 못했습니다" };
     if (!(rounds >= 1 && rounds <= RENT_MAX_ROUNDS)) return { ok: false, why: `대여 기간은 1~${RENT_MAX_ROUNDS}라운드입니다` };

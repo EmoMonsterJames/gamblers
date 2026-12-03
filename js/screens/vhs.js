@@ -14,6 +14,9 @@ import { emoFight } from "./emoCorners.js";
 import { spine, front, back, vhsBox, brandLogo, cropStyle, CHIP_SVG } from "./vhsCover.js";
 import { figure, setFigure } from "../ui/figure.js";
 import { ambience, ambFor } from "./vhsAudio.js";
+import { brandIntro } from "./vhsIntro.js";
+import { entryGauge } from "../ui/entryGauge.js";
+import { S1_SVG, S2_SVG, SHAPE_SVG, BUNDLE_SVG } from "../ui/filmArt.js";
 export { spine, front, back, vhsBox, brandLogo };
 
 const pimg = pid => (pid != null ? Store.player(pid)?.profile_image : "") || "";
@@ -91,7 +94,10 @@ export function donghaengView(pid, loc, { turn, onChange = () => { } } = {}) {
     };
     const vhsMapName = v => V.vhsMap(v.loc).nodes[v.i]?.name || "비디오 가게";
     function doorBox(n) {
-        const k = D.SHOP_BY_ID[n.kind];
+        const k = D.SHOP_BY_ID[n.kind], ch = V.doorChance(pid);
+        // 🎛️ a random door: the 입장계기판
+        if (ch != null) return h("div.vhs-door.gauge", h("div.big", "🚪"), h("div", h("b", `${n.n}. ${n.name}`), h("small", D.shopRule(k)), h("small", `🚪 ${D.shopDoor(k)}`)),
+            entryGauge({ chance: Math.round(ch * 100), name: n.name, decide: () => { const r = V.knock(pid); if (!r.ok) toast(r.why, "warn"); return !!(r.ok && r.in); }, onDone: () => { onChange(); draw(); } }));
         return h("div.vhs-door", h("div.big", "🚪"), h("div", h("b", `${n.n}. ${n.name}`), h("small", D.shopRule(k)), h("small", `🚪 ${D.shopDoor(k)}`)),
             h("button.btn.gold.big", { onclick: async e => {
                 e.target.disabled = true;
@@ -383,7 +389,9 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     restaurant: "식당", alley: "길거리 구석", library: "도서관", bookstore: "서점",
     cottage: "허름한 전원 주택", garden: "전원 주택의 정원", bathroom: "전원 주택의 화장실",
     lab: "극비 연구소", range: "사격장", govoffice: "정부청사", vault: "비밀 창고", shabby: "허름한 집", resort: "리조트",
-    surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실" };
+    surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실",
+    realty: "부동산", apartment: "아파트 객실", aptout: "아파트 복도",
+    tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크" };
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -552,6 +560,17 @@ const STYLES = {
     vagpanic:    { ko: "🏃‍♀️ 이쁜이 수술 (도망쳐!!!)", bpm: 196, wave: "square", mel: [24, 23, 24, 23, 24, 19, 16, 12, 24, 23, 24, 23, 26, 24, 21, 19], bass: [0, 0, 7, 7], drums: "kskskkss", vol: 0.016 },
     vagdom:      { ko: "🖤 이쁜이 수술 (가죽 채찍)", bpm: 92, wave: "sawtooth", mel: [12, _, _, 15, _, 12, 17, _, 15, _, 12, _, 10, _, 12, _], bass: [0, 0, 3, 5], drums: "k_skk_s_", vol: 0.014 },
     sarahkill:   { ko: "🔌 사라 (전기 살인)", bpm: 150, wave: "sawtooth", mel: [12, _, 12, 13, _, 12, 18, _, 17, _, 13, _, 12, _, 11, _, 12, _, 12, 13, _, 19, 18, _, 17, _, 13, 12, 11, _, 6, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
+    // 🥔 감자도둑과 찐빵도둑: a bouncy, honking slapstick tune (the title · The End)
+    cbtitle:   { ko: "🥔 감자도둑과 찐빵도둑 (타이틀)", bpm: 158, wave: "square", mel: [12, _, 12, 16, 19, _, 16, _, 21, 19, 16, 12, 14, _, 7, _, 12, _, 12, 16, 19, _, 24, _, 23, 21, 19, 16, 12, _, _, _], bass: [0, 7, 5, 7, 0, 7, 5, 0], drums: "k_skk_s_" },
+    // ✈️ 42항공모함특수단: a driving, heroic minor theme (the title) · the base on alert · the cockpit's pulse · the dogfight
+    //   · a heavy, grieving war room · the last flight (soaring, bright) · the end march
+    airtitle:  { ko: "✈️ 42항공모함특수단 (타이틀)", bpm: 128, wave: "sawtooth", mel: [12, _, 12, 19, _, 17, 15, _, 14, _, 15, _, 17, _, _, _, 12, _, 12, 19, _, 22, 20, _, 19, _, 17, 15, 14, _, 12, _], bass: [0, 0, 8, 7, 0, 0, 5, 7], drums: "k_sk_kks", vol: 0.015 },
+    airbase:   { ko: "📡 42항공모함특수단 (사령탑 비상)", bpm: 112, wave: "square", mel: [12, _, 12, _, 15, _, 12, _, 17, _, 15, _, 14, _, _, _], bass: [0, 0, 3, 5], drums: "k_s_kks_", vol: 0.018 },
+    airpit:    { ko: "🛫 42항공모함특수단 (조종실)", bpm: 136, wave: "triangle", mel: [12, 15, 19, 15, 12, 15, 19, 22, 20, _, 19, _, 15, _, _, _], bass: [0, 0, 8, 7], drums: "k_hsk_hs" },
+    airfight:  { ko: "💥 42항공모함특수단 (공중전)", bpm: 170, wave: "sawtooth", mel: [12, 12, 15, 12, 18, 17, 15, 12, 19, 18, 17, 15, 12, _, 11, _], bass: [0, 0, 6, 5], drums: "kskskkss", vol: 0.016 },
+    airgrim:   { ko: "🌫️ 42항공모함특수단 (침통한 작전실)", bpm: 64, wave: "triangle", mel: [12, _, _, 11, 12, _, 8, _, 7, _, _, _, 5, _, 7, _], bass: [0, 8, 5, 7], drums: "k_______", low: true },
+    airsoar:   { ko: "☁️ 42항공모함특수단 (마지막 비행)", bpm: 104, wave: "sine", mel: [12, 16, 19, _, 24, _, 23, 21, 19, _, 16, _, 17, _, 19, _, 21, _, 24, _, 26, _, 24, _, 23, _, 19, _, 24, _, _, _], bass: [0, 5, 9, 7, 5, 0, 7, 0], drums: "k_h_s_h_" },
+    airend:    { ko: "🎖️ 42항공모함특수단 (엔딩)", bpm: 96, wave: "square", mel: [12, _, 16, _, 19, _, 24, _, 23, _, 19, _, 21, _, _, _, 19, _, 17, _, 16, _, 14, _, 12, _, _, _, _, _, _, _], bass: [0, 9, 5, 7, 0, 5, 7, 0], drums: "k___s___", vol: 0.018 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -646,6 +665,15 @@ function musicFile(url, fallback) {
 // what a part asks for: a file ("audio/…"), a synth style, "stop", or nothing (keep what's playing)
 const startMusic = (want, m) => /\.(mp3|ogg|m4a|wav)$/i.test(want) ? musicFile(want, m.music) : want === "stop" ? () => { } : music(want || m.music);
 
+// ✈️ an element holding one of the film's pictures (ui/filmArt.js)
+const svgEl = (tag, svg) => { const e = h(tag); e.innerHTML = svg; return e; };
+// ✈️ a dogfight in the sky: our jet (left) · the Polynesian shape carrier (right) · missiles · explosions — the lines add the moves as classes
+//   "shoot-a" our missile (it misses) · "shoot-b" theirs · "hit-a" ours is hit, falls · "dodge-a" a steep climb · "behind" we get on their tail
+//   · "shoot-a2" two missiles into their back · "hit-b" they blow up and fall
+const airFight = (ally, kind) => h("div.vp-fx.airfx." + kind,
+    h("i.af-cloud.a"), h("i.af-cloud.b"), h("i.af-cloud.c"),
+    h("i.af-ally", svgEl("i.af-bob", ally), h("i.af-smoke")), h("i.af-foe", svgEl("i.af-bob", SHAPE_SVG), h("i.af-smoke")),
+    h("i.af-mis.a"), h("i.af-mis.b"), h("i.af-mis.a2"), h("i.af-mis.a3"), h("i.af-boom.a"), h("i.af-boom.b"));
 // ---------------------------------------------------------------- 🎞️ the film
 // opts: { title: the theater's heading, noBodyCount: true (🎞️ 명작 예고편 — a trailer is no film) }
 export function playMovie(m, opts = {}) {
@@ -676,7 +704,7 @@ export function playMovie(m, opts = {}) {
         let elapsed = 0;
         // ⏩ the play bar can be clicked / dragged: jump = the second to go to (the running part stops, the film goes on from there)
         let jump = null;
-        const parts = [...(m.script || []), ...(deaths.length ? [{ k: "bodycount", sec: bcSec }] : [])];
+        const parts = [...(m.script || []).map(p => p.k === "brand" ? { ...p, sec: D.partSec(m, p) } : p), ...(deaths.length ? [{ k: "bodycount", sec: bcSec }] : [])];
         const starts = parts.reduce((a, p, i) => (a.push(i ? a[i - 1] + (parts[i - 1].sec || 0) : 0), a), []);
         const clock = h("small.vp-clock");
         pauseBtn.parentNode.prepend(clock);
@@ -727,6 +755,12 @@ export function playMovie(m, opts = {}) {
                             put(screen, el);
                             if (from < 0.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("growl"); }, (0.3 - from) * 1000);
                             if (from < 1.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("boom"); }, (1.3 - from) * 1000);
+                        } else if (brandIntro(b, brandLogo)) {
+                            // 🎬 the studio's own opening (screens/vhsIntro.js) · a jump into the middle of it starts the animations from there
+                            const intro = brandIntro(b, brandLogo);
+                            put(screen, intro.el);
+                            if (from > 0) for (const an of intro.el.getAnimations({ subtree: true })) an.currentTime = (an.currentTime || 0) + from * 1000;
+                            for (const [t, play] of intro.snd) if (t >= from) setTimeout(() => { if (intro.el.isConnected && !filmPaused) play({ tone, drum, sfx, NOTE }); }, (t - from) * 1000);
                         } else {
                             put(screen, h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents")));
                             tone(NOTE(12), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(19), 0.6, { type: "sine", vol: 0.05, at: 0.35 });
@@ -800,6 +834,14 @@ export function playMovie(m, opts = {}) {
                             : part.style === "spark" ? (() => { const w = h("i.vp-wires.t"); w.innerHTML = WIRES_SVG; const c = roleCast(m, part.peek);
                                 return [w, ...[0, 1, 2, 3, 4, 5].map(i => h("i.vp-spk", { style: { "--x": [18, 42, 66, 84, 30, 58][i] + "%", "--y": [24, 14, 30, 20, 56, 62][i] + "%", "--d": (i * 0.55) + "s" } })),
                                     c ? h("div.vp-spark-doll", figure(c, { ...(c.look || {}), expr: "blank", pose: "down", size: Math.round(Math.min(320, (screen.clientHeight || 450) * 0.62)) })) : null, h("i.vp-zapflash")]; })()
+                            // 🥔 "bundle": a bulging 보따리 flung in, it lands, bursts — potatoes and buns fly out · the English title shakes in · the Korean title under it
+                            : part.style === "bundle" ? [h("i.vp-cb-rays"), svgEl("i.vp-cb-bundle", BUNDLE_SVG), h("i.vp-cb-flash"),
+                                ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2, r = 30 + (i % 3) * 9;
+                                    return h("i.vp-cb-piece", { style: { "--x": (Math.cos(a) * r).toFixed(1) + "vw", "--y": (Math.sin(a) * r * 0.7 - 6).toFixed(1) + "vh", "--r": (i * 97 % 720 - 360) + "deg", "--d": (1.55 + (i % 4) * 0.03).toFixed(2) + "s" } }, i % 2 ? "🥟" : "🥔"); })]
+                            // ✈️ "jets": a stormy dusk sky · fighter jets streak across, contrails crossing · the titles rise from below
+                            : part.style === "jets" ? [h("i.vp-js-sky"), h("i.vp-js-cloud.a"), h("i.vp-js-cloud.b"),
+                                ...[[16, 0.2, 3.2, 1], [34, 1.4, 2.6, 0.7], [62, 2.6, 3.6, 1.2], [24, 4.4, 2.8, 0.85], [48, 6.4, 3, 0.95]].map(([y, d, t, sz], i) =>
+                                    h("i.vp-js-jet" + (i % 2 ? ".rev" : ""), { style: { "--y": y + "%", "--d": d + "s", "--t": t + "s", "--s": sz } }, h("i.vp-js-trail"), svgEl("i.vp-js-plane", i === 2 ? S1_SVG : S2_SVG)))]
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -844,6 +886,11 @@ export function playMovie(m, opts = {}) {
                         }
                         const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, part.style === "book" ? null : en, ko);
                         put(screen, titleEl);
+                        if (part.style === "bundle") {
+                            if (from < 0.3) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (0.3 - from) * 1000);
+                            if (from < 1.55) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("pop"); sfx("boom"); } }, (1.55 - from) * 1000);
+                        }
+                        if (part.style === "jets") for (const t of [0.3, 1.5, 2.7, 4.5, 6.5].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (t - from) * 1000);
                         if (part.style === "space") {
                             if (from < 0.8) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (0.8 - from) * 1000);
                             if (from < 3.4) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("slash"); sfx("growl"); titleEl.append(h("div.vp-claw", h("i"), h("i"), h("i"), h("i"))); } }, (3.4 - from) * 1000);
@@ -1020,6 +1067,16 @@ export function playMovie(m, opts = {}) {
                 car: () => h("div.vp-fx.carfx2", h("i.vp-oldcar", h("i.vp-carwin")), h("i.vp-cord"), h("i.vp-carfire"), h("i.vp-zapflash")),
                 sirens: () => h("div.vp-fx.sirenfx", h("i.vp-siren.r"), h("i.vp-siren.b")),
                 sample: () => { const t = h("i.vp-tube"); t.innerHTML = TUBE_SVG; return h("div.vp-fx.samplefx", t); },                  // 🧪 the sample in Kel's hand (close-up · "label")
+                // ---- 감자도둑과 찐빵도둑: 💩 the office turns into a sea of 물똥 ("poo-on")
+                poosea: () => h("div.vp-fx.poofx", h("i.poo-sea", h("i.poo-wave")), ...Array.from({ length: 7 }, (_, i) => h("i.poo-blob", { style: { "--x": (6 + i * 14) + "%", "--d": (i * 0.23).toFixed(2) + "s" } }, "💩"))),
+                // ---- 42항공모함특수단: ✈️ dogfights (S2 · S1 against the shape carrier) · 💥 the crash on the snowy peak · ☁️ S1 cruising, a contrail behind
+                //      · 🛫 S1 lifting off the deck ("lift") · 🛬 S1 landing on the deck ("land")
+                fight2: () => airFight(S2_SVG, "f2"),
+                fight1: () => airFight(S1_SVG, "f1"),
+                crash: () => h("div.vp-fx.crashfx", svgEl("i.cr-jet", S2_SVG), h("i.cr-boom"), h("i.cr-fire"), h("i.cr-smoke.a"), h("i.cr-smoke.b"), h("i.cr-smoke.c")),
+                cruise: () => h("div.vp-fx.cruisefx", h("i.cz-cloud.a"), h("i.cz-cloud.b"), h("i.cz-cloud.c"), h("i.cz-trail"), svgEl("i.cz-jet", S1_SVG)),
+                liftoff: () => h("div.vp-fx.deckfx.lift-fx", h("i.dk-dust"), svgEl("i.dk-jet", S1_SVG)),
+                landing: () => h("div.vp-fx.deckfx.land-fx", svgEl("i.dk-jet", S1_SVG), h("i.dk-dust")),
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {

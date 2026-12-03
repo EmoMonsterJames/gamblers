@@ -23,7 +23,9 @@ import * as L from "../data/life.js";
 import { S, log, name, roundHooks, seasonEndHooks, locationHooks, jobHooks, playHooks, eventHooks, alive } from "./season.js";
 import { friendsOf, helps, intimacy, RELS } from "./social.js";
 import { emoItem, TYPE_LIST } from "../emomon/data.js";
-import { sameNation } from "./nation.js";
+import { sameNation, belongsTo } from "./nation.js";
+import { hasPassport } from "./passport.js";
+import { allMovies } from "../data/vhs.js";
 import { toast } from "../core/fx.js";
 import { B, account, accountByCode, activeBiz } from "./bank.js";
 import { ownsTypes } from "./extra.js";
@@ -35,7 +37,7 @@ const save = () => Store.saveBank();
 const rnd = () => Math.random();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const EM = () => { const b = B(); const e = (b.employ ||= {}); e.tick ||= 0; e.staff ||= {}; e.cohorts ||= {}; e.apps ||= {}; e.notes ||= {}; e.offers ||= {}; e.log ||= []; return e; };
-export const LOG = () => { const b = B(); const l = (b.lifelog ||= {}); l.visits ||= {}; l.jobs ||= {}; l.brand ||= {}; l.jp ||= {}; l.emoWins ||= {}; return l; };
+export const LOG = () => { const b = B(); const l = (b.lifelog ||= {}); l.visits ||= {}; l.jobs ||= {}; l.brand ||= {}; l.jp ||= {}; l.emoWins ||= {}; l.flights ||= {}; return l; };
 const real = () => { const s = S(); return !!s && !s.sandbox && !s.testSeason; };
 const elog = text => { const e = EM(); e.log = [{ t: now(), text }, ...e.log].slice(0, 300); };
 
@@ -65,6 +67,45 @@ playHooks.push((pid, kind, bet, win, extra) => {
     for (const jp of extra?.jackpots || []) { const r = JACKPOT_RANK[jp] || 0; if (r > (lg.jp[pid] || 0)) { lg.jp[pid] = r; dirty = true; } }
     if (dirty) save();
 });
+// ✈️ flights flown (Gamblers Airlines requirement / 서류심사) — counted at takeoff (game/travel.js)
+eventHooks.push((kind, pid, data) => {
+    if (kind !== "takeoff" || !real()) return;
+    const f = LOG().flights, key = `${data.season ?? S()?.number}`;
+    const x = (f[pid] ||= { n: 0, seasons: [] });
+    if (x.seasons.includes(key)) return; // one plane a season
+    x.seasons.push(key); x.n++;
+    save();
+});
+// ✈️ Gamblers Airlines staff killed in a plane crash → 사망보상금 to the linked account
+eventHooks.push((kind, pid) => {
+    if (kind !== "planeCrash" || !real()) return;
+    const x = EM().staff[pid], C = L.COMPANIES[x?.co];
+    if (!C?.crashPay) return;
+    const a = accountByCode(x.code) || account(pid);
+    if (a) { a.bgold = (a.bgold || 0) + C.crashPay; a.history = [{ t: now(), kind: "in", amount: C.crashPay, note: `${C.emoji} ${C.name} 사망보상금 (비행기 추락)` }, ...(a.history || [])].slice(0, 200); }
+    note(pid, x.co, `🕊️ ${C.name} 사망보상금 ${C.crashPay.toLocaleString()}G${a ? ` — 계좌 ${a.code}에 입금되었습니다` : " (계좌 없음)"}`, "info");
+    hr(x.co, pid, "gift", `🕊️ 비행기 추락 사망 — 사망보상금 ${C.crashPay.toLocaleString()}G`);
+    log(`🕊️ ${name(pid)} ${C.name} 사망보상금 ${C.crashPay.toLocaleString()}G 지급`);
+    save();
+});
+// 🎭 HYHG Films 영화배우팀: a film they play in is watched → extra pay (배우 1,000G · 부매니저 3,000G · 총괄매니저 5,000G) to the account
+eventHooks.push((kind, pid, data) => {
+    if (kind !== "cinema" || !real() || !data.m) return;
+    const paid = new Set();
+    for (const c of data.m.cast || []) {
+        const aid = +c.pid, x = EM().staff[aid], C = L.COMPANIES[x?.co];
+        if (c.pid == null || paid.has(aid) || !C?.actorBonus || x.team !== "actor") continue;
+        paid.add(aid);
+        const g = C.actorBonus[x.role || "staff"] ?? C.actorBonus.staff;
+        const a = accountByCode(x.code) || account(aid);
+        if (!a) continue;
+        a.bgold = (a.bgold || 0) + g;
+        a.history = [{ t: now(), kind: "in", amount: g, note: `${C.emoji} ${C.name} 출연작 감상 보너스 (${data.m.ko || data.m.en || "영화"})` }, ...(a.history || [])].slice(0, 200);
+        note(aid, x.co, `🎭 ${name(pid)}님이 내 출연작 '${data.m.ko || data.m.en || "영화"}'을(를) 감상 — 보너스 +${g.toLocaleString()}G (계좌 입금)`, "pass");
+        log(`🎭 ${name(aid)} ${C.name} 출연작 감상 보너스 +${g.toLocaleString()}G`);
+    }
+    if (paid.size) save();
+});
 // ⚔️ EmoMonster battles won (arena · Monster Capture battler) — promotion bonus "since joining"
 eventHooks.push((kind, pid, data) => {
     if (kind !== "emoWin" || !real()) return;
@@ -89,6 +130,13 @@ export const hasTypes = (pid, list) => ownsTypes(pid, list);
 const twoTypeMon = pid => !!S() && emoMons(pid).some(m => (emoTypes(m) || []).length >= 2);
 const gradeBonus = (g, aPlus, bc, df) => g === "A+" || g === "A" ? aPlus : g === "B" || g === "C" ? bc : df;
 export const gradeOf = pid => L.schoolGrade(Store.player(pid)?.school);
+// ✈️ planes flown (every season · this season's plane too if it took off before the count existed)
+export const flightCount = pid => { const x = LOG().flights[pid]; const n = x?.n || 0; const s = S(); return n + (s?.air?.departed && (s.air.pax || []).map(Number).includes(+pid) && !(x?.seasons || []).includes(`${s.number}`) ? 1 : 0); };
+// 🗺️ every map ever visited (any region)
+export const visitedCount = pid => new Set([...(LOG().visits[pid] || []), ...(ps_(pid)?.visited || [])]).size;
+// 📼 the player's VHS collection (movies)
+const videosOf = pid => (Store.vhs?.own?.[pid] || []).map(x => allMovies().find(m => m.id === x.id) || x.m).filter(Boolean);
+const noDegree = pid => /no\s*degree/i.test(String(Store.player(pid)?.school || ""));
 
 // ================================================================ 🏢 companies
 export const employer = pid => EM().staff[pid] || null;
@@ -134,6 +182,11 @@ export function companyReq(pid, co) {
     }
     if (co === "gm") { const v = visitedIn(pid, ["cl1", "cl2"]); if (v < 5) return { ok: false, why: `카지노 랜드 1 · 2 맵 5곳 이상 체험 필요 (지금 ${v}곳)` }; }
     if (co === "arizal") { const v = visitedIn(pid, ["randomland"]); if (v < 3) return { ok: false, why: `랜덤랜드 맵 3곳 이상 체험 필요 (지금 ${v}곳)` }; }
+    if (co === "airlines") {
+        if (!hasPassport(pid)) return { ok: false, why: "🛂 여권이 있어야 합니다 (공항 서비스에서 발급)" };
+        if (flightCount(pid) < 1) return { ok: false, why: "✈️ 비행기를 최소 1회 이용해야 합니다" };
+    }
+    if (co === "hyhgfilms") { const n = videosOf(pid).length; if (n < 3) return { ok: false, why: `📼 비디오 3개 이상 보유 필요 (지금 ${n}개)` }; }
     return { ok: true, C };
 }
 export function applyStatus(pid, co) {
@@ -317,6 +370,30 @@ export function stageChance(pid, co, i) {
         if (i === 0) { p = 60; const n = jobCount(pid, "cleaner"); p += add(3 * n, `카지노 청소부 ${n}회`); }
         if (i === 1) { p = 50; p += add(10, "MINOR 이상 잭팟 기록", jp >= JACKPOT_RANK.MINOR); }
     }
+    if (co === "airlines") {
+        if (i === 1) { p = 30; p += add(20, "Air / Fly 속성 이모몬스터", hasTypes(pid, ["Air", "Fly"])); const f = flightCount(pid); p += add(15, `비행기 이용 ${f}회`, f >= 2);
+            p += noDegree(pid) ? add(1, "No Degree") : add(g === "A+" || g === "A" ? 8 : g === "B" ? 5 : 3, `학교 ${g}등급`); }
+        if (i === 2) { p = 30; const v = visitedCount(pid); p += add(v >= 100 ? 50 : v >= 80 ? 40 : v >= 50 ? 30 : v >= 30 ? 20 : v >= 20 ? 10 : 5, `방문한 맵 ${v}곳`); }
+    }
+    if (co === "hyhgfilms") {
+        const vids = videosOf(pid);
+        if (i === 0) {
+            p = 30;
+            // the rarest video (★ rarity) or the lowest 작품성 — whichever gives more
+            const tier = n => n >= 7 ? 30 : n >= 4 ? 20 : n >= 1 ? 10 : 0;
+            const rare = vids.length ? Math.max(...vids.map(m => m.stars || 1)) : 0, low = vids.length ? Math.min(...vids.map(m => m.quality || 1)) : 0;
+            if (tier(rare) >= tier(low)) p += add(tier(rare), `희귀도 ★${rare} 비디오`); else p += add(tier(low), `작품성 ★${low} 비디오`);
+            p += add(10, "HYHG Film 영화사 비디오 보유", vids.some(m => m.brand === "hyhg"));
+        }
+        if (i === 1) {
+            p = 30;
+            const GEN = { 가족: 10, 드라마: 10, 뮤지컬: 20, 액션: 20, 로맨스: 30, 스릴러: 30, 공포: 40, 코미디: 40, 성인: 40 };
+            let best = 0, bestG = "";
+            for (const m of vids) for (const gn of m.genres || []) if ((GEN[gn] || 0) > best) { best = GEN[gn]; bestG = gn; }
+            p += add(best, `${bestG} 비디오`);
+            p += add(g === "A+" || g === "A" ? 30 : g === "B" ? 20 : g === "C" || g === "D" ? 10 : 5, `학교 ${g}등급`);
+        }
+    }
     if (co === "dungdung") {
         if (i === 0) { p = 60; const a = jobCount(pid, "dungsweep"), b = jobCount(pid, "statue"); p += add(3 * a, `똥쓸이 ${a}회`); p += add(2 * b, `동상알바 ${b}회`); }
         if (i === 1) { p = 50; p += add(10, "MINI 이상 잭팟 기록", jp >= JACKPOT_RANK.MINI); }
@@ -332,6 +409,32 @@ export function hyhgScore(pid) {
     return { total, why: [`학교 ${g}등급 ${school}점`, `형용형근 비서 ${sec}회 ${sec * 10}점`, `최고 기록 ${rank < 99 ? rank + "위" : "없음"} ${rec}점`] };
 }
 
+// 🎬 HYHG Films 최종 면접: 10 random players who have played in a film (season or not) — the same panel for the cohort —
+//   the applicant's intimacy with each of them, added up (intimacy from films watched and every other way)
+export function filmPanel(c) {
+    if (c.panel?.length) return c.panel;
+    const out = new Set(c.list.map(a => +a.pid));
+    const pool = [...new Set(allMovies().flatMap(m => (m.cast || []).map(x => x.pid)).filter(x => x != null).map(Number))].filter(x => Store.player(x) && !out.has(x));
+    c.panel = pool.sort(() => rnd() - 0.5).slice(0, 10);
+    return c.panel;
+}
+export function filmPanelScore(pid, c) {
+    const panel = filmPanel(c);
+    return { n: panel.length, total: panel.reduce((a, x) => a + (intimacy(pid, x).score || 0), 0) };
+}
+// ✈️ Gamblers Airlines 1차 비행테스트 — flown right after applying (screens/lifeCorners.js flightTest)
+export const flightPending = pid => (cohort("airlines")?.list || []).find(a => a.pid === +pid && !a.flight?.done && ["wait", "stage"].includes(a.state)) || null;
+export function recordFlight(pid, ok, sec = 0) {
+    const a = flightPending(pid);
+    if (!a) return null;
+    a.flight = { done: true, ok: !!ok, sec, at: now() };
+    hr("airlines", pid, ok ? "pass" : "fail", `✈️ 비행테스트 ${ok ? "30초 비행 성공" : `${sec.toFixed(1)}초에 충돌`} (결과는 심사 때 확정)`);
+    note(pid, "airlines", `✈️ Gamblers Airlines 비행테스트 ${ok ? "성공" : "실패"} — ${ok ? "30초를 무사히 비행했습니다" : `${sec.toFixed(1)}초에 충돌했습니다`}. 지원자가 다 차면 심사에서 결과가 확정됩니다.`, ok ? "pass" : "fail");
+    log(`✈️ ${name(pid)} Gamblers Airlines 비행테스트 ${ok ? "성공" : "실패"}`);
+    save(); Store.saveSeason(true);
+    return a.flight;
+}
+
 // ---- a stage for the whole cohort (round start)
 function runStage(co, c) {
     const C = L.COMPANIES[co], i = c.stage, kind = C.stages[i], last = i === C.stages.length - 1;
@@ -340,13 +443,21 @@ function runStage(co, c) {
     const res = active.map(a => {
         let ok = false, detail = "";
         if (kind === "score") { const sc = hyhgScore(a.pid); ok = sc.total >= 100; detail = `서류 점수 ${sc.total}점 (100점 이상 통과) · ${sc.why.join(" · ")}`; }
+        else if (kind === "flight") { ok = !!a.flight?.ok; detail = a.flight?.done ? `비행테스트 ${a.flight.ok ? "30초 비행 성공" : `${(a.flight.sec || 0).toFixed(1)}초에 충돌`}` : "비행테스트를 치르지 않았습니다"; }
+        else if (kind === "rank") { const sc = filmPanelScore(a.pid, c); a.panel = sc.total; detail = `영화 출연자 ${sc.n}명과의 친밀도 합계 ${sc.total}점`; }
         else if (kind === "test") { ok = !!a.test?.ok; detail = a.test?.done ? `테스트 결과 ${(a.test.won || 0).toLocaleString()}G WIN (목표 ${L.ARIZAL_TEST.goal.toLocaleString()}G)` : "테스트를 치르지 않았습니다"; }
         else { const ch = stageChance(a.pid, co, i); ok = rnd() * 100 < ch.p; detail = `통과 확률 ${ch.p}%${ch.why.length ? ` (${ch.why.join(" · ")})` : ""}`; }
         return { a, ok, detail };
     });
-    // at least one gets through
-    const guard = C.guarantee === "all" ? kind !== "test" : C.guarantee === "final2" ? last && res.length >= 2 : false;
-    if (guard && !res.some(r => r.ok)) { const lucky = res[Math.floor(rnd() * res.length)]; lucky.ok = true; lucky.detail += " · ✨ 최소 1명 선발 규정으로 통과"; }
+    // 🎬 rank: the highest intimacy totals pass (ties broken at random) — no more than the season's openings
+    if (kind === "rank") {
+        const order = [...res].sort((x, y) => (y.a.panel || 0) - (x.a.panel || 0) || rnd() - 0.5);
+        order.forEach((r, k) => { r.ok = k < C.perSeason; r.detail += ` · ${k + 1}위${r.ok ? "" : " — 선발 인원 밖"}`; });
+    }
+    // at least one gets through (✈️ min2: at least two)
+    const guard = C.guarantee === "all" ? kind !== "test" : C.guarantee === "final2" ? last && res.length >= 2 : C.guarantee === "min2";
+    const need = C.guarantee === "min2" ? Math.min(2, res.length) : 1;
+    while (guard && res.filter(r => r.ok).length < need) { const fails = res.filter(r => !r.ok); const lucky = fails[Math.floor(rnd() * fails.length)]; lucky.ok = true; lucky.detail += ` · ✨ 최소 ${need}명 선발 규정으로 통과`; }
     // the last stage: no more than the season's openings
     let finals = last ? res.filter(r => r.ok) : [];
     if (last && finals.length > C.perSeason) {
@@ -504,15 +615,26 @@ export function fire(pid, why) {
     if (S()) log(`📭 ${name(pid)} ${C?.name} 해고 — ${why}`);
     save();
 }
+// 👔 Airlines · HYHG Films: fixed pay by rank (C.rankPay) — teams with 부매니저 seats (비행 1~3팀 · 영화배우팀): 부매니저 sub · 총괄매니저 head
+//   · the other teams' 매니저: manager · everyone else keeps their own pay (with 호봉)
+export function payOf(x) {
+    const R = L.COMPANIES[x?.co]?.rankPay;
+    if (!x || !R) return x?.pay || 0;
+    const T = orgOf(x.co).find(y => y.id === x.team);
+    if (isSub(x)) return R.sub;
+    if (isMgr(x)) return T?.subs ? R.head : R.manager;
+    return x.pay;
+}
 // salary (every round, from the hire on) → the linked account · points → the season purse
 function payOne(pid, x, why = "급여") {
     const C = L.COMPANIES[x.co];
     if (!C) return;
     const a = accountByCode(x.code) || account(pid);
-    if (a) { a.bgold = (a.bgold || 0) + x.pay; a.history = [{ t: now(), kind: "in", amount: x.pay, note: `${C.emoji} ${C.name} ${why}${x.manager ? " (매니저)" : ""}` }, ...(a.history || [])].slice(0, 200); }
+    const pay = payOf(x);
+    if (a) { a.bgold = (a.bgold || 0) + pay; a.history = [{ t: now(), kind: "in", amount: pay, note: `${C.emoji} ${C.name} ${why}${x.manager ? " (매니저)" : ""}` }, ...(a.history || [])].slice(0, 200); }
     const ps = ps_(pid);
     if (C.pts && ps && !ps.out) ps.points += C.pts;
-    if (ps && !ps.out) ps.jobGold = (ps.jobGold || 0) + x.pay; // "직업과 취업으로 번 돈" missions
+    if (ps && !ps.out) ps.jobGold = (ps.jobGold || 0) + pay; // "직업과 취업으로 번 돈" missions
 }
 function paySalaries(s) {
     // 💼 the round salary is only for staff playing in this season (in the roster and not eliminated) — never off-season
@@ -576,6 +698,7 @@ export function roleLabel(x, T = x ? orgOf(x.co).find(y => y.id === x.team) : nu
     if (!x) return "";
     if (isMgr(x)) return `👔 ${T?.mgrLabel || "매니저"}`;
     if (isSub(x)) return "🎖️ 부매니저";
+    if (T?.nations && x.nation) return `${T.staffLabel || "직원"} · ${x.nation}`;
     return T?.staffLabel || "사원";
 }
 // "종합적인 친밀도": friends / family / acquaintances (by their weight) + helps given or received
@@ -586,14 +709,28 @@ export function socialScore(pid) {
 // what points a new hire to a team: 형용형근 비서 → 비서팀 · 카지노 캐셔 → 회계팀 · friends / intimacy → HR팀 ·
 // 호텔 카운터 + 봉사활동 → 경영팀 · (청소 / 똥쓸이 회사) 카지노 청소부 + 똥쓸이 → 청소부 / 똥쓸이 팀 · (Voluntary) 봉사활동 → Voluntary 팀
 export function teamScores(pid, co) {
-    const work = co === "sparkle" || co === "dungdung" ? jobCount(pid, "cleaner") + jobCount(pid, "dungsweep") : co === "voluntary" ? jobCount(pid, "volunteer") : 0;
-    return { mgmt: jobCount(pid, "hotel") + jobCount(pid, "volunteer"), hr: socialScore(pid), acct: jobCount(pid, "cashier"), sec: jobCount(pid, "secretary"), work, clean: jobCount(pid, "cleaner") };
+    const work = co === "sparkle" || co === "dungdung" ? jobCount(pid, "cleaner") + jobCount(pid, "dungsweep") : co === "voluntary" ? jobCount(pid, "volunteer") : co === "airlines" ? flightCount(pid) * 2 : 0;
+    return { mgmt: jobCount(pid, "hotel") + jobCount(pid, "volunteer"), hr: socialScore(pid), acct: jobCount(pid, "cashier"), sec: jobCount(pid, "secretary"), work, clean: jobCount(pid, "cleaner"), trans: 3 };
 }
+// 🌐 통번역팀 (Gamblers Airlines): the free country seats this player may take (citizen · naturalized · 영주권자)
+export function transSeats(pid, co, T) {
+    const staff = staffOf(co).filter(x => x.team === T.id && x.role !== "manager" && x.pid !== +pid);
+    return (T.nations || []).filter(n => !staff.some(x => x.nation === n) && belongsTo(+pid, n));
+}
+const filmSchool = pid => /hy[hg]{2}film/.test(String(Store.player(pid)?.school || "").toLowerCase().replace(/[^a-z]/g, ""));
+const filmActor = pid => L.FILM_ACTOR_JOBS.includes(String(Store.player(pid)?.job || "").trim().toLowerCase().replace(/\s+/g, " "));
 // a random team with a free staff seat — more likely the more the player's record points there (never certain)
 function pickTeam(pid, co) {
     const vac = vacancy(co), sc = teamScores(pid, co);
-    let open = orgOf(co).filter(T => vac[T.id] > 0);
+    let open = orgOf(co).filter(T => vac[T.id] > 0 && (!T.nations || transSeats(pid, co, T).length));
     if (!open.length) return null;
+    // 🎬 HYHG Films: HYHG Film School → 제작 / 디자인팀 · Actor / Actress / Model / Commercial Model / Entertainer → 영화배우팀
+    if (co === "hyhgfilms") {
+        const want = filmActor(pid) ? ["actor"] : filmSchool(pid) ? ["prod", "design"] : null;
+        const fit = want && open.filter(T => want.includes(T.id));
+        if (fit?.length) open = fit;
+        else if (!want) open = open.filter(T => T.id !== "actor").length ? open.filter(T => T.id !== "actor") : open;
+    }
     // 📞 Robot Call Center: nothing in the record points elsewhere → one of the call center teams 1~4
     if (co === "robot" && !sc.sec && !sc.acct && !sc.hr && open.some(T => T.kind === "work")) open = open.filter(T => T.kind === "work");
     const w = T => vac[T.id] * (1 + 2 * Math.min(10, sc[T.kind] || 0));
@@ -638,7 +775,10 @@ function seatNew(pid, co) {
         const pool = staffOf(co).filter(s => s.pid !== +pid && !isMgr(s) && !isSub(s) && s.team);
         if (pool.length) { fire(pool[Math.floor(rnd() * pool.length)].pid, `${C.name} 팀 자리가 가득 차 랜덤 해고`); t = pickTeam(pid, co); }
     }
-    x.team = t; x.mdone = 0; x.mfail = 0; x.warns = 0; x.promoBase = 0; x.promoFailAt = null; x.promoTry = null;
+    x.team = t;
+    const TT = orgOf(co).find(y => y.id === t);
+    if (TT?.nations) x.nation = transSeats(pid, co, TT)[0] || null; else delete x.nation;
+    x.mdone = 0; x.mfail = 0; x.warns = 0; x.promoBase = 0; x.promoFailAt = null; x.promoTry = null;
     x.pay = seatPayOf(co, x) ?? x.pay;
     x.mission = newMission();
     const T = orgOf(co).find(y => y.id === t);
@@ -843,8 +983,8 @@ export function applyPromotion(pid) {
         x.role = to; x.manager = to === "manager";
         x.pay = seatPayOf(x.co, x) ?? (x.manager ? C.mgrPay : x.pay);
         x.promoBase = x.mdone || 0; x.promoFailAt = null; x.promoTry = null;
-        note(pid, x.co, `👔 ${C.name} ${ck.seat.label} 진급! 급여 ${x.pay.toLocaleString()}G`, "pass");
-        hr(x.co, pid, "promo", `👔 ${ck.seat.label} 진급 (확률 ${ck.chance}%) · 급여 ${x.pay.toLocaleString()}G`);
+        note(pid, x.co, `👔 ${C.name} ${ck.seat.label} 진급! 급여 ${payOf(x).toLocaleString()}G`, "pass");
+        hr(x.co, pid, "promo", `👔 ${ck.seat.label} 진급 (확률 ${ck.chance}%) · 급여 ${payOf(x).toLocaleString()}G`);
         elog(`${name(pid)} ${C.name} ${ck.seat.label} 진급`);
         if (S()) log(`👔 ${name(pid)} ${C.name} ${ck.seat.label} 진급!`);
     } else {

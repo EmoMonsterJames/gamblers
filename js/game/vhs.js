@@ -5,7 +5,7 @@
 //   • a video above the player's age needs a VHS 띠 이용권 (used up) before its cover can be looked at / bought / watched
 //   • 🎬 영화관 (under 💰 Money): 2 showings a season → the viewer and every actor in the running season get paid
 import { Store } from "../core/store.js";
-import { S, log, name } from "./season.js";
+import { S, log, name, emitEvent } from "./season.js";
 import { LOC_BY_ID, LOCATIONS, COUNTRIES } from "../data/catalog.js";
 import { belongsTo } from "./nation.js";
 import { adjustIntimacy } from "./travel.js";
@@ -78,6 +78,14 @@ export function goTo(pid, locId, i, turn) {
     log(`📼 ${name(pid)} 동행 → ${node.n}. ${node.name} (${node.total}초)`);
     Store.saveSeason(true);
     return { ok: true, node, kind: k };
+}
+// 🎛️ the chance at the door (0~1) when the door is random for this player (null: no chance involved) — screens show the 입장계기판
+export function doorChance(pid) {
+    const v = visitOf(pid);
+    if (!v || v.status !== "walk") return null;
+    const k = SHOP_BY_ID[vhsMap(v.loc).nodes[v.i].kind];
+    if (!k.chance || k.battle || k.gear || k.fee || k.feePts || (k.resident && belongsTo(pid, k.nation))) return null;
+    return k.chance;
 }
 // at the door: gear / fee / random / resident · battle is decided by the screen (settleBattle)
 export function knock(pid) {
@@ -279,6 +287,7 @@ export function cinemaPay(pid, m) {
     const best = {};
     for (const c of m.cast) if (c.pid != null && +c.pid !== +pid && Store.player(c.pid)) best[c.pid] = Math.max(best[c.pid] || 0, PLAY_INTIMACY[c.part] || 1);
     for (const [aid, pts] of Object.entries(best)) adjustIntimacy(pid, aid, pts, `🎬 영화 감상: ${titleText(m)}`);
+    emitEvent("cinema", pid, { m }); // 🎭 HYHG Films 영화배우팀 bonus (employ.js)
     log(`🎬 ${name(pid)} 영화관 상영: ${titleText(m)} → 관람 보상 ${viewer.toLocaleString()}G · 출연 배우 ${actors.filter(a => a.pay).length}명 보상`);
     Store.saveSeason(true);
     return { ok: true, viewer, actors, intim: best };

@@ -14,7 +14,8 @@ import { avatar, displayName } from "../ui/profile.js";
 seasonEndHooks.push(s => {
     Store.boards ||= {};
     const pg = (Store.boards.petGold ||= {});
-    for (const pid of s.roster || []) { const g = s.ps?.[pid]?.petHelp?.gold || 0; if (g > 0) pg[pid] = (pg[pid] || 0) + g; }
+    // only the part not already written to the live ledger (boards.pet, game/season.js notePetHelp) — old saves
+    for (const pid of s.roster || []) { const ph = s.ps?.[pid]?.petHelp; const g = (ph?.gold || 0) - (ph?.ledgered || 0); if (g > 0) pg[pid] = (pg[pid] || 0) + g; }
     if (s.ps) for (const pid of s.roster || []) if (s.ps[pid]?.petHelp) s.ps[pid].petHelp.banked = true;
     drawFrameBoard(s.number); // also saves "boards"
 });

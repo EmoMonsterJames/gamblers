@@ -3,7 +3,8 @@
 //   video boards can be narrowed to one genre · rare boards rank by the highest ★ first (★7 count, then ★6, …)
 import { h } from "../core/util.js";
 import { Store } from "../core/store.js";
-import { avatar, displayName } from "../ui/profile.js";
+import { avatar, displayName, petView } from "../ui/profile.js";
+import { PET_BY_ID, PETFX_BY_ID } from "../data/catalog.js";
 import { GENRES, GENRE_EMOJI, movieById } from "../data/vhs.js";
 import { loadCatalog, species } from "../emomon/data.js";
 
@@ -74,7 +75,7 @@ function rows(board, genre) {
     if (board === "vhsRare") return ps.map(p => ({ p, c: starCounts(videosOf(p.id, genre), m => m.stars || 1, 7) })).filter(x => x.c.length)
         .sort((a, b) => byStars(a.c, b.c) || tie(a, b)).map(x => ({ p: x.p, main: `★${x.c[0][0]} ×${x.c[0][1]}`, sub: starsText(x.c) }));
     if (board === "pet") return ps.map(p => ({ p, g: petGold(p.id) })).filter(x => x.g > 0)
-        .sort((a, b) => b.g - a.g || tie(a, b)).map(x => ({ p: x.p, main: `${x.g.toLocaleString("en-US")}G`, sub: "펫 · 특수펫 · 펫효과 덕분에 슬롯에서 번 돈" }));
+        .sort((a, b) => b.g - a.g || tie(a, b)).map(x => ({ p: x.p, main: `${x.g.toLocaleString("en-US")}G`, sub: petSub(x.p.id), pet: petNow(x.p.id) }));
     if (board === "frame") return framePids().map(id => Store.player(id)).filter(Boolean)
         .map(p => ({ p, main: "🎲 추첨", sub: `프레임 ${(Store.getDecor(p.id).ownedFrames || []).length}개 · 효과 ${(Store.getDecor(p.id).ownedEffects || []).length}개 보유` }));
     return [];
@@ -96,6 +97,7 @@ export function rankingPage() {
             h("span.rk-place", medal(x.place)),
             avatar(x.p.id, 44),
             h("div.rk-name", h("b", displayName(x.p)), h("small", x.p.player_name || "")),
+            x.pet ? h("div.rk-pet", petView(x.pet.pet, x.pet.fx, 40)) : null,
             h("div.rk-score", h("b", x.main), x.sub ? h("small", x.sub) : null))))
             : h("div.center-card", h("p.muted", video && genre ? `아직 ${genre} 비디오를 가진 플레이어가 없습니다.` : "아직 순위에 오른 플레이어가 없습니다.")));
     };
@@ -111,7 +113,20 @@ export function rankingPage() {
 
 // ---------------------------------------------------------------- 🐶 Pet Ranking · 🖼️ Frame Ranking data (settings key "boards")
 // pet gold = finished seasons (added at season end) + what pets earned in the running season
-export const petGold = pid => (Store.boards?.petGold?.[pid] || 0) + (Store.season && Store.season.status !== "done" ? (Store.season.ps?.[pid]?.petHelp?.gold || 0) : 0);
+//   + the live ledger (boards.pet: every pet-helped win, any season) · the running season's part not yet in the ledger (old saves)
+const petLive = pid => { const ph = Store.season && Store.season.status !== "done" ? Store.season.ps?.[pid]?.petHelp : null; return ph && !ph.banked ? Math.max(0, (ph.gold || 0) - (ph.ledgered || 0)) : 0; };
+export const petGold = pid => (Store.boards?.petGold?.[pid] || 0) + (Store.boards?.pet?.[pid]?.gold || 0) + petLive(pid);
+// the pet / pet effect the player has now (season bag → between seasons) — or the last one that helped
+function petNow(pid) {
+    const ps = Store.season?.ps?.[pid], st = Store.stash?.[pid], L = Store.boards?.pet?.[pid];
+    return { pet: ps?.pet ?? st?.pet ?? L?.pet ?? null, fx: ps?.petEffect ?? st?.petEffect ?? L?.fx ?? null };
+}
+function petSub(pid) {
+    const { pet, fx } = petNow(pid), L = Store.boards?.pet?.[pid];
+    const best = Object.entries(L?.src || {}).sort((a, b) => b[1] - a[1])[0];
+    const bestName = best ? (best[0].startsWith("pet:") ? PET_BY_ID[best[0].slice(4)]?.name : PETFX_BY_ID[best[0].slice(3)]?.name) || best[0].split(":")[1] : null;
+    return [`🐶 ${PET_BY_ID[pet]?.name || "펫 없음"}`, `✨ ${PETFX_BY_ID[fx]?.name || "펫효과 없음"}`, bestName ? `💰 최다 기여: ${bestName}` : null].filter(Boolean).join(" · ");
+}
 // frame / profile-effect buyers
 const frameBuyers = () => players().filter(p => { const d = Store.getDecor(p.id) || {}; return (d.ownedFrames || []).length || (d.ownedEffects || []).length; }).map(p => p.id);
 // 10 random buyers, drawn again every time a season ends (the same player can come back)

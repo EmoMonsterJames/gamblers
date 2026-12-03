@@ -15,6 +15,7 @@ import { displayName } from "../ui/profile.js";
 import { priceLabel, canPay, pay } from "./shop.js";
 import { ACCOUNT_PRODUCTS } from "../data/life.js";
 import * as EP from "../game/employ.js";
+import { entryGauge } from "../ui/entryGauge.js";
 
 const nameOf = pid => displayName(Store.player(pid));
 export const dateOf = iso => { const d = new Date(iso); return isNaN(d) ? "-" : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
@@ -35,7 +36,7 @@ export function bankView(pid, { turn = null, onChange = () => { }, remote = fals
                 h("div.bk-door-ico", out ? "🙅" : "🚪"),
                 h("p", out ? "입장이 거절되었습니다. 다음 턴에 다시 와 보세요." : "Business Bank에 오신 것을 환영합니다."),
                 out ? null : h("p.muted", `랜덤 입장 — 허용 ${BK.BANK_ENTRY_PCT}% · 거절 ${100 - BK.BANK_ENTRY_PCT}% (턴당 1회)`),
-                out ? null : h("button.btn.gold.big", { onclick: enter }, "🚪 입장 시도")));
+                out ? null : entryGauge({ chance: BK.BANK_ENTRY_PCT, name: "Business Bank", decide: () => enter(), onDone: () => { onChange(); render(); } })));
             return;
         }
         const tabs = [...(remote ? [] : [["open", "① 계좌 개설"]]), ["tx", "② Business Gold 송금"], ["shop", "③ 은행 상점"], ...(BK.account(pid) ? [["prod", "④ 계좌 전용 상품"]] : [])];
@@ -43,14 +44,14 @@ export function bankView(pid, { turn = null, onChange = () => { }, remote = fals
             h("div.bk-tabs", tabs.map(([k, l]) => h("button.bk-tab" + (k === tab ? ".on" : ""), { onclick: () => { tab = k; render(); } }, l))),
             tab === "open" ? openPane() : tab === "tx" ? txPane() : tab === "prod" ? prodPane() : shopPane());
     };
+    // the roll behind the 입장계기판 → true = in
     function enter() {
-        if (turn && turn.remaining <= 0) return toast("⏰ 플레이 시간이 끝났습니다", "warn");
-        if (turn.bankDoor) return;
+        if (turn.bankDoor) return turn.bankDoor === "in";
         const ok = Math.random() * 100 < BK.BANK_ENTRY_PCT;
         turn.bankDoor = ok ? "in" : "out";
         G.log(`🏦 ${G.name(pid)} Business Bank ${ok ? "입장" : "입장 거절"}`);
-        if (ok) { Sound.chime(); toast("🙆 입장 허가!", "ok"); } else { Sound.lose(); toast("🙅 입장 거절!", "warn"); }
-        Store.saveSeason(); onChange(); render();
+        Store.saveSeason();
+        return ok;
     }
 
     // ---------------------------------------------------------------- ① account

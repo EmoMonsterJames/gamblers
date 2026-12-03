@@ -21,7 +21,9 @@ export const LOC_FIELDS = ["off", "name", "emoji", "region", "slots", "casino", 
     // 🍚 food corners · 🌦️ weather · 🏨 lodging (data/life.js)
     "food", "weather", "lodge",
     // 🏅 Honorarium TOP N 전용 상점 (data/honorShop.js)
-    "honorShop"];
+    "honorShop",
+    // 🎮 GAME corner (admin-only, off on every map by default)
+    "gamecorner"];
 
 export const regionDefault = id => ORIG_REGIONS.find(r => r.id === id);
 export const locDefault = id => ORIG_LOCS.find(l => l.id === id);

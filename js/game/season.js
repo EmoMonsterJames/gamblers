@@ -1547,7 +1547,17 @@ export function notePetHelp(pid, what, amount, credit) {
     if (!ps) return;
     const ph = (ps.petHelp ||= { win: 0, bonus: 0, gold: 0 });
     ph[what] = (ph[what] || 0) + 1;
-    ph.gold += Math.max(0, amount || 0);
+    const g = Math.max(0, amount || 0);
+    ph.gold += g;
+    // 🐶 Pet Ranking ledger (settings "boards".pet): every gold a pet / pet effect helped win, kept for good (any season)
+    if (g > 0 && !Store.sandbox && !s.sandbox) {
+        ph.ledgered = (ph.ledgered || 0) + g; // already in the ledger → not added again at season end (game/boards.js)
+        const L = ((Store.boards ||= {}).pet ||= {})[pid] ||= { gold: 0, src: {} };
+        L.gold += g;
+        L.pet = ps.pet || null; L.fx = ps.petEffect || null;
+        if (credit?.name) { const k = `${credit.kind === "pet" ? "pet" : "fx"}:${credit.id || credit.name}`; L.src[k] = (L.src[k] || 0) + g; }
+        clearTimeout(notePetHelp.t); notePetHelp.t = setTimeout(() => Store.saveKey("boards"), 1500);
+    }
     if (what === "bonus" && credit) log(`🐾 ${Store.player(pid)?.name_ko || "플레이어"}의 ${credit.kind === "pet" ? "펫" : "펫효과"} '${credit.name}'이(가) 보너스를 터뜨려 줬다!`);
     Store.saveSeason();
 }

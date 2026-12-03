@@ -253,7 +253,7 @@ function playGame(pid, bossId, { onChange }) {
                 mons.push(mkMon(k, mx, y));
             }
             for (const wt of water) if (wt.x1 - wt.x0 < 3000) for (let i = 0; i < 3; i++) { const k = swimmers.length ? pick(swimmers) : "fish"; mons.push(mkMon(k, rint(wt.x0 + 120, wt.x1 - 120), rint(wt.top + 40, GY - 50))); }
-            for (let ix = 700; ix < L - 500; ix += rint(800, 1200)) items.push(mkItem(Math.random() < 0.6 ? "ammo" : "energy", ix, rint(200, 320)));
+            for (let ix = 700; ix < L - 500; ix += rint(2670, 4000)) items.push(mkItem(Math.random() < 0.6 ? "ammo" : "energy", ix, rint(200, 320)));
             return { L, ground, plats, mons, items, water, webs, shop: { x: shopX, y: GY - 96, w: 110, h: 96, used: false }, castle: { x: L - 330, y: GY - 210, w: 230, h: 210 },
                 deco: Array.from({ length: Math.ceil(L / 260) + 4 }, (_, i) => ({ e: pick(ST.deco), x: i * 260 + rnd(0, 120), y: rnd(70, 300), s: rnd(40, 90) })) };
         }
@@ -606,14 +606,15 @@ function playGame(pid, bossId, { onChange }) {
             if (m.M.b === "mine") boom(m.x + m.w / 2, m.y + m.h / 2, 60);
             if (m.M.b === "gift" && !m.open) openGift(m);
             const r = Math.random(), list = mode === "boss" ? bossItems : lv.items;
-            if (r < 0.32) list.push(mkItem("ammo", m.x + 4, m.y, { vy: -200, ttl: mode === "boss" ? 8 : null }));
-            else if (r < 0.44) list.push(mkItem("energy", m.x + 4, m.y, { vy: -200, ttl: mode === "boss" ? 8 : null }));
+            if (r < 0.096) list.push(mkItem("ammo", m.x + 4, m.y, { vy: -200, ttl: mode === "boss" ? 8 : null })); // 70% fewer drops
+            else if (r < 0.132) list.push(mkItem("energy", m.x + 4, m.y, { vy: -200, ttl: mode === "boss" ? 8 : null }));
         }
         function openGift(m) {
             m.open = true; m.dead = true; m.fade = 0.3;
             const r = Math.random(), list = mode === "boss" ? bossItems : lv.items;
-            if (r < 0.35) { list.push(mkItem("ammo", m.x, m.y - 10, { vy: -260, ttl: mode === "boss" ? 8 : null })); fx.push({ txt: "🎁 무기!", x: m.x, y: m.y - 20, t: 1, c: "#7dd3fc" }); }
-            else if (r < 0.65) { list.push(mkItem("energy", m.x, m.y - 10, { vy: -260, ttl: mode === "boss" ? 8 : null })); fx.push({ txt: "🎁 에너지!", x: m.x, y: m.y - 20, t: 1, c: "#fde047" }); }
+            if (r < 0.105) { list.push(mkItem("ammo", m.x, m.y - 10, { vy: -260, ttl: mode === "boss" ? 8 : null })); fx.push({ txt: "🎁 무기!", x: m.x, y: m.y - 20, t: 1, c: "#7dd3fc" }); }
+            else if (r < 0.195) { list.push(mkItem("energy", m.x, m.y - 10, { vy: -260, ttl: mode === "boss" ? 8 : null })); fx.push({ txt: "🎁 에너지!", x: m.x, y: m.y - 20, t: 1, c: "#fde047" }); }
+            else if (r < 0.65) fx.push({ txt: "🎁 빈 상자…", x: m.x, y: m.y - 20, t: 1, c: "#cbd5e1" }); // 70% fewer gift pickups (attack odds unchanged)
             else { fx.push({ txt: "🎁 꽝! 공격!", x: m.x, y: m.y - 20, t: 1, c: "#f87171" }); boom(m.x + m.w / 2, m.y + m.h / 2, 100); }
         }
         function throwAt(m, e, flat = false) {
@@ -735,7 +736,7 @@ function playGame(pid, bossId, { onChange }) {
             ammoDrop -= dt;
             // 🎁 every 5–8 s an ammo (weapon) / energy pickup pops up at a random spot in reach (sometimes both) · it floats there for 10 s
             if (ammoDrop <= 0) {
-                ammoDrop = rnd(5, 8);
+                ammoDrop = rnd(16.7, 26.7); // 70% fewer than the old 5–8 s
                 const kinds = Math.random() < 0.3 ? ["ammo", "energy"] : [Math.random() < 0.5 ? "ammo" : "energy"];
                 for (const k of kinds) { const x = rint(40, W - 70), y = rint(GY - 230, GY - 50); bossItems.push(mkItem(k, x, y, { ttl: 10 })); fx.push({ e: "✨", x: x + 13, y: y + 13, t: 0.5, size: 40 }); }
             }

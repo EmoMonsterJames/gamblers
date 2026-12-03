@@ -383,10 +383,8 @@ export const GC_SHOP = [
     { id: "skis", emoji: "🎿", name: "스키부츠", price: 10000, desc: "얼음 맵에서 미끄러지지 않고 평소처럼 움직입니다" },
     { id: "wings", emoji: "🪽", name: "날개", price: 30000, desc: "구름에서 떨어져도 바로 죽지 않고 다시 올라옵니다 (1회성)" }
 ];
-// 🗺️ which maps have the Game corner: ~80% of the maps with a 💪 돈벌기 corner (not Survival Land) — a fixed draw per map
-export function gameCornerAt(loc, earnKindsFn) {
-    if (!loc || loc.region === "survival" || loc.arcade || loc.kidnap || !earnKindsFn(loc).length) return false;
-    let h = 2166136261;
-    for (const c of "game-corner:" + loc.id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
-    return ((h >>> 0) % 1000) / 1000 < 0.8;
+// 🗺️ which maps have the Game corner: none by default — the admin switches it on per map
+// (⚙️ 지역·맵 관리 → "🎮 GAME" toggle, loc.gamecorner). Never in Survival Land.
+export function gameCornerAt(loc) {
+    return !!(loc && loc.gamecorner && loc.region !== "survival" && !loc.arcade && !loc.kidnap);
 }
