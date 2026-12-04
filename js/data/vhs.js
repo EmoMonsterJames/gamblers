@@ -4273,7 +4273,447 @@ const passionLovers = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 악마의 요정 롤프 (Rolf · B-Movie Entertainment · Dylan)
+//   an evil little imp of a fairy wakes in an empty lot — before dawn he must grant someone's wish, or sleep again: he "grants" them all to death
+//   title: { style: "rolf" } — a gloomy night, crickets, red smears appear · the English title typed out in a typewriter face, dripping blood
+//   music: rolftitle · rolfwake · rolfcar · rolfrock (the party) · rolflove · rolfwish · rolfswell · rolfcards · rolfquiet · rolfdawn (scenes 3 · 5 · 11 · 12 have none)
+//   sets: lot · waterway (+ fx porsche) · porsche (+ fx drive) · livingroom (+ fx rock / mirror) · garden · bedroom · basement (+ fx cardtable) · housefront (+ fx dawn)
+//   Rolf: look { mini: true, hold: "orb" } — a little imp with his crystal ball · the crystal ball talks (Rolf's Crystal Ball (Voice)): "orb-on" makes the scene glow
+//   deaths: act "float" → "drop" (Helena) · stung: true (bees) · act "swell" → "burst" (Zuki) · cards + blood (Bobo) · act "torn" (Doyle)
+//   subtitles: every line ≥ 1s + 1s per 5 characters (spaces not counted), never under 2s — each line carries its own sec (RL), the scene is their sum
+//   cover: spine { rolf } (the logo · the English title big down the spine in a typewriter face, dripping blood · the Korean title small)
+//     · front { rolf } (Rolf casting a spell over his crystal ball, Alex and Zuki on either side wrapped in spirits · the titles in a typewriter face · 제작년월일)
+//     · back { rolf } (the logo · 4 stills · the plot · 제작년월일)
+const rolf = () => {
+    const P = n => findPid(n);
+    const ROLF = "Rolf", ALEX = "Alex", HANK = "Hank", DOYLE = "Doyle (Alex's Stepfather)", DY = "Doyle", BOBO = "Bobo", ZUKI = "Zuki", HELENA = "Helena",
+        GF = "Doyle's Girlfriend", CHUCK = "Chuck", BALL = "Rolf's Crystal Ball (Voice)", BALLV = "Crystal Ball";
+    const RL = (who, text, meta = {}) => [who, text, { sec: Math.max(2, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10), ...meta }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0));
+    const IMP = { mini: true, hold: "orb" };
+    const FRUMPY = { gen: { season: "winter", outfit: 17 } };   // Zuki before the wish: a grey turtleneck knit dress, her glasses on
+    const SPELL = { add: "orb-on", sfx: "spell" }, DONE = { drop: "orb-on" };
+    // Scene 1 · 공터 (밤) — he bursts out of the ground · the crystal ball speaks · he remembers what he is for
+    const S1 = [
+        RL("", "인적 없는 한밤의 공터. 어디선가 땅이 꿈틀거린다…", { sfx: "dig" }),
+        RL("", "흙더미를 비집고, 악마의 난쟁이 요정 Rolf가 튀어나온다!", { add: "burrow-up", sfx: ["dig", "giggle"], flash: true }),
+        RL("", "긴 잠에서 깨어난 듯, 흙먼지가 묻은 크리스탈 볼을 툭툭 털어내는 Rolf.", { set: { [ROLF]: { act: "shake", expr: "sleepy" } } }),
+        RL(ROLF, "누가 나를 이렇게 오랫동안 잠들게 한 거야????", { expr: "angry", act: "stomp", set: { [ROLF]: { act: "" } } }),
+        RL("", "그 목소리에 반응하듯, 크리스탈 볼이 보랏빛으로 빛나기 시작한다.", SPELL),
+        RL(BALLV, "반가워, Rolf. 앞에 벌어졌던 일은 일단 생략할게."),
+        RL(BALLV, "또 다시 잠들지 않으려면, 정말 간절한 누군가의 소원을 들어줘야 돼."),
+        RL(BALLV, "동이 트기 전까지 누군가의 소원을 들어주지 않으면, 넌 또 다시 긴 잠에 빠지게 될 거야.", {}),
+        RL(ROLF, "맞다! 나는 누군가의 소원을 들어줘야 돼.", { ...DONE, expr: "shock", pose: "point" }),
+        RL(ROLF, "소원을 들어주지 못할 바에야, 가차없이 놈들을 죽이겠어… 히히히…", { expr: "evil", sfx: "giggle" }),
+        RL(ROLF, "아주 잔인하게 말이야…", { expr: "evil" }),
+        RL(ROLF, "내 간절한 소원이 필요한 사람이 누구일까나… 히히히…", { expr: "evil", pose: "point", sfx: "giggle" })];
+    // Scene 2 · 공원 수변길 — Chuck and Helena in the Porsche · Rolf jumps in · Chuck runs · she won't wish · she floats up and falls · Alex calls
+    const S2 = [
+        RL("", "공원 수변길. 빨간 포르셰 한 대가 어둠 속에 서 있다.", {}),
+        RL("", "차 안에서는 Chuck과 Helena가 뜨겁게 사랑을 나누려 하고 있다.", { sfx: "kiss", set: { [CHUCK]: { act: "kiss", expr: "love" }, [HELENA]: { act: "kiss", expr: "love" } } }),
+        RL("", "크리스탈 볼을 든 Rolf가 천천히 자동차 뒷좌석으로 숨어든다…", { sfx: "giggle", set: { [ROLF]: { gone: false, act: "sneak", expr: "evil" } } }),
+        RL("", "키스를 나누던 Helena가 천천히 옷을 벗고, 속옷까지 벗어 던진다.", { sfx: "whoosh", set: { [HELENA]: { nude: true, act: "", expr: "love" }, [ROLF]: { gone: true, act: "" } } }),
+        RL("", "Helena의 가슴에 황홀한 표정을 짓는 Chuck.", { set: { [CHUCK]: { expr: "love", act: "" } } }),
+        RL(CHUCK, "정말 아름다운 가슴이야, Helena.", { expr: "love", to: HELENA }),
+        RL("", "그의 칭찬에 머쓱해하는 Helena.", { set: { [HELENA]: { expr: "shy" } } }),
+        RL("", "그 순간— 두 사람 사이로 Rolf가 뛰어든다!", { sfx: ["sting", "giggle"], flash: true, set: { [ROLF]: { gone: false, act: "jump", expr: "evil" } } }),
+        RL(HELENA, "꺄아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", set: { [ROLF]: { act: "" } } }),
+        RL("", "Chuck은 Helena를 버려둔 채, 급하게 차를 벗어나 도망친다.", { set: { [CHUCK]: { act: "run", expr: "scared" } } }),
+        RL(ROLF, "비겁한 녀석. 저런 놈은 남자친구로는 빵점이야.", { expr: "annoyed", set: { [CHUCK]: { gone: true } } }),
+        RL(ROLF, "좋아, Helena… 너는 좀 현명할 거라고 봐…", { expr: "evil", to: HELENA }),
+        RL(ROLF, "죽기 싫으면 대답해… 어떤 소원을 원하니???", { expr: "evil", pose: "point", to: HELENA }),
+        RL("", "너무 놀라 말을 잇지 못하는 Helena.", { set: { [HELENA]: { expr: "scared", act: "shake" } } }),
+        RL(ROLF, "왜 대답이 없어? 어떤 소원을 원하냐니까???", { expr: "angry", to: HELENA }),
+        RL(HELENA, "제, 제발… 나를 살려줘…", { expr: "cry" }),
+        RL(ROLF, "소원을 빌지 않으면 너를 살려줄 수 없어.", { expr: "evil" }),
+        RL("", "상반신을 드러낸 채, Helena가 갑자기 차에서 뛰쳐나와 도망친다!", { set: { [HELENA]: { act: "run", expr: "scared" } } }),
+        RL("", "사악한 표정의 Rolf가 크리스탈 볼을 높이 치켜든다.", { ...SPELL, set: { [ROLF]: { pose: "both", expr: "evil" } } }),
+        RL(ROLF, "크리스탈 볼, 지금 도망치는 Helena가 공중에 붕 떴다가 추락사하도록 소원을 빌게. 하하하하.", { expr: "evil", pose: "both", sfx: "laugh" }),
+        RL("", "그러자 도망치던 Helena의 몸이 공중으로 붕 떠오른다!", { ...DONE, sfx: "whoosh", set: { [HELENA]: { act: "float", expr: "scared" }, [ROLF]: { pose: "point" } } }),
+        RL(HELENA, "꺄아악!! 살려줘!!!", { expr: "scared", act: "float", sfx: "scream" }),
+        RL("", "…그리고 그대로 바닥으로 곤두박질친다. Helena는 그 자리에서 숨을 거둔다.", { sfx: "thud", flash: "red", set: { [HELENA]: { act: "drop", expr: "dizzy", blood: true } } }),
+        RL("", "따르르릉— 그때 울리는 전화벨 소리.", { sfx: "ring" }),
+        RL("", "Rolf가 Helena의 전화를 받는다.", { set: { [ROLF]: { hold: "phone", pose: "down", expr: "smug" } } }),
+        RL(ALEX, "Helena, 너 지금 어디니???? 애들 다 모여 있어!!!", { expr: "happy" }),
+        RL(ALEX, "파티가 끝나기 전에 빨리 와야 될 걸???", { expr: "wink" }),
+        RL("", "전화를 끊은 Rolf의 얼굴에 사악한 미소가 번진다. 뭔가 묘안이 떠오른 듯…", { hangup: true, sfx: "giggle", set: { [ROLF]: { hold: "orb", expr: "evil" } } })];
+    // Scene 3 · 포르셰 안 (밤) — Let's Drive!!!
+    const S3 = [
+        RL(ROLF, "좋아, 다음 상대를 물색해야겠어!", { expr: "evil", pose: "point" }),
+        RL(ROLF, "Let's Drive!!!! 히히히", { expr: "excited", pose: "both", sfx: ["engine", "giggle"] }),
+        RL("", "그렇게 Rolf의 포르셰는 파티가 열리는 Alex의 집으로 향한다.", { sfx: "engine" })];
+    // Scene 4 · Alex의 집, 거실 — the party · Rolf listens in · Doyle comes in · Hank punches him · Rolf follows him out
+    const S4 = [
+        RL("", "흥겨운 락 음악과 함께, Alex의 집 거실에서는 파티가 한창이다.", {}),
+        RL("", "Alex와 남자친구 Hank, 친구 Bobo, 그리고 답답한 스웨터에 안경을 쓴 Zuki.", {}),
+        RL("", "그 사이, Rolf가 천천히 거실로 잠입해 이들의 이야기를 엿듣는다.", { sfx: "giggle", set: { [ROLF]: { gone: false, act: "sneak" } } }),
+        RL(HANK, "뭐야?? Helena랑 걔 남자친구는 오는 중이야???", { expr: "blank" }),
+        RL(ALEX, "몰라, 또 어디선가 즐기고 있겠지.", { expr: "roll" }),
+        RL(BOBO, "그나저나 Alex, 이사는 언제 할 생각이야???", { expr: "blank", to: ALEX }),
+        RL(ALEX, "너무 스트레스야… 엄마가 죽고 나서, 이 계부 집에서 온갖 악몽은 다 꾸고 있어…", { expr: "sad" }),
+        RL(ALEX, "저번에는 어떤 난쟁이 요괴가 나와서 엄마를 죽이는 꿈까지 꿨지 뭐야…", { expr: "sad" }),
+        RL("", "깜짝 놀라는 Zuki. 그리고 대화를 엿듣던 Rolf가 뜨끔한다.", { pop: { e: "💦", at: ROLF }, set: { [ZUKI]: { expr: "shock" }, [ROLF]: { expr: "sweat", act: "" } } }),
+        RL("", "마침 누군가가 들어온다. 바로 Alex의 계부, Doyle이다.", { sfx: "door", set: { [DY]: { gone: false, expr: "angry" }, [ZUKI]: { expr: "blank" } } }),
+        RL(DY, "주변 사람들 다 깨울려고??? 언제까지 파티할 작정인데??? 쯧쯧쯧.", { expr: "annoyed" }),
+        RL(ALEX, "여긴 엄마의 집이에요!!! 당신 집이 아니라구요!!!!", { expr: "angry", pose: "point", to: DY }),
+        RL(DY, "네 죽은 엄마와 혼인 신고까지 마쳤으니, 여긴 내 집이 맞아!!!", { expr: "angry", pose: "point", to: ALEX }),
+        RL(DY, "허튼 소리 집어치우고 다들 빨리 꺼지시지???", { expr: "evil" }),
+        RL(HANK, "Alex에게 그딴 식으로 무례하게 굴면, 네 아구창을 털어버리겠어!!!!", { expr: "angry", pose: "point", to: DY }),
+        RL("", "퍽!!! Hank가 Doyle에게 펀치를 훅 날린다!", { sfx: "punch", flash: true, set: { [HANK]: { act: "punch", expr: "angry" }, [DY]: { act: "fall", expr: "dizzy" } } }),
+        RL("", "쓰러진 Doyle의 모습에, 거실에 있던 모두가 깜짝 놀란다.", { set: { [HANK]: { act: "" }, [ALEX]: { expr: "shock" }, [BOBO]: { expr: "shock" }, [ZUKI]: { expr: "shock" } } }),
+        RL("", "분노한 Doyle이 집 밖으로 나가고, Rolf가 조심스럽게 그 뒤를 따라 나선다.", { sfx: "door", set: { [DY]: { gone: true }, [ROLF]: { act: "sneak", gone: true } } })];
+    // Scene 5 · Alex의 집, 정원 (밤) — Doyle's girlfriend · "Poor Baby…" · he goes in to clean up · Rolf · the bees
+    const S5 = [
+        RL("", "Alex의 집 정원. 어둠 속에서 Doyle의 여자친구가 담배를 태우고 있다.", {}),
+        RL("", "살짝 피를 흘리며 나온 Doyle의 모습에, 그녀가 Doyle에게 들러붙는다.", { sfx: "door", set: { [DY]: { gone: false } } }),
+        RL(GF, "자기야, 무슨 일이야???", { expr: "shock", to: DY }),
+        RL(DY, "미친, 그 딸내미 년의 남자친구가 한 대 쳤어…", { expr: "angry" }),
+        RL("", "Doyle의 여자친구가 그를 어루만지며 달래 준다.", { set: { [GF]: { act: "hug", expr: "love", hold: "" }, [DY]: { act: "hug" } } }),
+        RL(GF, "Poor Baby… 자기야, 걱정 마…", { expr: "love" }),
+        RL(GF, "그 계집년은 곧 쫓겨날 거니까… 그 다음에 이 집은 완전히 우리 거잖아…", { expr: "evil" }),
+        RL(GF, "조금만 더 참자… 애들이 파티하는 동안에… 여기서 잠깐…. 어때???", { expr: "wink" }),
+        RL("", "그녀가 갑자기 옷을 벗는다. 여자친구의 가슴이 훌러덩 드러난다.", { sfx: "whoosh", set: { [GF]: { nude: true, act: "", expr: "love" }, [DY]: { act: "" } } }),
+        RL(DY, "상처를 좀 먼저 치료해야겠어. 여기서 기다려.", { expr: "blank" }),
+        RL("", "Doyle은 다시 집으로 들어가고, 혼자 남게 된 Doyle의 여자친구.", { sfx: "door", set: { [DY]: { gone: true }, [GF]: { expr: "annoyed" } } }),
+        RL("", "그때 갑자기 튀어나오는 Rolf!", { flash: true, sfx: ["sting", "giggle"], set: { [ROLF]: { gone: false, act: "jump", expr: "evil" } } }),
+        RL(GF, "꺄아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", set: { [ROLF]: { act: "" } } }),
+        RL("", "허겁지겁 옷을 걸치고 도망치려는 그녀에게, Rolf가 크리스탈 볼로 주문을 외운다.", { ...SPELL, set: { [GF]: { nude: false, act: "run", expr: "scared" }, [ROLF]: { pose: "both" } } }),
+        RL(ROLF, "크리스탈 볼, 지금 도망치는 저 멍청한 여자한테 수많은 벌들이 달라붙어서 얼굴이 퉁퉁 부운 채로 죽도록 소원을 빌게.", { expr: "evil", pose: "both" }),
+        RL(ROLF, "하하하하하하!!!", { expr: "evil", pose: "both", sfx: "laugh" }),
+        RL("", "어디선가 벌떼가 몰려와, 그녀의 얼굴을 물어뜯기 시작한다!", { ...DONE, add: "bees-on", sfx: "buzz", set: { [GF]: { act: "shake", expr: "cry" }, [ROLF]: { pose: "point" } } }),
+        RL(GF, "아악!!! 저리 가!!! 살려줘!!!", { expr: "cry", act: "shake", stung: true, sfx: ["buzz", "scream"] }),
+        RL("", "얼굴이 퉁퉁 부운 채, 그녀는 그 자리에서 숨을 거둔다.", { sfx: "thud", set: { [GF]: { stung: true, act: "dead", expr: "dizzy" } } }),
+        RL("", "킬킬거리며, Rolf는 다시 Alex의 집 안으로 들어간다.", { drop: "bees-on", sfx: "giggle", set: { [ROLF]: { act: "sneak", gone: true } } })];
+    // Scene 6 · Alex의 침실 — "thank you for standing up for me" · a kiss · the lamp goes off
+    const S6 = [
+        RL("", "Alex의 침실. Alex가 Hank의 품에 안겨 있다.", { set: { [ALEX]: { act: "hug" }, [HANK]: { act: "hug" } } }),
+        RL(ALEX, "오늘 나를 위해 맞서 줘서 고마워, Hank…", { expr: "love", to: HANK }),
+        RL(HANK, "너를 위해서라면 모든 걸 할 수 있어…", { expr: "love", to: ALEX }),
+        RL("", "두 사람이 키스를 나눈다.", { sfx: "kiss", set: { [ALEX]: { act: "kiss", expr: "love" }, [HANK]: { act: "kiss", expr: "love" } } }),
+        RL("", "Alex가 천천히 Hank 앞에서 옷을 벗는다. Alex의 가슴이 드러난다.", { sfx: "whoosh", set: { [ALEX]: { nude: true, act: "", expr: "shy" }, [HANK]: { act: "" } } }),
+        RL("", "그녀의 가슴을 어루만지는 Hank.", { set: { [HANK]: { act: "hug", expr: "love" }, [ALEX]: { act: "hug", expr: "love" } } }),
+        RL("", "두 사람은 침대 옆의 조명을 끄고, 천천히 사랑을 나눈다…", { light: "off", sfx: "switch", set: { [ALEX]: { act: "kiss" }, [HANK]: { act: "kiss" } } })];
+    // Scene 7 · Alex의 집, 거실 — Bobo goes to the basement · Zuki at the mirror · Rolf · "a seductive beauty" · poof
+    const S7 = [
+        RL("", "흥겨운 락 음악이 계속 흐르는 거실. Bobo와 Zuki, 두 사람만 덩그러니 남아 있다.", {}),
+        RL("", "Zuki가 Bobo를 지그시 바라보며 유혹하려 하지만…", { set: { [ZUKI]: { expr: "love" } } }),
+        RL("", "Bobo는 그런 Zuki를 뿌리친다.", { set: { [BOBO]: { act: "push", expr: "annoyed" } } }),
+        RL("", "지루함을 느낀 Bobo가 지하실에 간다며 자리를 비운다.", { sfx: "door", set: { [BOBO]: { act: "", gone: true }, [ZUKI]: { expr: "sad" } } }),
+        RL("", "서운해하는 Zuki. 그녀는 거울 앞에 선 채 자신의 모습을 바라본다.", {}),
+        RL("", "답답하게 쓴 안경, 온몸을 꽁꽁 가린 옷… 자신의 모습이 한심해 보이는 Zuki.", { set: { [ZUKI]: { expr: "cry" } } }),
+        RL(ZUKI, "왜 아무도 나를 봐주지 않는 거야…", { expr: "cry", sfx: "sob" }),
+        RL("", "그때 갑자기 등장하는 Rolf!", { flash: true, sfx: "giggle", set: { [ROLF]: { gone: false, act: "jump", expr: "evil" } } }),
+        RL(ZUKI, "꺄악!!!", { expr: "scared", act: "shake", sfx: "scream", set: { [ROLF]: { act: "" } } }),
+        RL(ROLF, "계속 너를 지켜보고 있었어… 너의 아름다움이 드러날 수 있도록 해줄게… 알겠지?", { expr: "evil", to: ZUKI, music: "rolfwish" }),
+        RL("", "Rolf의 말에, 자신도 모르게 고개를 끄덕이는 Zuki.", { set: { [ZUKI]: { expr: "blank" } } }),
+        RL("", "Rolf가 크리스탈 볼을 꺼내 주문을 외운다.", { ...SPELL, set: { [ROLF]: { pose: "both" } } }),
+        RL(ROLF, "크리스탈 볼, Zuki가 아주 요염한 자태의 요녀로 변신하도록 소원을 빌게.", { expr: "evil", pose: "both" }),
+        RL("", "펑!!! 소리와 함께 연기가 자욱해진다.", { ...DONE, add: "poof", sfx: ["poof", "boom"], set: { [ZUKI]: { gen: { glasses: -1 }, nude: "full", expr: "shock" }, [ROLF]: { pose: "point" } } }),
+        RL("", "연기가 걷히자… 답답한 옷과 안경은 온데간데없고, 위아래를 홀딱 벗은 요염한 자태의 Zuki만이 서 있다.", { drop: "poof" }),
+        RL("", "자신의 모습을 보며 깜짝 놀라는 Zuki.", { set: { [ZUKI]: { expr: "shock", act: "sway" } } }),
+        RL(ROLF, "자, 이제 네가 원하는 대로 해봐.", { expr: "evil", sfx: "giggle", to: ZUKI })];
+    // Scene 8 · Alex의 집, Doyle의 방 — she offers herself · he leaves for his girlfriend · "I want to go back" · Rolf: swell and burst
+    const S8 = [
+        RL("", "Alex의 집, Doyle의 방. Hank에게 맞은 상처를 치료하는 Doyle.", {}),
+        RL("", "똑똑— 누군가가 노크를 한다.", { sfx: "door" }),
+        RL("", "홀딱 벗은 Zuki가 Doyle의 방으로 들어온다.", { set: { [ZUKI]: { gone: false, act: "sway", expr: "wink" } } }),
+        RL("", "놀란 Doyle이 일순간 얼어붙는다.", { set: { [DY]: { expr: "shock" } } }),
+        RL(DY, "너, 너는… 왜 그렇게 서 있는 거지??? 실오라기 하나 안 걸치고…", { expr: "shock", act: "shake" }),
+        RL(ZUKI, "아저씨… 혹시 저를 가질 생각이 없으세요?", { expr: "wink", act: "sway", to: DY }),
+        RL("", "순간 당황한 Doyle. 그러나 그는 자리를 박차고 일어난다.", { set: { [DY]: { expr: "sweat" } } }),
+        RL(DY, "미안… 넌 너무 어려… 그리고 나한테는 더 아름다운 여자친구가 있어.", { expr: "blank" }),
+        RL(DY, "지금 그녀가 기다리는 곳으로 가야 돼…", { expr: "blank" }),
+        RL("", "그렇게 자리를 박차고 떠난 Doyle. 당황한 Zuki가 흐느끼기 시작한다.", { sfx: ["door", "sob"], set: { [DY]: { gone: true }, [ZUKI]: { act: "", expr: "cry" } } }),
+        RL(ZUKI, "내가 원한 건 이런 게 아니야… 흑흑…", { expr: "cry", sfx: "sob" }),
+        RL(ZUKI, "차라리 다시 예전으로 돌아갈래… 이건 너무 수치스러워… 흑흑…", { expr: "cry" }),
+        RL("", "그때 갑자기, 사악한 표정의 Rolf가 나타난다!", { flash: true, sfx: "sting", set: { [ROLF]: { gone: false, expr: "angry" } } }),
+        RL(ROLF, "안 돼!!! 진실된 소원을 빌었어야지, 이 멍청한 년!!!!", { expr: "angry", pose: "point", to: ZUKI }),
+        RL(ROLF, "크리스탈 볼, Zuki가 아주 못생겨지고 계속 뚱뚱해지다가 폭발하도록 소원을 빌게!!!", { ...SPELL, expr: "evil", pose: "both" }),
+        RL("", "주문이 끝나기가 무섭게, Zuki의 얼굴과 몸이 조금씩 붓고 뚱뚱해지기 시작한다.", { ...DONE, music: "rolfswell", set: { [ZUKI]: { act: "swell", expr: "shock" } } }),
+        RL(ZUKI, "안 돼!!! 누가 좀 도와줘요!!!", { expr: "scared", act: "swell", sfx: "scream" }),
+        RL("", "어쩔 줄 몰라 소리를 지르지만, 파티 음악 때문에 듣는 사람이 아무도 없다.", { set: { [ZUKI]: { expr: "cry" } } }),
+        RL("", "계속 거대해지던 Zuki는… 펑!!! 완전히 폭발해 버린다.", { sfx: ["boom", "burst"], flash: "red", set: { [ZUKI]: { act: "burst" } } }),
+        RL("", "깔깔거리며 자리를 떠나는 Rolf.", { sfx: "laugh", set: { [ROLF]: { act: "sneak", expr: "evil" } } })];
+    // Scene 9 · Alex의 집, 지하실 — Bobo's cards · "wanna play?" · the cards fly into his face
+    const S9 = [
+        RL("", "Alex의 집 지하실. Bobo가 맥주를 마시며 혼자 카드 게임을 즐기고 있다.", {}),
+        RL("", "그때 갑자기 Rolf가 들어온다.", { sfx: "door", set: { [ROLF]: { gone: false, act: "sneak" } } }),
+        RL(ROLF, "나랑 같이 놀래?", { expr: "evil", sfx: "giggle", to: BOBO, set: { [ROLF]: { act: "" } } }),
+        RL("", "비명을 지르며 도망치려는 Bobo!", { sfx: "scream", set: { [BOBO]: { expr: "scared", act: "run", hold: "" } } }),
+        RL("", "Rolf가 재빨리 크리스탈 볼을 꺼내 주문을 외운다.", { ...SPELL, set: { [ROLF]: { pose: "both" } } }),
+        RL(ROLF, "크리스탈 볼, 지금 도망치는 Bobo가 심심해하지 않게끔 카드 날을 그의 얼굴에 꽂아서 죽도록 소원을 빌게.", { expr: "evil", pose: "both" }),
+        RL(ROLF, "하하하하하하!!!", { expr: "evil", pose: "both", sfx: "laugh" }),
+        RL("", "맥주 테이블 위의 카드들이 부메랑처럼 Bobo의 얼굴로 날아와 꽂힌다!", { ...DONE, add: "cards-fly", sfx: ["whoosh", "slash"], set: { [ROLF]: { pose: "point" } } }),
+        RL(BOBO, "으아아아악!!!", { expr: "scared", act: "shake", cards: true, blood: true, sfx: "scream", set: { [BOBO]: { cards: true, blood: true } } }),
+        RL("", "피범벅이 된 Bobo는 그 자리에서 숨을 거둔다.", { sfx: "thud", set: { [BOBO]: { act: "dead", expr: "dizzy" } } }),
+        RL("", "깔깔거리며 자리를 떠나는 Rolf.", { sfx: "laugh", set: { [ROLF]: { act: "sneak" } } })];
+    // Scene 10 · Alex의 침실 — the house has gone quiet
+    const S10 = [
+        RL("", "Hank와 사랑을 나눈 Alex. 파티 음악도 더 이상 들리지 않고, 집 안이 조용하다.", {}),
+        RL("", "다시 옷을 갈아입은 Alex.", {}),
+        RL(ALEX, "집이 갑자기 너무 썰렁하고 조용하네.", { expr: "blank" }),
+        RL(ALEX, "Helena 얘는 온다더니 연락도 없고…", { expr: "annoyed" }),
+        RL(ALEX, "Hank, 아무래도 밖으로 나가 봐야겠어…", { expr: "sweat", to: HANK }),
+        RL("", "Hank와 함께 거실로 나서는 Alex.", { sfx: "door", set: { [ALEX]: { act: "sneak" }, [HANK]: { act: "sneak" } } })];
+    // Scene 11 · Alex의 집, 거실 — nobody answers · Doyle's scream
+    const S11 = [
+        RL("", "아무도 없는 텅 빈 거실. Alex와 Hank가 돌아온다.", {}),
+        RL(HANK, "Zuki!!! 어디 있어???", { expr: "shock" }),
+        RL(ALEX, "Bobo!!! 대답 좀 해 봐!!!", { expr: "sweat" }),
+        RL("", "…아무런 응답이 없다.", {}),
+        RL("", "그때— 정원 쪽에서 들려오는 Doyle의 비명 소리!", { sfx: "scream", flash: "red", set: { [ALEX]: { expr: "scared" }, [HANK]: { expr: "shock" } } }),
+        RL("", "Alex와 Hank는 급히 정원 쪽으로 달려 나간다.", { set: { [ALEX]: { act: "run" }, [HANK]: { act: "run" } } })];
+    // Scene 12 · Alex의 집, 정원 (동 트기 직전) — Doyle finds her · Rolf · Alex's wish · the spirit tears him apart
+    const S12 = [
+        RL("", "동이 트기 직전, Alex의 집 정원.", {}),
+        RL("", "여자친구를 찾아 정원을 헤매던 Doyle이, 벌에 쏘여 얼굴이 망가진 채 죽어 있는 그녀를 발견한다.", { set: { [DY]: { expr: "shock" } } }),
+        RL(DY, "으아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream" }),
+        RL("", "계속해서 비명을 지르는 Doyle. 때마침 Alex와 Hank가 정원에 도착한다.", { set: { [ALEX]: { gone: false, expr: "shock" }, [HANK]: { gone: false, expr: "shock" }, [DY]: { act: "shake" } } }),
+        RL("", "그리고 그 순간, Doyle에게 슬금슬금 다가가는 Rolf.", { sfx: "giggle", set: { [ROLF]: { gone: false, act: "sneak" }, [DY]: { act: "" } } }),
+        RL(DY, "누, 누구야, 너는!!!", { expr: "scared", to: ROLF, set: { [ROLF]: { act: "" } } }),
+        RL(ROLF, "너무 놀라지는 마! 네 여자친구가 보톡스를 맞고 싶어해서 조금 도와준 것뿐이야.", { expr: "evil" }),
+        RL(ROLF, "너는 어떤 소원을 바라는 게 없어???", { expr: "evil", pose: "point", to: DY }),
+        RL(DY, "이런 망할 계집애!!! Alex??? 이놈도 네 불량 친구들 중 한 명이야?????", { expr: "angry", pose: "point", to: ALEX }),
+        RL(ALEX, "뭐라고요???? 저는 지금 이 상황이랑 아무런 관련이 없어요!!!!!", { expr: "angry", to: DY }),
+        RL(ALEX, "사람을 무시해도 정도껏이지!!!!! 엄마가 죽고 나니까 이제 눈에 뵈는 것도 없죠????", { expr: "angry", pose: "point", to: DY }),
+        RL(ALEX, "제가 그렇게 만만하죠???", { expr: "cry" }),
+        RL("", "Rolf가 갑자기 두 사람 사이를 가로막는다.", { set: { [ROLF]: { pose: "both" } } }),
+        RL(ROLF, "워, 워, 워… 진정하시고!!!", { expr: "smug", pose: "both" }),
+        RL(ROLF, "Alex, 상황을 듣자 하니, Doyle이 사고로 죽은 네 엄마한테 접근한 것 같은데…", { expr: "evil", to: ALEX }),
+        RL(ROLF, "지금이 네 엄마를 위해서 되갚을 수 있는 기회야… 혹시 정말 간절히 바라는 게 없어???", { expr: "evil", to: ALEX }),
+        RL("", "놀란 Hank. 그리고 갑자기 두려움에 떨기 시작하는 Doyle.", { set: { [HANK]: { expr: "shock" }, [DY]: { expr: "scared", act: "shake" } } }),
+        RL("", "뭔가 작정한 표정으로, Alex가 Rolf에게 외친다.", { set: { [ALEX]: { expr: "angry" } } }),
+        RL(ALEX, "아빠 행세를 하면서 코를 드는 저 계부 새끼의 몸이 갈기갈기 찢겨 죽었으면 좋겠어!!!!!!!!!!!!!", { expr: "angry", pose: "point", to: DY }),
+        RL(ROLF, "크리스탈 볼? 들었지??? Alex의 간절한 소원을 지금 당장 들어줘.", { ...SPELL, expr: "evil", pose: "both" }),
+        RL("", "주문이 끝나자마자, Doyle의 몸으로 혼령이 들어온다!", { ...DONE, add: "spirit-in", sfx: ["whoosh", "thunder"], set: { [ROLF]: { pose: "point" } } }),
+        RL("", "Doyle의 온몸이 퍼즐처럼 조각조각 찢겨 나가기 시작한다!", { sfx: ["slash", "scream"], flash: "red", set: { [DY]: { act: "torn", expr: "scared" } } }),
+        RL(DY, "으아아아아아악!!!!", { expr: "scared", act: "torn", sfx: "scream" }),
+        RL("", "그 모습을 끔찍한 표정으로 지켜보는 Alex와 Hank.", { set: { [ALEX]: { expr: "scared" }, [HANK]: { expr: "scared" } } }),
+        RL(HANK, "Alex… 뭔가 느낌이 불길해… 어서 여기를 떠나야 돼!!!", { expr: "scared", to: ALEX }),
+        RL(HANK, "그렇지 않으면 우리도 저렇게 될 수 있어!!!", { expr: "scared" }),
+        RL("", "Alex와 Hank가 급히 정원을 빠져나가고…", { set: { [ALEX]: { act: "run", gone: true }, [HANK]: { act: "run", gone: true } } }),
+        RL("", "죽어 가는 Doyle 앞에서, Rolf가 너털웃음을 짓는다.", { sfx: "laugh", set: { [ROLF]: { expr: "evil", pose: "both" } } })];
+    // Scene 13 · Alex의 집 앞 (동 트기 직전) — no more sleep for a while · he strolls away with his crystal ball
+    const S13 = [
+        RL("", "다시금 조용해진 Alex의 집 주변.", {}),
+        RL("", "시계를 보니, 어느덧 동이 틀 무렵이다.", { pop: { e: "⏰", at: ROLF } }),
+        RL("", "Rolf가 안도의 한숨을 내쉰다.", { set: { [ROLF]: { expr: "smug" } } }),
+        RL(ROLF, "한동안 겨울잠을 자지 않아도 되겠군, 하하하하!", { expr: "evil", pose: "both", sfx: "laugh" }),
+        RL("", "크리스탈 볼을 든 채, 유유자적 사라지는 Rolf…", { set: { [ROLF]: { act: "sneak", pose: "down", gone: true } } })];
+    return {
+        id: "m_rolf", builtin: true,
+        en: "Rolf", ko: "악마의 요정 롤프",
+        brand: "bmovie", nation: "Emo World", date: "0014-01-02", creator: "Dylan", stock: { maps: 1, shops: 1, spread: true },
+        // 💀 in the order they die
+        bodyCount: [
+            { r: HELENA, scene: "Scene 2 · 공원 수변길", how: "마법에 의해 공중에 붕 떴다가 다시 떨어지면서 추락사함.", shot: { bg: "waterway" } },
+            { r: GF, scene: "Scene 5 · 정원", how: "마법에 의해 수많은 벌떼가 얼굴에 달라붙어 벌침을 쏘고, 얼굴이 벌독으로 부어서 즉사함.", shot: { bg: "garden" } },
+            { r: ZUKI, scene: "Scene 8 · Doyle의 방", how: "마법에 의해 얼굴과 몸이 조금씩 커지면서 붓다가 폭발해 버림.", shot: { bg: "bedroom" } },
+            { r: BOBO, scene: "Scene 9 · 지하실", how: "마법에 의해 카드들이 얼굴로 날아와 박혀서 죽음.", shot: { bg: "basement" } },
+            { r: DOYLE, scene: "Scene 12 · 정원", how: "마법에 의해 혼령이 몸으로 들어와 갈기갈기 찢겨서 죽음.", shot: { bg: "garden" } }
+        ],
+        genres: ["판타지", "공포"], rating: "fire", stars: 2, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "리틀데빌", pid: P("리틀데빌"), role: ROLF, part: "lead", look: IMP },
+            { ko: "밍쯔와나토끼", pid: P("밍쯔와나토끼"), role: ALEX, part: "lead", nude: true },
+            { ko: "잭곰돌이", pid: P("잭곰돌이"), role: HANK, part: "lead" },
+            { ko: "운동이모부", pid: P("운동이모부"), role: DOYLE, short: DY, part: "support" },
+            { ko: "누리스마일", pid: P("누리스마일"), role: BOBO, part: "support" },
+            { ko: "메르베쟈토토", pid: P("메르베쟈토토"), role: ZUKI, part: "support", nude: true },
+            { ko: "또또토끼", pid: P("또또토끼"), role: HELENA, part: "support", nude: true },
+            { ko: "한귀토끼", pid: P("한귀토끼"), role: GF, part: "extra", nude: true },
+            { ko: "전구곰돌이", pid: P("전구곰돌이"), role: CHUCK, part: "extra" },
+            { ko: "올가이모", pid: P("올가이모"), role: BALL, short: BALLV, part: "extra" }
+        ],
+        plot: "악마의 난쟁이 요정, 롤프! 절대 소원을 빌지 말 것!!!!!",
+        tagline: "",
+        music: "rolftitle",
+        cover: {
+            // 중간표지: the logo · "ROLF" big down the spine in a typewriter face, dripping blood · the Korean title small · no still — dark and grim
+            spine: { rolf: true, sub: "none", still: false },
+            // 앞표지: Rolf over his crystal ball casting a spell · Alex and Zuki on either side wrapped in spirits · the titles · 제작년월일 · the logo
+            front: { rolf: { left: ALEX, right: ZUKI, imp: ROLF } },
+            // 뒷표지: the logo · 4 stills · the plot · 제작년월일 (no titles, no cast, no promo)
+            back: { rolf: true, stills: [
+                { bg: "lot", who: [{ r: ROLF, expr: "evil", pose: "point", ...IMP }] },
+                { bg: "livingroom", who: [{ r: HANK, expr: "angry", pose: "point" }, { r: DY, expr: "dizzy" }] },
+                { bg: "basement", who: [{ r: BOBO, expr: "dizzy", cards: true, blood: true }, { r: ROLF, expr: "evil", pose: "both", ...IMP }] },
+                { bg: "garden", who: [{ r: ALEX, expr: "angry", pose: "point" }, { r: ROLF, expr: "evil", ...IMP }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 10, style: "rolf", music: "rolftitle", amb: ["crickets", "wind"], koAt: 6600 },
+            { k: "cast", sec: 9, parts: ["lead"] },
+            { k: "scene", n: 1, place: "공터 (밤)", music: "rolfwake", sec: SEC(S1), bg: "lot", fx: "burrow", dark: true, amb: ["crickets", "wind"], who: [ROLF],
+                cast: { [ROLF]: { expr: "sleepy" } }, lines: S1 },
+            { k: "scene", n: 2, place: "공원 수변길 · 포르셰 (밤)", music: "rolfcar", sec: SEC(S2), bg: "waterway", fx: "porsche", amb: ["water", "crickets"], who: [CHUCK, HELENA, ROLF], call: ALEX, callLate: true,
+                cast: { [CHUCK]: { expr: "love" }, [HELENA]: { expr: "love" }, [ROLF]: { gone: true } }, lines: S2 },
+            { k: "scene", n: 3, place: "포르셰 안 (밤)", music: "stop", sec: SEC(S3), bg: "porsche", fx: "drive", amb: ["engine"], who: [ROLF],
+                cast: { [ROLF]: { expr: "evil" } }, lines: S3 },
+            { k: "scene", n: 4, place: "Alex의 집 · 거실", music: "rolfrock", sec: SEC(S4), bg: "livingroom", fx: "rock", amb: ["chatter"], who: [ZUKI, BOBO, ALEX, HANK, DY, ROLF],
+                cast: { [ZUKI]: { ...FRUMPY, expr: "happy" }, [BOBO]: { expr: "happy", hold: "beer" }, [ALEX]: { expr: "happy" }, [HANK]: { expr: "happy" }, [DY]: { gone: true }, [ROLF]: { gone: true } }, lines: S4 },
+            { k: "scene", n: 5, place: "Alex의 집 · 정원 (밤)", music: "stop", sec: SEC(S5), bg: "garden", fx: "bees", dark: true, amb: ["crickets", "wind"], who: [DY, ROLF, GF],
+                cast: { [DY]: { gone: true, expr: "angry", blood: true }, [ROLF]: { gone: true }, [GF]: { expr: "blank", hold: "cig" } }, lines: S5 },
+            { k: "scene", n: 6, place: "Alex의 집 · Alex의 침실", music: "rolflove", sec: SEC(S6), bg: "bedroom", dark: true, who: [ALEX, HANK],
+                cast: { [ALEX]: { expr: "love" }, [HANK]: { expr: "love" } }, lines: S6 },
+            { k: "scene", n: 7, place: "Alex의 집 · 거실", music: "rolfrock", sec: SEC(S7), bg: "livingroom", fx: "mirror", who: [ZUKI, ROLF, BOBO],
+                cast: { [ZUKI]: { ...FRUMPY, expr: "blank" }, [ROLF]: { gone: true }, [BOBO]: { expr: "blank", hold: "beer" } }, lines: S7 },
+            { k: "scene", n: 8, place: "Alex의 집 · Doyle의 방", music: "rolfwish", sec: SEC(S8), bg: "bedroom", who: [DY, ZUKI, ROLF],
+                cast: { [DY]: { expr: "blank", blood: true }, [ZUKI]: { gen: { glasses: -1 }, nude: "full", gone: true }, [ROLF]: { gone: true } }, lines: S8 },
+            { k: "scene", n: 9, place: "Alex의 집 · 지하실", music: "rolfcards", sec: SEC(S9), bg: "basement", fx: "cardtable", who: [BOBO, ROLF],
+                cast: { [BOBO]: { expr: "happy", hold: "beer" }, [ROLF]: { gone: true } }, lines: S9 },
+            { k: "scene", n: 10, place: "Alex의 집 · Alex의 침실", music: "rolfquiet", sec: SEC(S10), bg: "bedroom", dark: true, who: [ALEX, HANK],
+                cast: { [ALEX]: { expr: "blank" }, [HANK]: { expr: "happy" } }, lines: S10 },
+            { k: "scene", n: 11, place: "Alex의 집 · 거실", music: "stop", sec: SEC(S11), bg: "livingroom", dark: true, who: [ALEX, HANK],
+                cast: { [ALEX]: { expr: "sweat" }, [HANK]: { expr: "blank" } }, lines: S11 },
+            { k: "scene", n: 12, place: "Alex의 집 · 정원 (동 트기 직전)", music: "stop", sec: SEC(S12), bg: "garden", cls: "predawn", fx: "spirit", amb: ["wind"], who: [ALEX, HANK, DY, ROLF, GF],
+                cast: { [ALEX]: { gone: true }, [HANK]: { gone: true }, [DY]: { expr: "shock" }, [ROLF]: { gone: true }, [GF]: { stung: true, act: "dead", expr: "dizzy" } }, lines: S12 },
+            { k: "scene", n: 13, place: "Alex의 집 앞 (동 트기 직전)", music: "rolfdawn", sec: SEC(S13), bg: "housefront", fx: "dawn", amb: ["wind", "birds"], who: [ROLF],
+                cast: { [ROLF]: { expr: "smug" } }, lines: S13 },
+            { k: "end", sec: 14, style: "bloodink", text: "The End", music: "rolftitle" }
+        ]
+    };
+};
+// ---------------------------------------------------------------- ⭐ built-in movie: 정원 (Garden · Ground Cinema · James)
+//   Kiki, new at the Earth Orphanage, is teased by the others — the orphanage's garden project turns them into friends
+//   title: { style: "garden" } — a sunny garden, butterflies · the English title in grey (monotone), the Korean title under it · music gardentitle
+//   cast: { only: the four children, pairs: true } — two cast cards at a time · every scene has no music
+//   sets: orphanage (+ fx orphsign) · dorm · vegpatch (+ fx plants · cls "grown": ripe) · messhall (+ fx feast)
+//   subtitles: every line ≥ 1s + 1s per 5 characters (spaces not counted), never under 2s — each line carries its own sec (GL), the scene is their sum
+//   cover: spine { garden } (no logo · the Korean title big down the spine, old-style handwriting · the English title small in a classic serif · 1 still)
+//     · front { garden } (the garden · Kiki in the middle holding the dinner · Dean, Chloe, Thomas left · the director, Victoria, Jay right, smaller
+//       · the promo line on top · the titles at the foot · a gold star badge) · back { garden } (2 stills · 주연 · plot · 제작년월일 · 2 stills)
+const garden = () => {
+    const P = n => findPid(n);
+    const KIKI = "Kiki", DEAN = "Dean", CHLOE = "Chloe", DIR = "Orphanage Director", THOMAS = "Thomas", JAY = "Jay", VIC = "Victoria", O1 = "Orphan #1", O2 = "Orphan #2";
+    const GL = (who, text, meta = {}) => [who, text, { sec: Math.max(2, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10), ...meta }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0));
+    // Scene 1 · 고아원 — the new girl · Thomas sneers, Chloe and Jay laugh · the director scolds · Dean comforts her
+    const S1 = [
+        GL("", "Earth Orphanage. 원장이 Dean, Chloe, Thomas, Jay에게 새로 온 아이를 소개한다.", {}),
+        GL(DIR, "얘들아, 오늘부터 함께 지내게 될 새 친구 Kiki란다.", { expr: "happy", pose: "wave", to: KIKI }),
+        GL("", "수줍어하는 Kiki가 조심스럽게 인사를 건넨다.", { set: { [KIKI]: { expr: "shy" } } }),
+        GL(KIKI, "아, 안녕… 나는 Kiki라고 해…", { expr: "shy", pose: "wave" }),
+        GL(THOMAS, "흥, Earth Orphanage에서는 너 같은 풋내기는 적응하기 힘들걸?", { expr: "smug", pose: "point", to: KIKI }),
+        GL("", "Chloe와 Jay가 깔깔 웃는다.", { sfx: "laugh", set: { [CHLOE]: { act: "laugh", expr: "excited" }, [JAY]: { act: "laugh", expr: "excited" } } }),
+        GL(DIR, "그만들 하렴!!! 새 친구한테 그게 무슨 짓이니!", { expr: "angry", pose: "hips", set: { [CHLOE]: { act: "", expr: "sweat" }, [JAY]: { act: "", expr: "sweat" }, [THOMAS]: { expr: "sweat" } } }),
+        GL("", "풀이 죽은 Kiki에게 Dean이 다가온다.", { set: { [KIKI]: { expr: "sad" } } }),
+        GL(DEAN, "당분간은 적응하기 힘들 거야. 그래도 꼭 이겨 내.", { expr: "happy", to: KIKI }),
+        GL(KIKI, "고마워, Dean…", { expr: "shy", to: DEAN })];
+    // Scene 2 · 여자 기숙사 — the fake cockroach · Kiki cries · "scaredy-cat" · lights out
+    const S2 = [
+        GL("", "여자 고아들이 지내는 기숙사. Kiki가 들어오기 전, Chloe가 재빨리 골탕 먹일 준비를 한다.", { set: { [CHLOE]: { expr: "evil" } } }),
+        GL("", "Chloe가 Kiki의 침대 안에 가짜 바퀴벌레 모형을 넣어 둔다.", { pop: { e: "🪳", at: CHLOE } }),
+        GL(CHLOE, "쉿, Victoria! 조용히 해.", { expr: "evil", to: VIC }),
+        GL("", "Kiki가 방으로 들어온다.", { sfx: "door", set: { [KIKI]: { gone: false } } }),
+        GL("", "침대에 누우려던 Kiki가 바퀴벌레를 발견한다!", { pop: { e: "🪳", at: KIKI }, set: { [KIKI]: { expr: "shock" } } }),
+        GL(KIKI, "꺄아악!!! 바, 바퀴벌레!!!", { expr: "scared", act: "shake", sfx: "scream" }),
+        GL("", "소스라치게 놀란 Kiki가 그만 울음을 터뜨린다.", { sfx: "sob", set: { [KIKI]: { expr: "cry" } } }),
+        GL("", "그 모습을 보고 한바탕 웃음을 터뜨리는 Chloe와 Victoria.", { sfx: "laugh", set: { [CHLOE]: { act: "laugh", expr: "excited" }, [VIC]: { act: "laugh", expr: "excited" } } }),
+        GL(CHLOE, "그거 가짜 바퀴벌레야! 겁쟁이~", { expr: "tongue", to: KIKI }),
+        GL(VIC, "겁쟁이래요~ 겁쟁이래요~", { expr: "tongue", to: KIKI }),
+        GL("", "소동을 듣고 고아원 원장이 달려온다.", { sfx: "door", set: { [DIR]: { gone: false }, [CHLOE]: { act: "" }, [VIC]: { act: "" } } }),
+        GL(DIR, "빨리 불 끄고 자거라!", { expr: "angry", pose: "hips" }),
+        GL("", "원장이 방의 불을 꺼 버린다.", { light: "off", sfx: "switch" })];
+    // Scene 3 · 고아원 정원 — the garden project · peppers, mint · Jay, ill · Kiki helps him with his potatoes · and Chloe with her strawberries
+    const S3 = [
+        GL("", "고아원 정원. 원장이 Kiki, Dean, Chloe, Thomas, Victoria를 불러 모은다.", {}),
+        GL(DIR, "오늘은 아주 중요한 프로젝트가 있단다. 그런데… Jay는 어디 있니?", { expr: "blank" }),
+        GL(DEAN, "Jay는 아파서 쉬고 있어요.", { expr: "sad" }),
+        GL(DIR, "드디어 우리 고아원에도 새로운 정원이 생겼단다!", { expr: "excited", pose: "both" }),
+        GL(DIR, "각자 원하는 야채와 과일을 심어서, 그걸로 맛있는 걸 만들어 먹을 거예요.", { expr: "happy", pose: "point" }),
+        GL(KIKI, "Dean, 너는 정원에 뭘 심을 거야?", { expr: "happy", to: DEAN }),
+        GL(DEAN, "나는 매운 걸 좋아해서, 고추를 심을 거야.", { expr: "happy", hold: "seeds", set: { [DEAN]: { hold: "seeds" } } }),
+        GL(KIKI, "나는 민트가 좋아. 스파게티에 민트를 넣어 먹을 거야!", { expr: "excited", hold: "seeds" }),
+        GL("", "Kiki가 민트를 심을 준비를 한다.", { set: { [KIKI]: { hold: "seeds", act: "kneel" } } }),
+        GL("", "그때, 아픈 몸을 이끌고 Jay가 정원을 찾아온다.", { sfx: "cough", set: { [JAY]: { gone: false, expr: "sad", hold: "seeds" } } }),
+        GL(JAY, "콜록… 나는 감자를 심고 싶은데… 혹시 도와줄 친구 없을까?", { expr: "sad", sfx: "cough" }),
+        GL(THOMAS, "우리도 바빠. 근데 넌 왜 맨날 아프냐?", { expr: "annoyed", to: JAY }),
+        GL(CHLOE, "맞아, 하필 이럴 때 아프고 난리야.", { expr: "roll", to: JAY }),
+        GL("", "그때, Kiki가 발 벗고 나선다.", { set: { [KIKI]: { act: "", expr: "happy" } } }),
+        GL(KIKI, "내가 도와줄게! 감자 씨앗 이리 줘.", { expr: "happy", pose: "wave", to: JAY }),
+        GL("", "Kiki가 Jay의 감자 씨앗을 받아 든다.", { set: { [JAY]: { hold: "" } } }),
+        GL(JAY, "정말…? 고마워, Kiki…!", { expr: "love", to: KIKI }),
+        GL("", "한편, 딸기를 심으려던 Chloe는 난감한 표정이다.", { set: { [CHLOE]: { hold: "tray", expr: "sweat" } } }),
+        GL(CHLOE, "이 묘판을 어떻게 설치해야 할지 모르겠어…", { expr: "sweat" }),
+        GL(KIKI, "내가 도와줄게! 이렇게 하면 돼.", { expr: "happy", pose: "point", to: CHLOE }),
+        GL("", "Kiki가 묘판 설치를 도와주자, Chloe가 감격한다.", { sfx: "pop", set: { [CHLOE]: { hold: "", expr: "love" } } }),
+        GL(CHLOE, "Kiki… 우리가 너한테 못되게 군 거, 정말 미안해.", { expr: "sad", to: KIKI }),
+        GL(KIKI, "괜찮아, Chloe. 네 사과 받아 줄게!", { expr: "happy", to: CHLOE }),
+        GL("", "이를 지켜보던 고아원 원장이 흐뭇하게 미소 짓는다.", { set: { [DIR]: { expr: "love" } } })];
+    // Scene 4 · 고아원 정원 (며칠 뒤) — everything has grown · "it's all thanks to Kiki" · a round of applause
+    const S4 = [
+        GL("", "며칠이 지나고, 날이 밝았다.", {}),
+        GL("", "원장이 아이들을 모두 정원으로 불러 모은다.", {}),
+        GL(DIR, "자, 보렴! 우리가 심은 고추, 민트, 감자, 딸기, 오이가 이렇게 잘 자랐단다!", { expr: "excited", pose: "both" }),
+        GL(CHLOE, "이게 다 Kiki 덕분이에요!", { expr: "excited", pose: "point", to: KIKI }),
+        GL(DIR, "새로운 친구 Kiki 덕분에, 우리가 이 프로젝트를 무사히 마칠 수 있었어요.", { expr: "happy" }),
+        GL(DIR, "다 같이 Kiki에게 박수!", { expr: "excited", pose: "both" }),
+        GL("", "모두의 박수갈채를 받는 Kiki.", { sfx: "clap", set: { [KIKI]: { expr: "shy" }, [O1]: { act: "hop" }, [O2]: { act: "hop" } } }),
+        GL(DEAN, "Kiki, 정말 잘했어!", { expr: "happy", pose: "wave", to: KIKI, set: { [O1]: { act: "" }, [O2]: { act: "" } } })];
+    // Scene 5 · 식당 — the dinner from the garden · potato salad · spicy cucumbers · sweet strawberries · mint spaghetti · fade out
+    const S5 = [
+        GL("", "고아원 식당. 원장이 맛있는 음식을 한가득 차려 놓았다.", {}),
+        GL(DIR, "모두 여러분들 덕분이란다. 음식이 아주 맛있게 잘 나왔어요! 마음껏 즐기렴.", { expr: "happy", pose: "both" }),
+        GL(JAY, "내가 심은 감자로 만든 감자샐러드야! 진짜 맛있다!", { expr: "excited" }),
+        GL(THOMAS, "오이무침이… 살짝 맵네?", { expr: "sweat" }),
+        GL(DEAN, "내가 심은 고추가 좀 맵거든. 이것도 못 먹으면 남자가 아니지~", { expr: "tongue", to: THOMAS }),
+        GL(VIC, "Chloe가 심은 딸기, 너무 달콤해!", { expr: "love", to: CHLOE }),
+        GL(CHLOE, "이게 다 Kiki 덕분이야.", { expr: "happy", to: KIKI }),
+        GL(CHLOE, "Kiki, 민트 넣은 스파게티 무지 맛있다! 정원 프로젝트 도와줘서 고마워.", { expr: "love", to: KIKI }),
+        GL("", "모두가 즐겁게 음식을 즐기는 가운데, 화면이 천천히 흐려진다…", { add: "fadeout" })];
+    const ALL9 = [O1, THOMAS, CHLOE, DIR, KIKI, DEAN, VIC, JAY, O2];
+    return {
+        id: "m_garden", builtin: true,
+        en: "Garden", ko: "정원",
+        brand: "ground", nation: "Ground Town", date: "2026-12-03", creator: "James", stock: { maps: 98, shops: 102, spread: true }, bodyCount: [],
+        genres: ["드라마"], rating: "green", stars: 1, quality: 7, lgbtq: false,
+        cast: [
+            { ko: "씨앗개미", pid: P("씨앗개미"), role: KIKI, part: "lead" },
+            { ko: "물질만능주의두리안", pid: P("물질만능주의두리안"), role: DEAN, part: "lead" },
+            { ko: "빙그레철쭉", pid: P("빙그레철쭉"), role: CHLOE, part: "lead" },
+            { ko: "언니야개미", pid: P("언니야개미"), role: DIR, part: "lead" },
+            { ko: "지그재그사과", pid: P("지그재그사과"), role: THOMAS, part: "lead" },
+            { ko: "구운감자", pid: P("구운감자"), role: JAY, part: "support" },
+            { ko: "샐리구더기", pid: P("샐리구더기"), role: VIC, part: "support" },
+            { ko: "깐마늘", pid: P("깐마늘"), role: O1, part: "extra" },
+            { ko: "범블비", pid: P("범블비"), role: O2, part: "extra" }
+        ],
+        plot: "Earth Orphanage에 새로운 고아 친구 'Kiki'가 들어오게 된다. 그녀는 기존의 고아 친구들의 텃세에 힘들어하지만, 고아원에서 실시하는 특별한 프로젝트를 통해 그들과의 큰 우정을 키우게 된다.",
+        tagline: "땅속마을 영화 사상 최대의 명작!!",
+        music: "gardentitle",
+        cover: {
+            // 중간표지: no logo · 정원 big down the spine in old-style handwriting · Garden small in a classic serif under it · one still under that
+            spine: { garden: true, noLogo: true, sub: "none", still: { bg: "vegpatch", cls: "grown", who: [{ r: KIKI, expr: "happy", pose: "both", hold: "seeds" }] } },
+            // 앞표지: the garden full of peppers, strawberries, cucumbers, potatoes · Kiki in the middle with the dinner · three on each side, smaller
+            //   · the promo line on top · 정원 + Garden at the foot · a gold star badge: "Gamblers 시즌 4 우승자 '씨앗개미' 주연!!"
+            front: { garden: { center: KIKI, left: [DEAN, CHLOE, THOMAS], right: [DIR, VIC, JAY], badge: ["Gamblers 시즌 4", "우승자", "'씨앗개미'", "주연!!"] } },
+            // 뒷표지: 2 stills on top · 주연 · the plot · 제작년월일 · 2 stills at the foot (no logo, no titles, no promo)
+            back: { garden: true, stills: [
+                { bg: "orphanage", who: [{ r: DIR, expr: "happy", pose: "wave" }, { r: KIKI, expr: "shy" }, { r: THOMAS, expr: "smug", pose: "point" }] },
+                { bg: "dorm", who: [{ r: KIKI, expr: "cry" }, { r: CHLOE, expr: "tongue" }, { r: VIC, expr: "excited" }] },
+                { bg: "vegpatch", who: [{ r: KIKI, expr: "happy", pose: "point" }, { r: CHLOE, expr: "love", hold: "tray" }, { r: JAY, expr: "love" }] },
+                { bg: "messhall", who: [{ r: DEAN, expr: "tongue" }, { r: KIKI, expr: "happy", hold: "plate" }, { r: CHLOE, expr: "love" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 10, style: "garden", music: "gardentitle", amb: ["birds", "wind"], koAt: 5000 },
+            { k: "cast", sec: 10, only: [KIKI, DEAN, CHLOE, THOMAS], pairs: true },
+            { k: "scene", n: 1, place: "고아원", music: "stop", sec: SEC(S1), bg: "orphanage", fx: "orphsign", amb: ["room"], who: [DEAN, CHLOE, DIR, KIKI, THOMAS, JAY],
+                cast: { [DEAN]: { expr: "happy" }, [CHLOE]: { expr: "smug" }, [DIR]: { expr: "happy" }, [KIKI]: { expr: "shy" }, [THOMAS]: { expr: "smug" }, [JAY]: { expr: "happy" } }, lines: S1 },
+            { k: "scene", n: 2, place: "여자 기숙사", music: "stop", sec: SEC(S2), bg: "dorm", amb: ["room", "crickets"], who: [CHLOE, VIC, KIKI, DIR],
+                cast: { [CHLOE]: { expr: "evil" }, [VIC]: { expr: "smug" }, [KIKI]: { gone: true, expr: "happy" }, [DIR]: { gone: true, expr: "angry" } }, lines: S2 },
+            { k: "scene", n: 3, place: "고아원 정원", music: "stop", sec: SEC(S3), bg: "vegpatch", fx: "plants", amb: ["birds", "wind"], who: [THOMAS, CHLOE, DIR, KIKI, DEAN, VIC, JAY],
+                cast: { [THOMAS]: { expr: "blank" }, [CHLOE]: { expr: "smug" }, [DIR]: { expr: "happy" }, [KIKI]: { expr: "happy" }, [DEAN]: { expr: "happy" }, [VIC]: { expr: "blank" }, [JAY]: { gone: true } }, lines: S3 },
+            { k: "scene", n: 4, place: "고아원 정원 · 며칠 뒤", music: "stop", sec: SEC(S4), bg: "vegpatch", cls: "grown", fx: "plants", amb: ["birds", "wind"], who: ALL9,
+                cast: Object.fromEntries(ALL9.map(r => [r, { expr: "happy" }])), lines: S4 },
+            { k: "scene", n: 5, place: "식당", music: "stop", sec: SEC(S5), bg: "messhall", fx: "feast", amb: ["room", "chatter"], who: ALL9,
+                cast: { ...Object.fromEntries(ALL9.map(r => [r, { expr: "happy" }])), [KIKI]: { expr: "happy", hold: "plate" } }, lines: S5 },
+            { k: "end", sec: 6, text: "The End", music: "gardentitle" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001(), rolf(), garden()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

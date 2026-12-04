@@ -393,7 +393,18 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     realty: "부동산", apartment: "아파트 객실", aptout: "아파트 복도",
     tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크",
     ruins: "폐허된 도시", emptybld: "빈 건물", bldin: "건물 안", audition: "오디션 장소 · Melrose Ruins", bldback: "건물 뒤쪽", bldout: "건물 외곽", bldfront: "건물 앞쪽",
-    secrets: "The Secrets 클럽" };
+    secrets: "The Secrets 클럽",
+    lot: "공터 (밤)", waterway: "공원 수변길 (밤)", porsche: "포르셰 안 (밤)", housefront: "Alex의 집 앞",
+    orphanage: "고아원", dorm: "여자 기숙사", vegpatch: "고아원 정원", messhall: "식당" };
+// 🏎️ 악마의 요정 롤프 · the red Porsche, side view (rear on the left): low and round, two seats, a lit headlamp
+const PORSCHE_SVG = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 112Q14 84 54 74Q96 60 140 44Q190 26 250 30Q300 34 336 58Q376 64 400 82Q410 96 404 114Z" fill="#dc2626" stroke="#450a0a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M150 50Q196 34 246 36Q284 40 312 60H156Z" fill="#0f172a" stroke="#450a0a" stroke-width="3"/><path d="M228 37V60" stroke="#450a0a" stroke-width="4"/>
+<path d="M60 84Q200 74 396 92" stroke="#fca5a5" stroke-width="3" fill="none" opacity=".7"/><path d="M226 66V104" stroke="#7f1d1d" stroke-width="2"/>
+<circle cx="96" cy="114" r="26" fill="#111" stroke="#020617" stroke-width="4"/><circle cx="96" cy="114" r="11" fill="#9ca3af"/>
+<circle cx="330" cy="114" r="26" fill="#111" stroke="#020617" stroke-width="4"/><circle cx="330" cy="114" r="11" fill="#9ca3af"/>
+<ellipse cx="392" cy="86" rx="9" ry="6" fill="#fef9c3"/><path d="M400 86L470 70V104Z" fill="#fef9c3" opacity=".25"/><rect x="22" y="88" width="12" height="7" rx="2" fill="#fb923c"/>
+<text x="272" y="100" font-size="11" font-weight="900" fill="#fee2e2" font-family="sans-serif">PORSCHE</text></svg>`;
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -586,6 +597,22 @@ const STYLES = {
     apoctitle: { ko: "💥 아포칼립스 2001 (타이틀)", bpm: 144, wave: "sawtooth", mel: [12, _, 12, 15, _, 12, 18, _, 17, _, 15, _, 13, _, 12, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, 13, 11, _, 12, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "kskskkss", vol: 0.017 },
     apocromance: { ko: "💞 아포칼립스 2001 (폐허 속 로맨스)", bpm: 72, wave: "sine", mel: [16, _, 19, _, 23, _, 21, 19, 18, _, 16, _, 14, _, _, _, 16, _, 19, 21, 23, _, 26, _, 24, _, 23, 21, 19, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "____s___", swing: true },
     apocdread: { ko: "🩸 아포칼립스 2001 (불길한 예감)", bpm: 104, wave: "triangle", mel: [12, 13, 12, 13, 12, 13, 12, 13, 18, _, 17, _, 13, _, 12, _], bass: [0, 0, 1, 1], drums: "k___k_k_", low: true },
+    // 😈 악마의 요정 롤프: the title (a slow, creaking music-box waltz in minor) · the empty lot (an impish little skipping tune)
+    //   · the Porsche by the water (a low, sleazy, creeping line) · the party (a loud garage-rock riff) · the bedroom (a soft, swaying love tune)
+    //   · Zuki's wish (a twinkling, wicked magic tune) · Zuki swelling up (a frantic rising chromatic run) · the basement (a crooked carnival tune)
+    //   · the quiet house after the party (a hollow, uneasy hum) · dawn — Rolf strolls away (the music-box tune, slower and falling)
+    rolftitle: { ko: "😈 악마의 요정 롤프 (타이틀)", bpm: 70, wave: "triangle", mel: [24, _, 23, _, 24, _, 20, _, 21, _, _, _, 17, _, 16, _, 24, _, 23, _, 24, _, 27, _, 26, _, _, _, 20, _, _, _], bass: [0, 0, 8, 7, 0, 0, 5, 7], drums: "k_______", low: true },
+    rolfwake: { ko: "🕳️ 악마의 요정 롤프 (공터)", bpm: 112, wave: "square", mel: [12, _, 15, _, 14, 12, _, 11, 12, _, _, 18, 17, _, 15, _], bass: [0, 1, 0, 6], drums: "k__hk_h_", vol: 0.013 },
+    rolfcar: { ko: "🏎️ 악마의 요정 롤프 (수변길의 포르셰)", bpm: 84, wave: "sawtooth", mel: [12, _, _, 13, 12, _, _, _, 15, _, 13, _, 12, _, _, _], bass: [0, 0, 1, 0], drums: "k___s___", low: true, vol: 0.012 },
+    rolfrock: { ko: "🎸 악마의 요정 롤프 (파티 락)", bpm: 138, wave: "sawtooth", mel: [12, 12, 15, 12, 17, _, 15, 12, 10, 10, 12, _, 15, _, 12, _], bass: [0, 0, 3, 5], drums: "kshskshs", vol: 0.016 },
+    rolflove: { ko: "💞 악마의 요정 롤프 (침실)", bpm: 76, wave: "sine", mel: [16, _, 19, _, 21, _, 19, 16, 14, _, 16, _, 12, _, _, _], bass: [0, 5, 3, 7], drums: "____s___", swing: true },
+    rolfwish: { ko: "🔮 악마의 요정 롤프 (요녀의 소원)", bpm: 96, wave: "triangle", mel: [24, _, 22, _, 19, _, 22, 24, 27, _, 24, _, 22, _, _, _], bass: [0, 3, 5, 6], drums: "h_h_h_hh" },
+    rolfswell: { ko: "🎈 악마의 요정 롤프 (부풀어 오르는 Zuki)", bpm: 168, wave: "sawtooth", mel: [12, 13, 14, 15, 16, 17, 18, 19, 20, 19, 18, 17, 16, 15, 14, 13], bass: [0, 1, 2, 3], drums: "kskskkss", vol: 0.015 },
+    rolfcards: { ko: "🃏 악마의 요정 롤프 (지하실 카드)", bpm: 120, wave: "square", mel: [19, _, 18, 19, _, 24, _, 23, 22, _, 21, 22, _, 15, _, _], bass: [0, 7, 0, 7], drums: "k_h_k_h_", vol: 0.013 },
+    rolfquiet: { ko: "🕯️ 악마의 요정 롤프 (조용해진 집)", bpm: 58, wave: "sine", mel: [12, _, _, _, 11, _, _, _, 12, _, _, _, 6, _, _, _], bass: [0, 0, 1, 1], drums: "________", low: true },
+    rolfdawn: { ko: "🌄 악마의 요정 롤프 (동 트기 직전)", bpm: 62, wave: "triangle", mel: [24, _, 20, _, 23, _, 19, _, 22, _, 18, _, 21, _, _, _, 20, _, 17, _, 19, _, 15, _, 12, _, _, _, _, _, _, _], bass: [0, 8, 7, 6, 5, 1, 0, 0], drums: "k_______", low: true },
+    // 🦋 정원: the title — a warm, gentle garden tune (butterflies)
+    gardentitle: { ko: "🦋 정원 (타이틀)", bpm: 92, wave: "sine", mel: [16, _, 19, _, 23, _, 21, 19, 16, _, 14, _, 12, _, _, _, 14, _, 16, _, 19, _, 21, _, 19, _, _, _, _, _, _, _], bass: [0, 5, 7, 0, 0, 5, 2, 7], drums: "h___h___", swing: true },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -631,6 +658,13 @@ function sfx(kind) {
     else if (kind === "boom") { drum("k"); drum("s"); drum("k", 0.05); tone(70, 1.6, { type: "sawtooth", vol: 0.08, glide: -45 }); for (let i = 0; i < 12; i++) tone(40 + Math.random() * 40, 0.3, { type: "sawtooth", vol: 0.05 * (1 - i / 13), at: 0.1 + i * 0.11 }); }
     else if (kind === "hiss") { for (let i = 0; i < 16; i++) drum("h", i * 0.09); tone(5200, 1.4, { type: "sawtooth", vol: 0.006, glide: -800 }); }
     // ⚡ an electric spark: a crackle of noise, a high buzz falling away, a low mains hum · 🚨 police sirens (two wailing up and down, a little apart)
+    // 🐝 a swarm of bees (a buzzing cloud) · 🔮 a spell (a rising sparkle) · 💨 a poof of smoke · 😈 Rolf's high little giggle · 🕳️ digging up out of the earth · 💥 a body hitting the ground
+    else if (kind === "buzz") { for (let i = 0; i < 6; i++) tone(180 + i * 23, 1.6, { type: "sawtooth", vol: 0.012, at: i * 0.05, glide: (i % 2 ? 30 : -30) }); }
+    else if (kind === "spell") { for (let i = 0; i < 10; i++) tone(NOTE(12 + [0, 3, 7, 10, 12, 15, 19, 22, 24, 27][i]), 0.25, { type: "triangle", vol: 0.035, at: i * 0.07 }); tone(NOTE(-12), 1.4, { type: "sine", vol: 0.05 }); }
+    else if (kind === "poof") { for (let i = 0; i < 14; i++) drum(i % 2 ? "h" : "s", i * 0.02); tone(400, 0.5, { type: "sine", vol: 0.05, glide: -350 }); }
+    else if (kind === "giggle") { for (let i = 0; i < 7; i++) tone(1250 + (i % 2) * 160, 0.09, { type: "square", vol: 0.02, at: i * 0.12, glide: 120 }); }
+    else if (kind === "dig") { for (let i = 0; i < 8; i++) { drum("s", i * 0.09); tone(90 + Math.random() * 40, 0.1, { type: "square", vol: 0.03, at: i * 0.09 }); } drum("k", 0.75); }
+    else if (kind === "thud") { drum("k"); tone(70, 0.4, { type: "sine", vol: 0.09, glide: -40 }); drum("s", 0.04); }
     else if (kind === "zap") { for (let i = 0; i < 12; i++) drum(i % 3 ? "h" : "s", i * 0.03 + Math.random() * 0.02); tone(3200, 0.4, { type: "sawtooth", vol: 0.03, glide: -2600 }); tone(60, 0.9, { type: "square", vol: 0.04 }); tone(120, 0.9, { type: "sawtooth", vol: 0.02, at: 0.05 }); }
     else if (kind === "siren") { for (let r = 0; r < 3; r++) { tone(620, 0.7, { type: "sine", vol: 0.04, at: r * 1.4, glide: 380 }); tone(1000, 0.7, { type: "sine", vol: 0.04, at: r * 1.4 + 0.7, glide: -380 }); tone(700, 0.55, { type: "triangle", vol: 0.02, at: r * 1.4 + 0.35, glide: 300 }); } }
     // ➰ a whip crack (a fast whoosh, then a sharp snap) · 🎺 a sad "wah wah wah wahhh" (falling, droopy notes)
@@ -865,6 +899,11 @@ export function playMovie(m, opts = {}) {
                             : part.style === "curtain" ? [h("i.vp-sc-steam"), h("i.vp-sc-rail"),
                                 ...Array.from({ length: 16 }, (_, i) => h("i.vp-sc-drop", { style: { "--x": (6 + i * 5.8) + "%", "--d": ((i * 0.37) % 1.1).toFixed(2) + "s", "--t": (0.7 + (i % 4) * 0.12).toFixed(2) + "s" } })),
                                 h("i.vp-sc-curtain.l"), h("i.vp-sc-curtain.r")]
+                            : part.style === "rolf" ? [h("i.rf-sky"), h("i.rf-moon"), h("i.rf-tree"), h("i.rf-grass"),
+                                ...Array.from({ length: 7 }, (_, i) => h("i.rf-mark", { style: { "--x": [8, 78, 20, 64, 40, 88, 30][i] + "%", "--y": [14, 10, 62, 70, 18, 52, 80][i] + "%", "--r": [-30, 20, 50, -10, 75, -45, 15][i] + "deg", "--d": (1 + i * 0.42).toFixed(2) + "s", "--s": [1, .8, 1.2, .9, .7, 1.1, .8][i] } }))]
+                            // 🦋 "garden": a sunny garden · butterflies flutter across · the English title in grey (monotone), the Korean title under it
+                            : part.style === "garden" ? [h("i.gd-sky"), h("i.gd-sun"), h("i.gd-hedge"), h("i.gd-flowers"),
+                                ...Array.from({ length: 7 }, (_, i) => h("i.gd-fly", { style: { "--y": [18, 30, 62, 44, 72, 24, 54][i] + "%", "--d": (-i * 1.7) + "s", "--t": (8 + (i % 3) * 2.5) + "s", "--h": (i * 47) + "deg" } }, "🦋"))]
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -908,6 +947,12 @@ export function playMovie(m, opts = {}) {
                                 ...[0, 1, 2].map(i => h("i.vp-tome-leaf", { style: { "--d": (2.7 + i * 0.6) + "s" } })),
                                 h("div.vp-tome-cover", h("i.vp-tome-skull"), h("i.vp-tome-back"))));
                             for (const t of [1.6, 2.7, 3.3, 3.9].filter(t => t >= from)) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("page"); }, (t - from) * 1000);
+                        }
+                        // 😈 "rolf": a gloomy night, crickets · red smears and scratches appear one by one · the English title drips blood
+                        if (part.style === "rolf") {
+                            en.append(...Array.from({ length: 7 }, (_, i) => h("i.rf-drip", { style: { "--x": (8 + i * 13) + "%", "--h": (12 + (i * 29) % 30) + "px", "--d": (4.4 + (i % 4) * 0.3).toFixed(2) + "s" } })));
+                            for (const t of [1, 2.3, 3.5].filter(t => t >= from)) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("slash"); }, (t - from) * 1000);
+                            if (from < 4) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("sting"); }, (4 - from) * 1000);
                         }
                         const titleEl = h("div.vp-title.s-" + (part.style || "bold"), ...deco, part.style === "book" ? null : en, ko);
                         put(screen, titleEl);
@@ -958,6 +1003,14 @@ export function playMovie(m, opts = {}) {
                         }
                         const box = h("div.vp-cast" + (part.bg ? ".on-" + part.bg : ""));
                         put(screen, box);
+                        // pairs: two cast cards side by side at a time
+                        if (part.pairs) {
+                            const groups = []; for (let i = 0; i < list.length; i += 2) groups.push(list.slice(i, i + 2));
+                            const ge = part.sec / Math.max(1, groups.length), gbig = Math.round(Math.min(200, screen.clientHeight * 0.46));
+                            box.classList.add("pairs");
+                            for (const g of groups.slice(Math.floor(from / ge))) { if (skip || jump !== null) break; put(box, ...g.map(c => h("div.vp-cast-card", figure(c, { ...(c.look || {}), doll: null, expr: "happy", pose: "wave", size: gbig }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part])))); Sound.click(); await wait(ge); }
+                            return;
+                        }
                         const each = part.sec / Math.max(1, list.length);
                         const big = Math.round(Math.min(220, screen.clientHeight * 0.52));
                         for (const c of list.slice(Math.floor(from / each))) { if (skip || jump !== null) break; put(box, h("div.vp-cast-card", figure(c, { ...(c.look || {}), doll: null, expr: "happy", pose: "wave", size: big }), h("b", c.ko), h("small", `as ${c.role}`), h("i", V.PART_KO[c.part]))); Sound.click(); await wait(each); }
@@ -968,7 +1021,11 @@ export function playMovie(m, opts = {}) {
                     } else if (part.k === "end") {
                         if (part.music) playM(part.music);
                         // fade: a set (e.g. "street") on screen first, slowly fading out before The End comes up
-                        put(screen, h("div.vp-end" + (part.fade ? ".faded" : ""), part.fade ? h("i.vp-end-set.vp-scene.bg-" + part.fade, h("div.vp-deco")) : null, h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null));
+                        // style "bloodink": red ink bleeds over the screen · The End and the cast roll up over it together
+                        put(screen, h("div.vp-end" + (part.fade ? ".faded" : "") + (part.style ? ".s-" + part.style : ""), part.style === "bloodink" ? [h("i.bi-ink"), ...Array.from({ length: 9 }, (_, i) => h("i.bi-run", { style: { "--x": (4 + i * 11.5) + "%", "--d": (i % 4) * 0.4 + "s", "--h": (40 + (i * 23) % 45) + "%" } }))] : null,
+                            part.fade ? h("i.vp-end-set.vp-scene.bg-" + part.fade, h("div.vp-deco")) : null,
+                            part.style === "bloodink" ? h("div.bi-roll", { style: { "--t": part.sec + "s" } }, h("b", part.text || "The End"), h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)))
+                                : [h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null]));
                         tone(NOTE(12), 0.5, { type: "sine", vol: 0.05 }); tone(NOTE(7), 0.5, { type: "sine", vol: 0.05, at: 0.4 }); tone(NOTE(0), 0.9, { type: "sine", vol: 0.05, at: 0.8 });
                     } else if (part.k === "credits") {
                         // 📜 the cast as a list (after The End): a heading per part (주연 · 조연 · 엑스트라), then "role ····· actor", one line after another
@@ -1139,6 +1196,31 @@ export function playMovie(m, opts = {}) {
                 bottle: () => h("div.vp-fx.bottlefx", h("i.bt-crate"), h("i.bt-bottle"), h("i.bt-shards", ...Array.from({ length: 8 }, (_, i) => h("i", { style: { "--a": (i * 45) + "deg" } }))), h("i.bt-arrow")),
                 // 🚙 the troopers' jeep — "jeep-in": it drives up · "jeep-off": it drives away
                 jeep: () => h("div.vp-fx.jeepfx", h("i.jp-car", h("b", "POWELL"), h("i.jp-light"))),
+                // ---- 악마의 요정 롤프
+                // 🕳️ a mound of earth in the empty lot — "burrow-up": it bursts open (clods fly) and the imp comes up out of it
+                burrow: () => h("div.vp-fx.burrowfx", h("i.bw-hole"), h("i.bw-mound"), ...Array.from({ length: 9 }, (_, i) => h("i.bw-clod", { style: { "--a": (-150 + i * 15) + "deg", "--d": (i % 3) * 0.06 + "s" } }))),
+                // 🏎️ the red Porsche parked by the water (side view) · "car-gone": it is left empty, door open
+                porsche: () => h("div.vp-fx.porschefx", svgEl("i.ps-car", PORSCHE_SVG)),
+                // 🛣️ driving at night (inside the Porsche): street lights stream past the windscreen
+                drive: () => h("div.vp-fx.drivefx", h("i.dv-dash"), ...Array.from({ length: 6 }, (_, i) => h("i.dv-lamp", { style: { "--d": (i * 0.45) + "s" } }))),
+                // 🐝 "bees-on": a swarm pours in over the one on the right and clouds her face
+                bees: () => h("div.vp-fx.beesfx", ...Array.from({ length: 22 }, (_, i) => h("i.be-bee", { style: { "--x": ((i * 37) % 100) + "%", "--y": ((i * 53) % 90) + "%", "--d": (i % 7) * 0.13 + "s", "--o": (i % 5) * 9 - 18 + "px" } }, "🐝"))),
+                // 🪞 a tall mirror on the wall · "poof": a puff of pink smoke fills the room for a moment
+                mirror: () => h("div.vp-fx.mirrorfx", h("i.mr-glass", h("i.mr-shine")), h("i.mr-poof", ...Array.from({ length: 7 }, (_, i) => h("i", { style: { "--x": (i * 15 + 4) + "%", "--d": (i % 3) * 0.08 + "s" } })))),
+                // 🃏 a beer table in the basement, a hand of cards laid out · "cards-fly": they whirl up and fly at the one on the left
+                cardtable: () => h("div.vp-fx.cardfx", h("i.ct-table", h("i.ct-beer", "🍺"), h("i.ct-beer.b", "🍺")), ...["♠", "♥", "♣", "♦", "♥"].map((t, i) => h("i.ct-card" + ("♥♦".includes(t) ? ".red" : ""), { style: { "--i": i, "--r": (i * 23 - 40) + "deg" } }, t))),
+                // 👻 the spirit — "spirit-in": pale wisps swirl down into the one in the middle
+                spirit: () => h("div.vp-fx.spiritfx", ...Array.from({ length: 4 }, (_, i) => h("i.sp-wisp", { style: { "--d": (i * 0.35) + "s", "--x": (18 + i * 20) + "%" } })), h("i.sp-face")),
+                // 🌄 the sky going pale behind the house just before dawn
+                dawn: () => h("div.vp-fx.dawnfx", h("i.dw-glow"), h("i.dw-house")),
+                // ---- 정원
+                // 🏠 the Earth Orphanage sign over the hall, the children's drawings on the wall
+                orphsign: () => h("div.vp-fx.orphfx", h("b.or-sign", "🌍 Earth Orphanage"), h("i.or-draw.a", "🌈"), h("i.or-draw.b", "🌻"), h("i.or-draw.c", "🏡")),
+                // 🌱 the garden beds — sprouts at first · "grown": peppers, mint, potatoes, strawberries and cucumbers, ripe and full
+                plants: () => h("div.vp-fx.plantsfx", [["🌶️", "고추"], ["🌿", "민트"], ["🥔", "감자"], ["🍓", "딸기"], ["🥒", "오이"]].map(([e, t], i) => h("div.pl-bed", { style: { "--i": i } },
+                    h("i.pl-sprout", "🌱"), h("i.pl-crop", e + e), h("i.pl-crop.b", e), h("small.pl-tag", t)))),
+                // 🍽️ the long dinner table with what they grew: potato salad, cucumber, strawberries, mint spaghetti
+                feast: () => h("div.vp-fx.feastfx", h("i.fs-table", ["🥗", "🥒", "🍓", "🍝", "🌶️", "🍞", "🥛", "🍝"].map((e, i) => h("i.fs-dish", { style: { "--i": i } }, e)))),
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {

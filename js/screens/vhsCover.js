@@ -80,7 +80,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || !!SP.orb || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle || SP.rolf || SP.garden);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     // roomAdd: px more for the big title (a short picture still leaves room to spare)
     const room = small ? 104 : (SP.roomAdd || 0) + 300 - (SP.noLogo ? 14 : 52) - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
@@ -108,6 +108,15 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // goldTitle: the Korean title in a moody, sultry gold lettering (brushed serif · gold gradient · a warm glow), one letter under another
         const n = Array.from(m.ko).length, room2 = room + (small ? 40 : 22), fs = Math.min(small ? 22 : 40, Math.floor(room2 / n / 1.02));
         title = h("div.vs-title.t-gold", h("span.vs-gold", { style: { fontSize: fs + "px" } }, Array.from(m.ko).map((ch, i) => h("i", { style: { "--r": [-3, 2, -2, 3, -1, 2][i % 6] + "deg" } }, ch))));
+    } else if (SP.rolf) {
+        // rolf: the English title big, one typewriter letter under another, blood running off each · the Korean title small beside it
+        const L = Array.from(m.en.toUpperCase()), fs = Math.min(small ? 20 : 44, Math.floor((room + (small ? 30 : 50)) / L.length / 1.12));
+        title = h("div.vs-title.t-rolf", h("span.vs-rf-en", { style: { fontSize: fs + "px" } }, L.map((ch, i) => h("i", ch, h("u", { style: { "--l": (28 + i * 23) % 70 + 15 + "%", "--h": [9, 15, 7, 12][i % 4] + "px" } })))),
+            h("span.vs-v.vs-rf-ko", { style: { fontSize: (small ? 7 : 10) + "px" } }, m.ko));
+    } else if (SP.garden) {
+        // garden: the Korean title big down the spine in old handwriting · the English title small under it in a classic serif
+        const n = Array.from(m.ko).length, fs = Math.min(small ? 24 : 46, Math.floor((room - (small ? 20 : 40)) / n / 1.05));
+        title = h("div.vs-title.t-garden", h("span.vs-v.vs-gd-ko", { style: { fontSize: fs + "px" } }, m.ko), h("span.vs-v.vs-gd-en", { style: { fontSize: (small ? 8 : 12) + "px" } }, m.en));
     } else
     if ((SP.main || S.main) === "en" && !artOnly) {
         const enFs = fit(ems(m.en), room, 8, small ? 16 : 22);
@@ -128,7 +137,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enFs && !small ? { style: { fontSize: SP.enFs + "px", fontWeight: 800 } } : null, SP.enText || m.en)   // enText: a shorter English title on the spine · enFs: its size
         : subMode === "row" ? h("div.vs-sub.vs-row", { style: { fontSize: fit(ems(m.ko), small ? 40 : 64, 5, 11) + "px" } }, m.ko) : null;
     const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
-    return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
+    return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + (SP.rolf ? ".sp-rolf" : "") + (SP.garden ? ".sp-garden" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
         { style: { "--sc": b.color, "--si": b.ink, ...(SP.bg ? { background: SP.bg, color: "#f5f5f4" } : {}) }, title: D.titleText(m), ...(onclick ? { onclick } : {}) },
         // noLogo: no studio logo / name at the top of the spine
         SP.noLogo ? h("i.vs-top.none") : h("div.vs-top", brandLogo(b, small ? 22 : 30), small ? null : h("small", SP.brandName || b.name)),
@@ -392,6 +401,38 @@ export function front(m) {
         P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }
+    // FR.rolf: { left, right, imp } — 악마의 요정 롤프: a black night · the logo · the Korean title small and the English title big, both typewritten,
+    //   the English one running with blood · Rolf in the middle casting a spell at his crystal ball · two girls on either side, wrapped in spirits
+    //   · 제작년월일 (no still · no cast names · no plot · no promo)
+    if (FR.rolf) { const R = FR.rolf;
+        const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
+        const ghosts = k => h("div.vf-rf-ghosts", [0, 1, 2, 3].map(i => h("i.vf-rf-ghost.g" + i, { style: { "--d": (i * 0.9) + "s" } })));
+        return h("div.vhs-front.l-rolf",
+            h("div.vf-rf-head", brandLogo(b, 24), h("small", b.name)),
+            h("div.vf-rf-ko", m.ko),
+            h("div.vf-rf-en", Array.from(m.en.toUpperCase()).map((ch, i) => h("i", ch, h("u", { style: { "--l": (30 + i * 19) % 60 + 20 + "%", "--h": [16, 9, 22, 12][i % 4] + "px", "--d": (i * 0.6) + "s" } })))),
+            h("div.vf-rf-art", h("i.vf-rf-moon"),
+                h("div.vf-rf-side.l", ghosts(), F(m, { r: R.left, expr: "scared", pose: "both" }, 76)),
+                h("div.vf-rf-mid", h("i.vf-rf-spell"), F(m, { r: R.imp, expr: "evil", pose: "point" }, 96), h("i.vf-rf-orb")),
+                h("div.vf-rf-side.r", ghosts(), F(m, { r: R.right, expr: "scared", pose: "both", gen: { glasses: -1 } }, 76))),
+            h("div.vf-rf-date", date),
+            ratingBand(m)); }
+    // FR.garden: { center, left, right, badge } — 정원: the promo line on top (myeongjo) · the vegetable garden (peppers · strawberries · cucumbers · potatoes)
+    //   · the center actor big, holding the dinner · three smaller on each side · the Korean title big + the English title small at the foot
+    //   · a gold star badge clear of everyone (no logo)
+    if (FR.garden) { const G = FR.garden;
+        const crop = (e, n) => [0, 1, 2, 3, 4, 5].slice(0, n).map(i => h("i", { style: { "--i": i } }, e));
+        return h("div.vhs-front.l-garden",
+            h("p.vf-gd-promo", m.tagline),
+            h("div.vf-gd-art", h("i.vf-gd-sky"), h("i.vf-gd-sun"),
+                h("div.vf-gd-beds", h("span.b0", crop("🌶️", 5)), h("span.b1", crop("🍓", 6)), h("span.b2", crop("🥒", 5)), h("span.b3", crop("🥔", 6))),
+                h("div.vf-gd-cast",
+                    h("div.vf-gd-side.l", G.left.map((r, i) => F(m, { r, expr: ["tongue", "love", "smug"][i % 3] }, 40))),
+                    h("div.vf-gd-mid", F(m, { r: G.center, expr: "happy", pose: "both", hold: "plate" }, 84)),
+                    h("div.vf-gd-side.r", G.right.map((r, i) => F(m, { r, expr: ["happy", "excited", "love"][i % 3] }, 40)))),
+                G.badge ? h("div.vf-gd-badge", h("i.vf-gd-star"), h("span", G.badge.map(t => h("b", t)))) : null),
+            h("div.vf-gd-titles", h("b", m.ko), h("small", m.en)),
+            ratingBand(m)); }
     // FR.apoc: { src, bg } — 아포칼립스 2001: the movie's own picture (its titles printed on it) whole across the front, its edges melting
     //   into the ruined city (bg) above and below · no logo · no cast · no plot · no promo · only the 띠 at the foot
     if (FR.apoc) { const A = FR.apoc; return h("div.vhs-front.l-apoc", { style: { background: `url("${A.bg}") 50% 100% / cover no-repeat, #0b1a22` } },
@@ -668,6 +709,26 @@ export function back(m) {
             m.tagline ? h("div.vb-jar-promo", [[12, -9], [40, -12], [68, -8]].map(([x, y], i) => h("i.vs-bullet", { style: { left: x + "%", top: y + "px", "--r": i * 77 + "deg", "--s": [0.9, 1.1, 0.8][i] } })),
                 h("p.vb-promo", (BK.promoLines || [m.tagline]).map(t => h("span", t)))) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
+    // BK.rolf: 악마의 요정 롤프 — a black night · the logo · 4 stills · the plot · 제작년월일 (no titles · no cast · no promo)
+    if (BK.rolf) {
+        return h("div.vhs-back.l-rolf",
+            h("div.vb-rf-head", brandLogo(b, 22), h("b", b.name)),
+            h("div.vb-rf-stills", (BK.stills || L).slice(0, 4).map(s => still(m, s, { hgt: 62 }))),
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            ratingBand(m));
+    }
+    // BK.garden: 정원 — 2 stills on top · 주연 (lead only) · the plot · 제작년도 · 2 stills at the foot (no logo · no titles · no promo)
+    if (BK.garden) {
+        const S4 = (BK.stills || L).slice(0, 4);
+        return h("div.vhs-back.l-garden",
+            h("div.vb-gd-stills", S4.slice(0, 2).map(s => still(m, s, { hgt: 58 }))),
+            h("div.vb-gd-mid",
+                h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0)), h("dt", "제작년도"), h("dd", String(m.date || "").slice(0, 4).replace(/^0+/, "") + "년")),
+                h("p.vb-plot", m.plot)),
+            h("div.vb-gd-stills", S4.slice(2, 4).map(s => still(m, s, { hgt: 58 }))),
+            ratingBand(m));
     }
     // BK.apoc: { bg, art, title, promo } — 아포칼립스 2001: the ruined city (bg) behind everything · the logo · the Korean title art big across
     //   · the movie's own cut-out picture (art) in the middle, a still tilted on each side (BK.stills) · the promo line under it · the plot · 제작년월일

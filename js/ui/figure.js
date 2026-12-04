@@ -20,9 +20,9 @@ export const EXPR_KO = {
     beast: "🐺 야수 (붉은 눈 · 송곳니)", redeye: "🔴 붉은 눈"
 };
 export const POSE_KO = { down: "기본", wave: "한 손 들기", both: "두 손 들기", point: "가리키기", hips: "허리에 손", shrug: "으쓱" };
-export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선", chip: "💾 네크로 칩", whip: "➰ 채찍", cig: "🚬 담배", flamer: "🔥 화염방사기", grenade: "💣 수류탄" };
+export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선", chip: "💾 네크로 칩", whip: "➰ 채찍", cig: "🚬 담배", flamer: "🔥 화염방사기", tray: "🪴 묘판", seeds: "🌱 씨앗 봉지", plate: "🍝 만찬 접시", beer: "🍺 맥주", cards: "🃏 카드", orb: "🔮 크리스탈 볼", grenade: "💣 수류탄" };
 const MARK = { beast: "🐺", redeye: "🔴", angry: "💢", annoyed: "💢", sweat: "💦", scared: "💦", shock: "❗", love: "💕", sad: "💧", cry: "💧", excited: "✨", happy: "♪", evil: "ㅋ", cool: "✨", dizzy: "💫", sleepy: "💤", shy: "💗", roll: "…", smug: "♪", wink: "♪", tongue: "♪" };
-const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈", chip: "💾", whip: "➰", cig: "🚬", flamer: "🔥", grenade: "💣" };
+const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈", chip: "💾", whip: "➰", cig: "🚬", flamer: "🔥", tray: "🪴", seeds: "🌱", plate: "🍝", beer: "🍺", cards: "🃏", orb: "🔮", grenade: "💣" };
 
 const cache = new Map();
 // a cleaner picture the full-body figure is drawn from, for a profile picture the redrawer can't read well
@@ -271,7 +271,7 @@ export function setFigure(el, c, o = {}) {
             if (!arms && o.hold && HOLD_EMOJI[o.hold]) el.append(h("i.vfig-hold.h-" + o.hold, HOLD_EMOJI[o.hold]));
         });
     }
-    el.className = "vfig" + (o.upper ? " upper" : "") + (o.act ? " act-" + o.act : "") + (o.wolf ? " wolf wolf-" + o.wolf : "");   // (doll classes are added below)
+    el.className = "vfig" + (o.upper ? " upper" : "") + (o.act ? " act-" + o.act : "") + (o.wolf ? " wolf wolf-" + o.wolf : "") + (o.mini ? " vfig-mini" : "");   // mini: a little imp of a figure (악마의 요정 롤프)   // (doll classes are added below)
     // 🔲 covers: a mosaic over a bare chest
     el.querySelector(".vfig-mosaic")?.remove();
     if (o.mosaic && (o.nude || o.outfit === "nude")) el.append(h("i.vfig-mosaic"));
@@ -297,6 +297,16 @@ export function setFigure(el, c, o = {}) {
     if (o.leather) { const w = h("i.vfig-wolf.vfig-leather"); w.innerHTML = LEATHER; el.querySelector(".vfig-in").append(w); }
     el.querySelector(".vfig-coat")?.remove();
     if (o.coat && !o.nude && !o.leather && !o.outfit) { const w = h("i.vfig-wolf.vfig-coat"); w.innerHTML = COAT; el.querySelector(".vfig-in").append(w); }
+    // 🩸 blood: red splashes over the figure · 🃏 cards: playing cards stuck in the face · 🐝 stung: bee stings swelling the face up
+    for (const [k, svg] of [["blood", BLOOD], ["cards", CARDS_FACE], ["stung", STUNG]]) { el.querySelector(".vfig-" + k)?.remove(); if (o[k]) { const w = h("i.vfig-wolf.vfig-" + k); w.innerHTML = svg; el.querySelector(".vfig-in").append(w); } }
+    // 💥 act "torn" (torn to pieces by a spirit) · "burst" (blown up): the picture is cut into pieces that shake, then fly apart
+    el.querySelector(".vfig-pieces")?.remove();
+    if (o.act === "torn" || o.act === "burst") {
+        const pieces = h("i.vfig-pieces", PIECES.map((p, i) => h("img.vfig-piece", { alt: "", draggable: "false", style: { clipPath: `polygon(${p})`, "--px": PIECE_FLY[i][0] + "%", "--py": PIECE_FLY[i][1] + "%", "--pr": PIECE_FLY[i][2] + "deg" } })));
+        const fill = u => pieces.querySelectorAll("img").forEach(im => { im.src = u; });
+        if (typeof s === "string") fill(s); else s.then(fill);
+        el.querySelector(".vfig-in").append(pieces);
+    }
 }
 // 🧸 the doll's soot and scorch marks, a stitched seam · alive: little lightning bolts round it (they flicker — css .vfig-doll .zap)
 function dollSvg(kind) {
@@ -310,6 +320,22 @@ function dollSvg(kind) {
         `<g class="zap b" fill="none" stroke="#38bdf8" stroke-width="1.6"><path d="M58 60l14 10-8 6 16 12"/><path d="M198 70l-14 8 8 7-16 10"/><path d="M50 170l16 -4-4 10 16 -2"/><path d="M206 176l-16 -2 4 10-16 -4"/></g>` : "";
     return `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">${soot}${cracks}${stitch}${zaps}</svg>`;
 }
+// 🩸 · 🃏 · 🐝 overlays in the figure's 256×256 frame (a generated full figure: the face round 128, 70)
+const BLOOD = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><g fill="#b91c1c" opacity=".88">` +
+    [[104, 62, 13], [150, 84, 10], [124, 132, 16], [96, 170, 9], [160, 150, 12], [134, 96, 7], [112, 206, 8]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x - 2} ${y + r - 2}q2 ${r + 8} 4 0Z"/><circle cx="${x + r + 4}" cy="${y - 4}" r="${r / 3}"/><circle cx="${x - r - 3}" cy="${y + 5}" r="${r / 4}"/>`).join("") +
+    `</g><path d="M118 70q0 26 -4 46M140 76q2 22 0 40" stroke="#991b1b" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+const CARDS_FACE = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">` +
+    [[100, 58, -32, "♠"], [132, 50, 14, "♥"], [150, 78, 38, "♣"], [114, 86, -12, "♦"], [138, 100, 24, "♥"]].map(([x, y, r, s]) =>
+        `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-15" width="20" height="28" rx="2.5" fill="#fff" stroke="#111" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="${"♥♦".includes(s) ? "#dc2626" : "#111"}">${s}</text></g>` +
+        `<circle cx="${x}" cy="${y + 15}" r="4" fill="#b91c1c"/><path d="M${x - 2} ${y + 17}q2 14 4 0Z" fill="#b91c1c"/>`).join("") + `</svg>`;
+const STUNG = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><g transform="translate(0 16)" fill="#f87171" stroke="#991b1b" stroke-width="2.5" opacity=".95">` +
+    [[100, 56, 15], [150, 52, 13], [126, 80, 17], [92, 90, 12], [158, 92, 14], [122, 44, 10], [138, 108, 9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 4}" fill="#fecaca" stroke="none"/>`).join("") +
+    `</g></svg>`;
+// 💥 the pieces a figure is cut into (polygons, %) and where each one flies to
+const PIECES = ["0% 0%, 55% 0%, 48% 30%, 0% 34%", "55% 0%, 100% 0%, 100% 38%, 48% 30%", "0% 34%, 48% 30%, 52% 62%, 0% 66%", "48% 30%, 100% 38%, 100% 70%, 52% 62%",
+    "0% 66%, 52% 62%, 46% 100%, 0% 100%", "52% 62%, 100% 70%, 100% 100%, 46% 100%"];
+const PIECE_FLY = [[-70, -60, -140], [80, -70, 160], [-110, 10, -220], [120, 0, 200], [-80, 60, -90], [90, 70, 120]];
 const TOWEL = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><path d="M78 122Q128 112 178 122L180 204Q128 214 76 204Z" fill="#f8fafc" stroke="#2a1a1e" stroke-width="3.5" stroke-linejoin="round"/>` +
     `<path d="M80 188Q128 196 178 188M80 196Q128 204 179 196" fill="none" stroke="#93c5fd" stroke-width="3"/>` +
     `<path d="M150 120Q156 136 146 146" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><path d="M100 140Q104 170 98 198M158 150Q160 176 156 200" fill="none" stroke="#e2e8f0" stroke-width="2.4"/></svg>`;
