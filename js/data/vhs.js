@@ -10,6 +10,7 @@ export const GENRES = ["코미디", "액션", "판타지", "SF", "공포", "스�
 export const GENRE_EMOJI = { 코미디: "🤣", 액션: "💥", 판타지: "🧚", SF: "🛸", 공포: "👻", 스릴러: "🔪", 성인: "💋", 가족: "👨‍👩‍👧", 드라마: "🎭", 로맨스: "💘", 뮤지컬: "🎵", 어드벤처: "🗺️" };
 
 // 띠 = the age rating · age: index in AGE_ORDER the player needs at least
+//   (빨간띠 · 불띠 · 이모띠 · 이모부띠 · HYHG띠 are all shown in red)
 export const AGE_ORDER = ["Baby", "Young Adult", "Adult", "Middle-Aged", "Senior"];
 export const RATINGS = [
     { id: "white", name: "흰띠", color: "#f8fafc", ink: "#111", age: 0 },
@@ -18,11 +19,11 @@ export const RATINGS = [
     { id: "bam", name: "밤띠", color: "#7c4a1e", ink: "#fff", age: 1 },
     { id: "red", name: "빨간띠", color: "#dc2626", ink: "#fff", age: 1 },
     { id: "water", name: "물띠", color: "#0ea5e9", ink: "#fff", age: 2 },
-    { id: "fire", name: "불띠", color: "#f97316", ink: "#fff", age: 2 },
+    { id: "fire", name: "불띠", color: "#dc2626", ink: "#fff", age: 2 },
     { id: "flower", name: "꽃띠", color: "#ec4899", ink: "#fff", age: 2 },
-    { id: "emo", name: "이모띠", color: "#7c3aed", ink: "#fff", age: 3 },
-    { id: "emobu", name: "이모부띠", color: "#1f2937", ink: "#fde68a", age: 3 },
-    { id: "hyhg", name: "HYHG띠", color: "#facc15", ink: "#111", age: 4 }
+    { id: "emo", name: "이모띠", color: "#dc2626", ink: "#fff", age: 3 },
+    { id: "emobu", name: "이모부띠", color: "#dc2626", ink: "#fff", age: 3 },
+    { id: "hyhg", name: "HYHG띠", color: "#dc2626", ink: "#fff", age: 4 }
 ];
 export const RATING_BY_ID = Object.fromEntries(RATINGS.map(r => [r.id, r]));
 export const ratingText = id => { const r = RATING_BY_ID[id]; return r ? `${r.name} · ${r.age === 0 ? "모든 연령" : AGE_ORDER[r.age] + "부터"}` : "-"; };
@@ -3531,7 +3532,7 @@ const cherryBukie = () => {
         music: "cbtitle",
         cover: {
             // 중간표지: the logo · the Korean title (vertical · big · hand-lettered like the picture's, typo fixed) · no English title · 1 still: the two from the picture
-            spine: { font: "hand", sub: "none", roomAdd: 50, bg: "linear-gradient(180deg, #f7f3ea, #efe7d6)", picStill: { src: CB_PIC, size: CB_SIZE, box: [0.05, 0.12, 0.95, 0.75] } },
+            spine: { font: "hand", sub: "none", roomAdd: 40, bg: "linear-gradient(180deg, #f7f3ea, #efe7d6)", picStill: { src: CB_PIC, size: CB_SIZE, box: [0.05, 0.12, 0.95, 0.75] } },
             // 앞표지: the promo line on top (만화체) · the picture (the city street) · the logo · the Korean title big across · the English title small under it
             front: { bg: "#f7f3ea", cherry: { src: CB_PIC, size: CB_SIZE, box: CB_PHOTO, promo: "배꼽잡는 두 콤비가 떴다!!!" } },
             // 뒷표지: 3 stills down the left · the plot · 주연 · 조연 · 제작 (date) on the right · the logo (no titles · no promo)
@@ -4138,7 +4139,129 @@ const apocalypse2001 = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), apocalypse2001()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 열정남녀 (Night Of The Bells · Adult Films · James)
+//   title: { style: "curtain" } — the shower running behind a drawn curtain, the English title's silhouette through it · the curtain opens · the Korean title comes and goes
+//   music: bellstitle · bellslove (the wedding bed) · bellsshower · bellsclub (The Secrets) · bellsnight (the three of them) — scenes 2 · 3 have none
+//   set: secrets (The Secrets — a secret club: neon sign, light beams, a dance floor) · nudity in two steps: set nude: true (상체), then nude: "full" (하체)
+//   subtitles: every line ≥ 1s + 1s per 5 characters (spaces not counted), never under 2s — each line carries its own sec (PL), the scene is their sum
+//   cover: images/movies/passion_front.jpg (1333×2000 — the poster; its Korean title has a typo "열정납녀", so the Korean title is drawn anew)
+//     spine { neonTitle } (熱情男女 in red neon + the Korean title small + the two women as the still) · front { passion } (the picture down to the women's waist, cream paper under it) · back { passion }
+const PL_PIC = "images/movies/passion_front.jpg", PL_SIZE = [1333, 2000];
+const passionLovers = () => {
+    const P = n => findPid(n);
+    const JASON = "Jason", BELL = "Bell", ZUKI = "Zuki", MEMBER = "The Secrets Member", MA = "Member A", MB = "Member B";
+    // a line that stays up 1s + 1s per 5 characters (spaces not counted), at least 2s · a scene as long as its lines
+    const PL = (who, text, meta = {}) => [who, text, { sec: Math.max(2, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10), ...meta }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0));
+    const TOP = { nude: true }, ALL = { nude: "full" };
+    // Scene 1 · 신혼방 — making love · his top, her top · then the rest
+    const S1 = [
+        PL("", "이제 막 신혼을 즐기는 Jason과 Bell. 은은한 불빛 아래 사랑을 나눈다.", { set: { [JASON]: { act: "kiss" }, [BELL]: { act: "kiss" } } }),
+        PL("", "Jason이 셔츠를 벗고, Bell도 수줍게 윗옷을 벗는다.", { sfx: "whoosh", set: { [JASON]: { ...TOP, act: "" }, [BELL]: { ...TOP, act: "", expr: "love" } } }),
+        PL("", "이윽고 남은 옷까지 모두 벗어 던지는 두 사람.", { sfx: "whoosh", set: { [JASON]: ALL, [BELL]: ALL } }),
+        PL(BELL, "사랑해, Jason…", { expr: "love", act: "kiss", to: JASON, sfx: "kiss" }),
+        PL(JASON, "나도 사랑해, Bell.", { expr: "love", act: "kiss", to: BELL })];
+    // Scene 2 · 방 — Bell off to work · Jason does the laundry · strange panties in the wardrobe
+    const S2 = [
+        PL(BELL, "자기야, 나 출근할게!", { expr: "happy", pose: "wave", hold: "bag" }),
+        PL(JASON, "잘 다녀와~ 빨래는 내가 해 놓을게.", { expr: "happy", pose: "wave", to: BELL }),
+        PL("", "옷장을 뒤적이던 Jason의 손에… 처음 보는 여자 팬티가 걸려 나온다.", { sfx: "pop", pop: { e: "🩲", at: JASON }, set: { [BELL]: { gone: true }, [JASON]: { hold: "undies", expr: "shock" } } }),
+        PL(JASON, "Bell은 이런 속옷 잘 안 입는데… 언제 산 거지?", { expr: "sweat", hold: "undies" })];
+    // Scene 3 · 거실 — home from work · "new underwear?" · "nothing much" · the shower
+    const S3 = [
+        PL("", "저녁, 퇴근한 Bell이 집으로 돌아온다.", { sfx: "door", set: { [BELL]: { gone: false } } }),
+        PL(JASON, "왔어? 오늘 하루 어땠어?", { expr: "happy", pose: "wave", to: BELL }),
+        PL(JASON, "참, 옷장에 처음 보는 속옷이 있던데… 새로 산 거야?", { expr: "blank", hold: "undies" }),
+        PL(BELL, "아, 그거? 별거 아니야. 나 샤워하고 올게~", { expr: "smug", pose: "shrug" }),
+        PL("", "서둘러 욕실로 들어가는 Bell. Jason은 고개를 갸웃한다.", { set: { [BELL]: { gone: true }, [JASON]: { expr: "sweat", hold: "" } } })];
+    // Scene 4 · 샤워실 — her top · then the rest · humming under the water
+    const S4 = [
+        PL("", "따뜻한 물줄기 아래, Bell이 천천히 윗옷을 벗는다.", { set: { [BELL]: TOP } }),
+        PL("", "이어서 남은 옷까지 벗고, 샤워기 아래로 들어간다.", { set: { [BELL]: { ...ALL, act: "sway" } } }),
+        PL(BELL, "(흥얼흥얼) 음~ 기분 좋다~", { expr: "love", act: "sway" })];
+    // Scene 5 · 방 — her phone on the bed · the message from The Secrets · he'll go and see
+    const S5 = [
+        PL("", "그때, 침대 위 Bell의 휴대폰에 문자가 도착한다.", { sfx: "ring", pop: { e: "📱", at: JASON }, set: { [JASON]: { hold: "phone", expr: "shock" } } }),
+        PL("", "📱 'The Secrets 방문을 환영합니다, 또 방문하세요! 주소: Luvell St, 100078'", { sfx: "pop", pop: { e: "💬", at: JASON } }),
+        PL(JASON, "The Secrets…? 처음 듣는 곳인데.", { expr: "sweat", hold: "phone" }),
+        PL(JASON, "(속으로) 이 주소… 내가 직접 가 봐야겠어.", { expr: "angry", hold: "phone" })];
+    // Scene 6 · Luvell St 100078 — a black door with no sign
+    const S6A = [
+        PL("", "며칠 뒤 밤, Luvell St 100078. 간판도 없는 검은 문 하나.", { sfx: "door" }),
+        PL(JASON, "여기가… The Secrets?", { expr: "sweat" })];
+    // Scene 6 · The Secrets — two naked members dancing · Bell and Zuki in each other's arms · he leaves
+    const S6B = [
+        PL("", "안으로 들어서자, 발가벗은 두 회원이 몸을 맞대고 춤을 추고 있다.", { set: { [MA]: { act: "dance" }, [MB]: { act: "dance" } } }),
+        PL(JASON, "세, 세상에… 여긴 대체 뭐 하는 곳이야?", { expr: "shock", act: "shake" }),
+        PL("", "그리고 구석에서… 발가벗은 채 Zuki와 뜨겁게 끌어안은 Bell.", { sfx: "kiss", set: { [BELL]: { gone: false, act: "kiss" }, [ZUKI]: { gone: false, act: "kiss" } } }),
+        PL(JASON, "……Bell?", { expr: "sad", music: "stop" }),
+        PL("", "Jason은 아무 말도 하지 못한 채 클럽을 빠져나온다.", { set: { [JASON]: { expr: "cry", act: "run" } } })];
+    // Scene 7 · 하우스 — the truth · she won't give him up · a threesome? · he says yes
+    const S7A = [
+        PL(BELL, "Jason, 솔직히 말할게. 사실 난… 여자랑 있을 때 더 설레.", { expr: "sad", to: JASON }),
+        PL(BELL, "그래도 당신을 포기하고 싶지 않아.", { expr: "love", to: JASON }),
+        PL(BELL, "그러니까… 우리 셋이 함께 하는 건 어때?", { expr: "smug", pose: "point" }),
+        PL(JASON, "셋이서…?!", { expr: "shock", act: "shake" }),
+        PL("", "깊은 고민에 빠진 Jason…", { set: { [JASON]: { expr: "blank" } } }),
+        PL(JASON, "……좋아. 당신 뜻을 받아들일게.", { expr: "sweat", to: BELL })];
+    // Scene 7 · 그날 밤 — Bell and Zuki at the door · tops off · then the rest · a dizzy, romantic night
+    const S7B = [
+        PL("", "그날 밤, Bell과 Zuki가 함께 집에 찾아온다.", { sfx: "door", set: { [BELL]: { gone: false }, [ZUKI]: { gone: false } } }),
+        PL(ZUKI, "안녕, Jason. 오늘 밤 잘 부탁해~", { expr: "wink", pose: "wave", to: JASON }),
+        PL("", "섹시한 음악 속에서, 세 사람은 서로의 윗옷을 벗긴다.", { music: "bellsnight", sfx: "whoosh", set: { [JASON]: TOP, [BELL]: TOP, [ZUKI]: TOP } }),
+        PL("", "이어서 아래옷까지… 아찔하고 로맨틱한 밤이 깊어 간다.", { sfx: "kiss", set: { [JASON]: { ...ALL, act: "kiss", expr: "love" }, [BELL]: { ...ALL, act: "kiss", expr: "love" }, [ZUKI]: { ...ALL, act: "kiss", expr: "love" } } })];
+    return {
+        id: "m_passion_lovers", builtin: true,
+        en: "Night Of The Bells", ko: "열정남녀",
+        brand: "adultfilms", nation: "Dung Town", date: "1033-11-13", creator: "James", stock: { maps: 8, shops: 8, spread: true }, bodyCount: [],
+        genres: ["드라마"], rating: "hyhg", stars: 5, quality: 2, lgbtq: true,
+        cast: [
+            { ko: "제이미쿠츠", pid: P("제이미쿠츠"), role: JASON, part: "lead", nude: true },
+            { ko: "팥쥐", pid: 619, role: BELL, part: "lead", nude: true },   // two players are named 팥쥐: #619 (Human) is Bell
+            { ko: "트릴리아몬트", pid: P("트릴리아몬트"), role: ZUKI, part: "lead", nude: true },
+            { ko: "페이페이린", pid: P("페이페이린"), role: MEMBER, short: MA, part: "support", nude: true },
+            { ko: "미라지댕이", pid: P("미라지댕이"), role: MEMBER, short: MB, part: "support", nude: true }
+        ],
+        plot: "이제 막 신혼을 즐기는 Jason은 어느 날 아내 Bell의 옷장에서 평소 아내가 입지 않는 속옷을 발견하게 된다. Jason은 새로 산 속옷이냐고 묻자 Bell은 별거 아닌 듯이 넘어간다. 의구심을 품던 Jason은 Bell의 핸드폰에서 낯선 여성으로부터 온 문자를 확인하게 되는데......",
+        tagline: "음모와 섹스가 뒤얽힌 The Secrets 클럽에 당신을 초대합니다!",
+        music: "bellstitle",
+        cover: {
+            // 중간표지: the logo · 熱情男女 in a red neon sign, one letter under another · the Korean title small in yellow dots beside it · the still: the two women from the poster
+            spine: { font: "passion", sub: "none", bg: "linear-gradient(180deg, #0b1036, #2e1065 55%, #831843)", neonTitle: "熱情男女", picStill: { src: PL_PIC, size: PL_SIZE, box: [0.1, 0.16, 0.72, 0.52] } },
+            // 앞표지: the poster — its picture cut at the women's waist, the cream paper rising up to there · the 漢字 title · the Korean title (typo fixed) in dots · the 띠
+            front: { bg: "#fbf7e2", passion: { src: PL_PIC, size: PL_SIZE, art: [0, 0.06, 1, 0.62], hanja: [0.045, 0.705, 0.965, 0.905] } },
+            // 뒷표지: the logo · the English title big in a sultry script · 2 stills · the plot · 제작년월일 · the promo line at the foot · the 띠
+            back: { passion: true, stills: [
+                { bg: "bedroom", mosaic: true, who: [{ r: JASON, expr: "love", nude: true }, { r: BELL, expr: "love", nude: true }] },
+                { bg: "secrets", mosaic: true, who: [{ r: BELL, expr: "love", nude: true }, { r: ZUKI, expr: "wink", nude: true }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 13, style: "curtain", music: "bellstitle", amb: ["water"], koAt: 7200 },
+            { k: "cast", sec: 12, parts: ["lead", "support"] },
+            { k: "scene", n: 1, place: "신혼방", music: "bellslove", sec: SEC(S1), bg: "bedroom", dark: true, who: [JASON, BELL],
+                cast: { [JASON]: { expr: "love" }, [BELL]: { expr: "love" } }, lines: S1 },
+            { k: "scene", n: 2, place: "방", music: "stop", sec: SEC(S2), bg: "bedroom", who: [JASON, BELL],
+                cast: { [JASON]: { expr: "happy" }, [BELL]: { expr: "happy", hold: "bag" } }, lines: S2 },
+            { k: "scene", n: 3, place: "거실", music: "stop", sec: SEC(S3), bg: "livingroom", who: [JASON, BELL],
+                cast: { [JASON]: { expr: "happy" }, [BELL]: { expr: "sad", hold: "bag", gone: true } }, lines: S3 },
+            { k: "scene", n: 4, place: "샤워실", music: "bellsshower", sec: SEC(S4), bg: "shower", amb: ["water"], who: [BELL],
+                cast: { [BELL]: { expr: "love" } }, lines: S4 },
+            { k: "scene", n: 5, place: "방", music: "tense", sec: SEC(S5), bg: "bedroom", who: [JASON],
+                cast: { [JASON]: { expr: "blank" } }, lines: S5 },
+            { k: "scene", n: 6, place: "Luvell St, 100078", music: "stop", sec: SEC(S6A), bg: "night", dark: true, who: [JASON],
+                cast: { [JASON]: { expr: "sweat" } }, lines: S6A },
+            { k: "scene", n: 6, place: "The Secrets", music: "bellsclub", sec: SEC(S6B), bg: "secrets", amb: ["chatter"], who: [JASON, MA, MB, BELL, ZUKI], fullNude: [MA, MB, BELL, ZUKI],
+                cast: { [JASON]: { expr: "shock" }, [MA]: { expr: "wink", pose: "both", act: "dance" }, [MB]: { expr: "love", pose: "both", act: "dance" }, [BELL]: { expr: "love", gone: true }, [ZUKI]: { expr: "love", gone: true } }, lines: S6B },
+            { k: "scene", n: 7, place: "하우스", music: "stop", sec: SEC(S7A), bg: "house", who: [JASON, BELL],
+                cast: { [JASON]: { expr: "sad" }, [BELL]: { expr: "sad" } }, lines: S7A },
+            { k: "scene", n: 7, place: "하우스 · 그날 밤", music: "bellsshower", sec: SEC(S7B), bg: "house", dark: true, who: [JASON, BELL, ZUKI],
+                cast: { [JASON]: { expr: "sweat" }, [BELL]: { expr: "love", gone: true }, [ZUKI]: { expr: "wink", gone: true } }, lines: S7B },
+            { k: "end", sec: 6, text: "The End", music: "bellsnight" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

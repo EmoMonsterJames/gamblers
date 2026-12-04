@@ -80,7 +80,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || !!SP.orb || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     // roomAdd: px more for the big title (a short picture still leaves room to spare)
     const room = small ? 104 : (SP.roomAdd || 0) + 300 - (SP.noLogo ? 14 : 52) - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
@@ -99,6 +99,11 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // titlePic: { src, size, box } — the movie's own vertical Korean title, cut out of its cover picture as one tall strip
         const T = SP.titlePic, room2 = room + (small ? 40 : 22);
         title = h("div.vs-title.t-pics", cropEl("i.vs-pict.ko1", T.src, T.box, { height: room2 + "px", aspectRatio: ratio(T.size, T.box) }));
+    } else if (SP.neonTitle) {
+        // neonTitle: "熱情男女" — the 漢字 title as a glowing red neon sign, one letter under another · the Korean title small beside it, one yellow dot a letter
+        const chars = Array.from(SP.neonTitle), fs = Math.min(small ? 20 : 42, Math.floor((room + (small ? 0 : 20)) / chars.length / 1.08));
+        title = h("div.vs-title.t-neonhj", h("div.vs-nhj", { style: { fontSize: fs + "px" } }, chars.map((ch, i) => h("i", { style: { "--d": (i * 0.7).toFixed(1) + "s" } }, ch))),
+            h("div.vs-kdots", Array.from(m.ko).map(ch => h("i", ch))));
     } else if (SP.goldTitle) {
         // goldTitle: the Korean title in a moody, sultry gold lettering (brushed serif · gold gradient · a warm glow), one letter under another
         const n = Array.from(m.ko).length, room2 = room + (small ? 40 : 22), fs = Math.min(small ? 22 : 40, Math.floor(room2 / n / 1.02));
@@ -479,6 +484,14 @@ export function front(m) {
             h("div.vf-cb-photo", cropEl("i.vf-cb-pic", C.src, C.box), h("div.vf-cb-logo", brandLogo(b, 26))),
             h("div.vf-cb-title", h("b", m.ko), h("small", m.en)),
             ratingBand(m)); }
+    // FR.passion: { src, size, art, hanja } — 열정남녀: the poster's picture, cut at the women's waist (the cream paper rises up to there)
+    //   · the poster's brush-stroke 漢字 title · the Korean title big in yellow dots (the poster's typo fixed) · the 띠 (no logo · no English title · no cast)
+    if (FR.passion) { const P = FR.passion;
+        return h("div.vhs-front.l-passion", { style: { "--fb": FR.bg || "#fbf7e2" } },
+            cropEl("div.vf-ps-pic", P.src, P.art, { aspectRatio: ratio(P.size, P.art) }),
+            cropEl("div.vf-ps-hanja", P.src, P.hanja, { aspectRatio: ratio(P.size, P.hanja) }),
+            h("div.vf-ps-dots", Array.from(m.ko).map(ch => h("i", ch))),
+            ratingBand(m)); }
     // FR.jet: 42항공모함특수단 — a sky criss-crossed by contrails · S1 cutting across it (big) · S2s far off · the logo + 주연 (lead only)
     //   · the Korean title big across (bold gothic) · the English title small · 제작년월일 (no still · no plot · no promo)
     if (FR.jet) {
@@ -562,6 +575,18 @@ export function back(m) {
             h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
             T.promo ? h("p.vb-tt-promo" + (T.promoStyle ? "." + T.promoStyle : ""), T.promo) : null,
             h("div.vb-foot", brandLogo(b, 24), h("b", b.name), ratingBand(m)));
+    }
+    // BK.passion: 열정남녀 — a neon night (as on the poster) · the logo · the English title big across in a sultry script · 2 stills (BK.stills)
+    //   · the plot · 제작년월일 · the promo line (m.tagline) at the foot · the 띠 (no Korean title · no cast)
+    if (BK.passion) {
+        return h("div.vhs-back.l-passion", { style: { "--bc": b.color, "--bi": b.ink } },
+            h("div.vb-ps-head", brandLogo(b, 22), h("b", b.name)),
+            h("div.vb-ps-en", m.en),
+            h("div.vb-ps-stills", (BK.stills || L).slice(0, 2).map(s => still(m, s, { hgt: 50 }))),
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            m.tagline ? h("p.vb-ps-promo", m.tagline) : null,
+            ratingBand(m));
     }
     // BK.jet: 42항공모함특수단 — the same contrail sky as the front · the logo · 2 stills (BK.stills) · the plot · 제작년월일 (no titles · no cast · no promo)
     if (BK.jet) {

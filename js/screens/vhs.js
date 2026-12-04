@@ -392,7 +392,8 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실",
     realty: "부동산", apartment: "아파트 객실", aptout: "아파트 복도",
     tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크",
-    ruins: "폐허된 도시", emptybld: "빈 건물", bldin: "건물 안", audition: "오디션 장소 · Melrose Ruins", bldback: "건물 뒤쪽", bldout: "건물 외곽", bldfront: "건물 앞쪽" };
+    ruins: "폐허된 도시", emptybld: "빈 건물", bldin: "건물 안", audition: "오디션 장소 · Melrose Ruins", bldback: "건물 뒤쪽", bldout: "건물 외곽", bldfront: "건물 앞쪽",
+    secrets: "The Secrets 클럽" };
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -561,6 +562,13 @@ const STYLES = {
     vagpanic:    { ko: "🏃‍♀️ 이쁜이 수술 (도망쳐!!!)", bpm: 196, wave: "square", mel: [24, 23, 24, 23, 24, 19, 16, 12, 24, 23, 24, 23, 26, 24, 21, 19], bass: [0, 0, 7, 7], drums: "kskskkss", vol: 0.016 },
     vagdom:      { ko: "🖤 이쁜이 수술 (가죽 채찍)", bpm: 92, wave: "sawtooth", mel: [12, _, _, 15, _, 12, 17, _, 15, _, 12, _, 10, _, 12, _], bass: [0, 0, 3, 5], drums: "k_skk_s_", vol: 0.014 },
     sarahkill:   { ko: "🔌 사라 (전기 살인)", bpm: 150, wave: "sawtooth", mel: [12, _, 12, 13, _, 12, 18, _, 17, _, 13, _, 12, _, 11, _, 12, _, 12, 13, _, 19, 18, _, 17, _, 13, 12, 11, _, 6, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
+    // 🔔 열정남녀 (Night Of The Bells): a slow, smoky minor swing (the title) · a tender love theme (the wedding bed) · a languid, steamy groove (the shower)
+    //   · a pulsing club beat (The Secrets) · a low, sexy strut (the three of them · The End)
+    bellstitle:  { ko: "🔔 열정남녀 (타이틀)", bpm: 76, wave: "triangle", mel: [9, _, 12, _, 16, 15, 12, _, 11, _, _, _, 9, _, _, _, 12, _, 16, _, 19, 17, 16, _, 14, _, 12, _, 11, _, _, _], bass: [0, 0, 5, 5, 3, 3, 7, 7], drums: "k___h_s_", swing: true, vol: 0.013 },
+    bellslove:   { ko: "💞 열정남녀 (신혼방)", bpm: 72, wave: "sine", mel: [16, _, 19, _, 24, _, 23, 21, 19, _, 16, _, 17, _, _, _], bass: [0, 5, 7, 5], drums: "k_______", vol: 0.012 },
+    bellsshower: { ko: "🚿 열정남녀 (샤워실)", bpm: 68, wave: "triangle", mel: [12, _, _, 15, _, 17, _, 15, 12, _, 10, _, 12, _, _, _], bass: [0, 0, 3, 5], drums: "k__h__h_", swing: true, vol: 0.012 },
+    bellsclub:   { ko: "🪩 열정남녀 (The Secrets)", bpm: 124, wave: "sawtooth", mel: [12, 12, _, 15, _, 12, 17, _, 15, _, 12, _, 10, _, 12, _], bass: [0, 0, 3, 5], drums: "khshkhsh", vol: 0.013 },
+    bellsnight:  { ko: "🔥 열정남녀 (그날 밤)", bpm: 88, wave: "sawtooth", mel: [12, _, 15, _, _, 17, 15, _, 12, _, _, 10, 12, _, _, _], bass: [0, 0, 3, 3, 5, 5, 3, 3], drums: "k__sk_s_", swing: true, vol: 0.013 },
     // 🥔 감자도둑과 찐빵도둑: a bouncy, honking slapstick tune (the title · The End)
     cbtitle:   { ko: "🥔 감자도둑과 찐빵도둑 (타이틀)", bpm: 158, wave: "square", mel: [12, _, 12, 16, 19, _, 16, _, 21, 19, 16, 12, 14, _, 7, _, 12, _, 12, 16, 19, _, 24, _, 23, 21, 19, 16, 12, _, _, _], bass: [0, 7, 5, 7, 0, 7, 5, 0], drums: "k_skk_s_" },
     // ✈️ 42항공모함특수단: a driving, heroic minor theme (the title) · the base on alert · the cockpit's pulse · the dogfight
@@ -753,7 +761,7 @@ export function playMovie(m, opts = {}) {
         })();
         async function playPart(part, from) {
                 {
-                    if (part.k !== "scene") setAmb([]); // titles · cast · The End: just the music
+                    if (part.k !== "scene") setAmb(part.k === "title" && part.amb ? part.amb : []); // titles · cast · The End: just the music (a title may name its own sounds: amb, e.g. ["water"])
                     if (part.k === "brand") {
                         // 🦶 B-Movie Entertainment: a huge glacier hill · a yeti (bigfoot) rises up behind it · pounds it — 쿵! — and the logo slams in
                         if (b.id === "bmovie") {
@@ -852,6 +860,11 @@ export function playMovie(m, opts = {}) {
                             // ☢️ "apocalypse": the ruined city at night · an explosion lights it up · the English title · the Korean title flies in like a planet and settles under it
                             : part.style === "apocalypse" ? [h("i.vp-ap-city"), h("i.vp-ap-glow"), h("i.vp-ap-boom"), h("i.vp-ap-smoke"),
                                 ...Array.from({ length: 14 }, (_, i) => h("i.vp-ap-ember", { style: { "--x": ((i * 37) % 96 + 2) + "%", "--d": (0.9 + (i % 7) * 0.45).toFixed(2) + "s", "--t": (2.6 + (i % 4) * 0.8).toFixed(1) + "s" } }))]
+                            // 🚿 "curtain": a bathroom, the shower running behind a drawn curtain — the English title shows through it as a dark silhouette
+                            //   · the curtain is pulled open: the English title · then the Korean title slowly comes in and fades away again
+                            : part.style === "curtain" ? [h("i.vp-sc-steam"), h("i.vp-sc-rail"),
+                                ...Array.from({ length: 16 }, (_, i) => h("i.vp-sc-drop", { style: { "--x": (6 + i * 5.8) + "%", "--d": ((i * 0.37) % 1.1).toFixed(2) + "s", "--t": (0.7 + (i % 4) * 0.12).toFixed(2) + "s" } })),
+                                h("i.vp-sc-curtain.l"), h("i.vp-sc-curtain.r")]
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -882,6 +895,8 @@ export function playMovie(m, opts = {}) {
                                 pc ? h("div.vp-clinic-fig", figure(pc, { ...(pc.look || {}), expr: "scared", pose: "both", size: Math.round(Math.min(300, H * 0.62)) })) : null,
                                 h("i.vp-sweat", "💦")));
                         }
+                        // the curtain rings rattle as it is pulled open (the CSS opens it at 3.6s)
+                        if (part.style === "curtain" && from < 3.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("whoosh"); }, (3.6 - from) * 1000);
                         if (part.style === "lipscript" && from < 4.6) setTimeout(() => { if (en.isConnected && !filmPaused) sfx("kiss"); }, (4.6 - from) * 1000);
                         // 📜 "book": an ancient book bound in cracked leather, a skull on its cover · the cover opens, the pages turn (a rustle each)
                         //   · on a blank page the English title bleeds out in red ink, running down · then the Korean title fades in over it and away
