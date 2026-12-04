@@ -4512,7 +4512,7 @@ const rolf = () => {
             { r: BOBO, scene: "Scene 9 · 지하실", how: "마법에 의해 카드들이 얼굴로 날아와 박혀서 죽음.", shot: { bg: "basement" } },
             { r: DOYLE, scene: "Scene 12 · 정원", how: "마법에 의해 혼령이 몸으로 들어와 갈기갈기 찢겨서 죽음.", shot: { bg: "garden" } }
         ],
-        genres: ["판타지", "공포"], rating: "fire", stars: 2, quality: 1, lgbtq: false,
+        genres: ["판타지", "공포"], rating: "fire", stars: 7, quality: 1, lgbtq: false,
         cast: [
             { ko: "리틀데빌", pid: P("리틀데빌"), role: ROLF, part: "lead", look: IMP },
             { ko: "밍쯔와나토끼", pid: P("밍쯔와나토끼"), role: ALEX, part: "lead", nude: true },
