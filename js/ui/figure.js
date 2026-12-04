@@ -20,9 +20,9 @@ export const EXPR_KO = {
     beast: "🐺 야수 (붉은 눈 · 송곳니)", redeye: "🔴 붉은 눈"
 };
 export const POSE_KO = { down: "기본", wave: "한 손 들기", both: "두 손 들기", point: "가리키기", hips: "허리에 손", shrug: "으쓱" };
-export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선", chip: "💾 네크로 칩", whip: "➰ 채찍", cig: "🚬 담배" };
+export const HOLD_KO = { gun: "🔫 총", money: "💵 돈뭉치", phone: "📱 휴대폰", sock: "🧦 양말", bag: "💼 돈가방", mic: "🎤 마이크", bikini: "👙 비키니", book: "📚 책", radio: "📻 라디오", rose: "🌹 장미", candle: "🕯️ 촛불", cross: "✝️ 십자가", paper: "📰 신문", knife: "🔪 칼", bow: "🏹 활", pighead: "🐷 구운 돼지머리", necklace: "🦴 뼈 목걸이", lollipop: "🍭 롤리팝", wallet: "👛 지갑", undies: "🩲 팬티", bottle: "🍾 술병", water: "🎈 물풍선", chip: "💾 네크로 칩", whip: "➰ 채찍", cig: "🚬 담배", flamer: "🔥 화염방사기", grenade: "💣 수류탄" };
 const MARK = { beast: "🐺", redeye: "🔴", angry: "💢", annoyed: "💢", sweat: "💦", scared: "💦", shock: "❗", love: "💕", sad: "💧", cry: "💧", excited: "✨", happy: "♪", evil: "ㅋ", cool: "✨", dizzy: "💫", sleepy: "💤", shy: "💗", roll: "…", smug: "♪", wink: "♪", tongue: "♪" };
-const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈", chip: "💾", whip: "➰", cig: "🚬" };
+const HOLD_EMOJI = { gun: "🔫", money: "💵", phone: "📱", sock: "🧦", bag: "💼", mic: "🎤", bikini: "👙", book: "📚", radio: "📻", rose: "🌹", candle: "🕯️", cross: "✝️", paper: "📰", knife: "🔪", bow: "🏹", pighead: "🐷", necklace: "🦴", lollipop: "🍭", wallet: "👛", undies: "🩲", bottle: "🍾", water: "🎈", chip: "💾", whip: "➰", cig: "🚬", flamer: "🔥", grenade: "💣" };
 
 const cache = new Map();
 // a cleaner picture the full-body figure is drawn from, for a profile picture the redrawer can't read well
@@ -347,7 +347,7 @@ const SWADDLE = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}">` +
     `<path d="M74 168Q128 150 184 176M72 204Q128 182 188 210" fill="none" stroke="#93c5fd" stroke-width="5" stroke-linecap="round"/>` +
     `<path d="M150 160Q170 170 186 196" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` +
     `<g fill="#fff" opacity=".85"><circle cx="96" cy="190" r="3"/><circle cx="120" cy="222" r="3"/><circle cx="160" cy="226" r="3"/><circle cx="150" cy="186" r="3"/><circle cx="104" cy="160" r="3"/></g></svg>`;
-const WOLF_FULL = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><g stroke="#0b0603" stroke-width="4" stroke-linejoin="round">` +
+export const WOLF_FULL = `<svg viewBox="0 0 256 256" xmlns="${SVGNS}"><g stroke="#0b0603" stroke-width="4" stroke-linejoin="round">` +
     `<path d="M92 250L98 186Q70 168 76 124Q84 92 104 82L96 40L118 70Q128 64 140 70L160 38L156 82Q180 94 182 130Q186 170 158 186L164 250H140L134 198H122L116 250Z" fill="#3b2414"/>` +
     `<path d="M104 82Q128 124 154 82Q150 112 128 118Q106 112 104 82Z" fill="#6b4226"/>` +
     `<path d="M112 100Q128 92 144 100L140 120Q128 128 116 120Z" fill="#6b4226"/>` +

@@ -272,3 +272,203 @@
 .vp-scene.fx-poosea .vp-place, .vp-scene.alarm-red .vp-place, .vp-scene.flashback .vp-place { z-index: 6; }
 /* the spine's still: the two from the picture, across the spine's width */
 .vhs-spine.f-hand .vs-picstill { height: auto; width: 64px; border: 1.5px solid #1c1917; border-radius: 2px; }
+
+/* ================================================================ ☢️ 아포칼립스 2001 (Moonchild 7: Apocalypse) */
+/* sets: the ruined city · the empty building · inside the building (the poster wall) · the audition at Melrose Ruins
+   · behind the building · outside the building · in front of the building (all at night under the full moon but the city) */
+.bg-ruins { background: url("../images/movies/apocalypse2001_ruins.svg") 50% 100% / cover no-repeat, #0b1a22; }
+.vp-scene.bg-ruins .vp-deco { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 30% 18% at 30% 72%, #f9731633, transparent 70%), radial-gradient(ellipse 26% 16% at 66% 70%, #ea580c2e, transparent 70%); animation: apFlicker 1.3s steps(3) infinite alternate; }
+@keyframes apFlicker { 0% { opacity: .6; } 50% { opacity: 1; } 100% { opacity: .75; } }
+.bg-emptybld, .bg-bldin { background:
+    linear-gradient(160deg, #1d3a44 0 70%, transparent 71%) 16% 18% / 14% 26% no-repeat,
+    linear-gradient(200deg, #1d3a44 0 64%, transparent 65%) 76% 16% / 12% 24% no-repeat,
+    repeating-linear-gradient(90deg, #00000022 0 2px, transparent 2px 120px),
+    linear-gradient(180deg, #2b2b2e 0 64%, #141414 64% 66%, #232020 66%); }
+.vp-scene.bg-emptybld .vp-deco, .vp-scene.bg-bldin .vp-deco { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(115deg, transparent 47%, #0e0e10 47.5% 48.5%, transparent 49%) 10% 20% / 30% 40% no-repeat,
+    linear-gradient(60deg, transparent 47%, #0e0e10 47.5% 48.5%, transparent 49%) 85% 50% / 24% 30% no-repeat,
+    radial-gradient(ellipse 10% 3% at 18% 84%, #3a3330 80%, transparent), radial-gradient(ellipse 8% 2.6% at 80% 88%, #3a3330 80%, transparent),
+    radial-gradient(ellipse 5% 2% at 60% 80%, #3a3330 80%, transparent); }
+.vp-scene.bg-emptybld .vp-deco::after, .vp-scene.bg-bldin .vp-deco::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 64%; background: repeating-linear-gradient(180deg, transparent 0 46px, #0002 46px 48px); }
+.bg-audition { background:
+    url("../images/movies/apocalypse2001_ruins.svg") 50% 100% / cover no-repeat, #0b1a22; }
+.vp-scene.bg-audition .vp-deco { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #0006, #0000 40%, #0007); }
+.vp-scene.bg-audition .vp-deco::before { content: "★ POWELL AUDITION ★"; position: absolute; left: 50%; top: 13%; translate: -50% 0; padding: 4px 14px; border: 2px solid #94a3b8; border-radius: 3px; background: #1f2937e6; color: #e5e7eb;
+    font: 400 clamp(11px, 2vw, 20px)/1 'Black Han Sans', sans-serif; letter-spacing: .12em; white-space: nowrap; box-shadow: 0 3px 10px #000; }
+.vp-scene.bg-audition .vp-deco::after { content: ""; position: absolute; left: 50%; bottom: 13%; width: 34%; height: 15%; translate: -50% 0; z-index: 0;
+    background: linear-gradient(180deg, #57534e 0 22%, #292524 22% 30%, transparent 30%), linear-gradient(90deg, transparent 4%, #292524 4% 8%, transparent 8% 92%, #292524 92% 96%, transparent 96%); }
+.bg-bldback { background:
+    radial-gradient(circle at 82% 16%, #fef9c3 0 5.5%, #fde68a55 6%, transparent 11%),
+    linear-gradient(180deg, transparent 0 66%, #1c1917 66% 68%, #292524 68%),
+    repeating-linear-gradient(180deg, #3f3f46 0 18px, #27272a 18px 20px) 0 0 / 60% 66% no-repeat,
+    linear-gradient(180deg, #0b1220, #1e293b 66%, #292524 66%); }
+.vp-scene.bg-bldback .vp-deco { position: absolute; inset: 0; pointer-events: none; background:
+    linear-gradient(180deg, #44403c 0 100%) 74% 82% / 8% 10% no-repeat,
+    linear-gradient(180deg, #57534e 0 100%) 90% 84% / 6% 8% no-repeat; }
+.bg-bldout { background:
+    radial-gradient(circle at 18% 18%, #fef9c3 0 5.5%, #fde68a55 6%, transparent 11%),
+    url("../images/movies/apocalypse2001_ruins.svg") 50% 100% / cover no-repeat, #0b1a22; }
+.vp-scene.bg-bldout .vp-deco { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #02061777, #0000 50%, #0008); }
+.bg-bldfront { background:
+    radial-gradient(circle at 80% 15%, #fef9c3 0 5.5%, #fde68a55 6%, transparent 11%),
+    linear-gradient(180deg, #111 0 100%) 50% 66% / 16% 30% no-repeat,
+    linear-gradient(180deg, #3f3f46 0 100%) 50% 66% / 22% 36% no-repeat,
+    repeating-linear-gradient(90deg, #27272a 0 70px, #2f2f33 70px 72px) 0 0 / 100% 66% no-repeat,
+    linear-gradient(180deg, #0b1220, #1e293b 66%, #1c1917 66% 68%, #292524 68%); }
+.vp-scene.bg-bldfront .vp-deco { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 40% at 50% 30%, #0000, #0006); }
+
+/* 🐺 fx "pack": the werewolf pack */
+.packfx { z-index: 2; overflow: hidden; }
+.pk-w { position: absolute; bottom: 10%; height: 58%; aspect-ratio: 1; opacity: 0; transition: opacity .35s, transform .5s cubic-bezier(.3, 1.4, .5, 1), filter .4s; filter: drop-shadow(0 4px 6px #000) brightness(.85); }
+.pk-w svg { display: block; width: 100%; height: 100%; }
+.pk-w.w1 { left: -2%; transform: translateX(-60%); } .pk-w.w2 { left: 9%; bottom: 17%; height: 48%; transform: translateX(-90%); } .pk-w.w3 { left: 18%; transform: translateX(-140%); }
+.pk-w.w4 { right: -2%; transform: translateX(60%) scaleX(-1); } .pk-w.w5 { right: 9%; bottom: 17%; height: 48%; transform: translateX(90%) scaleX(-1); } .pk-w.w6 { right: 18%; transform: translateX(140%) scaleX(-1); }
+.pk-w.lead { left: 50%; bottom: 16%; height: 78%; translate: -50% 0; transform: scale(.4); filter: drop-shadow(0 0 18px #dc2626aa) brightness(.8); }
+.pk-l .pk-w.w1, .pk-l .pk-w.w2, .pk-l .pk-w.w3 { opacity: 1; transform: none; }
+.pk-r .pk-w.w4, .pk-r .pk-w.w5, .pk-r .pk-w.w6 { opacity: 1; transform: scaleX(-1); }
+.pk-attack.pk-l .pk-w.w1, .pk-attack.pk-l .pk-w.w2, .pk-attack.pk-l .pk-w.w3 { transform: translateX(42%); animation: pkLunge .32s ease-in-out infinite alternate; }
+.pk-attack.pk-r .pk-w.w4, .pk-attack.pk-r .pk-w.w5, .pk-attack.pk-r .pk-w.w6 { transform: translateX(-42%) scaleX(-1); animation: pkLungeR .32s ease-in-out infinite alternate; }
+@keyframes pkLunge { to { translate: 6% -4%; rotate: 6deg; } }
+@keyframes pkLungeR { to { translate: -6% -4%; rotate: -6deg; } }
+.pk-dead1 .pk-w.w1 { opacity: 1 !important; transform: translate(-10%, 34%) rotate(-88deg) !important; animation: none !important; filter: brightness(.5) drop-shadow(0 3px 3px #000) !important; }
+/* "pk-far": the pack stands back, behind the actors · the leader rises on the right */
+.vp-scene.pk-far .packfx { z-index: 0; }
+.vp-scene.pk-far .pk-w:not(.lead) { height: 40%; bottom: 30%; filter: drop-shadow(0 4px 6px #000) brightness(.6); }
+.vp-scene.pk-far .pk-w.lead, .vp-scene.pk-far .pk-lfire { left: 70%; }
+.vp-scene.pk-far .pk-w.lead { height: 70%; bottom: 20%; }
+.vp-scene.pk-far .pk-boom { left: 70%; }
+/* a close-up on the pack (the left side) */
+.vp-scene.pk-close .packfx { transform: scale(1.7); transform-origin: 6% 86%; }
+.pk-lead .pk-w.lead { opacity: 1; transform: none; animation: pkBreathe 1.6s ease-in-out infinite alternate; }
+@keyframes pkBreathe { to { scale: 1.03 1.05; } }
+.pk-blast .pk-w.lead { opacity: 0; transform: translateY(30%) rotate(-30deg) scale(.9); filter: brightness(.3); transition: opacity 1.2s .4s, transform .8s, filter .4s; animation: none; }
+.pk-flee .pk-w:not(.lead) { opacity: 0 !important; transition: opacity .9s, transform .9s; }
+.pk-flee .pk-w.w1, .pk-flee .pk-w.w2, .pk-flee .pk-w.w3 { transform: translateX(-160%) !important; animation: none; }
+.pk-flee .pk-w.w4, .pk-flee .pk-w.w5, .pk-flee .pk-w.w6 { transform: translateX(160%) scaleX(-1) !important; animation: none; }
+.pk-dart { position: absolute; left: -30%; bottom: 14%; width: 26%; height: 40%; border-radius: 50% 50% 40% 40%; background: radial-gradient(ellipse at 50% 40%, #000d, #0000 70%); filter: blur(4px); opacity: 0; }
+.pk-darting .pk-dart { animation: pkDart .55s ease-in forwards; }
+@keyframes pkDart { 0% { left: -30%; opacity: 0; } 20% { opacity: 1; } 100% { left: 110%; opacity: 0; } }
+/* 🔥 the flamethrower's blast (from the left half, sweeping right) · the leader on fire */
+.pk-fire { position: absolute; left: 30%; top: 30%; width: 75%; height: 34%; opacity: 0; transform-origin: 0 50%; transform: scaleX(.1);
+    background: radial-gradient(ellipse 60% 50% at 30% 50%, #fef08a, #fb923c 40%, #dc2626 70%, transparent 72%), radial-gradient(ellipse 40% 40% at 75% 45%, #fdba74cc, #ea580c88 60%, transparent 70%);
+    filter: blur(3px); mix-blend-mode: screen; transition: transform .4s, opacity .3s; }
+.pk-fire-on .pk-fire { opacity: 1; transform: scaleX(1); animation: pkFlame .14s steps(2) infinite alternate; }
+@keyframes pkFlame { to { translate: 2% -3%; scale: 1 1.12; } }
+.pk-fire-on .pk-w:not(.lead) { filter: drop-shadow(0 0 12px #f97316) brightness(1.2) sepia(.6) saturate(3); }
+.pk-lfire { position: absolute; left: 50%; bottom: 16%; width: 30%; height: 70%; translate: -50% 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 50% 60% at 50% 70%, #fef08acc, #f97316aa 40%, #dc262666 70%, transparent 72%); filter: blur(4px); mix-blend-mode: screen; }
+.pk-burnlead .pk-lfire { opacity: 1; animation: pkFlame .16s steps(2) infinite alternate; }
+.pk-blast .pk-lfire { opacity: 0; transition: opacity .3s; }
+.pk-blast .pk-boom { animation: pkBoom 1.4s ease-out forwards; }
+.pk-boom { position: absolute; left: 50%; top: 48%; width: 10%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #fff, #fde047 25%, #f97316 50%, #7f1d1d 70%, transparent 72%); }
+@keyframes pkBoom { 0% { opacity: 1; scale: .2; } 30% { opacity: 1; scale: 6; } 100% { opacity: 0; scale: 9; } }
+/* the arrow that brings w1 down */
+.pk-arrow { position: absolute; left: 80%; top: 46%; width: 12%; height: 3px; opacity: 0; background: linear-gradient(90deg, #a16207 0 80%, #e5e7eb 80%);
+    clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%); }
+.pk-shot .pk-arrow { animation: pkArrow .45s ease-in forwards; }
+@keyframes pkArrow { 0% { opacity: 1; left: 80%; rotate: 180deg; } 100% { opacity: 1; left: 8%; rotate: 180deg; } }
+
+/* 📜 fx "poster": the POWELL recruitment poster on the wall (close-up: "poster-close") */
+.posterfx { z-index: 1; }
+.vp-poster { position: absolute; right: 8%; top: 12%; width: 18%; aspect-ratio: 3 / 4; display: grid; justify-items: center; align-content: start; gap: 2%; padding: 1.4% 1%;
+    background: linear-gradient(180deg, #e7e5e4, #d6d3d1); color: #1c1917; border: 1px solid #78716c; box-shadow: 0 6px 14px #000c; rotate: 3deg; transition: all .7s ease; text-align: center; overflow: hidden; }
+.vp-poster::before { content: ""; position: absolute; left: 50%; top: 1%; width: 6%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #991b1b; box-shadow: 0 1px 2px #000; }
+.vp-pst-head { margin-top: 6%; font: 400 clamp(8px, 2vw, 30px)/1 'Black Han Sans', sans-serif; letter-spacing: .12em; color: #1e3a8a; }
+.vp-pst-sub { font: 400 clamp(6px, 1.3vw, 20px)/1 'Black Han Sans', sans-serif; color: #b91c1c; }
+.vp-pst-pic { width: 56%; aspect-ratio: 1; border: 2px solid #1c1917; background: #44403c; display: grid; place-items: center; overflow: hidden; }
+.vp-pst-pic img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.5) contrast(1.1); }
+.vp-pst-call { font: 700 clamp(5px, .9vw, 13px)/1.2 'Noto Sans KR', sans-serif; font-style: normal; }
+.vp-pst-where { font: 900 clamp(5px, .9vw, 13px)/1.2 'Noto Sans KR', sans-serif; color: #7f1d1d; }
+.vp-scene.poster-close .vp-poster { right: 50%; top: 4%; width: 34%; translate: 50% 0; rotate: 0deg; }
+.vp-scene.poster-close .vp-pst-call, .vp-scene.poster-close .vp-pst-where { font-size: clamp(8px, 1.5vw, 15px); }
+.vp-scene.poster-close .vp-actors { justify-content: flex-start; padding-left: 4%; }
+
+/* 🍾 fx "bottle": an empty bottle on a crate behind the building (close-up) — "arrow-in" · "bottle-hit" */
+.bottlefx { z-index: 1; }
+.bt-crate { position: absolute; left: 50%; bottom: 8%; width: 30%; height: 26%; translate: -50% 0; background: repeating-linear-gradient(180deg, #78350f 0 22%, #451a03 22% 26%); border: 3px solid #451a03; box-shadow: 0 6px 10px #000a; }
+.bt-bottle { position: absolute; left: 50%; bottom: 34%; width: 9%; height: 46%; translate: -50% 0; transition: opacity .1s;
+    background: linear-gradient(90deg, #14532d, #4ade80aa 30%, #166534 60%, #052e16); border-radius: 28% 28% 14% 14% / 14% 14% 6% 6%;
+    clip-path: polygon(38% 0, 62% 0, 62% 30%, 100% 44%, 100% 100%, 0 100%, 0 44%, 38% 30%); }
+.bt-bottle::after { content: ""; position: absolute; left: 0; right: 0; top: 56%; height: 22%; background: #fef3c7; opacity: .85; }
+.bt-shards { position: absolute; left: 50%; bottom: 52%; width: 0; height: 0; }
+.bt-shards i { position: absolute; width: 10px; height: 16px; background: #4ade80cc; clip-path: polygon(50% 0, 100% 70%, 20% 100%); opacity: 0; }
+.bottle-hit .bt-bottle { opacity: 0; }
+.bottle-hit .bt-shards i { animation: btShard .9s ease-out forwards; }
+@keyframes btShard { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) rotate(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-140px) rotate(400deg); } }
+.bt-arrow { position: absolute; left: -20%; top: 44%; width: 22%; height: 4px; opacity: 0; background: linear-gradient(90deg, #a16207 0 82%, #e5e7eb 82%); clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); }
+.arrow-in .bt-arrow { animation: btArrow .35s ease-in forwards; }
+@keyframes btArrow { 0% { opacity: 1; left: -20%; } 100% { opacity: 1; left: 39%; } }
+
+/* 🚙 fx "jeep": the troopers' jeep */
+.jeepfx { z-index: 1; }
+.jp-car { position: absolute; right: -50%; bottom: 10%; width: 34%; aspect-ratio: 2.4; transition: right 2.2s cubic-bezier(.2, .8, .3, 1);
+    background:
+      radial-gradient(circle, #111 0 46%, #52525b 48% 60%, #111 62% 70%, transparent 72%) 12% 100% / 22% 52% no-repeat,
+      radial-gradient(circle, #111 0 46%, #52525b 48% 60%, #111 62% 70%, transparent 72%) 86% 100% / 22% 52% no-repeat,
+      linear-gradient(180deg, transparent 0 34%, #3f6212 34% 80%, transparent 80%),
+      linear-gradient(90deg, transparent 0 26%, #4d7c0f 26% 64%, transparent 64%) 0 0 / 100% 40% no-repeat; }
+.jp-car b { position: absolute; left: 24%; top: 46%; font: 400 clamp(8px, 1.4vw, 15px)/1 'Black Han Sans', sans-serif; color: #fef9c3; letter-spacing: .1em; }
+.jp-light { position: absolute; left: -2%; top: 42%; width: 6%; height: 14%; border-radius: 50%; background: #fef9c3; box-shadow: -20px 0 30px 10px #fef9c355; }
+.jeep-in .jp-car { right: 2%; }
+.jeep-off .jp-car { right: 120%; transition-duration: 2.6s; transition-timing-function: ease-in; }
+
+/* 🪪 the audition profile card (meta.profile) · "합격" stamp */
+.vp-prof-wrap { position: absolute; left: 3%; top: 15%; z-index: 8; pointer-events: none; }
+.vp-prof { position: relative; width: clamp(110px, 21vw, 190px); display: grid; justify-items: center; gap: 4px; padding: 8px 8px 10px; border-radius: 6px; color: #e5e7eb; text-align: center;
+    background: linear-gradient(180deg, #1f2937, #111827); border: 2px solid #64748b; box-shadow: 0 0 0 3px #0f172a, 0 10px 22px #000c; animation: vhsPop .4s ease; font-family: 'Noto Sans KR', sans-serif; }
+.vp-prof.close { width: clamp(150px, 30vw, 270px); }
+.vp-prof-head { display: grid; line-height: 1; } .vp-prof-head b { font: 400 clamp(14px, 2.4vw, 24px)/1 'Black Han Sans', sans-serif; letter-spacing: .14em; color: #93c5fd; } .vp-prof-head small { font-size: clamp(7px, 1vw, 10px); letter-spacing: .2em; color: #94a3b8; }
+.vp-prof-pic { width: 70%; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: #334155; border: 2px solid #94a3b8; display: grid; place-items: center; font-size: 34px; }
+.vp-prof-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vp-prof-name { font: 900 clamp(13px, 2.1vw, 20px)/1.1 'Noto Sans KR', sans-serif; color: #fff; }
+.vp-prof-skill { font-weight: 800; font-size: clamp(10px, 1.6vw, 15px); color: #fde68a; } .vp-prof-skill i { font-style: normal; margin-right: 6px; padding: 1px 6px; border-radius: 3px; background: #2563eb; color: #fff; font-size: .8em; }
+.vp-prof-stamp { position: absolute; right: -16%; top: 30%; width: 62%; aspect-ratio: 1; display: grid; place-items: center; border: 5px double #dc2626; border-radius: 50%; color: #dc2626; background: #fff6;
+    box-shadow: 0 0 0 2px #dc262655, 0 4px 10px #0008; font: 400 clamp(20px, 4vw, 40px)/1 'Black Han Sans', sans-serif; font-style: normal; transform: rotate(-16deg); text-shadow: 0 0 2px #fff; animation: vpStamp .35s ease-in .25s both; }
+
+/* ☢️ title "apocalypse": the ruined city · the explosion · the English title · the Korean title flies in like a planet and settles under it */
+.vp-title.s-apocalypse { background: #050a0d; overflow: hidden; gap: 2px; }
+.vp-ap-city { position: absolute; inset: 0; background: url("../images/movies/apocalypse2001_ruins.svg") 50% 100% / cover no-repeat; filter: brightness(.55); animation: apCity 12s ease-out forwards; }
+@keyframes apCity { from { transform: scale(1.12); } to { transform: scale(1); } }
+.vp-ap-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 40% 26% at 50% 78%, #f9731655, transparent 70%); animation: apFlicker 1.1s steps(3) infinite alternate; }
+.vp-ap-boom { position: absolute; left: 50%; top: 62%; width: 12%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle, #fff, #fde047 22%, #f97316 46%, #b91c1c 66%, transparent 70%); animation: apBoom 2.6s ease-out .7s forwards; }
+@keyframes apBoom { 0% { opacity: 1; scale: .2; } 18% { opacity: 1; scale: 7; } 60% { opacity: .5; scale: 9; } 100% { opacity: 0; scale: 10; } }
+.vp-title.s-apocalypse::after { content: ""; position: absolute; inset: 0; z-index: 1; background: #fff; opacity: 0; pointer-events: none; animation: apFlash .6s ease-out .72s; }
+@keyframes apFlash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.vp-ap-smoke { position: absolute; left: 20%; right: 20%; top: 30%; bottom: 10%; background: radial-gradient(ellipse at 50% 70%, #1f2937cc, transparent 65%); filter: blur(10px); opacity: 0; animation: apSmoke 6s ease-out 1.2s forwards; }
+@keyframes apSmoke { to { opacity: .8; transform: translateY(-10%) scale(1.3); } }
+.vp-ap-ember { position: absolute; left: var(--x); bottom: 8%; width: 4px; height: 4px; border-radius: 50%; background: #fdba74; box-shadow: 0 0 6px #f97316; opacity: 0; animation: apEmber var(--t) linear var(--d) infinite; }
+@keyframes apEmber { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -320px); } }
+.vp-title.s-apocalypse .vp-en { position: relative; z-index: 2; display: grid; justify-items: center; opacity: 0; animation: apEn 1.2s cubic-bezier(.2, 1.3, .4, 1) 1.1s forwards;
+    font: 400 clamp(30px, 6.6vw, 70px)/1 'Black Han Sans', 'Lilita One', sans-serif; letter-spacing: .06em; color: #e5e7eb; text-shadow: 0 0 2px #000, 0 4px 0 #3f3f46, 0 8px 18px #000, 0 0 26px #f9731666; }
+.vp-title.s-apocalypse .vp-en-line:first-child { font-size: .5em; letter-spacing: .3em; color: #fca5a5; }
+@keyframes apEn { from { opacity: 0; transform: scale(2.4); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+.vp-title.s-apocalypse .vp-ko { position: relative; z-index: 2; opacity: 0; transform: translate(42vw, -40vh) scale(.06) rotate(-540deg); transition: none; text-shadow: none; }
+.vp-title.s-apocalypse .vp-ko.show { animation: apPlanet 1.7s cubic-bezier(.3, .1, .3, 1) forwards; }
+@keyframes apPlanet {
+    0% { opacity: 1; transform: translate(42vw, -40vh) scale(.06) rotate(-540deg); filter: drop-shadow(0 0 10px #fde68a) brightness(1.6); }
+    40% { transform: translate(-30vw, -18vh) scale(.3) rotate(-280deg); }
+    75% { transform: translate(6vw, 2vh) scale(.9) rotate(-40deg); }
+    90% { transform: translate(0, -1vh) scale(1.06) rotate(4deg); }
+    100% { opacity: 1; transform: none; filter: drop-shadow(0 6px 12px #000) drop-shadow(0 0 14px #f9731655); } }
+.vp-title.s-apocalypse .vp-ko.img img { mix-blend-mode: normal; aspect-ratio: auto; object-fit: contain; width: min(70vw, 560px); }
+
+/* 📼 covers */
+.vs-orb { display: block; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #94a3b8; box-shadow: 0 0 0 1px #000, 0 0 10px #000, inset 0 0 8px #000;
+    background-size: 150% auto, cover; background-position: 52% 6%, 50% 100%; background-repeat: no-repeat; background-color: #0b1a22; }
+.vhs-front.l-apoc { display: block; }
+.vf-ap-pic { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 calc(-50% - 9px); display: block;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); mask-image: linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); }
+.vhs-front.l-apoc .vc-band { position: absolute; left: 0; right: 0; bottom: 0; }
+.vhs-back.l-apoc { grid-template-rows: auto auto auto 1fr auto auto; align-content: start; gap: 3px; padding: 6px; }
+.vb-ap-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px; }
+.vb-ap-title { display: block; width: 100%; filter: drop-shadow(0 2px 3px #000); }
+.vb-ap-mid { position: relative; height: 118px; display: grid; place-items: center; }
+.vb-ap-art { height: 118px; width: auto; filter: drop-shadow(0 0 8px #000) drop-shadow(0 0 14px #a855f744); position: relative; z-index: 1; }
+.vb-ap-tilt { position: absolute; top: 8%; width: 66px; border: 2px solid #e5e7eb; box-shadow: 0 3px 8px #000; z-index: 2; }
+.vb-ap-tilt .vstill { width: 100%; }
+.vb-ap-tilt.l { left: 0; rotate: -10deg; } .vb-ap-tilt.r { right: 0; top: 40%; rotate: 9deg; }
+.vb-ap-promo { position: relative; z-index: 3; margin: 0; text-align: center; font: 400 17px/1 'Black Han Sans', sans-serif; color: #fde047; text-shadow: 0 0 2px #000, 0 2px 0 #b91c1c, 0 0 10px #f97316aa; letter-spacing: .04em; }
+.vhs-back.l-apoc .vb-plot { font-size: 8.4px; line-height: 1.3; padding: 3px 5px; align-self: start; }
+.vhs-back.l-apoc .vb-foot { grid-template-columns: 1fr auto; }

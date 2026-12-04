@@ -77,7 +77,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const b = brandOf(m), S = D.brandStyle(b.id), r = rateOf(m);
     const SP = m.cover?.spine || {};
     // (a still the movie draws itself — SP.still as an object — shows even where the brand has none)
-    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
+    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || !!SP.orb || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
     const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle);   // the title art alone on the spine: no English title
@@ -132,6 +132,8 @@ export function spine(m, { onclick = null, small = false } = {}) {
         SP.font === "plain" ? h("div.vs-label", title, sub) : [title, sub],
         // moonHand: instead of a still — the werewolf's hand (cut out of a cover picture) against a full moon
         SP.moonHand ? (small ? null : h("div.vs-moonhand", h("i.vs-moon"), cropEl("i.vs-hand", SP.moonHand.src, SP.moonHand.box)))
+            // orb: { src, bg } — a round still: the movie's own cut-out picture (src, clear ground) over a set picture (bg)
+            : SP.orb ? (small ? null : h("div.vs-still.pic", h("i.vs-orb", { style: { backgroundImage: `url("${SP.orb.src}"), url("${SP.orb.bg}")` } })))
             // picStill: { src, size, box } — the still is a part of the cover picture (e.g. its oval photo), as it is
             : showStill && SP.picStill ? h("div.vs-still.pic", cropEl("i.vs-picstill" + (SP.picStill.round ? ".round" : ""), SP.picStill.src, SP.picStill.box, { aspectRatio: ratio(SP.picStill.size, SP.picStill.box) }))
             : showStill && stillSpec ? h("div.vs-still", still(m, stillSpec, { hgt: 58 })) : null,
@@ -385,6 +387,10 @@ export function front(m) {
         P.logo !== false ? h("div.vf-plogo", brandLogo(b, 24)) : null,
         P.cast !== false ? h("div.vf-pcast", (P.names || m.cast.filter(c => c.part !== "extra").map(c => c.ko)).map(n => h("span", n))) : null,
         ratingBand(m)); }
+    // FR.apoc: { src, bg } — 아포칼립스 2001: the movie's own picture (its titles printed on it) whole across the front, its edges melting
+    //   into the ruined city (bg) above and below · no logo · no cast · no plot · no promo · only the 띠 at the foot
+    if (FR.apoc) { const A = FR.apoc; return h("div.vhs-front.l-apoc", { style: { background: `url("${A.bg}") 50% 100% / cover no-repeat, #0b1a22` } },
+        h("img.vf-ap-pic", { src: A.src, alt: m.ko, draggable: "false" }), ratingBand(m)); }
     // FR.photo: { src, size, box } — the front is a part of the movie's own picture, as it is (nothing cut off · the sides filled with FR.bg) · only the 띠 under it
     //   P.scene: a drawn set behind it (e.g. "academy": the Model Academy at night) and the picture's edges melt into it · P.blur: the picture itself, blurred, behind it
     // FR.stage: { scene, art, titles } — a drawn set (FRONT_SETS) · the movie's own cut-out picture (clear background) standing on it, bottom-aligned
@@ -637,6 +643,18 @@ export function back(m) {
             m.tagline ? h("div.vb-jar-promo", [[12, -9], [40, -12], [68, -8]].map(([x, y], i) => h("i.vs-bullet", { style: { left: x + "%", top: y + "px", "--r": i * 77 + "deg", "--s": [0.9, 1.1, 0.8][i] } })),
                 h("p.vb-promo", (BK.promoLines || [m.tagline]).map(t => h("span", t)))) : null,
             h("div.vb-foot", brandLogo(b, 26), h("b", b.name), ratingBand(m)));
+    }
+    // BK.apoc: { bg, art, title, promo } — 아포칼립스 2001: the ruined city (bg) behind everything · the logo · the Korean title art big across
+    //   · the movie's own cut-out picture (art) in the middle, a still tilted on each side (BK.stills) · the promo line under it · the plot · 제작년월일
+    if (BK.apoc) {
+        const A = BK.apoc, S2 = (BK.stills || L).slice(0, 2);
+        return h("div.vhs-back.l-apoc", { style: { background: `linear-gradient(180deg, #050a0dcc, #050a0d33 40%, #050a0dd9 70%), url("${A.bg}") 50% 60% / cover no-repeat, #0b1a22` } },
+            h("div.vb-ap-head", brandLogo(b, 24), h("img.vb-ap-title", { src: A.title, alt: m.ko, draggable: "false" })),
+            h("div.vb-ap-mid", S2.map((s, i) => h("div.vb-ap-tilt" + (i ? ".r" : ".l"), still(m, s, { hgt: 50 }))), h("img.vb-ap-art", { src: A.art, alt: "", draggable: "false" })),
+            h("p.vb-ap-promo", A.promo || m.tagline),
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            h("div.vb-foot", h("b", b.name), ratingBand(m)));
     }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)
     if (BACK_ART[BK.art]) {

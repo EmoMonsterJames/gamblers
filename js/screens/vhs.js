@@ -12,7 +12,7 @@ import { makeBattler } from "../emomon/game.js";
 import { emoFight } from "./emoCorners.js";
 
 import { spine, front, back, vhsBox, brandLogo, cropStyle, CHIP_SVG } from "./vhsCover.js";
-import { figure, setFigure } from "../ui/figure.js";
+import { figure, setFigure, WOLF_FULL } from "../ui/figure.js";
 import { ambience, ambFor } from "./vhsAudio.js";
 import { brandIntro } from "./vhsIntro.js";
 import { entryGauge } from "../ui/entryGauge.js";
@@ -391,7 +391,8 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     lab: "극비 연구소", range: "사격장", govoffice: "정부청사", vault: "비밀 창고", shabby: "허름한 집", resort: "리조트",
     surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실",
     realty: "부동산", apartment: "아파트 객실", aptout: "아파트 복도",
-    tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크" };
+    tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크",
+    ruins: "폐허된 도시", emptybld: "빈 건물", bldin: "건물 안", audition: "오디션 장소 · Melrose Ruins", bldback: "건물 뒤쪽", bldout: "건물 외곽", bldfront: "건물 앞쪽" };
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -571,6 +572,12 @@ const STYLES = {
     airgrim:   { ko: "🌫️ 42항공모함특수단 (침통한 작전실)", bpm: 64, wave: "triangle", mel: [12, _, _, 11, 12, _, 8, _, 7, _, _, _, 5, _, 7, _], bass: [0, 8, 5, 7], drums: "k_______", low: true },
     airsoar:   { ko: "☁️ 42항공모함특수단 (마지막 비행)", bpm: 104, wave: "sine", mel: [12, 16, 19, _, 24, _, 23, 21, 19, _, 16, _, 17, _, 19, _, 21, _, 24, _, 26, _, 24, _, 23, _, 19, _, 24, _, _, _], bass: [0, 5, 9, 7, 5, 0, 7, 0], drums: "k_h_s_h_" },
     airend:    { ko: "🎖️ 42항공모함특수단 (엔딩)", bpm: 96, wave: "square", mel: [12, _, 16, _, 19, _, 24, _, 23, _, 19, _, 21, _, _, _, 19, _, 17, _, 16, _, 14, _, 12, _, _, _, _, _, _, _], bass: [0, 9, 5, 7, 0, 5, 7, 0], drums: "k___s___", vol: 0.018 },
+    // ☢️ 아포칼립스 2001: the ruined city (a slow, low, dragging minor line, a heartbeat kick) · the title (a heavy, driving action-horror riff)
+    //   · the romance in the ruins (a slow, warm, swaying tune) · the dread after the scream on the radio (a creeping half-step ostinato)
+    apocruins: { ko: "☢️ 아포칼립스 2001 (폐허된 도시)", bpm: 62, wave: "triangle", mel: [12, _, _, 11, 12, _, 6, _, 7, _, _, 8, 7, _, 3, _, 12, _, 15, _, 13, _, 12, _, 18, _, 17, _, 11, _, _, _], bass: [0, 0, 1, 1, 6, 6, 1, 0], drums: "k___k___", low: true },
+    apoctitle: { ko: "💥 아포칼립스 2001 (타이틀)", bpm: 144, wave: "sawtooth", mel: [12, _, 12, 15, _, 12, 18, _, 17, _, 15, _, 13, _, 12, _, 12, _, 12, 15, _, 19, 18, _, 17, _, 15, 13, 11, _, 12, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "kskskkss", vol: 0.017 },
+    apocromance: { ko: "💞 아포칼립스 2001 (폐허 속 로맨스)", bpm: 72, wave: "sine", mel: [16, _, 19, _, 23, _, 21, 19, 18, _, 16, _, 14, _, _, _, 16, _, 19, 21, 23, _, 26, _, 24, _, 23, 21, 19, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "____s___", swing: true },
+    apocdread: { ko: "🩸 아포칼립스 2001 (불길한 예감)", bpm: 104, wave: "triangle", mel: [12, 13, 12, 13, 12, 13, 12, 13, 18, _, 17, _, 13, _, 12, _], bass: [0, 0, 1, 1], drums: "k___k_k_", low: true },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -842,6 +849,9 @@ export function playMovie(m, opts = {}) {
                             : part.style === "jets" ? [h("i.vp-js-sky"), h("i.vp-js-cloud.a"), h("i.vp-js-cloud.b"),
                                 ...[[16, 0.2, 3.2, 1], [34, 1.4, 2.6, 0.7], [62, 2.6, 3.6, 1.2], [24, 4.4, 2.8, 0.85], [48, 6.4, 3, 0.95]].map(([y, d, t, sz], i) =>
                                     h("i.vp-js-jet" + (i % 2 ? ".rev" : ""), { style: { "--y": y + "%", "--d": d + "s", "--t": t + "s", "--s": sz } }, h("i.vp-js-trail"), svgEl("i.vp-js-plane", i === 2 ? S1_SVG : S2_SVG)))]
+                            // ☢️ "apocalypse": the ruined city at night · an explosion lights it up · the English title · the Korean title flies in like a planet and settles under it
+                            : part.style === "apocalypse" ? [h("i.vp-ap-city"), h("i.vp-ap-glow"), h("i.vp-ap-boom"), h("i.vp-ap-smoke"),
+                                ...Array.from({ length: 14 }, (_, i) => h("i.vp-ap-ember", { style: { "--x": ((i * 37) % 96 + 2) + "%", "--d": (0.9 + (i % 7) * 0.45).toFixed(2) + "s", "--t": (2.6 + (i % 4) * 0.8).toFixed(1) + "s" } }))]
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -889,6 +899,11 @@ export function playMovie(m, opts = {}) {
                         if (part.style === "bundle") {
                             if (from < 0.3) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (0.3 - from) * 1000);
                             if (from < 1.55) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("pop"); sfx("boom"); } }, (1.55 - from) * 1000);
+                        }
+                        if (part.style === "apocalypse") {
+                            if (from < 0.7) setTimeout(() => { if (titleEl.isConnected && !filmPaused) { sfx("boom"); sfx("thunder"); } }, (0.7 - from) * 1000);
+                            const land = (part.koAt ?? 4000) / 1000 + 1.7;
+                            if (from < land) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("boom"); }, (land - from) * 1000);
                         }
                         if (part.style === "jets") for (const t of [0.3, 1.5, 2.7, 4.5, 6.5].filter(t => t >= from && t < part.sec)) setTimeout(() => { if (titleEl.isConnected && !filmPaused) sfx("whoosh"); }, (t - from) * 1000);
                         if (part.style === "space") {
@@ -1077,6 +1092,22 @@ export function playMovie(m, opts = {}) {
                 cruise: () => h("div.vp-fx.cruisefx", h("i.cz-cloud.a"), h("i.cz-cloud.b"), h("i.cz-cloud.c"), h("i.cz-trail"), svgEl("i.cz-jet", S1_SVG)),
                 liftoff: () => h("div.vp-fx.deckfx.lift-fx", h("i.dk-dust"), svgEl("i.dk-jet", S1_SVG)),
                 landing: () => h("div.vp-fx.deckfx.land-fx", svgEl("i.dk-jet", S1_SVG), h("i.dk-dust")),
+                // ---- 아포칼립스 2001
+                // 🐺 the werewolf pack — w1~w3 come in from the left ("pk-l"), w4~w6 from the right ("pk-r") · "pk-dart": a shadow darts past
+                //   · "pk-attack": they lunge in · "pk-dead1": w1 falls (an arrow) · "pk-fire": a flamethrower's blast sweeps over them
+                //   · "pk-lead": the red-eyed leader rises behind (the others' eyes are yellow) · "pk-burnlead" · "pk-blast": the grenade — the leader falls
+                //   · "pk-flee": the pack runs away
+                pack: () => { const w = (k, lead) => { const e = h("i.pk-w." + k); e.innerHTML = lead ? WOLF_FULL : WOLF_FULL.replaceAll("#ef4444", "#facc15"); return e; };
+                    return h("div.vp-fx.packfx", h("i.pk-dart"), w("w2"), w("w5"), w("lead", true), w("w1"), w("w3"), w("w4"), w("w6"), h("i.pk-fire"), h("i.pk-lfire"), h("i.pk-boom"), h("i.pk-arrow")); },
+                // 📜 the POWELL poster on the wall (the leader's photo on it · sc.posterPic) — "poster-close": close-up
+                poster: () => { const pc = sc.posterPic ? D.castOf(m, sc.posterPic) : null;
+                    return h("div.vp-fx.posterfx", h("div.vp-poster", h("b.vp-pst-head", "POWELL"), h("span.vp-pst-sub", "지원 부대 모집"),
+                        h("div.vp-pst-pic", pc && pimg(pc.pid) ? h("img", { src: pimg(pc.pid), alt: "", draggable: "false" }) : h("span", "🪖")),
+                        h("i.vp-pst-call", "인류를 지킬 용사를 찾습니다!"), h("small.vp-pst-where", "오디션 장소: Melrose Ruins, 11450"))); },
+                // 🍾 the empty bottle on a crate (close-up) — "arrow-in": the arrow flies · "bottle-hit": it shatters
+                bottle: () => h("div.vp-fx.bottlefx", h("i.bt-crate"), h("i.bt-bottle"), h("i.bt-shards", ...Array.from({ length: 8 }, (_, i) => h("i", { style: { "--a": (i * 45) + "deg" } }))), h("i.bt-arrow")),
+                // 🚙 the troopers' jeep — "jeep-in": it drives up · "jeep-off": it drives away
+                jeep: () => h("div.vp-fx.jeepfx", h("i.jp-car", h("b", "POWELL"), h("i.jp-light"))),
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
             const popAt = p => {
@@ -1115,6 +1146,16 @@ export function playMovie(m, opts = {}) {
                     h("div.vp-cert-skill", h("i", "특기"), o.skill || "-"), h("p", "위 사람은 모델 아카데미의 모든 과정을 훌륭히 마쳤기에 이 수료증을 드립니다."),
                     h("i.vp-cert-seal", "💋"), h("small.vp-cert-by", `${brandOf(m).name} · Model Academy`)) : null);
             };
+            // 🪪 profile: an audition profile card (meta.profile = { r, skill, stamp: "합격" stamped on it } · null takes it away)
+            const profBox = h("div.vp-prof-wrap");
+            sceneEl.append(profBox);
+            const showProf = o => {
+                const c = o?.r ? D.castOf(m, o.r) : null;
+                put(profBox, c ? h("div.vp-prof" + (o.close ? ".close" : ""), h("div.vp-prof-head", h("b", "POWELL"), h("small", "AUDITION PROFILE")),
+                    h("div.vp-prof-pic", pimg(c.pid) ? h("img", { src: pimg(c.pid), alt: c.short || c.role, draggable: "false" }) : h("span", "👤")),
+                    h("div.vp-prof-name", c.short || c.role), h("div.vp-prof-skill", h("i", "특기"), o.skill || "없음"),
+                    o.stamp ? h("i.vp-prof-stamp", o.stamp) : null) : null);
+            };
             // add / drop: change the set's looks at a line ("car-in" · "sh-wolf" · "torn" · "bloody" · "tv-off" …)
             const restyle = meta => { for (const c of String(meta.add || "").split(/\s+/).filter(Boolean)) sceneEl.classList.add(c); for (const c of String(meta.drop || "").split(/\s+/).filter(Boolean)) sceneEl.classList.remove(c); };
             put(screen, sceneEl);
@@ -1123,13 +1164,13 @@ export function playMovie(m, opts = {}) {
             // how long each line stays: meta.sec when the line asks for it, the rest of the scene shared by the others
             const fixed = lines.reduce((a, l) => a + (l[2]?.sec || 0), 0), free = lines.filter(l => !l[2]?.sec).length;
             // (the free time is shared by reading length — a long line stays longer than a short one · D.readSec)
-            const wsum = lines.reduce((a, l) => a + (l[2]?.sec ? 0 : D.readSec(l[1])), 0) || 1;
-            const durs = lines.map(l => l[2]?.sec || Math.max(0.5, (sc.sec - fixed) * D.readSec(l[1]) / wsum));
+            const wsum = lines.reduce((a, l) => a + (l[2]?.sec ? 0 : D.readSec(l[1], m.pace)), 0) || 1;
+            const durs = lines.map(l => l[2]?.sec || Math.max(0.5, (sc.sec - fixed) * D.readSec(l[1], m.pace) / wsum));
             // ⏩ started part-way (the play bar was moved): the lines before are only applied (looks · lights · music), not shown
             let li = 0, acc = 0;
             while (li < lines.length - 1 && acc + durs[li] <= from) { acc += durs[li]; li++; }
             for (const [, , meta = {}] of lines.slice(0, li)) {
-                restyle(meta); if (meta.win !== undefined) showWin(meta.win); if (meta.cert !== undefined) showCert(meta.cert);
+                restyle(meta); if (meta.win !== undefined) showWin(meta.win); if (meta.cert !== undefined) showCert(meta.cert); if (meta.profile !== undefined) showProf(meta.profile);
                 if (call && [].concat(meta.sfx || []).includes("ring")) call.classList.remove("off"); if (call && meta.hangup) call.classList.add("off");
                 if (meta.light) { sceneEl.classList.toggle("dark", meta.light === "off"); sceneEl.classList.toggle("black", meta.light === "black"); }
                 if (meta.music) playM(meta.music);
@@ -1148,6 +1189,7 @@ export function playMovie(m, opts = {}) {
                 if (meta.flash) { const fl = h("i.vp-flash" + (meta.flash === "red" ? ".red" : "")); sceneEl.append(fl); setTimeout(() => fl.remove(), 600); }
                 if (meta.claw) clawMarks();
                 if (meta.cert !== undefined) showCert(meta.cert);
+                if (meta.profile !== undefined) { showProf(meta.profile); if (meta.profile?.stamp) setTimeout(() => sfx("punch"), 300); }
                 restyle(meta);
                 if (meta.win !== undefined) { showWin(meta.win); if (meta.win) Sound.click(); }
                 if (meta.sfx) [].concat(meta.sfx).forEach(sfx);
@@ -1163,7 +1205,7 @@ export function playMovie(m, opts = {}) {
                 const ti = meta.to ? idxOf(meta.to) : -1;
                 actors.forEach((a, i) => { a.classList.toggle("talk", i === ci); a.style.setProperty("--dir", i === ci && ti >= 0 ? Math.sign(ti - ci) || 1 : i < (people.length - 1) / 2 ? 1 : -1); });
                 // the speaker: the line's face / hands / feet (or what the words suggest) · the others go back to how they are
-                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, hangup: _h, cert: _ce, ...look } = meta;
+                const { light, music: _m, set, to, claw: _c, flash: _f, sfx: _s, amb: _a, pop: _p, sec: _sec, add: _ad, drop: _dr, win: _w, hangup: _h, cert: _ce, profile: _pf, ...look } = meta;
                 people.forEach((_, i) => pose(i, i === ci ? { ...base[i], expr: D.lineMood(text), act: D.lineAct(text), ...look } : base[i]));
                 // anon: the name tag under the actor is hidden (the monster nobody knows yet)
                 actors.forEach((a, i) => { a.classList.toggle("gone", !!base[i].gone); a.classList.toggle("hid", !!base[i].hid); a.classList.toggle("anon", !!base[i].anon); const t = a.querySelector(":scope > small"); if (t && t.textContent !== tagOf(i)) t.textContent = tagOf(i); });

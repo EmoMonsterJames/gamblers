@@ -1779,16 +1779,17 @@ export function allMovies() {
 //   (lines with their own meta.sec keep it) · applies to every film, old and new
 export const READ_BASE = 0.7, READ_CPS = 6, READ_MIN = 1.6;
 const oldReadSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(2, 1 + n / 5) : 2; }; // the pace before
-export const readSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(READ_MIN, READ_BASE + n / READ_CPS) : READ_MIN; };
+// pace: a movie's own reading speed ({ base, cps, min } — e.g. 아포칼립스 2001: 1s + 1s per 5 letters, at least 2s a line)
+export const readSec = (text, pace = null) => { const n = String(text || "").replace(/\s+/g, "").length, P = pace || {}, mn = P.min ?? READ_MIN; return n ? Math.max(mn, (P.base ?? READ_BASE) + n / (P.cps ?? READ_CPS)) : mn; };
 export function paceScript(m) {
     if (!m?.script?.length) return m;
     let changed = false;
     const script = m.script.map(p => {
         if (p.k !== "scene" || !p.lines?.length) return p;
-        const need = p.lines.reduce((a, l) => a + (l[2]?.sec || readSec(l[1])), 0);
+        const need = p.lines.reduce((a, l) => a + (l[2]?.sec || readSec(l[1], m.pace)), 0);
         // a scene sized for the old, slower pace (≤ 1.35× its old reading time) gets the faster pace too, in proportion
         const was = p.lines.reduce((a, l) => a + (l[2]?.sec || oldReadSec(l[1])), 0), sec = p.sec || 0;
-        if (sec > need && sec <= was * 1.35 && was > need) { changed = true; return { ...p, sec: Math.max(Math.ceil(need), Math.round(sec * need / was)) }; }
+        if (!m.pace && sec > need && sec <= was * 1.35 && was > need) { changed = true; return { ...p, sec: Math.max(Math.ceil(need), Math.round(sec * need / was)) }; }
         if (need <= sec) return p;
         changed = true;
         return { ...p, sec: Math.ceil(need) };
@@ -3789,7 +3790,355 @@ const airFleet42 = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 아포칼립스 2001 (Moonchild 7: Apocalypse · James · Spookies)
+//   the future: a ruined city overrun by werewolves · the special unit POWELL picks its secret weapons at an audition — and one night they hunt
+//   pictures: images/movies/apocalypse2001_front.jpg (VHS.jpg: the bunny in the ruins, the pack around her, "아포칼립스 2001 Apocalypse")
+//   · apocalypse2001_title.png / _title_v.png (the Korean title letters cut out of it — across · stacked for the spine)
+//   · apocalypse2001_back.jpg (Back VHS.jpg: the armoured bunny with the gun) · apocalypse2001_bunny.png (the same, cut out of its white ground)
+//   · apocalypse2001_ruins.svg (the ruined city: the sets, the title, the covers)
+//   music: audio/movies/moonchild7_theme.mp3 (the audition · The End) · synth "apocruins" (the opening) · "apoctitle" (the title)
+//     · "apocromance" (Scene 9) · "apocdread" (the scream on the radio)
+//   new here: title style "apocalypse" · sets ruins / emptybld / bldin / audition / bldback / bldout / bldfront
+//   · fx pack ("pk-l" · "pk-r" · "pk-darting" · "pk-attack" · "pk-shot" · "pk-dead1" · "pk-fire-on" · "pk-lead" · "pk-burnlead" · "pk-blast" · "pk-flee" · "pk-close")
+//     · poster ("poster-close" · scene.posterPic) · bottle ("arrow-in" · "bottle-hit") · jeep ("jeep-in" · "jeep-off")
+//   · line meta profile { r, skill, stamp } (the audition profile card · "합격") · holds flamer / grenade · pace (the subtitles' reading speed)
+const MC7_THEME = "audio/movies/moonchild7_theme.mp3";
+const AP_FRONT = "images/movies/apocalypse2001_front.jpg", AP_TITLE = "images/movies/apocalypse2001_title.png", AP_TITLE_V = "images/movies/apocalypse2001_title_v.png",
+    AP_BUNNY = "images/movies/apocalypse2001_bunny.png", AP_RUINS = "images/movies/apocalypse2001_ruins.svg";
+const apocalypse2001 = () => {
+    const P = n => findPid(n);
+    const BONITA = "Bonita", CHROME = "Chrome, POWELL Leader", CH = "Chrome", JIM = "Jim", DOO = "Doo", PHOEBE = "Phoebe",
+        T1 = "Trooper #1", T2 = "Trooper #2", VICTIM = "The First Victim", A1 = "POWELL Applicant #1", A2 = "POWELL Applicant #2";
+    const DEAD = { expr: "dizzy", act: "dead", hold: "" };
+    const PROF = { [DOO]: "Strong Fist", [JIM]: "Tolerance", [PHOEBE]: "Amazing Arrow Skill", [A2]: "없음", [BONITA]: "화염방사기 자격증", [A1]: "Sexy" };
+    const prof = (r, o = {}) => ({ profile: { r, skill: PROF[r], ...o } });
+    const PASS = r => prof(r, { stamp: "합격" });
+    // the audition: Chrome at the table with one applicant at a time (the theme song plays on)
+    const aud = (who, lines, o = {}) => ({ k: "scene", n: 4, place: "오디션 장소 · Melrose Ruins", sec: 12, bg: "audition", amb: ["wind"], who: [CH, who],
+        cast: { [CH]: { expr: "cool", pose: "hips" }, [who]: { expr: "happy", ...(o.cast || {}) } }, lines, ...(o.scene || {}) });
+    return {
+        id: "m_apocalypse2001", builtin: true,
+        en: "Moonchild 7: Apocalypse", ko: "아포칼립스 2001",
+        brand: "spookies", nation: "MJ World", date: "2001-10-08", creator: "James", stock: { maps: 1, shops: 1, spread: true },
+        // 📖 every subtitle: 1 second + 1 second per 5 letters (spaces not counted) · at least 2 seconds a line
+        pace: { base: 1, cps: 5, min: 2 },
+        // 💀 Body Count (in the order they die)
+        bodyCount: [
+            { r: VICTIM, scene: "Scene 2 · 빈 건물", how: "늑대인간들에게 쫓겨 빈 건물에 숨었다가 늑대인간 3마리에게 마구 할퀴어 사망.", shot: { bg: "emptybld" } },
+            { r: JIM, scene: "Scene 7 · 건물 뒤쪽", how: "Phoebe의 화살 실력에 감탄하던 중 뒤에서 나타난 늑대인간 무리에게 사정없이 공격당해 사망.", shot: { bg: "bldback" } },
+            { r: PHOEBE, scene: "Scene 8 · 건물 외곽", how: "늑대인간 한 마리를 화살로 쓰러뜨렸지만 앞뒤로 늑대인간 무리에게 포위당해 사망.", shot: { bg: "bldout" } },
+            { r: DOO, scene: "Scene 9 · 건물 뒤쪽", how: "2조를 찾으러 건물 뒤쪽으로 갔다가 늑대인간에게 습격당함 (무전기로 비명만 들려옴).", off: true, shot: { bg: "bldback" } },
+            { r: CHROME, scene: "Scene 10 · 건물 뒤쪽", how: "총알이 떨어진 채 Bonita에게 도망치라고 외치다 늑대인간 무리에게 습격당해 사망.", shot: { bg: "bldback" } }
+        ],
+        genres: ["공포", "액션"], rating: "emobu", stars: 7, quality: 1, lgbtq: false,
+        cast: [
+            { ko: "인생꼬인덩이", pid: P("인생꼬인덩이"), role: BONITA, part: "lead", nude: true },
+            { ko: "뚜벅뚜벅곰", pid: P("뚜벅뚜벅곰"), role: CHROME, short: CH, part: "lead" },
+            { ko: "온누리육각형", pid: P("온누리육각형"), role: JIM, part: "lead" },
+            { ko: "칼리스토4호", pid: P("칼리스토4호"), role: DOO, part: "lead" },
+            { ko: "괴츠", pid: P("괴츠"), role: PHOEBE, part: "lead" },
+            { ko: "봄네모", pid: P("봄네모"), role: T1, part: "support" },
+            { ko: "사이몬", pid: P("사이몬"), role: T2, part: "support" },
+            { ko: "새앙쥐", pid: P("새앙쥐"), role: VICTIM, part: "support" },
+            { ko: "나탈리래빗", pid: P("나탈리래빗"), role: A1, part: "support", nude: true },
+            { ko: "칼리스토333호", pid: P("칼리스토333호"), role: A2, part: "support" }
+        ],
+        plot: "미래의 배경. 이미 폐허가 된 도시는 늑대인간들의 습격을 받아 인류들은 고통과 두려움에 떨고 있는 상태이다. 더 이상 이러한 상황을 눈 뜨고 지켜볼 수만은 없어, 특전 부대 POWELL 팀은 비밀병기 용사들로 팀을 꾸려 재앙에 대비하기 위해서 맞서기 시작한다. 미래 도시를 배경으로 벌어지는 긴장감 넘치는 액션 소용돌이!",
+        tagline: "화끈한 액션 대작!!",
+        music: "apoctitle",
+        cover: {
+            // 중간표지: the logo · "아포칼립스 2001" — the cover's own letters, one under another (big) · no English title
+            //   · the still: the armoured bunny (Back VHS.jpg, cut out) in a round frame over the ruined city
+            spine: { art: AP_TITLE_V, orb: { src: AP_BUNNY, bg: AP_RUINS }, bg: "linear-gradient(180deg, #05090c, #10222a 55%, #05090c)" },
+            // 앞표지: the admin's picture (VHS.jpg — its Korean title big across, the English title small under it) · no logo · no cast · no plot · no promo
+            front: { apoc: { src: AP_FRONT, bg: AP_RUINS }, bg: "#0b1a22" },
+            // 뒷표지: the ruined city · the logo · the Korean title big across · Back VHS.jpg in the middle (a still tilted on each side)
+            //   · "화끈한 액션 대작!!" under it · the plot · 제작년월일
+            back: { apoc: { bg: AP_RUINS, art: AP_BUNNY, title: AP_TITLE, promo: "화끈한 액션 대작!!" }, stills: [
+                { bg: "audition", who: [{ r: CH, expr: "cool", pose: "hips", hold: "gun" }, { r: BONITA, expr: "excited", pose: "both", hold: "flamer" }] },
+                { bg: "bldback", who: [{ r: PHOEBE, expr: "angry", pose: "point", hold: "bow" }, { r: JIM, expr: "shock", pose: "shrug" }] }
+            ] }
+        },
+        script: [
+            { k: "brand", sec: 5 },
+            // Scene 1 · 폐허된 도시 — a gloomy tune · the mouse runs from the wolves · into an empty building
+            { k: "scene", n: 1, place: "폐허된 도시", music: "apocruins", sec: 22, bg: "ruins", fx: "pack", amb: ["wind"], who: [VICTIM],
+                cast: { [VICTIM]: { expr: "scared", act: "run" } },
+                lines: [
+                    ["", "늑대인간들의 습격으로 폐허가 되어 버린 미래의 도시…", { sfx: "howl" }],
+                    ["", "무너진 빌딩 사이로 새앙쥐 한 마리가 정신없이 달린다.", { set: { [VICTIM]: { act: "run" } } }],
+                    [VICTIM, "헉… 헉… 누가 좀 살려 줘요!!", { expr: "scared", act: "run" }],
+                    ["", "크르르르… 그 뒤로 늑대인간 무리가 쫓아온다!", { add: "pk-l", sfx: ["growl", "howl"] }],
+                    [VICTIM, "저, 저기 빈 건물이다…! 일단 숨자!", { expr: "sweat", pose: "point", act: "run" }],
+                    ["", "새앙쥐는 허겁지겁 어느 빈 건물 안으로 뛰어 들어간다.", { sfx: "door", drop: "pk-l", set: { [VICTIM]: { gone: true } } }]] },
+            // Scene 2 · 빈 건물 — something darts past behind him · three werewolves · claws, again and again · his scream → the title
+            { k: "scene", n: 2, place: "빈 건물", sec: 36, bg: "emptybld", fx: "pack", amb: ["room"], who: [VICTIM],
+                cast: { [VICTIM]: { expr: "sweat", act: "sneak" } },
+                lines: [
+                    ["", "허름한 빈 건물 안. 새앙쥐가 숨을 고르며 주위를 살핀다."],
+                    [VICTIM, "휴… 여기까진 못 따라왔겠지…?", { expr: "sweat", set: { [VICTIM]: { act: "" } } }],
+                    ["", "…그의 뒤로 무언가가 빠르게 휙 지나간다.", { add: "pk-darting", sfx: "whoosh" }],
+                    [VICTIM, "…누, 누구야?! (뒤를 돌아본다)", { expr: "shock", pose: "shrug", drop: "pk-darting" }],
+                    [VICTIM, "…아무것도 없잖아. 내가 너무 예민해졌나 봐.", { expr: "blank" }],
+                    ["", "그 순간— 어둠 속에서 늑대인간 3마리가 모습을 드러낸다!", { add: "pk-l", sfx: ["growl", "sting"], flash: "red", set: { [VICTIM]: { expr: "scared" } } }],
+                    [VICTIM, "으, 으아아… 오지 마…!!", { expr: "scared", act: "shake" }],
+                    ["", "늑대인간들이 새앙쥐에게 달려들어 마구잡이로 할퀸다!", { add: "pk-attack", claw: true, sfx: ["slash", "growl"], set: { [VICTIM]: { expr: "scared", act: "shake" } } }],
+                    ["", "촤악— 촤악—!", { claw: true, sfx: "slash", flash: "red" }],
+                    ["", "할퀴고… 또 할퀸다!", { claw: true, sfx: ["slash", "growl"] }],
+                    [VICTIM, "꺄아아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", claw: true, flash: "red" }],
+                    ["", "…", { claw: true, sfx: "slash", light: "black", set: { [VICTIM]: DEAD } }]] },
+            // 제목: the ruined city · an explosion · "Moonchild 7 / Apocalypse" · the Korean title flies in like a planet and settles under it
+            { k: "title", sec: 12, style: "apocalypse", koImg: AP_TITLE, koAt: 4200, koSfx: "whoosh", music: "apoctitle", enLines: ["Moonchild 7", "Apocalypse"] },
+            // 배우: only 인생꼬인덩이 · 뚜벅뚜벅곰
+            { k: "cast", sec: 8, only: [BONITA, CHROME] },
+            // Scene 3 · 건물 안 — Jim wanders · the poster (close-up, with Chrome) · he makes up his mind (no music)
+            { k: "scene", n: 3, place: "건물 안", music: "stop", sec: 16, bg: "bldin", fx: "poster", posterPic: CH, amb: ["room"], who: [JIM],
+                cast: { [JIM]: { expr: "sad", act: "sneak" } },
+                lines: [
+                    ["", "어느 건물 안. Jim이 이리저리 서성이고 있다."],
+                    [JIM, "도시가 온통 늑대인간 천지로군… 어떻게 해야 하지.", { expr: "sad", set: { [JIM]: { act: "" } } }],
+                    ["", "그때, 벽에 붙어 있는 포스터 한 장이 Jim의 눈에 들어온다.", { set: { [JIM]: { expr: "shock", pose: "point" } } }],
+                    [JIM, "응…? 이게 뭐지?", { expr: "shock", pose: "point" }]] },
+            { k: "scene", n: 3, place: "건물 안 · 클로즈업", sec: 16, bg: "bldin", fx: "poster", cls: "poster-close", posterPic: CH, amb: ["room"], who: [CH],
+                cast: { [CH]: { expr: "cool", pose: "hips", hold: "gun" } },
+                lines: [
+                    ["", "'POWELL 지원 부대 모집' — 인류를 지킬 용사를 찾습니다!", { sfx: "sting" }],
+                    ["", "포스터 속 POWELL의 리더 Chrome이 매서운 눈빛으로 노려보고 있다.", { set: { [CH]: { expr: "angry", pose: "point", hold: "gun" } } }],
+                    ["", "오디션 장소: Melrose Ruins, 11450", {}]] },
+            { k: "scene", n: 3, place: "건물 안", sec: 14, bg: "bldin", fx: "poster", posterPic: CH, amb: ["room"], who: [JIM],
+                cast: { [JIM]: { expr: "blank", pose: "point" } },
+                lines: [
+                    [JIM, "POWELL 지원 부대라… 늑대 무리가 인류를 점령하는 꼴을 이대로 볼 수는 없지.", { expr: "angry", pose: "both" }],
+                    [JIM, "좋아! 오디션 장으로 찾아가 보겠어!", { expr: "excited", pose: "point", act: "stomp" }]] },
+            // Scene 4 · 오디션 장소 — the table · Chrome's welcome · Bonita late, out of breath (no music)
+            { k: "scene", n: 4, place: "오디션 장소 · Melrose Ruins", sec: 50, bg: "audition", amb: ["wind"], who: [DOO, JIM, PHOEBE, CH, A1, A2, BONITA],
+                cast: { [CH]: { expr: "cool", pose: "hips" }, [DOO]: { expr: "cool" }, [JIM]: { expr: "cool" }, [PHOEBE]: { expr: "smug", pose: "hips" }, [A1]: { expr: "wink", pose: "hips" }, [A2]: { expr: "blank" }, [BONITA]: { gone: true, expr: "sweat" } },
+                lines: [
+                    ["", "Melrose Ruins. 폐허 한가운데에 테이블 하나가 놓여 있다."],
+                    ["", "테이블 중간에는 POWELL의 리더 Chrome이 앉아 있다."],
+                    [CH, "모두 와 줘서 고맙다. 나는 POWELL의 리더, Chrome이다.", { expr: "cool", pose: "wave" }],
+                    [CH, "지금 지구는 늑대인간들에게 점령당했다. 이제는 강한 인류가 나서야 할 때다.", { expr: "angry", pose: "point" }],
+                    [CH, "여러분의 용기 있는 지원에 진심으로 감사드린다. 곧 오디션을 시작하겠다.", { expr: "cool", pose: "both" }],
+                    [CH, "흠… Bonita 외에는 모든 지원자가 도착한 것 같군. 그럼 바로 시작하지.", { expr: "blank", pose: "shrug" }],
+                    ["", "그때— 누군가 헐레벌떡 뛰어 들어온다!", { sfx: "whoosh", set: { [BONITA]: { gone: false, act: "run" } } }],
+                    [BONITA, "헉… 헉… 늦어서 정말 죄송합니다!!", { expr: "sweat", pose: "both", act: "run", set: { [BONITA]: { act: "" } } }],
+                    [CH, "…이제 모두 왔으니, 오디션을 시작하겠다.", { expr: "annoyed", pose: "hips" }]] },
+            // · the audition (the theme song): Chrome and one applicant at a time, the profile card beside them
+            aud(DOO, [
+                ["", "♪ POWELL 오디션 시작!", { music: MC7_THEME, ...prof(DOO) }],
+                [DOO, "제 특기는 Strong Fist! 주먹 하나로 늑대도 때려눕힙니다!", { expr: "angry", pose: "both", act: "stomp", sfx: "punch" }],
+                [CH, "(속삭이며) …괜찮군.", { expr: "smug" }]], { cast: { expr: "cool" } }),
+            aud(JIM, [
+                ["", "다음 지원자, Jim.", { ...prof(JIM) }],
+                [JIM, "제 특기는 Tolerance! 어떤 고통도 참아 낼 수 있습니다.", { expr: "cool", pose: "hips" }],
+                [CH, "강한 정신력을 갖춘 친구군.", { expr: "cool", pose: "point" }]], { cast: { expr: "cool" } }),
+            aud(PHOEBE, [
+                ["", "다음 지원자, Phoebe.", { ...prof(PHOEBE) }],
+                [PHOEBE, "제 특기는 Amazing Arrow Skill이에요. 백발백중이죠!", { expr: "smug", pose: "hips", hold: "bow" }],
+                [CH, "(속삭이며) 예쁜데…? 게다가 화살 스킬까지… 놓칠 수 없지.", { expr: "love" }]], { cast: { expr: "smug", hold: "bow" } }),
+            aud(A2, [
+                ["", "다음 지원자, POWELL Applicant #2.", { ...prof(A2) }],
+                [A2, "저, 저는… 특기가… 딱히 없습니다…", { expr: "sweat", pose: "shrug" }],
+                [CH, "이 친구는 별 볼 일 없군…", { expr: "annoyed", pose: "shrug" }]], { cast: { expr: "sweat" } }),
+            aud(BONITA, [
+                ["", "다음 지원자, Bonita.", { ...prof(BONITA) }],
+                [BONITA, "제 특기는 화염방사기 자격증이에요!", { expr: "excited", pose: "both", hold: "flamer" }],
+                [CH, "(속삭이며) 오디션에 늦은 친구라서 별로 뽑고 싶지 않은데…", { expr: "annoyed" }],
+                [CH, "(속삭이며) 화염방사기를 다룰 줄 아니까 기회를 줘 볼까…?", { expr: "blank", pose: "shrug" }]], { cast: { expr: "happy", hold: "flamer" } }),
+            aud(A1, [
+                ["", "마지막 지원자. Chrome이 프로필을 확인한다…", { ...prof(A1, { close: true }), set: { [CH]: { expr: "blank", pose: "down" } } }],
+                [CH, "…'Sexy'가 특기라구요…?", { expr: "shock", pose: "shrug" }],
+                [A1, "후훗… 그럼 직접 보여 드릴게요.", { expr: "wink", pose: "hips", profile: null }],
+                ["", "POWELL Applicant #1이 Chrome 앞에서 상의를 벗어 던진다!", { set: { [A1]: { nude: true, expr: "love", act: "sway" }, [CH]: { expr: "shock" } } }],
+                [A1, "이거면 되지 않나요?♡", { expr: "wink", pose: "both", act: "sway" }],
+                ["", "Chrome은 할 말을 잃고 고개를 절레절레 흔든다.", { set: { [CH]: { expr: "annoyed", pose: "shrug", act: "shake" } } }]], { cast: { expr: "wink", pose: "hips" }, scene: { sec: 18 } }),
+            // Scene 5 · 오디션 장소 — the results: the profile again, "합격" stamped on it · Doo and Jim · Bonita and Phoebe · tonight (no music)
+            { k: "scene", n: 5, place: "오디션 장소 · Melrose Ruins", music: "stop", sec: 70, bg: "audition", amb: ["wind"], who: [DOO, JIM, PHOEBE, CH, A1, A2, BONITA],
+                cast: { [CH]: { expr: "cool", pose: "hips" }, [DOO]: { expr: "blank" }, [JIM]: { expr: "blank" }, [PHOEBE]: { expr: "smug", pose: "hips", hold: "bow" }, [A1]: { expr: "happy" }, [A2]: { expr: "sweat" }, [BONITA]: { expr: "sweat", hold: "flamer" } },
+                lines: [
+                    ["", "오디션이 모두 끝나고, 지원자들이 한자리에 모였다."],
+                    [CH, "지금부터 합격자를 발표하겠다.", { expr: "cool", pose: "point" }],
+                    [CH, "첫 번째 합격자… Doo!", { expr: "cool", pose: "point", to: DOO, ...PASS(DOO) }],
+                    [DOO, "좋았어!!", { expr: "excited", pose: "both", act: "jump", set: { [DOO]: { expr: "happy" } } }],
+                    [CH, "두 번째 합격자… Phoebe!", { expr: "cool", pose: "point", to: PHOEBE, ...PASS(PHOEBE) }],
+                    [PHOEBE, "흥, 당연한 결과죠.", { expr: "smug", pose: "hips" }],
+                    [CH, "세 번째 합격자… Jim!", { expr: "cool", pose: "point", to: JIM, ...PASS(JIM) }],
+                    [JIM, "감사합니다! 최선을 다하겠습니다!", { expr: "excited", pose: "wave", set: { [JIM]: { expr: "happy" } } }],
+                    [CH, "그리고 마지막 합격자는……", { expr: "blank", profile: null, sfx: "drum" }],
+                    [CH, "…Bonita!", { expr: "smug", pose: "point", to: BONITA, ...PASS(BONITA), set: { [A1]: { expr: "sad" }, [A2]: { expr: "cry" } } }],
+                    [BONITA, "꺄아~! 정말요?! 감사합니다!!", { expr: "excited", pose: "both", act: "jump", set: { [BONITA]: { expr: "happy" } } }],
+                    [DOO, "합격 축하해! 난 Doo라고 해. 잘 부탁한다!", { expr: "happy", pose: "wave", to: JIM, profile: null }],
+                    [JIM, "난 Jim이야. 우리 같이 힘을 합쳐서 늑대인간들을 무찌르자!", { expr: "excited", pose: "point", to: DOO }],
+                    [BONITA, "안녕, Phoebe! 우리 앞으로 잘 지내 보자~", { expr: "happy", pose: "wave", to: PHOEBE }],
+                    [PHOEBE, "흥… 늦게 온 주제에 안 뽑힐 줄 알았는데, 용케 뽑혔네?", { expr: "smug", pose: "hips", to: BONITA }],
+                    [BONITA, "……", { expr: "annoyed" }],
+                    [CH, "합격자들은 잘 들어라. 늑대인간들을 사냥하기 위해 오늘 밤, 빈 건물에서 모이도록!", { expr: "cool", pose: "point" }]] },
+            // Scene 6 · 빈 건물 — the full moon outside · the team splits up (no music)
+            { k: "scene", n: 6, place: "빈 건물 밖", sec: 7, bg: "bldout", fx: "moon", amb: ["wind"], who: [],
+                lines: [
+                    ["", "그날 밤. 폐허가 된 도시 위로 보름달이 떠오른다…", { sfx: "howl" }]] },
+            { k: "scene", n: 6, place: "빈 건물", sec: 44, bg: "emptybld", amb: ["room"], who: [DOO, BONITA, CH, JIM, PHOEBE],
+                cast: { [CH]: { expr: "cool", hold: "gun" }, [BONITA]: { expr: "cool", hold: "flamer" }, [DOO]: { expr: "cool" }, [JIM]: { expr: "cool", hold: "gun" }, [PHOEBE]: { expr: "smug", hold: "bow" } },
+                lines: [
+                    ["", "빈 건물 안. POWELL 대원들이 하나둘 집결한다."],
+                    [CH, "모두 모였군. 지금부터 1조와 2조로 나누어 순찰한다.", { expr: "cool", pose: "point", hold: "gun" }],
+                    [CH, "1조는 Doo와 Bonita. 2조는 Jim과 Phoebe다.", { expr: "cool", pose: "both" }],
+                    [CH, "나는 1조에 합류하겠다. 2조는 무슨 문제가 생기면 즉시 무전기로 알려라.", { expr: "cool", hold: "radio", to: JIM }],
+                    [JIM, "알겠습니다, 리더!", { expr: "cool", pose: "point", hold: "gun" }],
+                    [PHOEBE, "걱정 마세요. 제 화살이 있으니까요.", { expr: "smug", pose: "hips", hold: "bow" }],
+                    [CH, "좋다. 그럼 흩어져서 늑대인간들을 무찔러라!", { expr: "angry", pose: "both", hold: "gun" }],
+                    ["", "1조와 2조는 서로 다른 방향으로 흩어진다.", { sfx: "whoosh", set: { [JIM]: { gone: true }, [PHOEBE]: { gone: true } } }]] },
+            // Scene 7 · 건물 뒤쪽 — Phoebe shows off · the bottle (close-up) · the howl · the pack falls on Jim · she runs (no music)
+            { k: "scene", n: 7, place: "건물 뒤쪽", sec: 26, bg: "bldback", fx: "pack", amb: ["crickets", "wind"], who: [JIM, PHOEBE],
+                cast: { [JIM]: { expr: "blank", act: "sneak", hold: "gun" }, [PHOEBE]: { expr: "blank", act: "sneak", hold: "bow" } },
+                lines: [
+                    ["", "건물 뒤쪽. 2조 Jim과 Phoebe가 조심스럽게 순찰 중이다."],
+                    [PHOEBE, "…분위기가 왠지 싸늘하네.", { expr: "blank", set: { [JIM]: { act: "" }, [PHOEBE]: { act: "" } } }],
+                    [PHOEBE, "심심한데, 내 화살 실력 한번 보여 줄까?", { expr: "smug", pose: "hips", hold: "bow", to: JIM }],
+                    [PHOEBE, "저기 건물 뒤에 있는 빈 술병 보이지? 내가 저걸 명중시켜 볼게.", { expr: "smug", pose: "point", hold: "bow" }]] },
+            { k: "scene", n: 7, place: "건물 뒤쪽 · 클로즈업", sec: 6, bg: "bldback", fx: "bottle", amb: ["crickets"], who: [],
+                lines: [
+                    ["", "낡은 나무 상자 위에 놓인 빈 술병 하나…", {}]] },
+            { k: "scene", n: 7, place: "건물 뒤쪽", sec: 9, bg: "bldback", fx: "pack", amb: ["crickets", "wind"], who: [JIM, PHOEBE],
+                cast: { [JIM]: { expr: "shock", hold: "gun" }, [PHOEBE]: { expr: "smug", pose: "point", hold: "bow" } },
+                lines: [
+                    [JIM, "정말? 어디 한번 해 봐!", { expr: "excited", pose: "both", hold: "gun" }],
+                    ["", "Phoebe가 화살을 꺼내 시위를 당긴다…", { set: { [PHOEBE]: { expr: "cool", pose: "point", hold: "bow" } } }]] },
+            { k: "scene", n: 7, place: "건물 뒤쪽 · 클로즈업", sec: 9, bg: "bldback", fx: "bottle", amb: ["crickets"], who: [],
+                lines: [
+                    ["", "피융—!", { add: "arrow-in", sfx: "whoosh" }],
+                    ["", "쨍그랑!! 화살이 술병을 정확히 꿰뚫는다!", { add: "bottle-hit", sfx: ["pop", "slash"], flash: true }]] },
+            { k: "scene", n: 7, place: "건물 뒤쪽", sec: 40, bg: "bldback", fx: "pack", amb: ["crickets", "wind"], who: [JIM, PHOEBE],
+                cast: { [JIM]: { expr: "excited", hold: "gun" }, [PHOEBE]: { expr: "smug", pose: "hips", hold: "bow" } },
+                lines: [
+                    [JIM, "우와…! 대단한데? 정말 백발백중이야!", { expr: "excited", pose: "both", act: "hop", hold: "gun" }],
+                    [PHOEBE, "흥, 이 정도쯤이야.", { expr: "smug", pose: "hips", hold: "bow" }],
+                    ["", "아우우우우— 어디선가 늑대 울음소리가 들려온다.", { sfx: "howl" }],
+                    [PHOEBE, "…Jim, 방금 뭔가 못 들었어?", { expr: "shock", hold: "bow", to: JIM }],
+                    [JIM, "응? 아무것도 못 들었는데…", { expr: "blank", pose: "shrug", hold: "gun" }],
+                    ["", "그때— Jim의 뒤로 늑대인간 무리가 나타난다!", { add: "pk-l", sfx: ["growl", "sting"], flash: "red", set: { [PHOEBE]: { expr: "scared" } } }],
+                    ["", "늑대인간들이 Jim을 사정없이 공격한다!", { add: "pk-attack", claw: true, sfx: ["slash", "growl"], set: { [JIM]: { expr: "scared", act: "shake", hold: "" } } }],
+                    [JIM, "으아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", claw: true, flash: "red" }],
+                    ["", "…", { claw: true, sfx: "slash", set: { [JIM]: DEAD } }],
+                    [PHOEBE, "꺄아아아아악!!!", { expr: "scared", pose: "both", act: "shake", sfx: "scream" }],
+                    ["", "Phoebe는 비명을 지르며 건물 뒤쪽을 빠져나와 도망친다.", { set: { [PHOEBE]: { act: "run", expr: "cry", gone: true } } }]] },
+            // Scene 8 · 건물 외곽 — three behind her · one arrow, one wolf down (close-up) · three more in front · surrounded (no music)
+            { k: "scene", n: 8, place: "건물 외곽", sec: 18, bg: "bldout", fx: "pack", amb: ["wind"], who: [PHOEBE],
+                cast: { [PHOEBE]: { expr: "cry", act: "run", hold: "bow" } },
+                lines: [
+                    ["", "울면서 정신없이 도망치는 Phoebe."],
+                    ["", "그 뒤로 늑대인간 3마리가 무섭게 쫓아온다!", { add: "pk-l", sfx: "growl" }],
+                    [PHOEBE, "흐윽… 오지 마…! 오지 말라고!!", { expr: "cry", act: "run", hold: "bow" }],
+                    ["", "Phoebe가 뒤돌아 화살을 당긴다!", { set: { [PHOEBE]: { act: "", pose: "point", hold: "bow", expr: "angry" } } }]] },
+            { k: "scene", n: 8, place: "건물 외곽 · 클로즈업", sec: 8, bg: "bldout", fx: "pack", cls: "pk-l pk-close", amb: ["wind"], who: [],
+                lines: [
+                    ["", "피융— 퍽!", { add: "pk-shot", sfx: ["whoosh", "punch"] }],
+                    ["", "화살이 늑대인간 한 마리를 정확히 꿰뚫는다!", { add: "pk-dead1", sfx: "growl", flash: "red" }]] },
+            { k: "scene", n: 8, place: "건물 외곽", sec: 24, bg: "bldout", fx: "pack", cls: "pk-l pk-dead1", amb: ["wind"], who: [PHOEBE],
+                cast: { [PHOEBE]: { expr: "sweat", pose: "point", hold: "bow" } },
+                lines: [
+                    [PHOEBE, "해, 해냈다…!", { expr: "sweat", hold: "bow" }],
+                    ["", "하지만— 그녀의 앞에 또 다른 늑대인간 3마리가 나타난다!", { add: "pk-r", sfx: ["growl", "sting"], flash: "red", set: { [PHOEBE]: { expr: "scared" } } }],
+                    [PHOEBE, "아… 안 돼…", { expr: "scared", act: "shake", hold: "bow" }],
+                    ["", "앞뒤로 늑대인간 무리에게 포위당한 Phoebe…", { add: "pk-attack", sfx: "growl" }],
+                    [PHOEBE, "꺄아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", claw: true, flash: "red" }],
+                    ["", "…", { claw: true, sfx: "slash", light: "black", set: { [PHOEBE]: DEAD } }]] },
+            // Scene 9 · 건물 앞쪽 — no answer from team 2 · Doo goes to look · Bonita's licence · the romance (romantic music) · Doo's scream on the radio
+            { k: "scene", n: 9, place: "건물 앞쪽", sec: 60, bg: "bldfront", amb: ["crickets"], who: [CH, DOO, BONITA],
+                cast: { [CH]: { expr: "cool", hold: "radio" }, [DOO]: { expr: "cool" }, [BONITA]: { expr: "cool", hold: "flamer" } },
+                lines: [
+                    [CH, "2조, 여기는 Chrome. 어떻게 되어 가나…?", { expr: "cool", hold: "radio" }],
+                    ["", "치지직…… 무전기에서는 아무 응답이 없다.", { sfx: "tvoff" }],
+                    [CH, "2조! 응답하라! …이상하군.", { expr: "sweat", hold: "radio" }],
+                    [CH, "Doo, 2조가 걱정된다. 건물 뒤쪽으로 가 보고 상황을 무전으로 전해 줘.", { expr: "cool", pose: "point", hold: "radio", to: DOO }],
+                    [DOO, "알겠습니다! 금방 다녀오죠.", { expr: "cool", pose: "point" }],
+                    ["", "Doo가 건물 뒤쪽으로 사라진다.", { set: { [DOO]: { act: "run", gone: true } } }],
+                    [CH, "그런데 Bonita, 화염방사기 자격은 어떻게 취득한 거지?", { expr: "happy", hold: "gun", to: BONITA }],
+                    [BONITA, "어렸을 때부터 늑대인간들로부터 저를 보호하기 위해 익혔어요.", { expr: "cool", hold: "flamer" }],
+                    [BONITA, "이 화염방사기만 있으면 늑대인간 따위 하나도 무섭지 않아요!", { expr: "excited", pose: "both", hold: "flamer" }],
+                    [CH, "사실… 오디션에 늦어서 선입견을 갖고 봤었는데…", { expr: "shy", hold: "gun" }],
+                    [CH, "알고 보니 굉장히 씩씩하고 매력적인 여성이군.", { expr: "love", to: BONITA }],
+                    [BONITA, "어머… 사실 저도 처음부터 리더님께 관심이 있었어요…", { expr: "shy", to: CH }]] },
+            { k: "scene", n: 9, place: "건물 앞쪽", music: "apocromance", sec: 22, bg: "bldfront", fx: "hearts", amb: ["crickets"], who: [CH, BONITA],
+                cast: { [CH]: { expr: "love" }, [BONITA]: { expr: "shy" } },
+                lines: [
+                    ["", "♪ 로맨틱한 음악이 흐르고…"],
+                    ["", "Chrome이 Bonita에게 다가가 입을 맞춘다.", { sfx: "kiss", set: { [CH]: { act: "kiss", expr: "love" }, [BONITA]: { act: "kiss", expr: "love" } } }],
+                    ["", "Chrome이 상의를 벗어 던진다.", { set: { [CH]: { nude: true, act: "", expr: "love" } } }],
+                    ["", "Bonita 또한 상의를 벗고… 두 사람은 사랑을 나누기 시작한다.", { set: { [BONITA]: { nude: true, act: "sway", expr: "love" }, [CH]: { act: "sway" } } }]] },
+            { k: "scene", n: 9, place: "건물 앞쪽", sec: 20, bg: "bldfront", amb: ["crickets"], who: [CH, BONITA],
+                cast: { [CH]: { nude: true, expr: "love", act: "sway" }, [BONITA]: { nude: true, expr: "love", act: "sway" } },
+                lines: [
+                    ["", "치지직—!! 그때, 무전기에서 Doo의 비명 소리가 터져 나온다!", { music: "apocdread", sfx: ["tvoff", "scream"], flash: "red", pop: { e: "📻", at: CH }, set: { [CH]: { act: "", expr: "shock" }, [BONITA]: { act: "", expr: "scared" } } }],
+                    [CH, "Doo!! 무슨 일이 벌어진 거야?!", { expr: "shock", pose: "shrug", hold: "radio" }],
+                    ["", "Chrome과 Bonita는 서둘러 옷을 다시 입는다.", { set: { [CH]: { nude: false, expr: "angry", hold: "gun" }, [BONITA]: { nude: false, expr: "scared", hold: "flamer" } } }],
+                    [CH, "건물 뒤쪽이다. 어서 가 보자!", { expr: "angry", pose: "point", hold: "gun", act: "run" }]] },
+            // Scene 10 · 건물 뒤쪽 — nobody answers · Doo's body · three wolves · the gun and the flamethrower · Chrome falls
+            //   · the last grenade · the red-eyed leader · fire won't stop him · the grenade does · the pack runs (no music)
+            { k: "scene", n: 10, place: "건물 뒤쪽", music: "stop", sec: 70, bg: "bldback", fx: "pack", amb: ["wind"], who: [BONITA, DOO, CH],
+                cast: { [CH]: { expr: "sweat", hold: "gun", act: "sneak" }, [DOO]: { ...DEAD, hid: true }, [BONITA]: { expr: "scared", hold: "flamer", act: "sneak" } },
+                lines: [
+                    [CH, "Doo! Jim! Phoebe! 어디 있나?!", { expr: "shock", pose: "point", hold: "gun", set: { [CH]: { act: "" }, [BONITA]: { act: "" } } }],
+                    [BONITA, "다들 대답 좀 해 봐요!!", { expr: "scared", pose: "both", hold: "flamer" }],
+                    ["", "…아무도 대답하지 않는다.", { sfx: "howl" }],
+                    ["", "그때, Bonita가 바닥에 쓰러져 있는 무언가를 발견한다.", { sfx: "sting", set: { [DOO]: { hid: false } } }],
+                    [BONITA, "꺄악…! Doo예요…! 늑대인간에게 습격당한 것 같아요…", { expr: "scared", pose: "shrug", hold: "flamer" }],
+                    [CH, "젠장… Doo…!", { expr: "sad", hold: "gun" }],
+                    ["", "그 순간— 뒤에서 늑대인간 3마리가 쫓아온다!", { add: "pk-r", sfx: ["growl", "sting"], flash: "red", set: { [BONITA]: { expr: "scared" } } }],
+                    [CH, "물러서, Bonita!! 이거나 먹어라!!", { expr: "angry", pose: "point", hold: "gun", sfx: "burst" }],
+                    ["", "타타타타탕!!", { sfx: ["burst", "shot"], flash: true }],
+                    [CH, "여긴 내가 막을 테니 어서 도망쳐!!", { expr: "angry", pose: "point", hold: "gun", to: BONITA }],
+                    [BONITA, "싫어요! 당신을 내버려 두고 도망칠 수는 없어요!", { expr: "angry", pose: "both", hold: "flamer" }],
+                    ["", "Bonita가 화염방사기를 꺼내 늑대인간들에게 커다란 불길을 뿜어 댄다!", { add: "pk-fire-on", sfx: ["hiss", "growl"], flash: true, set: { [BONITA]: { expr: "angry", pose: "point", hold: "flamer" } } }],
+                    ["", "크아아앙—! 늑대인간들이 불길에 휩싸여 몸부림친다!", { sfx: ["growl", "hiss"] }],
+                    ["", "하지만 늑대인간 무리가 끝도 없이 몰려온다!", { drop: "pk-fire-on", add: "pk-attack", sfx: ["growl", "howl"] }],
+                    [CH, "끝도 없이 몰려오는군…!", { expr: "angry", hold: "gun", sfx: "burst", flash: true }],
+                    ["", "탕! 탕!…… 철컥. 철컥.", { sfx: ["shot", "switch"] }],
+                    [CH, "젠장, 총알이 떨어졌어…!", { expr: "sweat", pose: "shrug", hold: "gun" }],
+                    [CH, "Bonita… 제발… 도망가!!", { expr: "scared", pose: "both", to: BONITA }],
+                    ["", "늑대인간 무리가 Chrome에게 한꺼번에 달려든다!", { claw: true, sfx: ["slash", "growl", "scream"], flash: "red", set: { [CH]: { expr: "scared", act: "shake", hold: "" } } }],
+                    ["", "…", { claw: true, sfx: "slash", set: { [CH]: DEAD } }],
+                    [BONITA, "안 돼!!! Chrome!!!", { expr: "cry", pose: "both", act: "shake", sfx: "sob" }]] },
+            { k: "scene", n: 10, place: "건물 뒤쪽", sec: 64, bg: "bldback", fx: "pack", cls: "pk-l pk-r pk-far", amb: ["wind"], who: [BONITA, CH, DOO],
+                cast: { [CH]: DEAD, [DOO]: DEAD, [BONITA]: { expr: "cry", hold: "flamer" } },
+                lines: [
+                    [BONITA, "흑… 흐윽… Chrome…", { expr: "cry", hold: "flamer", sfx: "sob" }],
+                    ["", "그때, Chrome의 조끼에서 무언가가 굴러 나온다… 최후의 수류탄!", { pop: { e: "💣", at: CH } }],
+                    [BONITA, "…이걸로 끝장을 내 주겠어.", { expr: "angry", hold: "flamer", pop: { e: "💣", at: BONITA } }],
+                    ["", "크르르르릉…… 늑대인간 무리 뒤에서 거대한 늑대인간이 모습을 드러낸다.", { add: "pk-lead", sfx: ["growl", "sting"], flash: "red", set: { [BONITA]: { expr: "shock" } } }],
+                    ["", "어둠 속에서 번뜩이는… 붉은 눈.", { sfx: "growl" }],
+                    [BONITA, "붉은 눈…! 저 녀석이 리더야!", { expr: "shock", pose: "point", hold: "flamer" }],
+                    [BONITA, "(어릴 때 들었어… 늑대인간들은 리더가 당하면 나머지 무리도 모두 도망간다고…!)", { expr: "angry", hold: "flamer" }],
+                    [BONITA, "이거나 먹어라!!!", { expr: "angry", pose: "point", hold: "flamer", add: "pk-burnlead", sfx: "hiss", flash: true }],
+                    ["", "화르르륵—! 하지만 늑대인간 리더는 불길 속에서도 꿈쩍도 하지 않는다!", { sfx: ["hiss", "growl"] }],
+                    ["", "리더가 거대한 발톱을 치켜들고 Bonita에게 다가온다…!", { drop: "pk-burnlead", sfx: "growl", set: { [BONITA]: { expr: "scared", act: "shake" } } }],
+                    [BONITA, "…지금이야!!", { expr: "angry", pose: "point", hold: "grenade", act: "", sfx: "throw", pop: { e: "💣", at: BONITA, fly: true } }],
+                    ["", "콰과광—!!!", { add: "pk-blast", sfx: ["boom", "growl"], flash: true }],
+                    ["", "늑대인간 리더가 쓰러진다…", { sfx: "howl" }],
+                    ["", "죽은 리더를 본 늑대인간들이 겁에 질려 모두 도망친다!", { add: "pk-flee", sfx: "growl", set: { [BONITA]: { expr: "shock", act: "", hold: "flamer" } } }],
+                    [BONITA, "하아… 하아… 끝났어…", { expr: "sweat", pose: "shrug", hold: "flamer" }],
+                    ["", "Bonita는 다친 몸을 이끌고 건물 밖으로 빠져나간다.", { set: { [BONITA]: { act: "sneak", expr: "sad", gone: true } } }]] },
+            // Scene 11 · 건물 외곽 — the troopers · the news · the jeep · Bonita swears revenge and gets in (no music)
+            { k: "scene", n: 11, place: "건물 외곽", sec: 56, bg: "bldout", fx: "jeep", amb: ["wind"], who: [T1, BONITA, T2],
+                cast: { [T1]: { expr: "cool", hold: "gun" }, [T2]: { expr: "cool", hold: "gun" }, [BONITA]: { gone: true, expr: "sad", hold: "flamer" } },
+                lines: [
+                    ["", "건물 외곽. Trooper #1과 #2가 이미 도착해 있다."],
+                    ["", "그때 Bonita가 비틀거리며 걸어 나온다.", { set: { [BONITA]: { gone: false, act: "sneak" } } }],
+                    [T1, "괜찮습니까?! 나머지 POWELL 대원들은 어디 있습니까?", { expr: "shock", pose: "point", to: BONITA, set: { [BONITA]: { act: "" } } }],
+                    [BONITA, "Chrome과 Doo는… 늑대인간들에게 죽었어요…", { expr: "sad", hold: "flamer" }],
+                    [T1, "건물 다른 편에서 Phoebe와 Jim의 시신을 발견했습니다… 모두 죽은 것 같군요.", { expr: "sad", hold: "gun" }],
+                    [BONITA, "…모두들, 편히 잠드세요. 당신들의 희생을 절대 잊지 않을게요.", { expr: "cry", sfx: "sob" }],
+                    [T2, "많이 다치셨군요. 병원까지 모셔다 드리겠습니다. 차에 타시죠.", { expr: "happy", pose: "point", to: BONITA }],
+                    ["", "부르릉— 차 한 대가 도착한다.", { add: "jeep-in", sfx: "engine" }],
+                    [BONITA, "늑대인간들… 반드시 복수해 주겠어.", { expr: "angry", pose: "both", hold: "flamer" }],
+                    ["", "Bonita가 차에 올라탄다…", { set: { [BONITA]: { gone: true }, [T1]: { gone: true }, [T2]: { gone: true } } }],
+                    ["", "부르르릉—", { add: "jeep-off", sfx: "engine" }]] },
+            { k: "end", sec: 10, text: "The End", fade: "ruins", music: MC7_THEME },
+            { k: "credits", sec: 14, parts: ["lead", "support"] }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), apocalypse2001()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?
