@@ -10,6 +10,7 @@ export const GENRES = ["코미디", "액션", "판타지", "SF", "공포", "스�
 export const GENRE_EMOJI = { 코미디: "🤣", 액션: "💥", 판타지: "🧚", SF: "🛸", 공포: "👻", 스릴러: "🔪", 성인: "💋", 가족: "👨‍👩‍👧", 드라마: "🎭", 로맨스: "💘", 뮤지컬: "🎵", 어드벤처: "🗺️" };
 
 // 띠 = the age rating · age: index in AGE_ORDER the player needs at least
+//   (빨간띠 · 불띠 · 이모띠 · 이모부띠 · HYHG띠 are all shown in red)
 export const AGE_ORDER = ["Baby", "Young Adult", "Adult", "Middle-Aged", "Senior"];
 export const RATINGS = [
     { id: "white", name: "흰띠", color: "#f8fafc", ink: "#111", age: 0 },
@@ -18,11 +19,11 @@ export const RATINGS = [
     { id: "bam", name: "밤띠", color: "#7c4a1e", ink: "#fff", age: 1 },
     { id: "red", name: "빨간띠", color: "#dc2626", ink: "#fff", age: 1 },
     { id: "water", name: "물띠", color: "#0ea5e9", ink: "#fff", age: 2 },
-    { id: "fire", name: "불띠", color: "#f97316", ink: "#fff", age: 2 },
+    { id: "fire", name: "불띠", color: "#dc2626", ink: "#fff", age: 2 },
     { id: "flower", name: "꽃띠", color: "#ec4899", ink: "#fff", age: 2 },
-    { id: "emo", name: "이모띠", color: "#7c3aed", ink: "#fff", age: 3 },
-    { id: "emobu", name: "이모부띠", color: "#1f2937", ink: "#fde68a", age: 3 },
-    { id: "hyhg", name: "HYHG띠", color: "#facc15", ink: "#111", age: 4 }
+    { id: "emo", name: "이모띠", color: "#dc2626", ink: "#fff", age: 3 },
+    { id: "emobu", name: "이모부띠", color: "#dc2626", ink: "#fff", age: 3 },
+    { id: "hyhg", name: "HYHG띠", color: "#dc2626", ink: "#fff", age: 4 }
 ];
 export const RATING_BY_ID = Object.fromEntries(RATINGS.map(r => [r.id, r]));
 export const ratingText = id => { const r = RATING_BY_ID[id]; return r ? `${r.name} · ${r.age === 0 ? "모든 연령" : AGE_ORDER[r.age] + "부터"}` : "-"; };
