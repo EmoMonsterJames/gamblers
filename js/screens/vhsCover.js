@@ -80,7 +80,7 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.hanja);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     // roomAdd: px more for the big title (a short picture still leaves room to spare)
     const room = small ? 104 : (SP.roomAdd || 0) + 300 - (SP.noLogo ? 14 : 52) - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
@@ -99,12 +99,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // titlePic: { src, size, box } — the movie's own vertical Korean title, cut out of its cover picture as one tall strip
         const T = SP.titlePic, room2 = room + (small ? 40 : 22);
         title = h("div.vs-title.t-pics", cropEl("i.vs-pict.ko1", T.src, T.box, { height: room2 + "px", aspectRatio: ratio(T.size, T.box) }));
-    } else if (SP.hanja) {
-        // hanja: { src, size, boxes } — the poster's brush-stroke 漢字, cut out one by one and stacked big down the spine · the Korean title small beside them (one dot a letter)
-        //   (a wide letter is made shorter, so none is wider than the room left beside the dots)
-        const T = SP.hanja, each = Math.floor((room + (small ? 0 : 24)) / T.boxes.length), wide = small ? 30 : 46;
-        const hOf = bx => Math.min(each, Math.floor(wide * (bx[3] - bx[1]) * T.size[1] / ((bx[2] - bx[0]) * T.size[0])));
-        title = h("div.vs-title.t-hanja", h("div.vs-hj", T.boxes.map(bx => cropEl("i.vs-glyph", T.src, bx, { height: hOf(bx) + "px", aspectRatio: ratio(T.size, bx) }))),
+    } else if (SP.neonTitle) {
+        // neonTitle: "熱情男女" — the 漢字 title as a glowing red neon sign, one letter under another · the Korean title small beside it, one yellow dot a letter
+        const chars = Array.from(SP.neonTitle), fs = Math.min(small ? 20 : 42, Math.floor((room + (small ? 0 : 20)) / chars.length / 1.08));
+        title = h("div.vs-title.t-neonhj", h("div.vs-nhj", { style: { fontSize: fs + "px" } }, chars.map((ch, i) => h("i", { style: { "--d": (i * 0.7).toFixed(1) + "s" } }, ch))),
             h("div.vs-kdots", Array.from(m.ko).map(ch => h("i", ch))));
     } else if (SP.goldTitle) {
         // goldTitle: the Korean title in a moody, sultry gold lettering (brushed serif · gold gradient · a warm glow), one letter under another

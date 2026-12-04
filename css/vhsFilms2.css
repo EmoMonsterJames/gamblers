@@ -273,25 +273,28 @@
 /* the spine's still: the two from the picture, across the spine's width */
 .vhs-spine.f-hand .vs-picstill { height: auto; width: 64px; border: 1.5px solid #1c1917; border-radius: 2px; }
 
-/* ================================================================ 💋 열정남녀 (The Secrets) */
-/* set: The Secrets 클럽 옥상 — a neon city at night · palm trees · a lit doorway on the right · the club's neon sign */
+/* ================================================================ 💋 열정남녀 (Night Of The Bells) */
+/* set: The Secrets — a secret club: dark velvet walls, coloured light beams from above, a glossy dance floor · the club's neon sign · a mirror ball */
 .bg-secrets { background:
-    linear-gradient(180deg, #fffbeb, #fde68a) 88% 74% / 11% 50% no-repeat,
-    linear-gradient(180deg, #c4b5fd, #7c3aed) 88% 76% / 14% 56% no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 6px, #f0abfc66 6px 8px) 8% 64% / 60% 20% no-repeat,
-    repeating-linear-gradient(90deg, #1e1b4b 0 22px, transparent 22px 30px, #312e81 30px 46px, transparent 46px 56px, #3b0764 56px 70px, transparent 70px 78px) 0 66% / 100% 26% no-repeat,
-    linear-gradient(180deg, #3b0764, #1e1b4b) 0 100% / 100% 30% no-repeat,
-    linear-gradient(180deg, #0b1036 0%, #2e1065 40%, #be185d 66%, #4c1d95 70%); }
-.vp-scene.bg-secrets .vp-deco::before { content: "🌴"; position: absolute; left: 2%; top: 12%; font-size: clamp(40px, 9vw, 96px); filter: brightness(.35) saturate(.4); }
-.vp-scene.bg-secrets .vp-deco::after { content: "The Secrets"; position: absolute; left: 50%; top: 6%; translate: -50% 0; padding: 2px 12px; border: 2px solid #f9a8d4; border-radius: 6px; color: #fdf2f8;
+    conic-gradient(from 165deg at 28% 0%, transparent 0 8deg, #f0abfc40 8deg 16deg, transparent 16deg) 0 0 / 100% 72% no-repeat,
+    conic-gradient(from 175deg at 74% 0%, transparent 0 8deg, #a78bfa40 8deg 17deg, transparent 17deg) 0 0 / 100% 72% no-repeat,
+    repeating-linear-gradient(90deg, #ffffff12 0 2px, transparent 2px 44px) 0 100% / 100% 30% no-repeat,
+    linear-gradient(180deg, #4c1d95, #1e1b4b) 0 100% / 100% 30% no-repeat,
+    repeating-linear-gradient(90deg, #3b0a2a 0 14px, #2a0720 14px 28px) 0 0 / 100% 72% no-repeat,
+    #1a0514; }
+.vp-scene.bg-secrets .vp-deco::before { content: "🪩"; position: absolute; left: 50%; top: 2%; translate: -50% 0; font-size: clamp(22px, 4.6vw, 46px); filter: drop-shadow(0 0 8px #f0abfc); }
+.vp-scene.bg-secrets .vp-deco::after { content: "The Secrets"; position: absolute; right: 6%; top: 8%; padding: 2px 12px; border: 2px solid #f9a8d4; border-radius: 6px; color: #fdf2f8;
     font: 400 clamp(14px, 3vw, 30px)/1.1 'Great Vibes', 'Yellowtail', cursive; white-space: nowrap; text-shadow: 0 0 6px #ec4899, 0 0 14px #ec4899; box-shadow: 0 0 10px #ec489988, inset 0 0 8px #ec489966; }
 
-/* 📼 중간표지 (font "passion"): the poster's 漢字 stacked down a cream spine · the Korean title small, one yellow dot a letter, beside them */
-.vhs-spine.f-passion { color: #7f1d1d !important; }
-.vhs-spine.f-passion .vs-top small { color: #7f1d1d; }
-.vs-title.t-hanja { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 0; }
-.vs-hj { display: flex; flex-direction: column; align-items: center; }
-.vs-hj .vs-glyph { filter: none; -webkit-mask-image: none; mask-image: none; }
+/* 📼 중간표지 (font "passion"): a neon night · 熱情男女 as a red neon sign down the spine (a flicker now and then) · the Korean title small, one yellow dot a letter, beside it · the two women as the still */
+.vhs-spine.f-passion { color: #fde68a !important; }
+.vhs-spine.f-passion .vs-top small { color: #fbcfe8; }
+.vs-title.t-neonhj { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 0; }
+.vs-nhj { display: flex; flex-direction: column; align-items: center; line-height: 1.04; }
+.vs-nhj i { font-style: normal; font-family: 'Song Myung', 'Noto Serif KR', 'Noto Sans KR', serif; font-weight: 400; color: #ffd6dc; -webkit-text-stroke: .7px #ff1744;
+    text-shadow: 0 0 3px #ff1744, 0 0 6px #ff1744, 0 0 12px #ff0033, 0 0 20px #ff0033, 0 0 32px #d50000; animation: vsNeonFlick 5s linear var(--d) infinite; }
+@keyframes vsNeonFlick { 0%, 91%, 95%, 100% { opacity: 1; } 92%, 94% { opacity: .45; } }
+.vhs-spine.f-passion .vs-picstill { height: auto; width: 64px; border: 1.5px solid #f9a8d4; border-radius: 2px; box-shadow: 0 0 6px #ec4899aa; }
 .vs-kdots { display: flex; flex-direction: column; gap: 3px; }
 .vs-kdots i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #fde047; border: 1.5px solid #dc2626; color: #111; font: 900 8px/1 'Noto Sans KR', sans-serif; font-style: normal; }
 .vhs-spine.small .vs-kdots i { width: 9px; height: 9px; font-size: 6px; border-width: 1px; }
@@ -306,8 +309,32 @@
 /* 📼 뒷표지: a neon night · the English title in a sultry script · 2 stills · the plot · 제작년월일 · the promo line */
 .vhs-back.l-passion { grid-template-rows: auto auto auto 1fr auto auto auto; background: linear-gradient(180deg, #0b1036, #2e1065 45%, #831843); color: #fdf2f8; }
 .vb-ps-head { display: flex; align-items: center; gap: 6px; } .vb-ps-head b { font: 400 11px 'Lilita One', sans-serif; letter-spacing: .06em; color: #fde68a; }
-.vb-ps-en { text-align: center; font: 400 34px/1 'Great Vibes', 'Yellowtail', cursive; color: #fbcfe8; text-shadow: 0 0 6px #ec4899, 0 0 14px #db2777; white-space: nowrap; padding: 2px 0 4px; }
+.vb-ps-en { text-align: center; font: 400 27px/1 'Great Vibes', 'Yellowtail', cursive; color: #fbcfe8; text-shadow: 0 0 6px #ec4899, 0 0 14px #db2777; white-space: nowrap; padding: 2px 0 4px; }
 .vb-ps-stills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .vb-ps-stills .vstill { border-color: #f9a8d4aa; }
 .vhs-back.l-passion .vb-plot { color: #fce7f3; font-size: 8.5px; line-height: 1.3; padding: 3px 5px; }
 .vb-ps-promo { margin: 0; text-align: center; font: 400 10.5px/1.2 'Jua', sans-serif; color: #fde047; text-shadow: 0 0 6px #ec4899; }
+/* 🚿 title "curtain": a tiled bathroom, the shower running behind a drawn pink curtain — the English title a dark, blurred silhouette through it
+   · 3.6s: the curtain is pulled open to both sides, the title comes clear · then the Korean title slowly comes in and fades away again */
+.vp-title.s-curtain { overflow: hidden; background:
+    repeating-linear-gradient(0deg, #94a3b8 0 2px, transparent 2px 38px), repeating-linear-gradient(90deg, #94a3b8 0 2px, transparent 2px 38px),
+    linear-gradient(180deg, #e0f2fe, #bae6fd 70%, #7dd3fc); }
+.vp-title.s-curtain .vp-sc-rail { position: absolute; z-index: 4; left: 3%; right: 3%; top: 5%; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #f8fafc, #94a3b8); box-shadow: 0 1px 2px #0005; }
+.vp-title.s-curtain .vp-sc-curtain { position: absolute; z-index: 3; top: calc(5% + 3px); bottom: 0; width: 51%; opacity: .68;
+    background: repeating-linear-gradient(90deg, #fbcfe8 0 16px, #f9a8d4 16px 26px, #fbcfe8 26px 34px); box-shadow: inset 0 -30px 40px #db277722; }
+.vp-title.s-curtain .vp-sc-curtain::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 8px; background: radial-gradient(circle, #e2e8f0 0 3px, transparent 3.5px) 0 0 / 26px 8px repeat-x; }
+.vp-title.s-curtain .vp-sc-curtain.l { left: 0; transform-origin: left center; animation: vpScOpenL 1.3s cubic-bezier(.5, 0, .3, 1) 3.6s forwards; }
+.vp-title.s-curtain .vp-sc-curtain.r { right: 0; transform-origin: right center; animation: vpScOpenR 1.3s cubic-bezier(.5, 0, .3, 1) 3.6s forwards; }
+@keyframes vpScOpenL { to { transform: scaleX(.16); } }
+@keyframes vpScOpenR { to { transform: scaleX(.16); } }
+.vp-title.s-curtain .vp-sc-drop { position: absolute; z-index: 1; top: 8%; left: var(--x); width: 2px; height: 16px; border-radius: 2px; background: #38bdf8aa; animation: vpScDrop var(--t) linear var(--d) infinite; }
+@keyframes vpScDrop { from { transform: translateY(0); opacity: .9; } to { transform: translateY(70vh); opacity: 0; } }
+.vp-title.s-curtain .vp-sc-steam { position: absolute; z-index: 2; inset: -10%; background: radial-gradient(ellipse at 30% 40%, #ffffffaa, transparent 40%), radial-gradient(ellipse at 70% 60%, #ffffff99, transparent 45%); animation: vpScSteam 6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes vpScSteam { from { transform: translate(-3%, 2%); opacity: .5; } to { transform: translate(3%, -3%); opacity: .85; } }
+.vp-title.s-curtain .vp-en { position: relative; z-index: 2; font: 400 clamp(32px, 7vw, 76px)/1.1 'Great Vibes', 'Yellowtail', cursive; color: #0f0a2e; text-shadow: none; filter: blur(2.5px);
+    animation: vpScSway 1.6s ease-in-out infinite alternate, vpScReveal 1.4s ease 4.2s forwards; }
+@keyframes vpScSway { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+@keyframes vpScReveal { to { filter: blur(0); color: #fdf2f8; text-shadow: 0 0 8px #ec4899, 0 0 18px #db2777, 2px 2px 0 #831843; transform: none; } }
+.vp-title.s-curtain .vp-ko { position: relative; z-index: 5; transform: none; transition: none; color: #fff; font-family: 'Black Han Sans', sans-serif; text-shadow: 0 0 10px #db2777, 3px 3px 0 #831843; }
+.vp-title.s-curtain .vp-ko.show { animation: vpScKo 5.4s ease forwards; }
+@keyframes vpScKo { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }

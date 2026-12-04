@@ -20,7 +20,7 @@ const BY_BG = {
     // 감자도둑과 찐빵도둑 · 42항공모함특수단
     realty: ["room", "chatter"], apartment: ["room"], aptout: ["room", "cars"],
     // 열정남녀
-    secrets: ["cars", "crickets"],
+    secrets: ["chatter", "room"],
     tower: ["room", "chatter"], jetpit: ["engine"], airsky: ["wind", "engine"], snowpeak: ["wind"], briefing: ["room"], airdeck: ["wind", "engine"],
     tvshow: ["crowd"], busstop: ["cars", "birds"], bus: ["engine"], road: ["engine", "crickets"], castleout: ["wind", "crickets"], dining: ["room"], castleroom: ["room", "wind"], bath: ["water"], castletop: ["wind", "storm"]
 };
