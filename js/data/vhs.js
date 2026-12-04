@@ -3530,7 +3530,7 @@ const cherryBukie = () => {
         music: "cbtitle",
         cover: {
             // 중간표지: the logo · the Korean title (vertical · big · hand-lettered like the picture's, typo fixed) · no English title · 1 still: the two from the picture
-            spine: { font: "hand", sub: "none", roomAdd: 50, bg: "linear-gradient(180deg, #f7f3ea, #efe7d6)", picStill: { src: CB_PIC, size: CB_SIZE, box: [0.05, 0.12, 0.95, 0.75] } },
+            spine: { font: "hand", sub: "none", roomAdd: 40, bg: "linear-gradient(180deg, #f7f3ea, #efe7d6)", picStill: { src: CB_PIC, size: CB_SIZE, box: [0.05, 0.12, 0.95, 0.75] } },
             // 앞표지: the promo line on top (만화체) · the picture (the city street) · the logo · the Korean title big across · the English title small under it
             front: { bg: "#f7f3ea", cherry: { src: CB_PIC, size: CB_SIZE, box: CB_PHOTO, promo: "배꼽잡는 두 콤비가 떴다!!!" } },
             // 뒷표지: 3 stills down the left · the plot · 주연 · 조연 · 제작 (date) on the right · the logo (no titles · no promo)
@@ -3789,7 +3789,98 @@ const airFleet42 = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 열정남녀 (The Secrets · HYHG Film · James)
+//   title: { style: "neon" } — the city at night, the club's neon sign "The Secrets" · music: passion (title · The End) · passionclub · passionspy
+//   new set: secrets (The Secrets 클럽 옥상 — a neon city at night, palm trees, a lit doorway)
+//   subtitles: every line ≥ 1s + 1s per 5 characters (spaces not counted), never under 2s — each line carries its own sec (PL), the scene is their sum
+//   cover: images/movies/passion_front.jpg (1333×2000 — the poster; its Korean title has a typo "열정납녀", so the Korean title is drawn anew)
+//     spine { hanja } (the poster's 漢字 stacked + the Korean title small) · front { passion } (the picture down to the women's waist, cream paper under it) · back { passion }
+const PL_PIC = "images/movies/passion_front.jpg", PL_SIZE = [1333, 2000];
+const PL_HANJA = [[0.045, 0.705, 0.238, 0.905], [0.244, 0.705, 0.508, 0.905], [0.512, 0.705, 0.722, 0.905], [0.728, 0.705, 0.965, 0.905]];
+const passionLovers = () => {
+    const P = n => findPid(n);
+    const LILY = "Lily", NIA = "Nia", MAX = "Max";
+    const SW = { outfit: "bikini" };   // a rooftop pool party: everyone in swimwear
+    // a line that stays up 1s + 1s per 5 characters (spaces not counted), at least 2s · a scene as long as its lines
+    const PL = (who, text, meta = {}) => [who, text, { sec: Math.max(2, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10), ...meta }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0));
+    const S1 = [
+        PL("", "화려한 네온이 빛나는 도시의 밤. 비밀 회원제 클럽 'The Secrets'의 옥상."),
+        PL(NIA, "Lily, 오늘 밤 옥상은 우리 둘뿐이야~", { expr: "love", pose: "wave", to: LILY }),
+        PL(LILY, "쉿, 여기선 벽에도 귀가 있대. 이 클럽은 비밀을 사고파는 곳이잖아.", { expr: "smug", pose: "point" }),
+        PL(NIA, "그래서 더 짜릿한걸? 이리 와 봐.", { expr: "love", to: LILY }),
+        PL("", "네온 불빛 아래, 서로를 끌어안는 두 여자…", { sfx: "kiss", set: { [LILY]: { act: "kiss", expr: "love" }, [NIA]: { act: "kiss", expr: "love" } } }),
+        PL("", "끼이익— 그때, 옥상 문이 열린다.", { sfx: "door", music: "stop", set: { [MAX]: { gone: false }, [LILY]: { act: "", expr: "shock" }, [NIA]: { act: "", expr: "shock" } } }),
+        PL(MAX, "…실례합니다. 공사 마무리하러 왔는데요.", { expr: "blank", pop: { e: "👷", at: MAX } }),
+        PL(LILY, "어머! 당신 누구야?! 옷은 다 어디 두고 왔어?!", { expr: "shock", pose: "both", act: "shake", to: MAX }),
+        PL(MAX, "덥잖아요. 원래 밤 공사는 이렇게 합니다.", { expr: "cool", pose: "hips", music: "passionclub" }),
+        PL(NIA, "(속삭이며) Lily… 저 남자 근육 좀 봐.", { expr: "love", to: LILY }),
+        PL(LILY, "정신 차려, Nia. 수상해. 이 시간에 무슨 공사야?", { expr: "annoyed", to: NIA }),
+        PL(MAX, "신경 쓰지 마세요. 저는 그냥… 문틀만 고치고 갈 겁니다.", { expr: "smug", pose: "wave" }),
+        PL("", "그런데 Max의 시선은 두 여자가 아닌, 옥상 구석의 낡은 금고를 향하고 있었다.", { music: "tense", pop: { e: "🔒", at: MAX } })];
+    const S2 = [PL(MAX, "(속으로) 크크… 회원들의 비밀 장부가 저 안에 있지.", { expr: "evil" })];
+    const S3 = [
+        PL(LILY, "Nia, 저 남자가 노리는 건… 우리가 아니라 금고야!", { expr: "shock", pose: "point", to: NIA }),
+        PL(NIA, "뭐? 그 금고엔 클럽 회원들 비밀이 전부 들어 있잖아!", { expr: "shock", pose: "both" }),
+        PL(LILY, "그 장부엔 내 비밀도 적혀 있다고!", { expr: "scared", pose: "both" }),
+        PL(NIA, "내 비밀도!!", { expr: "scared", act: "shake" }),
+        PL("", "두 여자의 눈빛이 번뜩인다. 작전 개시!", { sfx: "sting", music: "passionspy", set: { [LILY]: { expr: "evil" }, [NIA]: { expr: "evil" } } }),
+        PL(NIA, "어머~ 아저씨, 저 금고 좀 열어 줄래요? 문이 너무 무거워서~", { expr: "love", pose: "wave", act: "wiggle", to: MAX }),
+        PL(MAX, "물론이죠, 아가씨. 제가 이 분야 전문입니다.", { expr: "excited", pose: "both" }),
+        PL("", "철커덕— 금고가 열리고, Max가 장부를 꺼내 드는 순간!", { sfx: "door", pop: { e: "📒", at: MAX }, set: { [MAX]: { hold: "paper", expr: "evil" } } }),
+        PL(LILY, "지금이야, Nia!", { expr: "angry", pose: "point", act: "stomp" }),
+        PL("", "Nia가 Max의 안전모를 눈 아래까지 푹 눌러 버린다!", { sfx: "whoosh", pop: { e: "⛑️", at: MAX }, set: { [MAX]: { expr: "dizzy", act: "shake" }, [NIA]: { expr: "tongue", pose: "both" } } }),
+        PL(MAX, "으앗! 앞이 하나도 안 보여!!", { expr: "dizzy", act: "shake", pose: "both" }),
+        PL("", "그 틈에 장부를 낚아채는 Lily.", { sfx: "pop", set: { [LILY]: { hold: "paper", expr: "excited" }, [MAX]: { hold: "" } } }),
+        PL(MAX, "내 장부!! 거기 서!!", { expr: "angry", act: "run", to: LILY }),
+        PL(NIA, "잘 가요, 근육 아저씨~♡", { expr: "tongue", pose: "wave", to: MAX }),
+        PL("", "발을 헛디딘 Max는 옥상 수영장으로 풍덩!", { sfx: "splash", flash: true, set: { [MAX]: { act: "fall", expr: "dizzy" } } }),
+        PL("", "물에 빠진 Max는 허우적허우적… 장부를 펼쳐 보는 두 여자.", { music: "passionclub", set: { [MAX]: { gone: true } } }),
+        PL(LILY, "어디 보자… 'Max: 고소공포증 있음. 안전모 없으면 잠도 못 잠.'", { expr: "smug", hold: "paper" }),
+        PL(NIA, "푸하하! 자기 비밀을 지우러 몰래 들어왔던 거잖아!", { expr: "excited", act: "laugh", sfx: "laugh" }),
+        PL(LILY, "그럼 우리 비밀은… 이렇게 찢어 버리면 끝!", { expr: "evil", hold: "paper", sfx: "whoosh" }),
+        PL(LILY, "자, 그럼… 하던 거 마저 할까?", { expr: "love", hold: "", to: NIA }),
+        PL("", "다시 네온 불빛 아래 서로를 끌어안는 두 여자. The Secrets의 밤은 깊어만 간다…", { music: "passion", sfx: "kiss", set: { [LILY]: { act: "kiss", expr: "love" }, [NIA]: { act: "kiss", expr: "love" } } })];
+    return {
+        id: "m_passion_lovers", builtin: true,
+        en: "The Secrets", ko: "열정남녀",
+        brand: "hyhg", nation: "Emo World", date: "90-08-15", creator: "James", stock: { maps: 60, shops: 90, spread: true }, bodyCount: [],
+        genres: ["로맨스", "코미디"], rating: "white", stars: 3, quality: 3, lgbtq: true,
+        cast: [
+            { ko: "릴리킴", pid: P("릴리킴"), role: LILY, part: "lead", sexy: true, look: SW },
+            { ko: "인디아그레이브스", pid: P("인디아그레이브스"), role: NIA, part: "lead", sexy: true, look: SW },
+            { ko: "근육데빌", pid: P("근육데빌"), role: MAX, part: "lead", look: SW }
+        ],
+        plot: "화려한 네온이 빛나는 도시의 밤, 비밀 회원제 클럽 'The Secrets'의 옥상. 단둘이 뜨거운 시간을 보내던 Lily와 Nia 앞에 안전모만 쓴 정체불명의 근육남 Max가 나타난다. 그런데 Max가 노리는 것은 두 여자가 아닌, 클럽 금고 속 회원들의 비밀 장부였는데…!",
+        tagline: "음모와 섹스가 뒤얽힌 The Secrets 클럽에 당신을 초대합니다!",
+        music: "passion",
+        cover: {
+            // 중간표지: the logo · the poster's 漢字 title stacked big down the spine · the Korean title (typo fixed) small in yellow dots beside it (no English title · no still)
+            spine: { font: "passion", sub: "none", still: false, bg: "#fbf7e2", hanja: { src: PL_PIC, size: PL_SIZE, boxes: PL_HANJA } },
+            // 앞표지: the poster — its picture cut at the women's waist, the cream paper rising up to there · the 漢字 title · the Korean title (typo fixed) in dots · the 띠
+            front: { bg: "#fbf7e2", passion: { src: PL_PIC, size: PL_SIZE, art: [0, 0.06, 1, 0.62], hanja: [0.045, 0.705, 0.965, 0.905] } },
+            // 뒷표지: the logo · the English title big in a sultry script · 2 stills · the plot · 제작년월일 · the promo line at the foot · the 띠
+            back: { passion: true, stills: [
+                { bg: "secrets", who: [{ r: LILY, expr: "love", ...SW }, { r: NIA, expr: "love", ...SW }] },
+                { bg: "secrets", props: ["🔒"], who: [{ r: MAX, expr: "evil", pose: "hips", hold: "paper", ...SW }, { r: LILY, expr: "shock", pose: "point", ...SW }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 12, style: "neon", neon: "The Secrets", music: "passion", koAt: 8000, koSfx: "sting" },
+            { k: "cast", sec: 9, parts: ["lead"] },
+            // Scene 1 · The Secrets 클럽 옥상 — the two women in each other's arms · the door opens: Max in a hard hat · his eyes on the safe
+            { k: "scene", n: 1, place: "The Secrets 클럽 · 옥상", music: "passionclub", sec: SEC(S1), bg: "secrets", who: [LILY, NIA, MAX],
+                cast: { [LILY]: { expr: "love" }, [NIA]: { expr: "love" }, [MAX]: { expr: "blank", gone: true } }, lines: S1 },
+            { k: "scene", n: 1, place: "The Secrets 클럽 · 옥상", sec: SEC(S2), bg: "secrets", close: true, who: [MAX],
+                cast: { [MAX]: { expr: "evil" } }, lines: S2 },
+            // the plan · the hard hat pulled down · the ledger snatched · Max in the pool · his secret · back in each other's arms
+            { k: "scene", n: 1, place: "The Secrets 클럽 · 옥상", sec: SEC(S3), bg: "secrets", who: [LILY, NIA, MAX],
+                cast: { [LILY]: { expr: "shock" }, [NIA]: { expr: "shock" }, [MAX]: { expr: "smug" } }, lines: S3 },
+            { k: "end", sec: 6, text: "The End", music: "passion" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

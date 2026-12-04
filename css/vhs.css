@@ -95,7 +95,7 @@
 @keyframes vhsBounce { from { transform: translateY(-4px) rotate(-2deg); } to { transform: translateY(6px) rotate(2deg); } }
 .vp-cast { background: linear-gradient(135deg, #7c2d12, #000); }
 .vp-cast-card { display: grid; justify-items: center; gap: 4px; animation: vhsPop .35s ease; }
-.vp-cast-card b { font-size: 28px; } .vp-cast-card small { font-size: 18px; color: #fde68a; } .vp-cast-card i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #ef4444; }
+.vp-cast-card b { font-size: 28px; } .vp-cast-card small { font-size: 18px; color: #fde68a; } .vp-cast-card > i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #ef4444; }
 @keyframes vhsPop { from { transform: scale(.4) rotate(-10deg); opacity: 0; } }
 .vp-scene { position: absolute; inset: 0; }
 .vp-props { position: absolute; top: 8%; left: 0; right: 0; display: flex; justify-content: space-around; font-size: clamp(26px, 5vw, 48px); }

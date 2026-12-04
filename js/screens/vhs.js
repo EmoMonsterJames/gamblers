@@ -391,7 +391,8 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     lab: "극비 연구소", range: "사격장", govoffice: "정부청사", vault: "비밀 창고", shabby: "허름한 집", resort: "리조트",
     surgery: "수술실", devoffice: "회사 사무실", smoking: "흡연라운지", therapy: "상담실", clinic: "병원 상담실",
     realty: "부동산", apartment: "아파트 객실", aptout: "아파트 복도",
-    tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크" };
+    tower: "공군 기지 사령탑", jetpit: "조종실", airsky: "하늘", snowpeak: "설산 꼭대기", briefing: "작전 회의실", airdeck: "이착륙 데크",
+    secrets: "The Secrets 클럽 옥상" };
 // 🔌 사라 · live electric cords tangled over a basement wall: a fuse box, a cracked socket, frayed copper ends
 const WIRES_SVG = `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <rect x="300" y="18" width="62" height="78" rx="4" fill="#3f3f46" stroke="#18181b" stroke-width="3"/><path d="M308 30h46M308 44h46M308 58h46" stroke="#18181b" stroke-width="3"/><circle cx="331" cy="80" r="6" fill="#facc15" opacity=".8"/>
@@ -560,6 +561,10 @@ const STYLES = {
     vagpanic:    { ko: "🏃‍♀️ 이쁜이 수술 (도망쳐!!!)", bpm: 196, wave: "square", mel: [24, 23, 24, 23, 24, 19, 16, 12, 24, 23, 24, 23, 26, 24, 21, 19], bass: [0, 0, 7, 7], drums: "kskskkss", vol: 0.016 },
     vagdom:      { ko: "🖤 이쁜이 수술 (가죽 채찍)", bpm: 92, wave: "sawtooth", mel: [12, _, _, 15, _, 12, 17, _, 15, _, 12, _, 10, _, 12, _], bass: [0, 0, 3, 5], drums: "k_skk_s_", vol: 0.014 },
     sarahkill:   { ko: "🔌 사라 (전기 살인)", bpm: 150, wave: "sawtooth", mel: [12, _, 12, 13, _, 12, 18, _, 17, _, 13, _, 12, _, 11, _, 12, _, 12, 13, _, 19, 18, _, 17, _, 13, 12, 11, _, 6, _], bass: [0, 0, 6, 5, 0, 0, 1, 0], drums: "k_sk_ks_", vol: 0.016 },
+    // 💋 열정남녀: a slow, sultry swing (the title · The End) · a cool lounge groove on the rooftop · a sneaky, tiptoeing caper (the plan)
+    passion:     { ko: "💋 열정남녀 (타이틀)", bpm: 84, wave: "triangle", mel: [12, _, 15, 17, 19, _, 17, 15, 12, _, 10, _, 12, _, _, _, 15, _, 17, 19, 22, _, 19, 17, 15, _, 12, _, 10, _, _, _], bass: [0, 0, 5, 5, 3, 3, 7, 7], drums: "k__hs__h", swing: true },
+    passionclub: { ko: "🌃 열정남녀 (The Secrets 옥상)", bpm: 100, wave: "sine", mel: [24, _, 22, _, 19, _, 22, 24, _, _, 19, _, 17, _, 15, _], bass: [0, 7, 5, 3], drums: "k_h_s_h_", swing: true, vol: 0.012 },
+    passionspy:  { ko: "🕵️ 열정남녀 (작전 개시)", bpm: 120, wave: "square", mel: [12, _, 15, _, 12, _, 15, _, 18, 17, _, 15, _, 12, _, _], bass: [0, 0, 3, 3], drums: "k_s_k_s_", vol: 0.013 },
     // 🥔 감자도둑과 찐빵도둑: a bouncy, honking slapstick tune (the title · The End)
     cbtitle:   { ko: "🥔 감자도둑과 찐빵도둑 (타이틀)", bpm: 158, wave: "square", mel: [12, _, 12, 16, 19, _, 16, _, 21, 19, 16, 12, 14, _, 7, _, 12, _, 12, 16, 19, _, 24, _, 23, 21, 19, 16, 12, _, _, _], bass: [0, 7, 5, 7, 0, 7, 5, 0], drums: "k_skk_s_" },
     // ✈️ 42항공모함특수단: a driving, heroic minor theme (the title) · the base on alert · the cockpit's pulse · the dogfight

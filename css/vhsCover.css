@@ -779,7 +779,7 @@
 .vp-title.s-jungle .vp-ko.img img { mix-blend-mode: normal; aspect-ratio: auto; object-fit: contain; filter: drop-shadow(0 4px 6px #000a); }
 /* the cast cards over the jungle */
 .vp-cast.on-jungle { background: radial-gradient(circle at 12% 18%, #15803d 0 8%, transparent 9%) 0 0 / 120px 90px, radial-gradient(circle at 70% 60%, #166534 0 10%, transparent 11%) 0 0 / 140px 100px, linear-gradient(180deg, #14532d, #052e16); }
-.vp-cast.on-jungle .vp-cast-card small { color: #bbf7d0; } .vp-cast.on-jungle .vp-cast-card i { background: #15803d; }
+.vp-cast.on-jungle .vp-cast-card small { color: #bbf7d0; } .vp-cast.on-jungle .vp-cast-card > i { background: #15803d; }
 
 /* sets: 정글 · 정글의 밤 · Nuka 부족 마을 · 부족의 집 */
 .bg-jungle { background:

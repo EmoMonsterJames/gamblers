@@ -272,3 +272,42 @@
 .vp-scene.fx-poosea .vp-place, .vp-scene.alarm-red .vp-place, .vp-scene.flashback .vp-place { z-index: 6; }
 /* the spine's still: the two from the picture, across the spine's width */
 .vhs-spine.f-hand .vs-picstill { height: auto; width: 64px; border: 1.5px solid #1c1917; border-radius: 2px; }
+
+/* ================================================================ 💋 열정남녀 (The Secrets) */
+/* set: The Secrets 클럽 옥상 — a neon city at night · palm trees · a lit doorway on the right · the club's neon sign */
+.bg-secrets { background:
+    linear-gradient(180deg, #fffbeb, #fde68a) 88% 74% / 11% 50% no-repeat,
+    linear-gradient(180deg, #c4b5fd, #7c3aed) 88% 76% / 14% 56% no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 6px, #f0abfc66 6px 8px) 8% 64% / 60% 20% no-repeat,
+    repeating-linear-gradient(90deg, #1e1b4b 0 22px, transparent 22px 30px, #312e81 30px 46px, transparent 46px 56px, #3b0764 56px 70px, transparent 70px 78px) 0 66% / 100% 26% no-repeat,
+    linear-gradient(180deg, #3b0764, #1e1b4b) 0 100% / 100% 30% no-repeat,
+    linear-gradient(180deg, #0b1036 0%, #2e1065 40%, #be185d 66%, #4c1d95 70%); }
+.vp-scene.bg-secrets .vp-deco::before { content: "🌴"; position: absolute; left: 2%; top: 12%; font-size: clamp(40px, 9vw, 96px); filter: brightness(.35) saturate(.4); }
+.vp-scene.bg-secrets .vp-deco::after { content: "The Secrets"; position: absolute; left: 50%; top: 6%; translate: -50% 0; padding: 2px 12px; border: 2px solid #f9a8d4; border-radius: 6px; color: #fdf2f8;
+    font: 400 clamp(14px, 3vw, 30px)/1.1 'Great Vibes', 'Yellowtail', cursive; white-space: nowrap; text-shadow: 0 0 6px #ec4899, 0 0 14px #ec4899; box-shadow: 0 0 10px #ec489988, inset 0 0 8px #ec489966; }
+
+/* 📼 중간표지 (font "passion"): the poster's 漢字 stacked down a cream spine · the Korean title small, one yellow dot a letter, beside them */
+.vhs-spine.f-passion { color: #7f1d1d !important; }
+.vhs-spine.f-passion .vs-top small { color: #7f1d1d; }
+.vs-title.t-hanja { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 0; }
+.vs-hj { display: flex; flex-direction: column; align-items: center; }
+.vs-hj .vs-glyph { filter: none; -webkit-mask-image: none; mask-image: none; }
+.vs-kdots { display: flex; flex-direction: column; gap: 3px; }
+.vs-kdots i { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #fde047; border: 1.5px solid #dc2626; color: #111; font: 900 8px/1 'Noto Sans KR', sans-serif; font-style: normal; }
+.vhs-spine.small .vs-kdots i { width: 9px; height: 9px; font-size: 6px; border-width: 1px; }
+
+/* 📼 앞표지: the picture down to the waist · the cream paper · the 漢字 title · the Korean title in dots · the 띠 */
+.vhs-front.l-passion { grid-template-rows: auto 1fr auto auto; background: var(--fb); color: #111; }
+.vf-ps-pic { width: 100%; }
+.vf-ps-hanja { width: 70%; justify-self: center; align-self: end; }
+.vf-ps-dots { display: flex; justify-content: center; gap: 12px; padding: 3px 0 6px; }
+.vf-ps-dots i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fde047; border: 2px solid #dc2626; color: #111; font: 900 12px/1 'Noto Sans KR', sans-serif; font-style: normal; box-shadow: 0 1px 2px #0004; }
+
+/* 📼 뒷표지: a neon night · the English title in a sultry script · 2 stills · the plot · 제작년월일 · the promo line */
+.vhs-back.l-passion { grid-template-rows: auto auto auto 1fr auto auto auto; background: linear-gradient(180deg, #0b1036, #2e1065 45%, #831843); color: #fdf2f8; }
+.vb-ps-head { display: flex; align-items: center; gap: 6px; } .vb-ps-head b { font: 400 11px 'Lilita One', sans-serif; letter-spacing: .06em; color: #fde68a; }
+.vb-ps-en { text-align: center; font: 400 34px/1 'Great Vibes', 'Yellowtail', cursive; color: #fbcfe8; text-shadow: 0 0 6px #ec4899, 0 0 14px #db2777; white-space: nowrap; padding: 2px 0 4px; }
+.vb-ps-stills { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.vb-ps-stills .vstill { border-color: #f9a8d4aa; }
+.vhs-back.l-passion .vb-plot { color: #fce7f3; font-size: 8.5px; line-height: 1.3; padding: 3px 5px; }
+.vb-ps-promo { margin: 0; text-align: center; font: 400 10.5px/1.2 'Jua', sans-serif; color: #fde047; text-shadow: 0 0 6px #ec4899; }
