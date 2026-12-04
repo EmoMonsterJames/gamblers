@@ -1762,7 +1762,11 @@ export const BRAND_INTRO_SEC = { ghost: 5.5, mj: 5.5, dung: 4.5, ground: 5.5, em
 export const partSec = (m, p) => p.k === "brand" && BRAND_INTRO_SEC[m.brand] ? Math.max(p.sec || 0, BRAND_INTRO_SEC[m.brand]) : (p.sec || 0);
 export const scriptSeconds = m => (m.script || []).reduce((a, p) => a + partSec(m, p), 0);
 // 🎞️ the whole film as it plays: the script + the 💀 Body Count roll at the end (4s + 2s a death)
-export const bodyCountSeconds = m => (n => n ? 4 + n * 2 : 0)(bodyCountInfo(m).length);
+//   a long list goes over several pages (BC_PAGE rows a page, "이어서 계속" under all but the last) · each page 4s + 2s a death
+export const BC_PAGE = 5;
+export const bodyCountPages = n => { const k = Math.ceil(n / BC_PAGE), out = []; for (let p = 0, i = 0; p < k; p++) { const c = Math.ceil((n - i) / (k - p)); out.push([i, c]); i += c; } return out; };
+export const bodyCountPageSec = n => 4 + n * 2;
+export const bodyCountSeconds = m => bodyCountPages(bodyCountInfo(m).length).reduce((a, [, n]) => a + bodyCountPageSec(n), 0);
 export const filmSeconds = m => scriptSeconds(m) + bodyCountSeconds(m);
 export const filmLengthText = m => (s => `${Math.floor(s / 60)}분 ${s % 60}초`)(Math.round(filmSeconds(m)));
 
@@ -1781,19 +1785,27 @@ export function allMovies() {
 export const READ_BASE = 0.7, READ_CPS = 6, READ_MIN = 1.6;
 const oldReadSec = text => { const n = String(text || "").replace(/\s+/g, "").length; return n ? Math.max(2, 1 + n / 5) : 2; }; // the pace before
 // pace: a movie's own reading speed ({ base, cps, min } — e.g. 아포칼립스 2001: 1s + 1s per 5 letters, at least 2s a line)
-export const readSec = (text, pace = null) => { const n = String(text || "").replace(/\s+/g, "").length, P = pace || {}, mn = P.min ?? READ_MIN; return n ? Math.max(mn, (P.base ?? READ_BASE) + n / (P.cps ?? READ_CPS)) : mn; };
+const rawReadSec = (text, pace = null) => { const n = String(text || "").replace(/\s+/g, "").length, P = pace || {}, mn = P.min ?? READ_MIN; return n ? Math.max(mn, (P.base ?? READ_BASE) + n / (P.cps ?? READ_CPS)) : mn; };
+// ⏩ READ_TRIM: every film's lines move on a little sooner (×0.9 — the reading pace and a scene's spare time alike) · lines with their own meta.sec keep it
+export const READ_TRIM = 0.9;
+export const readSec = (text, pace = null) => rawReadSec(text, pace) * READ_TRIM;
 export function paceScript(m) {
     if (!m?.script?.length) return m;
     let changed = false;
     const script = m.script.map(p => {
         if (p.k !== "scene" || !p.lines?.length) return p;
+        const needRaw = p.lines.reduce((a, l) => a + (l[2]?.sec || rawReadSec(l[1], m.pace)), 0);
         const need = p.lines.reduce((a, l) => a + (l[2]?.sec || readSec(l[1], m.pace)), 0);
         // a scene sized for the old, slower pace (≤ 1.35× its old reading time) gets the faster pace too, in proportion
-        const was = p.lines.reduce((a, l) => a + (l[2]?.sec || oldReadSec(l[1])), 0), sec = p.sec || 0;
-        if (!m.pace && sec > need && sec <= was * 1.35 && was > need) { changed = true; return { ...p, sec: Math.max(Math.ceil(need), Math.round(sec * need / was)) }; }
-        if (need <= sec) return p;
+        const was = p.lines.reduce((a, l) => a + (l[2]?.sec || oldReadSec(l[1])), 0);
+        let sec = p.sec || 0;
+        if (!m.pace && sec > needRaw && sec <= was * 1.35 && was > needRaw) sec = Math.max(Math.ceil(needRaw), Math.round(sec * needRaw / was));
+        else if (needRaw > sec) sec = Math.ceil(needRaw);
+        // then the trim: never below what the lines need to be read
+        sec = Math.max(Math.ceil(need), Math.round(sec * READ_TRIM * 10) / 10);
+        if (sec === p.sec) return p;
         changed = true;
-        return { ...p, sec: Math.ceil(need) };
+        return { ...p, sec };
     });
     return changed ? { ...m, script } : m;
 }
@@ -3866,24 +3878,24 @@ const apocalypse2001 = () => {
             { k: "scene", n: 1, place: "폐허된 도시", music: "apocruins", sec: 22, bg: "ruins", fx: "pack", amb: ["wind"], who: [VICTIM],
                 cast: { [VICTIM]: { expr: "scared", act: "run" } },
                 lines: [
-                    ["", "늑대인간들의 습격으로 폐허가 되어 버린 미래의 도시…", { sfx: "howl" }],
-                    ["", "무너진 빌딩 사이로 새앙쥐 한 마리가 정신없이 달린다.", { set: { [VICTIM]: { act: "run" } } }],
+                    ["", "늑대인간들의 습격으로 폐허가 되어 버린 미래의 도시…", { sfx: "howl", sec: 3.2 }],
+                    ["", "무너진 빌딩 사이로 한 남자가 정신없이 달린다.", { set: { [VICTIM]: { act: "run" } } }],
                     [VICTIM, "헉… 헉… 누가 좀 살려 줘요!!", { expr: "scared", act: "run" }],
                     ["", "크르르르… 그 뒤로 늑대인간 무리가 쫓아온다!", { add: "pk-l", sfx: ["growl", "howl"] }],
                     [VICTIM, "저, 저기 빈 건물이다…! 일단 숨자!", { expr: "sweat", pose: "point", act: "run" }],
-                    ["", "새앙쥐는 허겁지겁 어느 빈 건물 안으로 뛰어 들어간다.", { sfx: "door", drop: "pk-l", set: { [VICTIM]: { gone: true } } }]] },
+                    ["", "남자는 허겁지겁 어느 빈 건물 안으로 뛰어 들어간다.", { sfx: "door", drop: "pk-l", set: { [VICTIM]: { gone: true } } }]] },
             // Scene 2 · 빈 건물 — something darts past behind him · three werewolves · claws, again and again · his scream → the title
             { k: "scene", n: 2, place: "빈 건물", sec: 36, bg: "emptybld", fx: "pack", amb: ["room"], who: [VICTIM],
                 cast: { [VICTIM]: { expr: "sweat", act: "sneak" } },
                 lines: [
-                    ["", "허름한 빈 건물 안. 새앙쥐가 숨을 고르며 주위를 살핀다."],
+                    ["", "허름한 빈 건물 안. 남자가 숨을 고르며 주위를 살핀다."],
                     [VICTIM, "휴… 여기까진 못 따라왔겠지…?", { expr: "sweat", set: { [VICTIM]: { act: "" } } }],
                     ["", "…그의 뒤로 무언가가 빠르게 휙 지나간다.", { add: "pk-darting", sfx: "whoosh" }],
                     [VICTIM, "…누, 누구야?! (뒤를 돌아본다)", { expr: "shock", pose: "shrug", drop: "pk-darting" }],
                     [VICTIM, "…아무것도 없잖아. 내가 너무 예민해졌나 봐.", { expr: "blank" }],
                     ["", "그 순간— 어둠 속에서 늑대인간 3마리가 모습을 드러낸다!", { add: "pk-l", sfx: ["growl", "sting"], flash: "red", set: { [VICTIM]: { expr: "scared" } } }],
                     [VICTIM, "으, 으아아… 오지 마…!!", { expr: "scared", act: "shake" }],
-                    ["", "늑대인간들이 새앙쥐에게 달려들어 마구잡이로 할퀸다!", { add: "pk-attack", claw: true, sfx: ["slash", "growl"], set: { [VICTIM]: { expr: "scared", act: "shake" } } }],
+                    ["", "늑대인간들이 남자에게 달려들어 마구잡이로 할퀸다!", { add: "pk-attack", claw: true, sfx: ["slash", "growl"], set: { [VICTIM]: { expr: "scared", act: "shake" } } }],
                     ["", "촤악— 촤악—!", { claw: true, sfx: "slash", flash: "red" }],
                     ["", "할퀴고… 또 할퀸다!", { claw: true, sfx: ["slash", "growl"] }],
                     [VICTIM, "꺄아아아아아악!!!", { expr: "scared", act: "shake", sfx: "scream", claw: true, flash: "red" }],

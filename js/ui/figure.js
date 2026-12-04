@@ -31,6 +31,8 @@ const FIG_SRC = { "images/players/yoni_dungi.svg": "images/players/yoni_toto_fig
 const imgOf = pid => { const s = (pid != null ? Store.player(pid)?.profile_image : "") || ""; return FIG_SRC[s] || s; };
 const SVGNS = "http://www.w3.org/2000/svg";
 const INK = "#2a1a1e";
+// a hand-drawn picture: an .svg file, or svg saved straight into the profile as data (사이몬's dog) — redrawn head to feet the same way
+const isDrawnSvg = s => (/\.svg(\?|$)/i.test(s) && !s.startsWith("data:")) || (/^data:image\/svg\+xml/i.test(s) && !/noimage/i.test(s));   // (not the empty "no image" stand-in)
 
 // ---------------------------------------------------------------- ✏️ hand-drawn pictures: read once, then redraw with any face / arms
 //   the picture is laid out in the page (hidden) to measure it: the head (the big skin ellipse in the middle),
@@ -129,7 +131,7 @@ async function drawnFull(url, o, female) {
     const A = await analyse(url);
     const doc = new DOMParser().parseFromString(A.txt, "image/svg+xml");
     const root = doc.documentElement;
-    if (A.ok && o.expr in EXPR) {
+    if (A.ok && o.expr in EXPR && !url.startsWith("data:")) {   // (a picture saved as data keeps its own face — a mood mark shows the expression)
         const all = [...root.querySelectorAll("*")];
         if (A.tags.length === all.length && A.tags.every((t, i) => t === all[i].tagName.toLowerCase())) {
             const frag = new DOMParser().parseFromString(`<svg xmlns="${SVGNS}">${faceSvg(A, o.expr, female)}</svg>`, "image/svg+xml").documentElement.firstChild;
@@ -217,7 +219,7 @@ function shadeHex(hex, k) {
     return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(f).map(v => v.toString(16).padStart(2, "0")).join("");
 }
 // does the redrawer understand this hand-drawn picture? (face → no mood mark needed · shirt → arms drawn, no prop emoji)
-const drawnInfo = url => analyse(url).then(A => ({ face: A.ok, arms: !!A.shirt })).catch(() => ({ face: false, arms: false }));
+const drawnInfo = url => analyse(url).then(A => ({ face: A.ok && !url.startsWith("data:"), arms: !!A.shirt })).catch(() => ({ face: false, arms: false }));
 // → a data URI (or a Promise of one, for a hand-drawn picture)
 function figSrc(pid, o) {
     const src = imgOf(pid);
@@ -232,7 +234,7 @@ function figSrc(pid, o) {
         const sw = o.outfit === "bikini" && !o.nude ? { season: "swim", outfit: o.swim ?? (g.season === "swim" ? g.outfit : 0) }
             : o.outfit === "clothes" && g.season === "swim" ? { season: "summer", outfit: 0 } : {};
         out = toDataUri(buildAvatar({ ...g, ...sw, ...(o.gen || {}), full: true, expr: o.expr in EXPR ? EXPR[o.expr] : g.expr, pose: o.pose || "down", hold: o.hold || "", topless: !!o.nude, nudeFull: o.nude === "full", jiggle: !!o.jiggle }));
-    } else if (/\.svg(\?|$)/i.test(src) && !src.startsWith("data:")) {
+    } else if (isDrawnSvg(src)) {
         const female = String(Store.player(pid)?.gender || "").toLowerCase() === "female";
         out = drawnFull(src, o, female).then(u => { cache.set(key, u); return u; }).catch(e => { console.warn(e); cache.set(key, src); return src; });
     } else out = src;
@@ -263,7 +265,7 @@ export function setFigure(el, c, o = {}) {
         el.querySelector(".vfig-hold")?.remove();
         // only when the redrawer couldn't read the picture: a mood mark for the face, an emoji for the held thing
         const url = imgOf(c.pid);
-        const info = /\.svg(\?|$)/i.test(url) && !url.startsWith("data:") ? drawnInfo(url) : Promise.resolve({ face: false, arms: false });
+        const info = isDrawnSvg(url) ? drawnInfo(url) : Promise.resolve({ face: false, arms: false });
         info.then(({ face, arms }) => {
             if (!face && o.expr && MARK[o.expr]) el.append(h("i.vfig-mark", MARK[o.expr]));
             if (!arms && o.hold && HOLD_EMOJI[o.hold]) el.append(h("i.vfig-hold.h-" + o.hold, HOLD_EMOJI[o.hold]));

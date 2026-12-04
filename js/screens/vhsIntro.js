@@ -49,6 +49,13 @@ const mjFaces = () => faces ||= [
     ["Kalisto", { race: "kalisto", seed: 11, expr: 0 }], ["Dungi", { race: "dungi", seed: 7, eyeWrinkle: true, mouthLines: true, expr: 0 }], ["Teddy", { race: "teddy", seed: 5, expr: 0 }]
 ].map(([n, o]) => { try { return [n, toDataUri(buildAvatar(o))]; } catch { return [n, ""]; } });
 
+// 👹 Spookies: the moments the jaws snap shut (seconds — the same numbers drive vhsIntro.css viSpJaw*) · the bites (x %, y % of the logo block · size px)
+const SP_CHOMPS = [1.9, 2.6, 3.3, 4.0, 4.8];
+const SP_BITES = [[84, 8, 118], [2, 48, 124], [58, 98, 128], [20, 2, 126]];
+// a row of jagged fangs on a gum — drawn pointing down (the lower jaw is the same, flipped)
+const SP_JAW = `<svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 0H400V58Q200 70 0 58Z" fill="#7f1d1d" stroke="#2a0505" stroke-width="4"/>
+${range(10).map(i => { const x = i * 40, l = i % 3 === 1 ? 60 : 44; return `<path d="M${x + 3} 56 L${x + 20} ${56 + l} L${x + 37} 56Z" fill="#f8fafc" stroke="#2a0505" stroke-width="3" stroke-linejoin="round"/>`; }).join("")}
+<path d="M0 56Q200 70 400 56" fill="none" stroke="#450a0a" stroke-width="6"/></svg>`;
 const INTROS = {
     // 🎞️ the reel unspools, the film runs · stops on a ghost picture · ghosts float out round the logo
     ghost: (b, L) => ({
@@ -241,16 +248,17 @@ const INTROS = {
         snd: [[0.2, S => [[0, 0], [7, 0.25], [12, 0.5]].forEach(([n, t]) => S.tone(S.NOTE(n + 12), 0.3, { type: "square", vol: 0.03, at: t }))],
             [1.2, S => { for (let i = 0; i < 16; i++) S.tone(S.NOTE(12 + [0, 4, 7, 11][i % 4] + Math.floor(i / 4) * 2), 0.18, { type: "triangle", vol: 0.025, at: i * 0.15 }); }]]
     }),
-    // 👹 the logo comes out · a monster bursts up with its claws, grabs it and munches it down
+    // 👹 the logo comes out in the middle · a monster's huge teeth spring out round it (the logo sits inside the open mouth)
+    //   · every time the jaws snap shut a bite is gone from the logo (SP_CHOMPS) · the last bite takes what is left · the jaws sink away
     spookies: (b, L) => ({
-        el: h("div.vp-brand.vi.vi-spookies", h("i.vi-fog"),
-            h("div.vi-prey", logoBlock(b, L, 0.2)),
-            svg("i.vi-monster", MONSTER), svg("i.vi-claw.l", HAND), svg("i.vi-claw.r", HAND),
-            range(8).map(i => h("i.vi-crumb", sty({ "--at": (3.3 + (i % 4) * 0.35) + "s", "--dx": [-60, 50, -30, 70, -80, 30, -10, 60][i] + "px" }))),
-            h("div.vi-logo.after", sty({ "--at": "4.9s" }), h("b", b.name), h("small", "presents… *burp*"))),
-        snd: [[1.6, S => S.sfx("growl")], [2.3, S => S.sfx("slash")],
-            ...[3.2, 3.55, 3.9, 4.25].map(t => [t, S => { S.drum("k"); S.tone(140, 0.15, { type: "square", vol: 0.05, glide: -80 }); }]),
-            [4.7, S => { S.tone(90, 0.6, { type: "sawtooth", vol: 0.06, glide: 40 }); }]]
+        el: h("div.vp-brand.vi.vi-spookies", h("i.vi-fog"), h("i.vi-sp-mouth"),
+            h("div.vi-logo.vi-sp-prey", sty({ "--at": "0.2s", "--gone": SP_CHOMPS.at(-1) + 0.04 + "s" }), L(b, 110), h("b", b.name), h("small", "presents"),
+                SP_BITES.map(([x, y, s], i) => h("i.vi-sp-bite", sty({ left: x + "%", top: y + "%", width: s + "px", height: s + "px", "--at": SP_CHOMPS[i] + 0.04 + "s", "--rot": i * 47 + "deg" })))),
+            svg("i.vi-sp-jaw.up", SP_JAW), svg("i.vi-sp-jaw.dn", SP_JAW),
+            SP_CHOMPS.flatMap((t, k) => range(4).map(i => h("i.vi-crumb", sty({ "--at": t + 0.05 + "s", "--dx": [-70, 40, -20, 80][(i + k) % 4] + "px" }))))),
+        snd: [[0.9, S => S.sfx("growl")],
+            ...SP_CHOMPS.map((t, i) => [t - 0.03, S => { S.drum("k"); S.tone(170 - i * 12, 0.14, { type: "square", vol: 0.06, glide: -90 }); S.tone(60, 0.1, { type: "sawtooth", vol: 0.05, at: 0.02 }); }]),
+            [SP_CHOMPS.at(-1) + 0.3, S => { S.tone(90, 0.6, { type: "sawtooth", vol: 0.06, glide: 40 }); }]]
     })
 };
 

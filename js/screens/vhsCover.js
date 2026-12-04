@@ -679,7 +679,7 @@ export function back(m) {
             h("p.vb-ap-promo", A.promo || m.tagline),
             h("p.vb-plot", m.plot),
             h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
-            h("div.vb-foot", h("b", b.name), ratingBand(m)));
+            h("div.vb-foot", ratingBand(m)));   // the 띠 only (no studio name above it)
     }
     // BK.art: only a picture · the promo line under it · 제작년월일 · the logo (no plot, no cast)
     if (BACK_ART[BK.art]) {

@@ -989,13 +989,29 @@ export function playMovie(m, opts = {}) {
                         tone(NOTE(7), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(12), 0.9, { type: "sine", vol: 0.06, at: 0.3 });
                     } else if (part.k === "bodycount") {
                         // 💀 after The End and the credits: the Body Count, in the order they died
-                        put(screen, h("div.vp-end.vp-bodycount", h("b", "💀 Body Count"), h("div.vp-bc-total", `Body Count: 총 ${deaths.length}명`),
-                        h("div.vp-bc-list" + (deaths.some(d => d.shot) ? ".shots" : ""), deaths.map((d, i) => h("div.vp-bc-row", { style: { "--d": (0.6 + i * 0.9) + "s" } },
-                            // 📸 shot: a little screenshot of the victim, as they were found (on their set, dead)
-                            d.shot ? h("span.vp-bc-shot.bg-" + (d.shot.bg || "street"), figure(d.c, { ...(d.c.look || {}), expr: d.shot.expr || "dizzy", act: "dead", upper: true, size: 46 })) : null,
-                            d.scene ? h("span.vp-bc-scene", `'${d.scene}', `) : null, h("b", d.c.role), ` (${d.c.ko}) `, h("span.vp-bc-dots", "......."),
-                            h("span", d.how || "사망."), d.off ? h("i.vp-bc-off", " (Off Screen)") : null)))));
-                        sfx("sting");
+                        //   each row: [shot] · the scene (one line) · the role (one line) with the actor under it (one line) · how they died (any length)
+                        //   more than D.BC_PAGE deaths: page after page, "이어서 계속" at the foot of every page but the last (D.bodyCountPages)
+                        const shots = deaths.some(d => d.shot), pages = D.bodyCountPages(deaths.length);
+                        let at = 0;
+                        for (let pi = 0; pi < pages.length; pi++) {
+                            const [i0, n] = pages[pi], sec = D.bodyCountPageSec(n);
+                            if (from >= at + sec && pi < pages.length - 1) { at += sec; continue; }
+                            const rows = deaths.slice(i0, i0 + n);
+                            put(screen, h("div.vp-end.vp-bodycount", h("b", "💀 Body Count"), h("div.vp-bc-total", `Body Count: 총 ${deaths.length}명`),
+                                h("div.vp-bc-list" + (shots ? ".shots" : ""), rows.map((d, i) => h("div.vp-bc-row", { style: { "--d": (pi ? 0.3 : 0.6) + i * 0.9 + "s" } },
+                                    // 📸 shot: a little screenshot of the victim, as they were found (on their set, dead)
+                                    shots ? (d.shot ? h("span.vp-bc-shot.bg-" + (d.shot.bg || "street"), figure(d.c, { ...(d.c.look || {}), expr: d.shot.expr || "dizzy", act: "dead", upper: true, size: 46 })) : h("span")) : null,
+                                    h("span.vp-bc-scene", d.scene ? `'${d.scene}',` : ""),
+                                    h("span.vp-bc-who", h("b", d.c.role), h("small", `(${d.c.ko})`)),
+                                    h("span.vp-bc-dots", "......."),
+                                    h("span.vp-bc-how", d.how || "사망.", d.off ? h("i.vp-bc-off", " (Off Screen)") : null)))),
+                                pi < pages.length - 1 ? h("div.vp-bc-more", "▼ 이어서 계속") : null));
+                            if (pi === 0 || from <= at) sfx(pi ? "whoosh" : "sting");
+                            await wait(Math.min(sec, at + sec - from));
+                            from = Math.max(from, at + sec); at += sec;
+                            if (skip || jump !== null) break;
+                        }
+                        return;
                     }
                     await wait(part.sec - from);
                 }

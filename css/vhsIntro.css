@@ -316,3 +316,32 @@
 .vi-crumb { left: 50%; top: 66%; width: 10px; height: 10px; background: #4c1d95; border: 2px solid #e9d5ff; z-index: 4; opacity: 0; animation: viCrumb .8s ease-out var(--at) both; }
 @keyframes viCrumb { 0% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: var(--dx) 120px; rotate: 300deg; } }
 .vi-logo.after { top: 14%; } .vi-logo.after b { color: #d8b4fe; text-shadow: 0 0 12px #a855f7; }
+/* the teeth: an upper and a lower jaw (SP_JAW) spring out round the logo · snap shut at 1.9 · 2.6 · 3.3 · 4.0 · 4.8s (SP_CHOMPS) · sink away
+   (keyframes on the 6s intro: closed = the fang tips meet in the middle · open = they frame the logo) */
+.vi-sp-mouth { inset: 0; z-index: 1; background: radial-gradient(ellipse 60% 46% at 50% 50%, #1a0306 60%, #1a030600 100%); opacity: 0; animation: viFadeIn .3s ease 1s forwards, viFadeOut .4s ease 5.5s forwards; }
+.vi-sp-prey { z-index: 3; }
+.vi-sp-prey b { color: #e9d5ff; text-shadow: 0 0 12px #a855f7; }
+.vi-sp-prey { animation: viLogoIn .7s cubic-bezier(.3, 1.5, .5, 1) var(--at) both, viFadeOut .01s linear var(--gone) forwards; }
+.vi-sp-bite { position: absolute; z-index: 4; translate: -50% -50%; rotate: var(--rot); background: #1a0306; opacity: 0;
+    clip-path: polygon(50% 0%, 61% 12%, 75% 6%, 80% 20%, 94% 25%, 89% 39%, 100% 50%, 89% 61%, 94% 75%, 80% 80%, 75% 94%, 61% 88%, 50% 100%, 39% 88%, 25% 94%, 20% 80%, 6% 75%, 11% 61%, 0% 50%, 11% 39%, 6% 25%, 20% 20%, 25% 6%, 39% 12%);
+    animation: viFadeIn .01s linear var(--at) forwards; }
+.vi-sp-jaw { left: -4%; right: -4%; height: 50%; z-index: 5; }
+.vi-sp-jaw svg { display: block; width: 100%; height: 100%; }
+.vi-sp-jaw.up { top: 0; animation: viSpJawUp 6s linear both; }
+.vi-sp-jaw.dn { bottom: 0; scale: 1 -1; animation: viSpJawDn 6s linear both; }
+@keyframes viSpJawUp {
+    0%, 15% { translate: 0 -100%; } 20% { translate: 0 -58%; animation-timing-function: ease-in; }
+    28.3% { translate: 0 -58%; animation-timing-function: ease-in; } 31.7%, 33% { translate: 0 0; animation-timing-function: ease-out; } 37.5% { translate: 0 -58%; }
+    40% { translate: 0 -58%; animation-timing-function: ease-in; } 43.3%, 44.7% { translate: 0 0; animation-timing-function: ease-out; } 49.2% { translate: 0 -58%; }
+    51.7% { translate: 0 -58%; animation-timing-function: ease-in; } 55%, 56.3% { translate: 0 0; animation-timing-function: ease-out; } 60.8% { translate: 0 -58%; }
+    63.3% { translate: 0 -58%; animation-timing-function: ease-in; } 66.7%, 68% { translate: 0 0; animation-timing-function: ease-out; } 72.5% { translate: 0 -58%; }
+    76.7% { translate: 0 -58%; animation-timing-function: ease-in; } 80%, 82.5% { translate: 0 0; animation-timing-function: ease-out; } 88.3% { translate: 0 -58%; animation-timing-function: ease-in; }
+    95%, 100% { translate: 0 -100%; } }
+@keyframes viSpJawDn {
+    0%, 15% { translate: 0 100%; } 20% { translate: 0 58%; animation-timing-function: ease-in; }
+    28.3% { translate: 0 58%; animation-timing-function: ease-in; } 31.7%, 33% { translate: 0 0; animation-timing-function: ease-out; } 37.5% { translate: 0 58%; }
+    40% { translate: 0 58%; animation-timing-function: ease-in; } 43.3%, 44.7% { translate: 0 0; animation-timing-function: ease-out; } 49.2% { translate: 0 58%; }
+    51.7% { translate: 0 58%; animation-timing-function: ease-in; } 55%, 56.3% { translate: 0 0; animation-timing-function: ease-out; } 60.8% { translate: 0 58%; }
+    63.3% { translate: 0 58%; animation-timing-function: ease-in; } 66.7%, 68% { translate: 0 0; animation-timing-function: ease-out; } 72.5% { translate: 0 58%; }
+    76.7% { translate: 0 58%; animation-timing-function: ease-in; } 80%, 82.5% { translate: 0 0; animation-timing-function: ease-out; } 88.3% { translate: 0 58%; animation-timing-function: ease-in; }
+    95%, 100% { translate: 0 100%; } }
