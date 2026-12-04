@@ -745,14 +745,14 @@ export function playMovie(m, opts = {}) {
             pauseBtn.textContent = on ? "▶ 재생" : "⏸ 일시정지";
             // (no PAUSE sign over the picture — the ▶ 재생 button brings it back)
         }
-        const pm = modal(h("div.vhs-theater", screen, bar, h("div.row.center", pauseBtn, h("button.btn.ghost.small", { onclick: () => { skip = true; setPause(false); } }, "⏭ 끝까지 건너뛰기"))), { title: opts.title || `🎬 ${D.titleText(m)}`, closable: false, wide: true, cls: "vhs-modal.theater" });
+        const pm = modal(h("div.vhs-theater", screen, bar, h("div.row.center", pauseBtn, h("button.btn.ghost.small", { onclick: () => { const bi = parts.length - 1; if (deaths.length && curPi < bi) jump = starts[bi]; else skip = true; setPause(false); } }, "⏭ 끝까지 건너뛰기"))), { title: opts.title || `🎬 ${D.titleText(m)}`, closable: false, wide: true, cls: "vhs-modal.theater" });
         // 💀 Body Count roll after The End (a few seconds more)
         const deaths = opts.noBodyCount ? [] : D.bodyCountInfo(m);
         const bcSec = opts.noBodyCount ? 0 : D.bodyCountSeconds(m);
         const total = D.scriptSeconds(m) + bcSec;
         let elapsed = 0;
         // ⏩ the play bar can be clicked / dragged: jump = the second to go to (the running part stops, the film goes on from there)
-        let jump = null;
+        let jump = null, curPi = 0;
         const parts = [...(m.script || []).map(p => p.k === "brand" ? { ...p, sec: D.partSec(m, p) } : p), ...(deaths.length ? [{ k: "bodycount", sec: bcSec }] : [])];
         const starts = parts.reduce((a, p, i) => (a.push(i ? a[i - 1] + (parts[i - 1].sec || 0) : 0), a), []);
         const clock = h("small.vp-clock");
@@ -779,7 +779,7 @@ export function playMovie(m, opts = {}) {
             try {
                 let pi = 0, from = 0;
                 while (pi < parts.length && !skip) {
-                    const part = parts[pi];
+                    const part = parts[pi]; curPi = pi;
                     elapsed = starts[pi] + from; showBar();
                     await playPart(part, from);
                     if (jump !== null && !skip) {

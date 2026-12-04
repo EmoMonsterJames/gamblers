@@ -4559,7 +4559,7 @@ const rolf = () => {
             { k: "scene", n: 7, place: "Alex의 집 · 거실", music: "rolfrock", sec: SEC(S7), bg: "livingroom", fx: "mirror", who: [ZUKI, ROLF, BOBO],
                 cast: { [ZUKI]: { ...FRUMPY, expr: "blank" }, [ROLF]: { gone: true }, [BOBO]: { expr: "blank", hold: "beer" } }, lines: S7 },
             { k: "scene", n: 8, place: "Alex의 집 · Doyle의 방", music: "rolfwish", sec: SEC(S8), bg: "bedroom", who: [DY, ZUKI, ROLF],
-                cast: { [DY]: { expr: "blank", blood: true }, [ZUKI]: { gen: { glasses: -1 }, nude: "full", gone: true }, [ROLF]: { gone: true } }, lines: S8 },
+                cast: { [DY]: { expr: "blank" }, [ZUKI]: { gen: { glasses: -1 }, nude: "full", gone: true }, [ROLF]: { gone: true } }, lines: S8 },
             { k: "scene", n: 9, place: "Alex의 집 · 지하실", music: "rolfcards", sec: SEC(S9), bg: "basement", fx: "cardtable", who: [BOBO, ROLF],
                 cast: { [BOBO]: { expr: "happy", hold: "beer" }, [ROLF]: { gone: true } }, lines: S9 },
             { k: "scene", n: 10, place: "Alex의 집 · Alex의 침실", music: "rolfquiet", sec: SEC(S10), bg: "bedroom", dark: true, who: [ALEX, HANK],
@@ -4684,7 +4684,7 @@ const garden = () => {
         music: "gardentitle",
         cover: {
             // 중간표지: no logo · 정원 big down the spine in old-style handwriting · Garden small in a classic serif under it · one still under that
-            spine: { garden: true, noLogo: true, sub: "none", still: { bg: "vegpatch", cls: "grown", who: [{ r: KIKI, expr: "happy", pose: "both", hold: "seeds" }] } },
+            spine: { garden: true, sub: "none", still: { bg: "vegpatch", cls: "grown", who: [{ r: KIKI, expr: "happy", pose: "both", hold: "seeds" }] } },
             // 앞표지: the garden full of peppers, strawberries, cucumbers, potatoes · Kiki in the middle with the dinner · three on each side, smaller
             //   · the promo line on top · 정원 + Garden at the foot · a gold star badge: "Gamblers 시즌 4 우승자 '씨앗개미' 주연!!"
             front: { garden: { center: KIKI, left: [DEAN, CHLOE, THOMAS], right: [DIR, VIC, JAY], badge: ["Gamblers 시즌 4", "우승자", "'씨앗개미'", "주연!!"] } },
