@@ -99,8 +99,8 @@ export function adminMovieDbPage() {
     // a title link: the Korean title (once opened) with the English title beside it · else the English title alone
     const titleLink = m => [link(koOpen(m) ? m.ko : m.en, { k: "movie", id: m.id }), koOpen(m) ? h("small.muted", ` ${m.en}`) : null];
     const placed = m => { const c = stockPlan().count[m.id]; return c ? `${c.maps}개 맵 · ${c.shops}곳${c.shops < m.stock.shops ? ` (목표 ${m.stock.maps}개 맵 · ${m.stock.shops}곳 — 비치 가능한 가게가 ${c.room}곳뿐)` : ""}` : "모든 맞는 가게 (무작위)"; };
-    // 💀 Body Count: how many die in the film, and who (actor — role)
-    const bodyCount = m => { const dead = D.bodyCountOf(m); return dead.length ? [`💀 총 ${dead.length}명 — `, dead.map((c, i) => [i ? ", " : null, c.pid != null ? link(actorName(c), { k: "actor", pid: c.pid }) : actorName(c), ` (${c.role})`])] : "0명"; };
+    // 💀 Body Count: how many die in the film, and who (actor — role) · 🔒 hidden until the movie's Creator Code is typed in
+    const bodyCount = m => { if (!koOpen(m)) return h("button.btn.ghost.small.mdb-kolock", { onclick: () => askCode(D.creatorOf(m), () => { }, "Creator Code를 입력해야 Body Count를 볼 수 있습니다.", "🔑 Body Count") }, "🔑 Creator 코드를 입력하세요"); const dead = D.bodyCountOf(m); return dead.length ? [`💀 총 ${dead.length}명 — `, dead.map((c, i) => [i ? ", " : null, c.pid != null ? link(actorName(c), { k: "actor", pid: c.pid }) : actorName(c), ` (${c.role})`])] : "0명"; };
     const card = m => h("div.vhs-db-card.mdb-card",
         h("h4", titleLink(m), m.off ? h("span.mdb-tag", "판매 중지") : null,
             h("button.btn.ghost.small.mdb-check", { onclick: () => checkMovie(m) }, "🎬 영화확인")),
@@ -173,7 +173,7 @@ export function adminMovieDbPage() {
                         h("td.muted", dateKo(m.date)),
                         h("td", titleLink(m), " ", qStars(m)),
                         h("td", c.role),
-                        h("td", ...tags(c), D.bodyCountOf(m).includes(c) ? h("span.mdb-tag.dead", "💀 Body Count") : null)))))) : null;
+                        h("td", ...tags(c), koOpen(m) && D.bodyCountOf(m).includes(c) ? h("span.mdb-tag.dead", "💀 Body Count") : null)))))) : null;
             }),
             films.length ? null : h("p.notice", "아직 출연한 영화가 없습니다.")
         ];
