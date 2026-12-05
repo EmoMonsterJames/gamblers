@@ -5089,7 +5089,7 @@ const ghostLove = () => {
                 { fx: "glclub", amb: ["crowd"] }),
             // 엔딩: The End, then the cast — song1 plays on until the credits are over
             { k: "end", sec: 8, text: "The End", music: GL_SONG(1) + "#x1", style: "ghostsky" },
-            { k: "credits", sec: 22, sky: true }
+            { k: "credits", sec: 22, sky: true, step: 1.1 }   // step: one line every 1.1s (slow)
         ]
     };
 };

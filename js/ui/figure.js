@@ -127,7 +127,7 @@ function armsSvg(shirt, skin, pose, hold) {
     return arm(L0, hl, -1) + arm(R0, hr, 1) + hand(hl) + hand(hr) + holdProp(hold, hr);
 }
 // hand-drawn picture → clear background · new face (o.expr) · arms (o.pose, o.hold) · legs and shoes
-async function drawnFull(url, o, female) {
+async function drawnFull(url, o, female, ghost = false) {
     const A = await analyse(url);
     const doc = new DOMParser().parseFromString(A.txt, "image/svg+xml");
     const root = doc.documentElement;
@@ -146,7 +146,7 @@ async function drawnFull(url, o, female) {
     body = body.replace(/<circle[^>]*cx="128"[^>]*cy="128"[^>]*r="12\d(?:\.\d+)?"[^>]*\/>/g, "").replace(/\sclip-path="url\(#cc\)"/g, "");
     for (const id of frameClips) body = body.split(` clip-path="url(#${id})"`).join("");
     const O = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
-    const legs = `<path d="M100 166H156L158 186H98Z" fill="#374151" ${O}/>` +
+    const legs = ghost ? "" : `<path d="M100 166H156L158 186H98Z" fill="#374151" ${O}/>` +
         `<path d="M101 184L103 232H123L127 190Z" fill="#374151" ${O}/><path d="M155 184L153 232H133L129 190Z" fill="#374151" ${O}/>` +
         `<ellipse cx="110" cy="236" rx="15" ry="7.5" fill="#1f2937" ${O}/><ellipse cx="146" cy="236" rx="15" ry="7.5" fill="#1f2937" ${O}/>`;
     const skin = /^#[0-9a-f]{3,8}$/i.test(A.H?.skin || "") ? A.H.skin : "#f6d2a8";
@@ -154,7 +154,7 @@ async function drawnFull(url, o, female) {
     if (/full body/i.test(A.txt)) return toDataUri(`<svg xmlns="${SVGNS}" viewBox="0 0 256 256" width="256" height="256">${body}</svg>`);
     const wear = o.nude ? "nude" : o.outfit === "clothes" ? "" : o.outfit || "";            // nude · bikini · dress ("clothes" = as drawn)
     const bare = wear === "nude" || wear === "bikini";
-    if (A.shirt && wear) return wardrobe(A, o, female, body, skin, wear, bare, O);
+    if (A.shirt && wear) return wardrobe(A, o, female, body, skin, wear, bare, O, ghost);
     const arms = A.shirt ? armsSvg(A.shirt, skin, o.pose, o.hold) : "";
     if (!A.shirt) return toDataUri(`<svg xmlns="${SVGNS}" viewBox="0 0 256 256" width="256" height="256">${legs}<svg x="44" y="0" width="168" height="168" viewBox="0 0 256 256" overflow="hidden">${body}</svg>${arms}</svg>`);
     // the shirt is trimmed to a body that narrows from the shoulders to the hips, so it runs straight into the trousers
@@ -174,7 +174,7 @@ const BIKINI = "#ec4899", DOT = "#fde047", GOWN = "#be123c";
 // 🩲 men's briefs: navy, a white waistband, leg openings cut up at the sides
 const BRIEFS = O => `<path d="M99 166H157L156 180Q146 182 138 192Q128 196 118 192Q110 182 100 180Z" fill="#1e3a8a" ${O}/>` +
     `<path d="M99 166H157L157 171H99Z" fill="#f8fafc" ${O}/><path d="M128 174V190" stroke="#0003" stroke-width="2"/>`;
-function wardrobe(A, o, female, body, skin, wear, bare, O) {
+function wardrobe(A, o, female, body, skin, wear, bare, O, ghost = false) {
     const top = A.shirtTop != null ? Math.max(104, Math.min(128, A.shirtTop * 168 / 256 + 4)) : 122;
     const torso = `M84 ${top}Q128 ${top - 8} 172 ${top}Q182 ${top + 4} 180 ${top + 18}L160 170H96L76 ${top + 18}Q74 ${top + 4} 84 ${top}Z`;
     const cid = "fc" + Math.random().toString(36).slice(2, 8);
@@ -203,6 +203,7 @@ function wardrobe(A, o, female, body, skin, wear, bare, O) {
             (wear === "bikini" && !female ? BRIEFS(O)   // 🩲 a man: bare chest + men's briefs (no bikini)
                 : wear === "bikini" ? `<path d="M99 168H157L150 184Q128 196 106 184Z" fill="${BIKINI}" ${O}/>${dots(122, 176)}${dots(138, 178)}` : "");
     }
+    if (ghost) legs = "";   // 👻 no legs or feet
     const bodyFill = wear === "dress" ? GOWN : skin;
     const neck = wear === "dress" ? `<path d="M90 ${top + 10}Q108 ${top + 2} 128 ${top + 14}Q148 ${top + 2} 166 ${top + 10}V${top - 2}H90Z" fill="${skin}"/>` : "";
     const sleeve = bare || wear === "dress" ? skin : A.shirt;
@@ -236,7 +237,8 @@ function figSrc(pid, o) {
         out = toDataUri(buildAvatar({ ...g, ...sw, ...(o.gen || {}), full: true, expr: o.expr in EXPR ? EXPR[o.expr] : g.expr, pose: o.pose || "down", hold: o.hold || "", topless: !!o.nude, nudeFull: o.nude === "full", jiggle: !!o.jiggle }));
     } else if (isDrawnSvg(src)) {
         const female = String(Store.player(pid)?.gender || "").toLowerCase() === "female";
-        out = drawnFull(src, o, female).then(u => { cache.set(key, u); return u; }).catch(e => { console.warn(e); cache.set(key, src); return src; });
+        const ghost = /ghost|고스트|유령/i.test(String(Store.player(pid)?.ethnicity || ""));   // 👻 a ghost never gets legs or feet in a film
+        out = drawnFull(src, o, female, ghost).then(u => { cache.set(key, u); return u; }).catch(e => { console.warn(e); cache.set(key, src); return src; });
     } else out = src;
     cache.set(key, out);
     return out;

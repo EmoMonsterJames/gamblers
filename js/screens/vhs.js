@@ -1074,8 +1074,8 @@ export function playMovie(m, opts = {}) {
                         let i = 0;
                         const groups = (part.parts || ["lead", "support", "extra"]).map(p => [p, m.cast.filter(c => c.part === p)]).filter(([, l]) => l.length);
                         put(screen, h("div.vp-end.vp-castlist" + (part.sky ? ".gl-sky" : ""), part.sky ? glSky() : null, h("b", "CAST"), h("div.vp-cl-list", groups.map(([p, l]) => [
-                            h("div.vp-cl-head", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, V.PART_KO[p] || p),
-                            l.map(c => h("div.vp-cl-row", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, h("span.vp-cl-role", c.role), h("span.vp-bc-dots", " ······· "), h("b", c.ko)))]))));
+                            h("div.vp-cl-head", { style: { "--d": (0.5 + i++ * (part.step || 0.35)) + "s" } }, V.PART_KO[p] || p),
+                            l.map(c => h("div.vp-cl-row", { style: { "--d": (0.5 + i++ * (part.step || 0.35)) + "s" } }, h("span.vp-cl-role", c.role), h("span.vp-bc-dots", " ······· "), h("b", c.ko)))]))));
                     } else if (part.k === "tcard") {
                         // 🎞️ trailer: a promo line on a dark card (the music keeps going)
                         if (part.music) playM(part.music);
