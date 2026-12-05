@@ -3936,9 +3936,9 @@ const apocalypse2001 = () => {
                     ["", "그때— 누군가 헐레벌떡 뛰어 들어온다!", { sfx: "whoosh", set: { [BONITA]: { gone: false, act: "run" } } }],
                     [BONITA, "헉… 헉… 늦어서 정말 죄송합니다!!", { expr: "sweat", pose: "both", act: "run", set: { [BONITA]: { act: "" } } }],
                     [CH, "…이제 모두 왔으니, 오디션을 시작하겠다.", { expr: "annoyed", pose: "hips" }]] },
-            // · the audition (the theme song): Chrome and one applicant at a time, the profile card beside them
+            // · the audition (the theme song, played twice, then silence): Chrome and one applicant at a time, the profile card beside them
             aud(DOO, [
-                ["", "♪ POWELL 오디션 시작!", { music: MC7_AUDITION, ...prof(DOO) }],
+                ["", "♪ POWELL 오디션 시작!", { music: MC7_AUDITION + "#x2", ...prof(DOO) }],
                 [DOO, "제 특기는 Strong Fist! 주먹 하나로 늑대도 때려눕힙니다!", { expr: "angry", pose: "both", act: "stomp", sfx: "punch" }],
                 [CH, "(속삭이며) …괜찮군.", { expr: "smug" }]], { cast: { expr: "cool" } }),
             aud(JIM, [

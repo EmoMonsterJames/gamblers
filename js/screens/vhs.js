@@ -709,18 +709,19 @@ function music(style) {
     const id = setInterval(step, step8 * 1000);
     return () => { alive = false; clearInterval(id); };
 }
-// a movie's own music file (audio/movies/…) — loops until the next music starts · a synth tune if it can't play
+// a movie's own music file (audio/movies/…) — loops until the next music starts · "…mp3#x2": plays that many times, then silence · a synth tune if it can't play
 function musicFile(url, fallback) {
     if (Sound.muted) return () => { };
-    const a = new Audio(url);
-    a.loop = true; a.volume = MUSIC_VOL;
-    let stopSynth = null, alive = true;
+    const [, src, times] = url.match(/^(.*?)(?:#x(\d+))?$/), a = new Audio(src);
+    let left = +times || 0, stopSynth = null, alive = true; // left 0 = loop forever
+    a.loop = !left; a.volume = MUSIC_VOL;
+    if (left) a.addEventListener("ended", () => { if (--left > 0 && alive) { a.currentTime = 0; a.play().catch(() => { }); } else filmAudios.delete(a); });
     filmAudios.add(a);
     if (!filmPaused) a.play().catch(() => { if (alive) { filmAudios.delete(a); stopSynth = music(fallback); } });
     return () => { alive = false; filmAudios.delete(a); a.pause(); a.src = ""; stopSynth?.(); };
 }
 // what a part asks for: a file ("audio/…"), a synth style, "stop", or nothing (keep what's playing)
-const startMusic = (want, m) => /\.(mp3|ogg|m4a|wav)$/i.test(want) ? musicFile(want, m.music) : want === "stop" ? () => { } : music(want || m.music);
+const startMusic = (want, m) => /\.(mp3|ogg|m4a|wav)(#x\d+)?$/i.test(want) ? musicFile(want, m.music) : want === "stop" ? () => { } : music(want || m.music);
 
 // ✈️ an element holding one of the film's pictures (ui/filmArt.js)
 const svgEl = (tag, svg) => { const e = h(tag); e.innerHTML = svg; return e; };
