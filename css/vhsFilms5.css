@@ -1,0 +1,172 @@
+/* =====================================================================
+   📼 built-in films (5): 👻 유령들의사랑 (Ghost Love · Ghost Reels)
+   ===================================================================== */
+
+/* ☁️ the soft pink sky (title · cast · The End · credits): a warm glow low down, clouds drifting slowly across */
+.vp-title.s-ghostsky, .vp-cast.gl-cast, .vp-end.s-ghostsky, .vp-end.gl-sky {
+    background: linear-gradient(180deg, #8ec5ff 0%, #c9d7ff 34%, #f9c6dc 68%, #ffd9c2 100%); overflow: hidden; }
+.gls-glow { position: absolute; left: -10%; right: -10%; bottom: -30%; height: 70%; border-radius: 50%; background: radial-gradient(ellipse, #fff3f8cc, #ffd6e866 45%, transparent 70%); filter: blur(8px); animation: glsBreath 7s ease-in-out infinite; }
+@keyframes glsBreath { 50% { opacity: .65; transform: scale(1.06); } }
+.gls-cloud { position: absolute; left: -30%; top: var(--y); width: var(--w); height: calc(var(--w) * .34); border-radius: 999px; background: #fff; opacity: var(--o); filter: blur(2px);
+    box-shadow: calc(var(--w) * .18) calc(var(--w) * -.12) 0 calc(var(--w) * .02) #fff, calc(var(--w) * -.16) calc(var(--w) * -.06) 0 calc(var(--w) * -.02) #fff;
+    animation: glsDrift var(--t) linear var(--d) infinite; }
+@keyframes glsDrift { to { left: 120%; } }
+
+/* 👻 the title: the English title in a lyrical script fades in and away, then the Korean title in Gowun Batang (the part runs 16s) */
+.vp-title.s-ghostsky { place-content: center; }
+.vp-title.s-ghostsky .vp-en, .vp-title.s-ghostsky .vp-ko { grid-area: 1 / 1; position: relative; z-index: 2; }
+.vp-title.s-ghostsky .vp-en { font: 400 clamp(44px, 10vw, 104px)/1.1 'Great Vibes', 'Yellowtail', cursive; color: #fff; padding: 0 .2em;
+    text-shadow: 0 0 10px #ec4899, 0 0 26px #f472b6, 0 2px 0 #be185d; opacity: 0; animation: glsInOut 7s ease-in-out .8s both; }
+.vp-title.s-ghostsky .vp-ko, .vp-title.s-ghostsky .vp-ko.show { font: 700 clamp(36px, 7.4vw, 76px)/1.2 'Gowun Batang', 'Song Myung', serif; color: #fff; letter-spacing: .08em; transform: none;
+    text-shadow: 0 0 10px #db2777, 0 0 24px #f9a8d4, 0 2px 0 #9d174d; opacity: 0; transition: none; animation: glsInOut 7s ease-in-out 8.4s both; }
+@keyframes glsInOut { 0% { opacity: 0; filter: blur(10px); transform: translateY(10px) scale(.96); } 28% { opacity: 1; filter: none; transform: none; } 72% { opacity: 1; filter: none; transform: none; } 100% { opacity: 0; filter: blur(12px); transform: translateY(-8px) scale(1.04); } }
+
+/* 🎞️ the cast: a still on one side, the name and the role on the other (left · right in turn), coming in and going away slowly */
+.vp-cast.gl-cast { place-content: stretch; }
+.gl-slot { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
+.gl-card { display: grid; grid-template-columns: 48% 40%; align-items: center; justify-content: center; gap: 5%; width: 92%; animation: glCard var(--t) ease-in-out both; }
+.gl-card.r { grid-template-columns: 40% 48%; } .gl-card.r .gl-shot { order: 2; } .gl-card.r .gl-name { text-align: right; justify-items: end; }
+@keyframes glCard { 0% { opacity: 0; transform: translateY(12px); } 14%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+.gl-shot { position: relative; inset: auto; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 10px 26px #9d174d55; }
+.gl-fig { position: absolute; left: 0; right: 0; bottom: 4%; display: flex; justify-content: center; }
+.gl-name { display: grid; justify-items: start; gap: 6px; text-align: left; color: #fff; }
+.gl-name i { font-style: normal; font: 700 12px 'Nanum Gothic', sans-serif; padding: 2px 10px; border-radius: 999px; background: #ec4899; box-shadow: 0 2px 6px #9d174d66; }
+.gl-name b { font: 700 clamp(24px, 4.6vw, 46px)/1.1 'Gowun Batang', serif; text-shadow: 0 0 10px #db2777, 0 2px 0 #9d174d; }
+.gl-name small { font: 400 clamp(16px, 3vw, 30px)/1.1 'Great Vibes', cursive; color: #fff1f7; text-shadow: 0 0 8px #be185d, 0 1px 0 #9d174d; }
+
+/* 🔚 The End on the sky · the credits on the sky */
+.vp-end.s-ghostsky > b { position: relative; z-index: 2; font: 400 clamp(48px, 10vw, 100px)/1 'Great Vibes', cursive; color: #fff; text-shadow: 0 0 12px #ec4899, 0 0 30px #f472b6, 0 2px 0 #be185d; animation: glsIn 2.4s ease-out .3s both; }
+@keyframes glsIn { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: none; } }
+.vp-end.gl-sky > b, .vp-end.gl-sky .vp-cl-list { position: relative; z-index: 2; }
+.vp-end.gl-sky > b { color: #fff; font-family: 'Gowun Batang', serif; text-shadow: 0 0 10px #db2777, 0 2px 0 #9d174d; }
+.vp-end.gl-sky .vp-cl-list { color: #fff; text-shadow: 0 1px 2px #9d174d, 0 0 6px #be185d; font-family: 'Nanum Gothic', sans-serif; }
+
+/* ---------------------------------------------------------------- sets */
+/* 🌆 클럽 밖 (도시의 저녁): a dusk sky over the city, lit windows, the club's door with its neon sign, the pavement */
+.bg-clubout { background:
+    repeating-linear-gradient(90deg, transparent 0 10px, #fde68a 10px 16px, transparent 16px 26px) 4% 30% / 18% 30% no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, #fde68acc 8px 13px, transparent 13px 22px) 92% 26% / 16% 34% no-repeat,
+    linear-gradient(180deg, #2e1065 0 100%) 0 26% / 26% 52% no-repeat,
+    linear-gradient(180deg, #312e81 0 100%) 100% 20% / 22% 58% no-repeat,
+    linear-gradient(180deg, #1e1b4b 0 100%) 30% 34% / 14% 44% no-repeat,
+    linear-gradient(180deg, #3b0764 0 100%) 74% 30% / 12% 48% no-repeat,
+    linear-gradient(180deg, #5b2a86 0%, #c2410c 38%, #fb923c 56%, #fdba74 66%, #57534e 78%, #44403c 100%); }
+.vp-scene.bg-clubout .vp-deco::before { content: ""; position: absolute; left: 44%; width: 16%; top: 30%; height: 48%; background: linear-gradient(180deg, #0f0a1e, #1f1532); border: 3px solid #f472b6; border-bottom: none; border-radius: 8px 8px 0 0; box-shadow: 0 0 14px #f472b6aa, inset 0 0 18px #f472b666; }
+.vp-scene.bg-clubout .vp-deco::after { content: "LIVE CLUB"; position: absolute; left: 52%; top: 18%; translate: -50% 0; padding: 2px 12px; border: 2px solid #67e8f9; border-radius: 6px; white-space: nowrap;
+    font: 400 clamp(14px, 2.8vw, 28px)/1.1 'Yellowtail', cursive; color: #ecfeff; text-shadow: 0 0 6px #22d3ee, 0 0 14px #22d3ee; box-shadow: 0 0 10px #22d3ee88; animation: glNeon 4s linear infinite; }
+@keyframes glNeon { 0%, 90%, 94%, 100% { opacity: 1; } 91%, 93% { opacity: .4; } }
+/* 🎤 클럽 공연장 (looking at the stage): a dark hall, a truss of lights, the lit stage at the back, the dance floor */
+.bg-clubhall { background:
+    radial-gradient(circle, #fde68a 0 3px, transparent 4px) 0 9% / 9% 8% repeat-x,
+    linear-gradient(180deg, transparent 0 46%, #6d28d9 46% 50%, #2e1065 50%) 50% 0 / 56% 62% no-repeat,
+    repeating-linear-gradient(90deg, #a1a1aa 0 2px, transparent 2px 14px) 0 6% / 100% 3% no-repeat,
+    linear-gradient(180deg, #4c1d95 0 100%) 50% 26% / 56% 34% no-repeat,
+    linear-gradient(180deg, #120a24 0 62%, #2a1550 62% 100%); }
+.vp-scene.bg-clubhall .vp-deco::after { content: "HOTZ"; position: absolute; left: 50%; top: 20%; translate: -50% 0; font: 400 clamp(18px, 4vw, 40px)/1 'Lilita One', sans-serif; letter-spacing: .12em; color: #fde047; text-shadow: 0 0 8px #f97316, 0 0 18px #ef4444; }
+/* 🥁 클럽 공연장 · 무대: the stage itself — a purple backdrop with the band's banner, the stage floor */
+.bg-clubstage { background:
+    radial-gradient(circle, #fde68a 0 4px, transparent 5px) 0 5% / 12% 10% repeat-x,
+    repeating-linear-gradient(90deg, #ffffff10 0 3px, transparent 3px 40px) 0 0 / 100% 74% no-repeat,
+    linear-gradient(180deg, #2e1065, #4c1d95 74%, #1e1b4b 74% 78%, #6d28d9 78%, #3b0764); }
+/* 🍺 술집: warm, dim — shelves of bottles behind the bar, a lamp, the wooden counter */
+.bg-pub { background:
+    radial-gradient(circle at 50% 0, #fde68acc 0 22%, transparent 23%) 50% 0 / 14% 14% no-repeat,
+    repeating-linear-gradient(90deg, #22c55e 0 6px, transparent 6px 12px, #b45309 12px 18px, transparent 18px 26px, #e11d48 26px 31px, transparent 31px 40px) 0 22% / 100% 9% no-repeat,
+    repeating-linear-gradient(90deg, #a16207 0 7px, transparent 7px 15px, #0ea5e9 15px 20px, transparent 20px 30px) 0 38% / 100% 9% no-repeat,
+    linear-gradient(180deg, #78350f 0 100%) 0 31% / 100% 1.6% no-repeat,
+    linear-gradient(180deg, #78350f 0 100%) 0 47% / 100% 1.6% no-repeat,
+    linear-gradient(180deg, #3b1d0e 0 60%, #7c3f17 60% 63%, #5a2d10 63% 80%, #2a160a 80%); }
+.vp-scene.bg-pub .vp-deco::after { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: radial-gradient(ellipse at 50% 30%, transparent 30%, #0008 90%); pointer-events: none; }
+
+/* ---------------------------------------------------------------- fx */
+/* 🪩 the club: beams sweeping · the mirror ball · "lights-down": the room dark, the spotlight on the stage · "hearts-on": hearts float up */
+.glclubfx { overflow: hidden; }
+.gc-ball { position: absolute; left: 50%; top: 2%; translate: -50% 0; font-style: normal; font-size: clamp(22px, 4.4vw, 44px); filter: drop-shadow(0 0 8px #f0abfc); animation: glBallSpin 3s linear infinite; }
+@keyframes glBallSpin { 50% { filter: drop-shadow(0 0 16px #67e8f9); } }
+.gc-beam { position: absolute; left: var(--x); top: -10%; width: 9%; height: 95%; transform-origin: 50% 0; background: linear-gradient(180deg, var(--c), transparent 85%); opacity: .38; filter: blur(3px);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: glSweep 3.2s ease-in-out var(--d) infinite alternate; mix-blend-mode: screen; transition: opacity .8s; }
+@keyframes glSweep { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+.vp-scene.rocking .gc-beam { animation-duration: 1.1s; opacity: .55; }
+.gc-spot { position: absolute; left: 50%; top: -6%; width: 46%; height: 62%; translate: -50% 0; background: radial-gradient(ellipse at 50% 100%, #fff7d6ee, #fde68a66 40%, transparent 72%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity 1s; mix-blend-mode: screen; }
+.glclubfx::before { content: ""; position: absolute; inset: 0; background: #05010d; opacity: 0; transition: opacity 1.2s; }
+.vp-scene.lights-down .glclubfx::before { opacity: .62; }
+.vp-scene.lights-down .gc-spot { opacity: 1; }
+.vp-scene.lights-down .gc-beam { opacity: .12; }
+.vp-scene.lights-down .vp-actors { filter: brightness(.8); }
+.gc-heart { position: absolute; left: var(--x); bottom: 20%; font-style: normal; font-size: clamp(18px, 3.4vw, 34px); opacity: 0; }
+.vp-scene.hearts-on .gc-heart { animation: gsUp 3s ease-out var(--d) infinite; }
+
+/* 🥁 the stage: the HOTZ banner · a spotlight on each player · the drum kit behind the drummer · amps · notes */
+.glstagefx { overflow: hidden; }
+.gst-banner { position: absolute; left: 50%; top: 10%; translate: -50% 0; font-style: normal; font: 400 clamp(26px, 6vw, 62px)/1 'Lilita One', sans-serif; letter-spacing: .14em; color: #fde047;
+    text-shadow: 0 0 8px #f97316, 0 0 20px #ef4444, 0 3px 0 #7c2d12; }
+.vp-scene.rocking .gst-banner { animation: glThump .47s ease-in-out infinite alternate; }
+@keyframes glThump { to { transform: scale(1.06); text-shadow: 0 0 14px #f97316, 0 0 30px #ef4444, 0 3px 0 #7c2d12; } }
+.gst-spot { position: absolute; top: -8%; width: 30%; height: 100%; translate: -50% 0; background: linear-gradient(180deg, #fff7d6aa, #fde68a22 80%, transparent); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
+.gst-spot.a { left: 22%; } .gst-spot.b { left: 50%; background: linear-gradient(180deg, #ffffffcc, #fde68a33 80%, transparent); } .gst-spot.c { left: 78%; }
+.vp-scene.rocking .gst-spot.a, .vp-scene.rocking .gst-spot.c { animation: glFlick .9s ease-in-out infinite alternate; }
+@keyframes glFlick { to { opacity: .45; } }
+.gst-kit { position: absolute; right: 6%; bottom: 14%; width: 28%; }
+.gst-kit svg { display: block; width: 100%; height: auto; }
+.gst-amp { position: absolute; bottom: 14%; width: 9%; height: 22%; border-radius: 4px; background: repeating-radial-gradient(circle at 50% 55%, #111 0 2px, #27272a 2px 4px) 50% 60% / 80% 60% no-repeat, #18181b; border: 3px solid #3f3f46; }
+.gst-amp.l { left: 3%; } .gst-amp.r { left: 13%; height: 16%; }
+.gst-note { position: absolute; font-style: normal; font-size: clamp(20px, 4vw, 40px); color: #fde047; text-shadow: 0 0 8px #f97316; opacity: 0; }
+.gst-note.a { left: 36%; bottom: 50%; } .gst-note.b { left: 60%; bottom: 56%; }
+.vp-scene.rocking .gst-note { animation: gsUp 2.4s ease-out infinite; } .vp-scene.rocking .gst-note.b { animation-delay: 1.2s; }
+
+/* 💭 Gina's memories: a thought cloud over her (the left of the four) — "mem-on" brings it up · "mem-1" · "mem-2" · "mem-3" one picture each */
+.glmemfx { z-index: 2; }
+.gmm-cloud { position: absolute; left: 3%; top: 14%; width: 42%; aspect-ratio: 16 / 10; border-radius: 50%; background: #fff; border: 3px solid #f9a8d4;
+    box-shadow: 0 0 0 6px #fff, 0 0 26px #f9a8d4, -18px 14px 0 -4px #fff, 22px 18px 0 -6px #fff, 30px -10px 0 -8px #fff, -24px -12px 0 -8px #fff;
+    opacity: 0; transform: scale(.6); transform-origin: 20% 100%; transition: opacity 1.2s, transform 1.2s cubic-bezier(.3, 1.4, .5, 1); overflow: visible; }
+.gmm-dot { position: absolute; border-radius: 50%; background: #fff; border: 2px solid #f9a8d4; opacity: 0; transition: opacity 1s; }
+.gmm-dot.a { left: 13%; top: 59%; width: 3.2%; aspect-ratio: 1; } .gmm-dot.b { left: 11%; top: 65%; width: 2%; aspect-ratio: 1; }
+.vp-scene.mem-on .gmm-cloud { opacity: 1; transform: none; }
+.vp-scene.mem-on .gmm-dot { opacity: 1; }
+.gmm-pic { position: absolute; inset: 12% 12%; border-radius: 40%; overflow: hidden; display: grid; place-items: end center; opacity: 0; transition: opacity 1.4s; filter: sepia(.25) saturate(1.1); }
+.gmm-row { display: flex; align-items: end; justify-content: center; margin-bottom: -2px; }
+.gmm-row .vfig + .vfig { margin-left: -6%; }
+.vp-scene.mem-1 .gmm-pic.m1, .vp-scene.mem-2 .gmm-pic.m2, .vp-scene.mem-3 .gmm-pic.m3 { opacity: 1; }
+
+/* 🎫 the ticket, close-up: Keith's message on it */
+.glticketfx { z-index: 2; display: grid; place-items: center; background: radial-gradient(ellipse, #0000, #0009 80%); }
+.gtk-ticket { display: grid; grid-template-columns: 1fr auto; width: 70%; min-height: 46%; rotate: -4deg; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+    box-shadow: 0 16px 40px #000a; animation: glTicketIn 1s cubic-bezier(.3, 1.4, .5, 1) both; -webkit-mask: radial-gradient(circle at calc(100% - 22%) 0, #0000 12px, #000 13px) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - 22%) 100%, #0000 12px, #000 13px) bottom / 100% 51% no-repeat; }
+@keyframes glTicketIn { from { transform: scale(.4) rotate(-20deg); opacity: 0; } }
+.gtk-main { display: grid; align-content: center; gap: 6px; padding: 4% 6%; color: #831843; }
+.gtk-main small { font: 800 clamp(9px, 1.4vw, 13px) 'Nanum Gothic', sans-serif; letter-spacing: .12em; color: #be185d; }
+.gtk-main b { font: 400 clamp(26px, 5vw, 52px)/1 'Great Vibes', cursive; color: #db2777; }
+.gtk-main p { margin: 0; font: 700 clamp(14px, 2.4vw, 24px)/1.45 'Gowun Batang', serif; }
+.gtk-main i { justify-self: end; font: 400 clamp(18px, 3vw, 30px) 'Great Vibes', cursive; color: #9d174d; }
+.gtk-stub { display: grid; place-content: center; justify-items: center; gap: 4px; width: 22%; border-left: 3px dashed #f472b6; background: #f9a8d4; color: #831843; }
+.gtk-stub b { font: 900 clamp(10px, 1.6vw, 16px) 'Nanum Gothic', sans-serif; letter-spacing: .1em; writing-mode: vertical-rl; }
+.gtk-stub span { font: 400 clamp(26px, 5vw, 50px)/1 'Lilita One', sans-serif; }
+
+/* ---------------------------------------------------------------- covers */
+/* 중간표지: Ghost Love big down the spine (pink · Gowun Batang) · 유령들의사랑 small on its left (Nanum Gothic) · one random still */
+.vs-title.t-ghost { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; flex: 1; min-height: 0; }
+.vs-gl-ko { font-family: 'Nanum Gothic', 'Noto Sans KR', sans-serif !important; font-weight: 800 !important; color: #fbcfe8; letter-spacing: .08em; align-self: center; }
+.vs-gl-en { font-family: 'Gowun Batang', 'Song Myung', serif !important; font-weight: 700 !important; color: #f9a8d4; letter-spacing: .04em; line-height: 1;
+    text-shadow: 0 0 6px #ec489988, 0 0 14px #f472b655; }
+
+/* 앞표지: the picture fills it · the logo top-left · the rainbow promo under "Ghost Love" · a still tilted 45° under 부야 */
+.vhs-front.l-ghost { display: block; background-size: cover; background-position: 50% 30%; background-color: #1e1033; }
+.vf-gl-logo { position: absolute; left: 6px; top: 6px; z-index: 2; display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 2px; border-radius: 999px; background: #0007; }
+.vf-gl-logo small { font: 800 8px 'Nanum Gothic', sans-serif; color: #e2e8f0; }
+.vf-gl-promo { position: absolute; left: 0; right: 0; top: 83px; z-index: 2; margin: 0; text-align: center; font: 700 13px/1 'Dotum', '돋움', 'Gowun Dodum', sans-serif; letter-spacing: .02em; }
+.vf-gl-promo i { font-style: normal; text-shadow: 0 0 2px #000, 0 1px 2px #000c, 0 0 6px #0008; }
+.vf-gl-promo i.p { color: #fff; }
+.vf-gl-still { position: absolute; left: 10px; bottom: 24px; z-index: 2; width: 70px; padding: 3px; background: #fff; border-radius: 3px; rotate: -45deg; box-shadow: 0 4px 10px #000a; }
+.vf-gl-still .vstill { border: none; }
+.vhs-front.l-ghost .vc-band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; }
+
+/* 뒷표지: 3 stills down the left · the Korean title across, 주연, the plot, 제작년월일 on the right · the promo line under it all */
+.vhs-back.l-ghost { background: linear-gradient(180deg, #2a1340, #4a1d5e 60%, #2a1340); grid-template-columns: 40% 1fr; grid-template-rows: 1fr auto auto; column-gap: 6px; row-gap: 5px; }
+.vb-gl-stills { display: grid; align-content: start; gap: 5px; }
+.vb-gl-stills .vstill { border: 2px solid #fbcfe8; }
+.vb-gl-side { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.vb-gl-title { font: 700 18px/1.15 'Gowun Batang', serif; color: #f9a8d4; white-space: nowrap; text-shadow: 0 0 8px #db277788; letter-spacing: .02em; }
+.vhs-back.l-ghost .vb-info { margin: 0; font-size: 8px; }
+.vhs-back.l-ghost .vb-plot { margin: 0; font-size: 7.6px; line-height: 1.38; white-space: pre-line; padding: 4px 5px; }
+.vb-gl-promo { grid-column: 1 / -1; margin: 0; text-align: center; font: 700 10.5px/1.3 'Gowun Batang', serif; color: #fde68a; text-shadow: 0 0 6px #f472b6, 0 0 2px #000; }
+.vhs-back.l-ghost .vc-band { grid-column: 1 / -1; }

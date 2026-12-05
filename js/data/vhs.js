@@ -6,8 +6,8 @@
 import { Store } from "../core/store.js";
 import { COUNTRIES } from "./catalog.js";
 
-export const GENRES = ["코미디", "액션", "판타지", "SF", "공포", "스릴러", "성인", "가족", "드라마", "로맨스", "뮤지컬", "어드벤처"];
-export const GENRE_EMOJI = { 코미디: "🤣", 액션: "💥", 판타지: "🧚", SF: "🛸", 공포: "👻", 스릴러: "🔪", 성인: "💋", 가족: "👨‍👩‍👧", 드라마: "🎭", 로맨스: "💘", 뮤지컬: "🎵", 어드벤처: "🗺️" };
+export const GENRES = ["코미디", "액션", "판타지", "SF", "공포", "스릴러", "성인", "가족", "드라마", "로맨스", "뮤직", "어드벤처"];
+export const GENRE_EMOJI = { 코미디: "🤣", 액션: "💥", 판타지: "🧚", SF: "🛸", 공포: "👻", 스릴러: "🔪", 성인: "💋", 가족: "👨‍👩‍👧", 드라마: "🎭", 로맨스: "💘", 뮤직: "🎵", 어드벤처: "🗺️" };
 
 // 띠 = the age rating · age: index in AGE_ORDER the player needs at least
 //   (빨간띠 · 불띠 · 이모띠 · 이모부띠 · HYHG띠 are all shown in red)
@@ -87,7 +87,7 @@ export const SHOP_KINDS = [
     S("sfmania", "SF Mania", { genre: "SF", stars: [1, 3] }),
     S("fantasymania", "Fantasy Mania", { genre: "판타지", stars: [1, 3] }),
     S("adultmania", "Adult Mania", { genre: "성인", stars: [1, 3] }),
-    S("musicalmania", "Musical Mania", { genre: "뮤지컬", stars: [1, 3] }),
+    S("musicalmania", "Music Mania", { genre: "뮤직", stars: [1, 3] }),
     S("familymania", "Family Mania", { genre: "가족", stars: [1, 3] }),
     S("horrorland", "Horror Land", { genre: "공포", stars: [4, 7], chance: 0.6 }),
     S("adultland", "Adult Land", { genre: "성인", stars: [4, 7], chance: 0.6 }),
@@ -112,11 +112,11 @@ export const shopDoor = k => k.gear ? `${{ wings: "🪽 날개", oxygen: "🤿 �
 
 // ---------------------------------------------------------------- 💰 prices (동행 Video Shop)
 //   one 0~1 score decides both prices — the more, the dearer:
-//     희귀도 ★1 → ★7 (40%) · 작품성 ★7 → ★1 (30%) · 장르 (15%): 뮤지컬·드라마·가족 < 판타지·SF·액션·어드벤처·스릴러·로맨스 < 코미디·공포·성인
+//     희귀도 ★1 → ★7 (40%) · 작품성 ★7 → ★1 (30%) · 장르 (15%): 뮤직·드라마·가족 < 판타지·SF·액션·어드벤처·스릴러·로맨스 < 코미디·공포·성인
 //     · 등급 (15%): 흰띠 → HYHG띠
 //   비디오 표지 꺼내기 500 ~ 10,000G · 비디오 구입 10,000 ~ 100,000G
 //   (the dearest: ★7 rarity · ★1 quality · 코미디/공포/성인 · HYHG띠)
-export const GENRE_TIER = { 뮤지컬: 0, 드라마: 0, 가족: 0, 판타지: 1, SF: 1, 액션: 1, 어드벤처: 1, 스릴러: 1, 로맨스: 1, 코미디: 2, 공포: 2, 성인: 2 };
+export const GENRE_TIER = { 뮤직: 0, 드라마: 0, 가족: 0, 판타지: 1, SF: 1, 액션: 1, 어드벤처: 1, 스릴러: 1, 로맨스: 1, 코미디: 2, 공포: 2, 성인: 2 };
 export const COVER_FEE = [500, 10000];
 export const BUY_PRICE = [10000, 100000];
 const clamp7 = n => Math.min(7, Math.max(1, +n || 1));
@@ -501,7 +501,7 @@ const hurryKidMe = () => {
         id: "m_hurry_kid_me", builtin: true,
         en: "Hurry Kid Me", ko: "앙클베리",
         brand: "hyhg", nation: "Emo World", date: "0-10-13", creator: "James", stock: { maps: 120, shops: 250 }, bodyCount: [],
-        genres: ["뮤지컬", "드라마"], rating: "white", stars: 1, quality: 7, lgbtq: false,
+        genres: ["뮤직", "드라마"], rating: "white", stars: 1, quality: 7, lgbtq: false,
         cast: [
             ...LEADS.map(n => me(n, "lead", SHE.has(n))),
             ...SUPS.map(n => me(n, "support", SHE.has(n))),
@@ -1775,7 +1775,8 @@ let cache = null, cacheKey = "";
 export function allMovies() {
     const key = `${(Store.allPlayers || []).length}|${(Store.vhs?.movies || []).map(m => m.updated || m.id).join(",")}`;
     if (cache && key === cacheKey) return cache;
-    const admin = (Store.vhs?.movies || []).filter(m => m && m.id && !m.off);
+    // 🎵 the genre once called 뮤지컬 is now 뮤직 — admin-made movies saved with the old name read as the new one
+    const admin = (Store.vhs?.movies || []).filter(m => m && m.id && !m.off).map(m => m.genres?.includes("뮤지컬") ? { ...m, genres: m.genres.map(g => g === "뮤지컬" ? "뮤직" : g) } : m);
     cache = [...builtinMovies(), ...admin].map(paceScript); cacheKey = key;
     return cache;
 }
@@ -4815,7 +4816,284 @@ const geometricLove = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001(), rolf(), garden(), geometricLove()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 유령들의사랑 (Ghost Love · James · Ghost Reels)
+//   a plain ghost girl falls for the singer of the rock band Hotz — a 강시 — and her parents won't have it, until he sings for her
+//   music (the admin's own songs): audio/movies/ghost_love_song1.mp3 (the title · the cast · The End and the credits)
+//     · song3 (Scene 2: Hotz on stage) · song2 (Scene 4: the dates) · song4 (Scene 6: the pub, no words) · song5 (Scene 8: the song for Gina)
+//     — each scene song plays once ("#x1") and the scene's lines are timed to it · synth "ghostclub" (the loud club before Hotz comes on)
+//   title: { style: "ghostsky" } — a soft pink sky, clouds drifting · the English title in a lyrical script fades in and away, then the Korean title
+//   cast: { stills } — on the same sky, one actor at a time: a still of them on one side (left · right in turn), the name and the role on the other
+//   sets: clubout (클럽 밖 · 도시의 저녁) · clubhall (클럽 공연장, looking at the stage) · clubstage (the stage itself) · pub (술집)
+//     · house · park · restaurant · cafe (the 투명주스 date)
+//   fx: glclub (club beams · "lights-down": the club goes dark, the spotlight on the stage) · glstage (the drum kit · amps · spotlights)
+//     · glmem (a thought cloud over Gina — "mem-on" · "mem-1" first meeting · "mem-2" the date · "mem-3" the parents say no) · glticket (the ticket, close-up)
+//   cover: spine { ghost } (the logo · Ghost Love big down the spine in pink Gowun Batang · 유령들의사랑 small beside it, Nanum Gothic · a random still)
+//     · front { ghost } (the admin's picture, 부야's legs taken off · the logo · the promo line in rainbow Dotum under "Ghost Love" · a still tilted 45° under 부야)
+//     · back { ghost } (no logo · 3 stills down the left · the Korean title across on the right · 주연 부야 · 종이강시 · the plot · 제작년월일 · the promo line under it all)
+const GL_SONG = n => `audio/movies/ghost_love_song${n}.mp3`;
+const GL_FRONT = "images/movies/ghost_love_front.jpg";
+const ghostLove = () => {
+    const P = n => findPid(n);
+    const GINA = "Gina", KEITH = "Keith", EVELYN = "Evelyn", MOM = "Gina's Mom", DAD = "Gina's Dad", SIMON = "Simon",
+        GUITAR = "Guitarist", DRUM = "Drummer", G1 = "Groupie #1", G2 = "Groupie #2";
+    // every line: 1 second + 1 second per 5 letters (spaces not counted), at least 2 seconds · a line's own sec only makes it longer
+    const GL = (who, text, { sec = 0, ...meta } = {}) => [who, text, { ...meta, sec: Math.max(2, sec, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10) }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0) * 10) / 10;
+    const sc = (n, place, bg, who, cast, lines, o = {}) => ({ k: "scene", n, place, bg, who, cast, lines, sec: SEC(lines), ...o });
+    const STAGE = { [GUITAR]: { expr: "cool", hold: "guitar", act: "sway" }, [KEITH]: { expr: "cool", hold: "mic" }, [DRUM]: { expr: "excited", hold: "sticks", act: "hop" } };
+
+    // Scene 1 · 클럽 밖 — the city at dusk · Evelyn waits · Gina, late (no music)
+    const S1 = [
+        GL("", "도시의 저녁. 거리의 네온사인이 하나둘 켜지기 시작한다."),
+        GL("", "클럽 앞. Evelyn이 누군가를 기다리며 서성이고 있다.", { set: { [EVELYN]: { act: "sway" } } }),
+        GL(EVELYN, "Gina는 대체 언제 오는 거야…? 벌써 30분이나 지났잖아!", { expr: "annoyed", pose: "hips", set: { [EVELYN]: { act: "" } } }),
+        GL(EVELYN, "공연 시작하면 앞자리는 다 뺏길 텐데… 진짜 못 말려!", { expr: "angry", pose: "shrug" }),
+        GL("", "그때, 저 멀리서 Gina가 허겁지겁 날아온다.", { sfx: "whoosh", set: { [GINA]: { gone: false, act: "run", expr: "sweat" } } }),
+        GL(GINA, "헉… 헉… Evelyn! 정말 미안해!", { expr: "sweat", pose: "both", set: { [GINA]: { act: "" } } }),
+        GL(GINA, "길이 너무 막혀서… 유령 버스가 꼼짝을 안 하잖아.", { expr: "sweat", pose: "shrug" }),
+        GL(EVELYN, "됐어, 됐어! 곧 공연 시작한단 말이야. 빨리 들어가자!", { expr: "excited", pose: "point", to: GINA }),
+        GL(GINA, "응! 가자!", { expr: "happy", pose: "wave", set: { [GINA]: { act: "run" }, [EVELYN]: { act: "run" } } })];
+    // Scene 2 · 클럽 공연장 — the loud club · the music stops · "Hotz!" · the lights go down, the spotlight on the stage
+    const S2A = [
+        GL("", "쿵쿵쿵— 시끄러운 클럽 음악이 귀를 때린다.", { sfx: "drum" }),
+        GL(EVELYN, "와— 사람 진짜 많다! 오늘 분위기 장난 아닌데?", { expr: "excited", pose: "both" }),
+        GL(GINA, "음악 소리가 너무 커서 하나도 안 들려!", { expr: "shock", pose: "wave" }),
+        GL("", "그때, 클럽 음악이 뚝 멈춘다.", { music: "stop", sfx: "switch", set: { [GINA]: { act: "", expr: "blank" }, [EVELYN]: { act: "", expr: "blank" }, [G1]: { act: "" }, [G2]: { act: "" } } }),
+        GL("", "📢 안내 방송: 오늘 밤의 주인공! 락밴드 'Hotz'를 소개합니다!", { sfx: "bell" }),
+        GL("", "클럽 조명이 어두워지고, 스포트라이트가 무대를 환하게 밝힌다.", { add: "lights-down", sfx: "switch" }),
+        GL(G1, "꺄아아아—! Hotz!!", { expr: "excited", pose: "both", act: "jump", sfx: "clap" }),
+        GL(G2, "Keith!! 사랑해요!!", { expr: "love", pose: "both", act: "jump", sfx: "clap" })];
+    // · on the stage — the theme song (song3, 53.5s) begins: from "♪" to the end of S2E the lines add up to the song
+    const S2B = [
+        GL("", "무대 위. 보컬리스트 Keith와 Hotz 멤버들이 공연을 준비하고 있다."),
+        GL(KEITH, "Hotz입니다! 오늘 밤, 제대로 달려 봅시다!", { expr: "cool", pose: "point" }),
+        GL("", "♪ 주제가가 흘러나온다!", { sec: 3, music: GL_SONG(3) + "#x1", sfx: "drum", add: "rocking" }),
+        GL(KEITH, "♪ 안개 낀 이 밤, 너를 찾아 헤매네~", { sec: 6, expr: "excited", pose: "both", act: "dance" }),
+        GL("", "열정적으로 노래하는 Keith.", { sec: 4, set: { [KEITH]: { act: "dance", expr: "excited" } } })];
+    const S2C = [
+        GL("", "그 순간, Gina와 Keith의 눈이 마주친다.", { sec: 5, set: { [GINA]: { expr: "shock" } } }),
+        GL(GINA, "(두근두근…) 저 사람… 너무 멋있어…", { sec: 5, expr: "love", pose: "down" }),
+        GL("", "Gina는 친구 Evelyn과 함께 신나게 몸을 흔든다.", { sec: 6, set: { [GINA]: { act: "dance", expr: "excited" }, [EVELYN]: { act: "dance", expr: "excited" } } }),
+        GL("", "Groupie들도 질세라 몸을 흔든다.", { sec: 4, set: { [G1]: { act: "dance", expr: "excited" }, [G2]: { act: "dance", expr: "love" } } })];
+    const S2D = [
+        GL("", "Keith가 Gina를 향해 찡긋— 윙크를 날린다.", { sec: 6, sfx: "kiss", pop: { e: "😉", at: KEITH }, set: { [KEITH]: { expr: "wink", act: "" } } })];
+    const S2E = [
+        GL("", "Gina도 수줍게 윙크를 돌려준다.", { sec: 5, pop: { e: "💗", at: GINA }, set: { [GINA]: { expr: "wink", act: "" } } }),
+        GL("", "흥겨운 락 사운드 속에서, 두 사람의 만감이 교차한다.", { sec: 11, add: "rocking", set: { [GINA]: { expr: "love", act: "sway" }, [EVELYN]: { act: "dance" } } })];
+    // · after the song — the lights come back · Keith comes down to them · Evelyn teases Gina out of the club
+    const S2F = [
+        GL("", "노래가 끝나고, 환호성이 쏟아진다.", { sfx: "clap" }),
+        GL(KEITH, "안녕하세요. 저는 락밴드 Hotz의 보컬, Keith예요.", { expr: "happy", pose: "wave", to: GINA }),
+        GL(KEITH, "이쪽은 우리 기타리스트, 그리고 저쪽은 드러머예요.", { expr: "happy", pose: "point" }),
+        GL(GUITAR, "반가워요~", { expr: "cool", pose: "wave" }),
+        GL(DRUM, "안녕! 공연 재밌었어요?", { expr: "excited", pose: "wave" }),
+        GL(GINA, "저, 저는 Gina예요. 그리고 여긴 제 친구 Evelyn이에요.", { expr: "shy", pose: "point" }),
+        GL(EVELYN, "안녕하세요~ 공연 정말 최고였어요!", { expr: "happy", pose: "wave" }),
+        GL(KEITH, "와 줘서 고마워요, Gina.", { expr: "love", to: GINA }),
+        GL(EVELYN, "어머어머~ 둘이 눈에서 하트가 뿅뿅 나오던데? 핑크빛이야, 핑크빛!", { expr: "smug", pose: "point", pop: { e: "💗", at: GINA } }),
+        GL(GINA, "아, 아니야! 놀리지 마!", { expr: "shy", pose: "both" }),
+        GL("", "Evelyn은 Gina를 놀리면서 클럽을 빠져나온다.", { set: { [EVELYN]: { act: "run", expr: "tongue" }, [GINA]: { act: "run", expr: "shy" } } })];
+    // Scene 3 · 하우스 — late home · the scolding · Keith calls: a date in the park tomorrow (no music)
+    const S3 = [
+        GL("", "늦은 밤, Gina가 살금살금 집으로 들어온다.", { set: { [GINA]: { gone: false, act: "sneak" } } }),
+        GL(MOM, "Gina! 지금이 몇 시니? 어디를 그렇게 싸돌아다니다 온 거야?", { expr: "angry", pose: "hips", set: { [GINA]: { act: "", expr: "sweat" } } }),
+        GL(DAD, "요즘 귀가 시간이 너무 늦구나.", { expr: "annoyed", pose: "hips" }),
+        GL(GINA, "에이, 엄마~ 그냥 Evelyn 만나서 놀다 왔어.", { expr: "sweat", pose: "shrug" }),
+        GL("", "따르릉— 그때 Gina의 전화가 울린다.", { sfx: "ring", set: { [GINA]: { hold: "phone", expr: "shock" } } }),
+        GL(KEITH, "Gina? 나 Keith예요. 늦은 시간에 미안해요."),
+        GL(KEITH, "내일… 공원에서 만날래요? 데이트 신청하는 거예요."),
+        GL(GINA, "(소곤소곤) …좋아요. 내일 봐요.", { expr: "shy", hold: "phone" }),
+        GL("", "뚝.", { hangup: true, set: { [GINA]: { hold: "", expr: "shy" } } }),
+        GL(MOM, "누구니?", { expr: "shock", pose: "point" }),
+        GL(GINA, "아, 아무도 아니야! 나 들어가서 잘게!", { expr: "sweat", pose: "both", set: { [GINA]: { act: "run" } } }),
+        GL("", "Gina는 서둘러 방으로 들어간다.", { sfx: "door", set: { [GINA]: { gone: true } } }),
+        GL(DAD, "…저 녀석, 애인이 생긴 거 아니야?", { expr: "annoyed", pose: "point", to: MOM }),
+        GL(MOM, "글쎄요… 나도 모르겠어요.", { expr: "blank", pose: "shrug" })];
+    // Scene 4 · 공원 — Keith waits · "you look so pretty" · the kiss — then song2 (45.1s) over the dates: the park → the restaurant → 투명주스
+    const S4A = [
+        GL("", "다음 날, 공원. Keith가 꽃을 들고 Gina를 기다리고 있다.", { set: { [KEITH]: { hold: "rose", act: "sway" } } }),
+        GL("", "저 멀리서 예쁘게 꾸민 Gina가 다가온다.", { set: { [GINA]: { gone: false, expr: "shy" }, [KEITH]: { act: "" } } }),
+        GL(KEITH, "와… Gina, 오늘 정말 예뻐요.", { expr: "love", hold: "rose", to: GINA }),
+        GL(GINA, "정말요…? 고마워요.", { expr: "shy", pose: "down" }),
+        GL("", "Keith가 Gina에게 살며시 입맞춤을 한다.", { sfx: "kiss", pop: { e: "💋", at: GINA }, set: { [KEITH]: { act: "kiss", expr: "love" }, [GINA]: { expr: "love" } } })];
+    const S4B = [
+        GL("", "♪ 공원을 나란히 걸으며 데이트를 즐기는 두 사람.", { sec: 8, music: GL_SONG(2) + "#x1", set: { [KEITH]: { act: "sway" }, [GINA]: { act: "sway" } } }),
+        GL("", "함께 웃고, 장난치고, 떠들다 보니 시간 가는 줄 모른다.", { sec: 7, set: { [KEITH]: { act: "hop", expr: "excited" }, [GINA]: { act: "hop", expr: "excited" } } })];
+    const S4C = [
+        GL("", "식당에 마주 앉아, 맛있는 저녁을 먹는다.", { sec: 8 }),
+        GL("", "Keith가 Gina의 입가에 묻은 소스를 닦아 준다.", { sec: 7, pop: { e: "💕", at: GINA }, set: { [GINA]: { expr: "shy" }, [KEITH]: { expr: "love" } } })];
+    const S4D = [
+        GL("", "마지막은, 고스트족이 제일 좋아하는 투명주스!", { sec: 7 }),
+        GL("", "빨대 하나씩 꽂고, 서로 마주 보며 쪼옥— 행복한 하루가 저문다.", { sec: 8, pop: { e: "💞", at: KEITH }, set: { [KEITH]: { expr: "love" }, [GINA]: { expr: "love" } } })];
+    // Scene 5 · 하우스 — Gina brings Keith home · Dad: "never!" · Mom leaves too · Keith walks out · Gina cries (no music)
+    const S5 = [
+        GL("", "며칠 후, Gina는 결심한 듯 Keith를 집으로 데려온다.", { set: { [GINA]: { gone: false }, [KEITH]: { gone: false } } }),
+        GL(GINA, "엄마, 아빠. 소개할게요. 제 남자친구, Keith예요!", { expr: "excited", pose: "both" }),
+        GL(KEITH, "안녕하세요, 처음 뵙겠습니다. Keith입니다.", { expr: "happy", pose: "wave", to: DAD }),
+        GL(DAD, "…뭐? 남자친구? 자네… 강시족이잖아!", { expr: "shock", pose: "point", to: KEITH }),
+        GL(DAD, "말도 안 돼! 고스트족과 강시족의 사랑은 절대 반대다!", { expr: "angry", pose: "both", act: "stomp" }),
+        GL("", "아빠는 그대로 자리를 박차고 나가 버린다.", { sfx: "door", set: { [DAD]: { gone: true }, [GINA]: { expr: "shock" }, [KEITH]: { expr: "shock" } } }),
+        GL(MOM, "어머, 어쩜 좋니… 아빠가 워낙 보수적이셔서…", { expr: "sweat", pose: "shrug" }),
+        GL(MOM, "사실 나도… 당연히 고스트족 남자친구일 거라고 생각했단다.", { expr: "sad", pose: "down" }),
+        GL("", "엄마도 어쩔 줄 몰라 하며 자리를 떠난다.", { set: { [MOM]: { gone: true } } }),
+        GL(GINA, "흑… 흐흑…", { expr: "cry", sfx: "sob" }),
+        GL(KEITH, "…내가 강시족인 게 그렇게 잘못인가요?", { expr: "angry", pose: "shrug" }),
+        GL("", "화가 난 Keith가 문을 열고 나가 버린다.", { sfx: "door", set: { [KEITH]: { gone: true } } }),
+        GL(GINA, "Keith! 가지 마! 제발…!", { expr: "cry", pose: "both", act: "shake" }),
+        GL("", "하지만 Keith는 돌아오지 않는다.", { set: { [GINA]: { expr: "cry", act: "" } } })];
+    // Scene 6 · 술집 — song4 (22.4s): the two drink without a word · then Simon's idea
+    const S6 = [
+        GL("", "♪ 늦은 밤, 어느 술집.", { sec: 5, music: GL_SONG(4) + "#x1" }),
+        GL("", "Keith는 아무 말 없이 친구 Simon과 술잔을 기울인다.", { sec: 7 }),
+        GL("", "Simon은 그저 가슴 아파하는 Keith를 바라볼 뿐이다.", { sec: 7, set: { [SIMON]: { expr: "sad" } } }),
+        GL("", "……", { sec: 4 }),
+        GL(SIMON, "Keith… 괜찮아?", { expr: "sad", to: KEITH }),
+        GL(KEITH, "나도 모르겠어. 어떻게 해야 할지…", { expr: "sad", pose: "shrug" }),
+        GL(KEITH, "Simon, 나… Gina를 정말 사랑하게 된 것 같아.", { expr: "cry" }),
+        GL(SIMON, "흠… 나한테 좋은 생각이 있어.", { expr: "smug", pose: "point" }),
+        GL(SIMON, "Gina의 가족들을 네 공연에 초대해. 무조건!", { expr: "excited", pose: "both", to: KEITH }),
+        GL(KEITH, "공연에…? 그래, 한번 해 보자!", { expr: "excited", pose: "point" })];
+    // Scene 7 · 하우스 — Gina alone · Evelyn brings the ticket (close-up: Keith's message) · Mom will talk to Dad (no music)
+    const S7A = [
+        GL("", "홀로 외로워하고 있는 Gina.", { set: { [GINA]: { expr: "sad" } } }),
+        GL("", "띵동— 그때 Evelyn이 찾아온다.", { sfx: "bell", set: { [EVELYN]: { gone: false } } }),
+        GL(EVELYN, "Gina! Keith가 이걸 꼭 전해 달라고 부탁했어.", { expr: "happy", pose: "point", hold: "ticket", to: GINA }),
+        GL(GINA, "이건… 공연 티켓?", { expr: "shock", set: { [GINA]: { hold: "ticket" }, [EVELYN]: { hold: "" } } })];
+    const S7B = [
+        GL("", "티켓 뒷면에는 Keith의 메시지가 적혀 있다.", { sec: 4 }),
+        GL("", "'Gina와 부모님께. 저의 공연에 꼭 와 주셨으면 좋겠습니다. — Keith'", { sec: 7 })];
+    const S7C = [
+        GL(EVELYN, "나도 같이 갈게. 부모님을 한번 설득해 봐!", { expr: "excited", pose: "point" }),
+        GL("", "그때, 엄마가 다가와 티켓을 바라본다.", { set: { [MOM]: { gone: false, expr: "blank" } } }),
+        GL(MOM, "아빠한테는 내가 한번 이야기해 볼게.", { expr: "happy", pose: "wave", to: GINA }),
+        GL(MOM, "그러니 너무 상심하지 마렴, Gina.", { expr: "happy" }),
+        GL(GINA, "엄마… 고마워요.", { expr: "cry", set: { [GINA]: { expr: "happy" } } })];
+    // Scene 8 · 클럽 공연장 — the whole family comes · Keith's confession · song5 (82.2s): Gina's memories in a cloud over her head
+    //   · the parents soften · "I love you" · they give their blessing · the kiss
+    const S8A = [
+        GL("", "공연 날 밤. Gina와 Evelyn이 다시 클럽을 찾는다."),
+        GL("", "뒤이어 Gina의 엄마와 아빠도 못마땅한 표정으로 들어온다.", { set: { [MOM]: { gone: false, expr: "annoyed" }, [DAD]: { gone: false, expr: "annoyed" } } }),
+        GL(GINA, "엄마, 아빠… 와 주셔서 고마워요.", { expr: "shy", to: DAD }),
+        GL(DAD, "흥… 네 엄마가 하도 가자고 해서 온 거다.", { expr: "roll", pose: "hips" }),
+        GL("", "그때— 스포트라이트가 무대를 비춘다.", { add: "lights-down", sfx: "switch" })];
+    const S8B = [
+        GL("", "락밴드 Hotz가 공연을 준비한다."),
+        GL(KEITH, "노래를 부르기 전에… 꼭 전하고 싶은 말이 있어요.", { expr: "blank" }),
+        GL(KEITH, "저는 첫눈에 반한 여자가 있습니다. 그런데 그녀는… 강시족이 아니에요.", { expr: "shy" })];
+    const S8C = [
+        GL("", "공연 전 갑작스러운 고백에, Gina와 Evelyn이 당황한다.", { set: { [GINA]: { expr: "shock" }, [EVELYN]: { expr: "sweat" }, [DAD]: { expr: "shock" } } })];
+    const S8D = [
+        GL(KEITH, "하지만 사랑이라면, 종족 따위는 상관없이 극복되어야 한다고 생각해요.", { expr: "cool", pose: "point" }),
+        GL(KEITH, "이 노래를… 그녀에게 바칩니다.", { expr: "love" }),
+        GL("", "♪", { sec: 3, music: GL_SONG(5) + "#x1", add: "rocking" }),
+        GL(KEITH, "♪ 너와 나, 서로 다른 세상에 살아도~", { sec: 6, expr: "love", pose: "both", act: "sway" })];
+    const S8E = [
+        GL("", "노래가 흐르는 동안, Gina의 머릿속에 Keith와의 추억이 주마등처럼 스쳐 지나간다.", { sec: 9, add: "mem-on" }),
+        GL("", "처음 만났던 클럽의 그 밤…", { sec: 9, add: "mem-1" }),
+        GL("", "설레었던 공원 데이트…", { sec: 9, add: "mem-2", drop: "mem-1" }),
+        GL("", "그리고… 부모님의 반대.", { sec: 9, add: "mem-3", drop: "mem-2" }),
+        GL("", "Gina의 눈에서 눈물이 흐른다.", { sec: 7, drop: "mem-3 mem-on", set: { [GINA]: { expr: "cry" } } }),
+        GL("", "Evelyn이 Gina의 어깨를 토닥이며 위로해 준다.", { sec: 7, set: { [EVELYN]: { expr: "sad", act: "hug" } } }),
+        GL("", "엄마와 아빠도 Keith의 간절한 마음이 통했는지, Gina를 흐뭇하게 바라본다.", { sec: 9, set: { [MOM]: { expr: "happy" }, [DAD]: { expr: "happy" } } })];
+    const S8F = [
+        GL(KEITH, "♪ 사랑해, 이 노래가 끝나도~", { sec: 8, expr: "love", pose: "both" }),
+        GL("", "마지막 기타 소리가 길게 울려 퍼진다.", { sec: 6, set: { [GUITAR]: { act: "dance" } } })];
+    const S8G = [
+        GL("", "노래가 끝나고, 클럽 안이 박수 소리로 가득 찬다.", { sfx: "clap" }),
+        GL(KEITH, "Gina, 정말 사랑해요.", { expr: "love", pose: "both", to: GINA }),
+        GL(DAD, "…허허. 내가 졌네. 자네의 진심이 느껴지는군.", { expr: "happy", pose: "shrug" }),
+        GL(MOM, "우리도 너희 둘의 사랑을 응원할게!", { expr: "excited", pose: "both" }),
+        GL(GINA, "엄마, 아빠…! 고마워요!", { expr: "excited", pose: "both" }),
+        GL("", "Keith가 무대에서 내려와 Gina에게 다가간다.", { set: { [KEITH]: { gone: false, expr: "love" } } }),
+        GL("", "그리고 두 사람은 뜨겁게 키스한다.", { sec: 5, sfx: "kiss", pop: { e: "💋", at: GINA }, add: "hearts-on", set: { [KEITH]: { act: "kiss", expr: "love" }, [GINA]: { expr: "love" }, [EVELYN]: { expr: "excited", act: "hop" } } })];
+    // the four in the audience · Hotz on the stage
+    const AUD = [GINA, EVELYN, MOM, DAD];
+    return {
+        id: "m_ghost_love", builtin: true,
+        en: "Ghost Love", ko: "유령들의사랑",
+        brand: "ghost", nation: "Foggy Nation", date: "963-11-07", creator: "James", stock: { maps: 25, shops: 25, spread: true }, bodyCount: [],
+        genres: ["드라마", "뮤직"], rating: "bam", stars: 4, quality: 3, lgbtq: false,
+        cast: [
+            { ko: "부야", pid: P("부야"), role: GINA, part: "lead" },
+            { ko: "종이강시", pid: P("종이강시"), role: KEITH, part: "lead" },
+            { ko: "맨디고스트", pid: P("맨디고스트"), role: EVELYN, part: "lead" },
+            { ko: "아줌마고스트", pid: P("아줌마고스트"), role: MOM, part: "support" },
+            { ko: "니가뭔데고스트", pid: P("니가뭔데고스트"), role: DAD, part: "support" },
+            { ko: "잔잔바리구름", pid: P("잔잔바리구름"), role: SIMON, part: "support" },
+            { ko: "아메바인비져블", pid: P("아메바인비져블"), role: "Hotz Member", short: GUITAR, part: "support" },
+            { ko: "복구름", pid: P("복구름"), role: "Hotz Member", short: DRUM, part: "support" },
+            { ko: "미녀강시", pid: P("미녀강시"), role: G1, part: "extra" },
+            { ko: "여자투명인간", pid: P("여자투명인간"), role: G2, part: "extra" }
+        ],
+        plot: "평범한 고스트족인 Gina는 우연히 친구와 함께 술집에서 공연을 하는 음악가 Keith를 보고 첫 눈에 반한다. 그녀는 Keith를 초대하고 부모님에게 소개하지만, Keith가 강시족이라는 이유로 그를 반대한다.\n실망한 Keith는 Gina를 그리워하고, Gina 또한 부모님의 반대를 무릅쓰고 사랑을 쟁취하기 위해 나서는데......",
+        tagline: "헤어나올 수 없는 사랑의 멜로디가 당신의 심금을 울린다!",
+        music: GL_SONG(1),
+        cover: {
+            // 중간표지: the logo · Ghost Love big down the spine (pink, Gowun Batang) · 유령들의사랑 small on its left (Nanum Gothic) · one still, picked at random
+            spine: { ghost: true, bg: "linear-gradient(180deg, #1e1033, #3b1a4f 55%, #1e1033)", stillPool: [
+                { bg: "clubstage", who: [{ r: KEITH, expr: "cool", hold: "mic", pose: "point" }] },
+                { bg: "park", who: [{ r: KEITH, expr: "love" }, { r: GINA, expr: "shy" }] },
+                { bg: "cafe", who: [{ r: GINA, expr: "love", hold: "juice" }, { r: KEITH, expr: "love", hold: "juice" }] },
+                { bg: "clubout", who: [{ r: EVELYN, expr: "annoyed", pose: "hips" }, { r: GINA, expr: "sweat" }] },
+                { bg: "house", who: [{ r: DAD, expr: "angry", pose: "point" }, { r: KEITH, expr: "shock" }] },
+                { bg: "pub", who: [{ r: KEITH, expr: "sad", hold: "beer" }, { r: SIMON, expr: "sad" }] }] },
+            // 앞표지: the admin's picture (부야's legs and feet taken off) · the logo · the promo line in rainbow Dotum under "Ghost Love"
+            //   · a still tilted 45° under 부야 (no cast · no plot)
+            front: { ghost: { src: GL_FRONT, promo: "핑/크/빛/로/맨/스...!", still: { bg: "park", who: [{ r: KEITH, expr: "love" }, { r: GINA, expr: "shy" }] } } },
+            // 뒷표지: no logo · no English title · 3 stills down the left · 유령들의사랑 across on the right · 주연 (부야 · 종이강시) · the plot · 제작년월일
+            //   · the promo line under the stills and the year
+            back: { ghost: true, leads: [GINA, KEITH], stills: [
+                { bg: "clubstage", who: [{ r: GUITAR, expr: "cool", hold: "guitar" }, { r: KEITH, expr: "excited", hold: "mic", pose: "both" }, { r: DRUM, expr: "excited", hold: "sticks" }] },
+                { bg: "restaurant", who: [{ r: KEITH, expr: "love", hold: "plate" }, { r: GINA, expr: "shy" }] },
+                { bg: "house", who: [{ r: GINA, expr: "cry" }, { r: DAD, expr: "angry", pose: "point" }, { r: MOM, expr: "sweat" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 5 },
+            // 제목 + 배우: song1 (70.2s) — the title 16s and the cast 55s: the song ends as the last supporting actor goes
+            { k: "title", sec: 16, style: "ghostsky", music: GL_SONG(1) + "#x1", koAt: 8000 },
+            { k: "cast", sec: 55, parts: ["lead", "support"], sky: true, stills: {
+                [GINA]: { bg: "park", expr: "happy", pose: "wave" }, [KEITH]: { bg: "clubstage", expr: "cool", hold: "mic", pose: "point" },
+                [EVELYN]: { bg: "clubout", expr: "smug", pose: "hips" }, [MOM]: { bg: "house", expr: "happy", pose: "wave" },
+                [DAD]: { bg: "house", expr: "annoyed", pose: "hips" }, [SIMON]: { bg: "pub", expr: "smug", hold: "beer" },
+                [GUITAR]: { bg: "clubstage", expr: "cool", hold: "guitar" }, [DRUM]: { bg: "clubstage", expr: "excited", hold: "sticks" } } },
+            sc(1, "클럽 밖 · 도시의 저녁", "clubout", [EVELYN, GINA], { [EVELYN]: { expr: "annoyed" }, [GINA]: { gone: true } }, S1, { music: "stop", amb: ["cars", "chatter"] }),
+            sc(2, "클럽 공연장", "clubhall", [G1, GINA, EVELYN, G2], { [GINA]: { expr: "excited", act: "dance" }, [EVELYN]: { expr: "excited", act: "dance" }, [G1]: { expr: "excited", act: "dance" }, [G2]: { expr: "happy", act: "dance" } }, S2A,
+                { music: "ghostclub", fx: "glclub", amb: ["chatter"] }),
+            sc(2, "클럽 공연장 · 무대", "clubstage", [GUITAR, KEITH, DRUM], STAGE, S2B, { fx: "glstage", amb: ["crowd"] }),
+            sc(2, "클럽 공연장", "clubhall", [G1, GINA, EVELYN, G2], { [GINA]: { expr: "excited" }, [EVELYN]: { expr: "excited", act: "dance" }, [G1]: { expr: "love", act: "jump" }, [G2]: { expr: "excited", act: "jump" } }, S2C,
+                { fx: "glclub", cls: "lights-down rocking", amb: ["crowd"] }),
+            sc(2, "클럽 공연장 · 무대", "clubstage", [GUITAR, KEITH, DRUM], { ...STAGE, [KEITH]: { expr: "excited", hold: "mic", act: "dance" } }, S2D, { fx: "glstage", cls: "rocking", amb: ["crowd"] }),
+            sc(2, "클럽 공연장", "clubhall", [G1, GINA, EVELYN, G2], { [GINA]: { expr: "shy" }, [EVELYN]: { expr: "excited", act: "dance" }, [G1]: { expr: "excited", act: "dance" }, [G2]: { expr: "love", act: "dance" } }, S2E,
+                { fx: "glclub", cls: "lights-down", amb: ["crowd"] }),
+            sc(2, "클럽 공연장", "clubhall", [EVELYN, GINA, KEITH, GUITAR, DRUM], { [EVELYN]: { expr: "happy" }, [GINA]: { expr: "shy" }, [KEITH]: { expr: "happy", hold: "mic" }, [GUITAR]: { expr: "cool", hold: "guitar" }, [DRUM]: { expr: "happy", hold: "sticks" } }, S2F,
+                { fx: "glclub", amb: ["chatter"] }),
+            sc(3, "하우스", "house", [MOM, GINA, DAD], { [MOM]: { expr: "annoyed", pose: "hips" }, [DAD]: { expr: "annoyed" }, [GINA]: { gone: true } }, S3,
+                { music: "stop", amb: ["room"], call: KEITH, callLate: true }),
+            sc(4, "공원", "park", [KEITH, GINA], { [KEITH]: { expr: "happy" }, [GINA]: { gone: true } }, S4A, { amb: ["birds"] }),
+            sc(4, "공원 데이트", "park", [KEITH, GINA], { [KEITH]: { expr: "happy" }, [GINA]: { expr: "happy" } }, S4B, { fx: "hearts", amb: ["birds"] }),
+            sc(4, "식당 데이트", "restaurant", [KEITH, GINA], { [KEITH]: { expr: "happy", hold: "plate" }, [GINA]: { expr: "happy", hold: "plate" } }, S4C, { amb: ["room"] }),
+            sc(4, "투명주스 데이트", "cafe", [KEITH, GINA], { [KEITH]: { expr: "happy", hold: "juice" }, [GINA]: { expr: "happy", hold: "juice" } }, S4D, { fx: "hearts", amb: ["room"] }),
+            sc(5, "하우스", "house", [DAD, MOM, GINA, KEITH], { [DAD]: { expr: "blank" }, [MOM]: { expr: "happy" }, [GINA]: { gone: true, expr: "happy" }, [KEITH]: { gone: true, expr: "happy" } }, S5,
+                { music: "stop", amb: ["room"] }),
+            sc(6, "술집", "pub", [KEITH, SIMON], { [KEITH]: { expr: "sad", hold: "beer" }, [SIMON]: { expr: "blank", hold: "beer" } }, S6, { amb: ["room"] }),
+            sc(7, "하우스", "house", [GINA, EVELYN, MOM], { [GINA]: { expr: "sad" }, [EVELYN]: { gone: true }, [MOM]: { gone: true } }, S7A, { music: "stop", amb: ["room"] }),
+            sc(7, "하우스 · 공연 티켓", "house", [], {}, S7B, { fx: "glticket", amb: ["room"] }),
+            sc(7, "하우스", "house", [GINA, EVELYN, MOM], { [GINA]: { expr: "shock", hold: "ticket" }, [EVELYN]: { expr: "happy" }, [MOM]: { gone: true } }, S7C, { amb: ["room"] }),
+            sc(8, "클럽 공연장", "clubhall", AUD, { [GINA]: { expr: "blank" }, [EVELYN]: { expr: "happy" }, [MOM]: { gone: true }, [DAD]: { gone: true } }, S8A, { fx: "glclub", amb: ["chatter"] }),
+            sc(8, "클럽 공연장 · 무대", "clubstage", [GUITAR, KEITH, DRUM], { ...STAGE, [GUITAR]: { expr: "cool", hold: "guitar" }, [DRUM]: { expr: "cool", hold: "sticks" } }, S8B, { fx: "glstage", amb: ["crowd"] }),
+            sc(8, "클럽 공연장", "clubhall", AUD, { [GINA]: { expr: "blank" }, [EVELYN]: { expr: "happy" }, [MOM]: { expr: "annoyed" }, [DAD]: { expr: "annoyed" } }, S8C, { fx: "glclub", cls: "lights-down", amb: ["crowd"] }),
+            sc(8, "클럽 공연장 · 무대", "clubstage", [GUITAR, KEITH, DRUM], { ...STAGE, [GUITAR]: { expr: "cool", hold: "guitar" }, [DRUM]: { expr: "cool", hold: "sticks" } }, S8D, { fx: "glstage", amb: ["crowd"] }),
+            sc(8, "클럽 공연장", "clubhall", AUD, { [GINA]: { expr: "love" }, [EVELYN]: { expr: "happy", act: "sway" }, [MOM]: { expr: "blank" }, [DAD]: { expr: "annoyed" } }, S8E, { fx: "glmem", cls: "lights-down", amb: ["crowd"] }),
+            sc(8, "클럽 공연장 · 무대", "clubstage", [GUITAR, KEITH, DRUM], { ...STAGE, [KEITH]: { expr: "love", hold: "mic", act: "sway" } }, S8F, { fx: "glstage", cls: "rocking", amb: ["crowd"] }),
+            sc(8, "클럽 공연장", "clubhall", [EVELYN, GINA, KEITH, MOM, DAD], { [EVELYN]: { expr: "happy" }, [GINA]: { expr: "cry" }, [KEITH]: { gone: true, hold: "mic" }, [MOM]: { expr: "happy" }, [DAD]: { expr: "happy" } }, S8G,
+                { fx: "glclub", amb: ["crowd"] }),
+            // 엔딩: The End, then the cast — song1 plays on until the credits are over
+            { k: "end", sec: 8, text: "The End", music: GL_SONG(1) + "#x1", style: "ghostsky" },
+            { k: "credits", sec: 22, sky: true }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001(), rolf(), garden(), geometricLove(), ghostLove()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?

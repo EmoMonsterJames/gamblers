@@ -33,7 +33,14 @@ const toon = (t, k = 0) => Array.from(String(t)).map((ch, i) => /\s/.test(ch) ? 
 // ---------------------------------------------------------------- 🏷️ brand logo (뽀리: a star-tipped magic wand beside it)
 const WAND = `<svg viewBox="0 0 24 40" xmlns="http://www.w3.org/2000/svg"><path d="M12 14L10 39" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/><path d="M12 1l3.2 6.6 7.2 1-5.2 5 1.3 7.2L12 17.4 5.5 20.8l1.3-7.2-5.2-5 7.2-1Z" fill="#fde047" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 export function brandLogo(b, size = 34) {
-    const logo = h("div.vb-logo.sh-" + (b.shape || "square"), { style: { "--bc": b.color, "--bi": b.ink, width: size + "px", height: size + "px", fontSize: Math.max(8, size / (b.logo.length > 3 ? 3.4 : 2.4)) + "px" }, title: b.name }, h("span", b.logo));
+    // the letters always fit inside the shape: a star or a triangle leaves only its middle for them (the rest is cut away), so they are set smaller there
+    //   · an emoji logo (Red Lips 💋 · Spookies 👻) is one picture, set bigger than letters
+    const emoji = /\p{Extended_Pictographic}/u.test(b.logo), n = Array.from(b.logo).length;
+    // how wide the letters are, in em (Lilita One: W · M · & wide, i · ! · · narrow, 한글 · 漢字 a full em)
+    const wide = Array.from(b.logo).reduce((a, ch) => a + (/[WM&]/.test(ch) ? 0.9 : /[il!·.'1]/.test(ch) ? 0.36 : /[\x20-\x7e]/.test(ch) ? 0.66 : 1), 0);
+    const inner = { star: 0.62, tri: 0.6 }[b.shape] || 1;
+    const fs = emoji ? size * 0.52 : Math.min(size / (n > 3 ? 3.4 : 2.4), (size - 6) * 0.9 / Math.max(1, wide)) * inner;
+    const logo = h("div.vb-logo.sh-" + (b.shape || "square") + (emoji ? ".emoji" : ""), { style: { "--bc": b.color, "--bi": b.ink, width: size + "px", height: size + "px", fontSize: Math.max(emoji ? 9 : 5, fs) + "px" }, title: b.name }, h("span", b.logo));
     if (b.id !== "ppori") return logo;
     const wand = h("i.vb-wand", { style: { width: size * 0.42 + "px", height: size + "px" } });
     wand.innerHTML = WAND;
@@ -77,10 +84,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
     const b = brandOf(m), S = D.brandStyle(b.id), r = rateOf(m);
     const SP = m.cover?.spine || {};
     // (a still the movie draws itself — SP.still as an object — shows even where the brand has none)
-    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || !!SP.orb || (!!SP.still && typeof SP.still === "object")), showBand = S.band && SP.band !== false;
+    const showStill = !small && ((S.still !== "none" && SP.still !== false) || !!SP.picStill || !!SP.orb || (!!SP.still && typeof SP.still === "object") || !!SP.stillPool), showBand = S.band && SP.band !== false;
     // room for the big title (px along the spine)
     // sub: the movie can put the English title "side" (small, sideways beside the Korean title) instead of the brand's way
-    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle || SP.rolf || SP.garden);   // the title art alone on the spine: no English title
+    const artOnly = !!(SP.glyphs || SP.art || SP.picTitles || SP.titlePic || SP.goldTitle || SP.neonTitle || SP.rolf || SP.garden || SP.ghost);   // the title art alone on the spine: no English title
     const subMode = artOnly ? null : SP.sub || S.sub;
     // roomAdd: px more for the big title (a short picture still leaves room to spare)
     const room = small ? 104 : (SP.roomAdd || 0) + 300 - (SP.noLogo ? 14 : 52) - (showBand ? 18 : 0) - (showStill ? 64 : 0) - 40 - (subMode === "en" || subMode === "row" ? 22 : 0) - 18;
@@ -117,6 +124,10 @@ export function spine(m, { onclick = null, small = false } = {}) {
         // garden: the Korean title big down the spine in old handwriting · the English title small under it in a classic serif
         const n = Array.from(m.ko).length, fs = Math.min(small ? 24 : 46, Math.floor((room - (small ? 20 : 40)) / n / 1.05));
         title = h("div.vs-title.t-garden", h("span.vs-v.vs-gd-ko", { style: { fontSize: fs + "px" } }, m.ko), h("span.vs-v.vs-gd-en", { style: { fontSize: (small ? 8 : 12) + "px" } }, m.en));
+    } else if (SP.ghost) {
+        // ghost: the English title big down the spine, pink, in lyrical Gowun Batang · the Korean title small on its left in Nanum Gothic
+        const enFs = Math.min(small ? 18 : 30, Math.floor((room + (small ? 20 : 30)) / ems(m.en)));
+        title = h("div.vs-title.t-ghost", h("span.vs-v.vs-gl-ko", { style: { fontSize: (small ? 7 : 10) + "px" } }, m.ko), h("span.vs-v.vs-gl-en", { style: { fontSize: enFs + "px" } }, m.en));
     } else
     if ((SP.main || S.main) === "en" && !artOnly) {
         const enFs = fit(ems(m.en), room, 8, small ? 16 : 22);
@@ -136,7 +147,8 @@ export function spine(m, { onclick = null, small = false } = {}) {
     else title = h("div.vs-title.t-ko" + (SP.koColor ? ".kc" : "") + (SP.enColor ? ".ec" : ""), { style: { ...(SP.koColor ? { "--ko": SP.koColor } : {}), ...(SP.enColor ? { "--en": SP.enColor } : {}) } }, vKo(m.ko, fit(ems(m.ko), room, 9, small ? 16 : 24)), subMode === "side" && !small ? h("span.vs-v.vs-en-side", m.en) : null);
     const sub = subMode === "en" ? h("div.vs-sub.vs-en", SP.enFs && !small ? { style: { fontSize: SP.enFs + "px", fontWeight: 800 } } : null, SP.enText || m.en)   // enText: a shorter English title on the spine · enFs: its size
         : subMode === "row" ? h("div.vs-sub.vs-row", { style: { fontSize: fit(ems(m.ko), small ? 40 : 64, 5, 11) + "px" } }, m.ko) : null;
-    const stillSpec = m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
+    // stillPool: a few stills — one picked at random each time the spine is drawn
+    const stillSpec = (SP.stillPool ? SP.stillPool[Math.floor(Math.random() * SP.stillPool.length)] : null) || m.cover?.spine?.still || coverStills(m, 1)[0] || (leads(m)[0] ? { bg: "street", who: [spec(leads(m)[0])] } : null);
     return h("button.vhs-spine.vt-" + b.id + (small ? ".small" : "") + (m.bw ? ".bw" : "") + (SP.rolf ? ".sp-rolf" : "") + (SP.garden ? ".sp-garden" : "") + ".f-" + (m.cover?.spine?.font || "bold") + ".st-" + S.still,
         { style: { "--sc": b.color, "--si": b.ink, ...(SP.bg ? { background: SP.bg, color: "#f5f5f4" } : {}) }, title: D.titleText(m), ...(onclick ? { onclick } : {}) },
         // noLogo: no studio logo / name at the top of the spine
@@ -422,6 +434,15 @@ export function front(m) {
     //   · a gold star badge clear of everyone (no logo)
     // FR.geo: { left, right, still } — 사랑의 공식: the logo · the Korean title big across + the English title small · the math matrix,
     //   the two leads facing each other with a love current running between them · 1 still · 주연 · 제작년월일 (no plot · no promo)
+    // FR.ghost: { src, promo, still } — 유령들의사랑: the movie's own picture (its titles printed on it) filling the front · the logo top-left
+    //   · the promo line under "Ghost Love", every letter its own rainbow colour (Dotum) · a still tilted 45° under 부야 (no cast · no plot)
+    if (FR.ghost) { const G = FR.ghost, RB = ["#ff4d6d", "#ff9f1c", "#ffe14d", "#4ade80", "#38bdf8", "#818cf8", "#c084fc"];
+        let k = 0;
+        return h("div.vhs-front.l-ghost", { style: { backgroundImage: `url("${G.src}")` } },
+            h("div.vf-gl-logo", brandLogo(b, 24), h("small", b.name)),
+            h("p.vf-gl-promo", Array.from(G.promo || m.tagline || "").map(ch => /[/.!\s]/.test(ch) ? h("i.p", ch) : h("i", { style: { color: RB[k++ % RB.length] } }, ch))),
+            G.still ? h("div.vf-gl-still", still(m, G.still, { hgt: 44 })) : null,
+            ratingBand(m)); }
     if (FR.geo) { const G = FR.geo;
         const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
         const SY = ["∑", "π", "∞", "√", "∫", "≠", "θ", "♡", "□", "○", "1", "0", "x²", "∆"];
@@ -743,6 +764,18 @@ export function back(m) {
             h("p.vb-plot", m.plot),
             h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
             m.tagline ? h("p.vb-ge-promo", m.tagline) : null,
+            ratingBand(m));
+    }
+    // BK.ghost: 유령들의사랑 — no logo · no English title · 3 stills down the left · on the right the Korean title across (one line),
+    //   then 주연 (BK.leads) · the plot · 제작년월일 · under the stills and the year, the promo line across the whole back
+    if (BK.ghost) {
+        return h("div.vhs-back.l-ghost",
+            h("div.vb-gl-stills", (BK.stills || L).slice(0, 3).map(s => still(m, s, { hgt: 52 }))),
+            h("div.vb-gl-side", h("b.vb-gl-title", m.ko),
+                h("dl.vb-info", h("dt", "주연"), h("dd", castLine(L0))),
+                h("p.vb-plot", m.plot),
+                h("dl.vb-info", h("dt", "제작년월일"), h("dd", date))),
+            m.tagline ? h("p.vb-gl-promo", m.tagline) : null,
             ratingBand(m));
     }
     // BK.garden: 정원 — 2 stills on top · 주연 (lead only) · the plot · 제작년도 · 2 stills at the foot (no logo · no titles · no promo)

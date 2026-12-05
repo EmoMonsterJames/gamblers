@@ -387,7 +387,7 @@ export function stageChance(pid, co, i) {
         }
         if (i === 1) {
             p = 30;
-            const GEN = { 가족: 10, 드라마: 10, 뮤지컬: 20, 액션: 20, 로맨스: 30, 스릴러: 30, 공포: 40, 코미디: 40, 성인: 40 };
+            const GEN = { 가족: 10, 드라마: 10, 뮤직: 20, 액션: 20, 로맨스: 30, 스릴러: 30, 공포: 40, 코미디: 40, 성인: 40 };
             let best = 0, bestG = "";
             for (const m of vids) for (const gn of m.genres || []) if ((GEN[gn] || 0) > best) { best = GEN[gn]; bestG = gn; }
             p += add(best, `${bestG} 비디오`);

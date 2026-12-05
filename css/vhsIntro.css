@@ -3,7 +3,7 @@
    ===================================================================== */
 .vp-brand.vi { display: block; overflow: hidden; animation: none; --ink: #fff; }
 .vi > * { position: absolute; }
-.vi-logo { left: 50%; top: 50%; translate: -50% -50%; z-index: 6; display: grid; justify-items: center; gap: 6px; opacity: 0; color: var(--ink); text-align: center;
+.vi-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 6; display: grid; justify-items: center; gap: 6px; opacity: 0; color: var(--ink); text-align: center;
     animation: viLogoIn .7s cubic-bezier(.3, 1.5, .5, 1) var(--at, 0s) both; }
 .vi-logo b { font: 900 30px 'Lilita One', sans-serif; text-shadow: 0 2px 8px #0009; white-space: nowrap; }
 .vi-logo small { letter-spacing: .4em; opacity: .8; font-weight: 700; }
@@ -251,7 +251,9 @@
 @keyframes viRoll { from { top: -30%; } to { top: 100%; } }
 .vi-kiss { left: 50%; top: 40%; width: 150px; height: 100px; translate: -50% -50%; z-index: 3; opacity: 0; rotate: -12deg; animation: viStamp .35s cubic-bezier(.3, 1.6, .5, 1) 2.2s both; }
 @keyframes viStamp { from { opacity: 0; scale: 2.6; } to { opacity: 1; scale: 1; } }
-.vi-tvscreen .vi-logo { top: 74%; } .vi-tvscreen .vi-logo b { font-size: 22px; color: #fecdd3; } .vi-tvscreen .vi-logo .vb-logo { display: none; }
+/* the name sits low on the TV screen, under the kiss mark, wholly inside the screen (it used to hang off its bottom edge) */
+.vi-tvscreen > * { position: absolute; }
+.vi-tvscreen .vi-logo { top: auto; bottom: 6%; translate: -50% 0; gap: 2px; } .vi-tvscreen .vi-logo b { font-size: 22px; color: #fecdd3; } .vi-tvscreen .vi-logo small { font-size: 11px; } .vi-tvscreen .vi-logo .vb-logo { display: none; }
 .vi-knob { right: 30px; top: 50px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #d6d3d1, #57534e); box-shadow: 0 2px 0 #0008; }
 .vi-knob.k2 { top: 110px; }
 

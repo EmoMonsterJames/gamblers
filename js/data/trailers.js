@@ -15,7 +15,7 @@ export const trailerMovies = () => allMovies().filter(isMasterpiece).slice(0, TR
 // tone: the look of the cards (css .vp-tcard.t-*) · lines: 2 promo cards · end: a small line under the title · scenes: which scenes to show (0-based, scenes only)
 export const TRAILER_COPY = {
     m_fortune_swindlers: { tone: "comedy", lines: ["사고뭉치 두 친구가", "범죄 한복판에 떨어졌다!"], end: "배꼽 주의! 올해 최고의 대소동" },
-    m_hurry_kid_me: { tone: "musical", lines: ["노래 하나로 모인 사람들", "함께라서 더 아름다운 하모니"], end: "온 가족이 함께 보는 감동의 무대" },
+    m_hurry_kid_me: { tone: "music", lines: ["노래 하나로 모인 사람들", "함께라서 더 아름다운 하모니"], end: "온 가족이 함께 보는 감동의 무대" },
     m_empty_den: { tone: "horror", lines: ["경고한다", "절대 그 헛간에 들어가지 마라"], end: "올 여름, 당신의 문을 두드린다" },
     m_no_sympathy: { tone: "thriller", lines: ["다정한 미소 뒤에", "끔찍한 진실이 숨어 있었다"], end: "아무도 믿지 마라" },
     m_killer: { tone: "action", lines: ["은퇴한 전설이 돌아왔다", "단 한 번의 마지막 사냥"], end: "전직 킬러의 제대로 된 한 판!" },
@@ -26,7 +26,7 @@ const GENRE_COPY = {
     "공포": { tone: "horror", lines: ["불을 끄지 마라", "그것이 지켜보고 있다"], end: "혼자 보지 마십시오" },
     "스릴러": { tone: "thriller", lines: ["모든 것이 의심스럽다", "진실은 단 하나"], end: "끝까지 숨을 죽여라" },
     "액션": { tone: "action", lines: ["멈출 수 없는 질주", "마지막 승부가 시작된다"], end: "올해 가장 뜨거운 액션" },
-    "뮤지컬": { tone: "musical", lines: ["노래가 시작되면", "모든 것이 달라진다"], end: "감동의 무대" },
+    "뮤직": { tone: "music", lines: ["노래가 시작되면", "모든 것이 달라진다"], end: "감동의 무대" },
     "드라마": { tone: "drama", lines: ["잊을 수 없는 이야기", "당신의 마음을 울린다"], end: "올해 최고의 감동" },
     "로맨스": { tone: "drama", lines: ["운명처럼 다가온 사랑", "다시 한 번, 설레다"], end: "올해 가장 아름다운 사랑" }
 };

@@ -396,9 +396,20 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     secrets: "The Secrets 클럽",
     lot: "공터 (밤)", waterway: "공원 수변길 (밤)", porsche: "포르셰 안 (밤)", housefront: "Alex의 집 앞",
     orphanage: "고아원", dorm: "여자 기숙사", vegpatch: "고아원 정원", messhall: "식당",
-    mathmind: "뇌와 신체를 형상화한 수학 기호 공간" };
+    mathmind: "뇌와 신체를 형상화한 수학 기호 공간",
+    clubout: "클럽 밖 · 도시의 저녁", clubhall: "클럽 공연장", clubstage: "클럽 공연장 · 무대", pub: "술집" };
 // 🏎️ 악마의 요정 롤프 · the red Porsche, side view (rear on the left): low and round, two seats, a lit headlamp
 // 💞 사랑의 공식 · the math symbols and numbers raining down in the title matrix
+// 🥁 유령들의사랑: Hotz's drum kit (bass drum with the band's name · two toms · a snare · two cymbals on stands)
+const DRUMKIT_SVG = `<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><g stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round">
+<path d="M30 40V122M170 34V122M22 122H40M162 122H178M60 96V124M140 96V124" stroke="#9ca3af" fill="none"/>
+<ellipse cx="30" cy="38" rx="26" ry="5" fill="#facc15"/><ellipse cx="170" cy="32" rx="28" ry="5" fill="#facc15"/>
+<circle cx="100" cy="88" r="36" fill="#dc2626"/><circle cx="100" cy="88" r="28" fill="#f8fafc"/><text x="100" y="94" text-anchor="middle" font-size="17" font-weight="900" fill="#dc2626" stroke="none" font-family="Lilita One, Arial Black, sans-serif">HOTZ</text>
+<rect x="56" y="42" width="34" height="22" rx="4" fill="#dc2626"/><ellipse cx="73" cy="42" rx="17" ry="5" fill="#f8fafc"/>
+<rect x="110" y="42" width="34" height="22" rx="4" fill="#dc2626"/><ellipse cx="127" cy="42" rx="17" ry="5" fill="#f8fafc"/>
+<rect x="40" y="76" width="30" height="16" rx="3" fill="#e5e7eb"/><ellipse cx="55" cy="76" rx="15" ry="4" fill="#f8fafc"/></g></svg>`;
+// 👻 유령들의사랑: the soft pink sky of the title, the cast and The End — a glow low down, clouds drifting across at different speeds
+const glSky = () => [h("i.gls-glow"), ...Array.from({ length: 7 }, (_, i) => h("i.gls-cloud", { style: { "--y": [10, 24, 62, 78, 42, 16, 70][i] + "%", "--w": [170, 120, 200, 130, 100, 80, 150][i] + "px", "--t": (22 + (i % 3) * 7) + "s", "--d": (-i * 4.3).toFixed(1) + "s", "--o": [0.9, 0.7, 0.8, 0.6, 0.75, 0.65, 0.7][i] } }))];
 const GEO_SYMS = ["∑", "π", "∞", "√", "∫", "≠", "±", "÷", "×", "=", "≈", "∆", "θ", "λ", "□", "○", "△", "♡", "0", "1", "2", "3", "5", "7", "9", "x²", "%", "∠"];
 const PORSCHE_SVG = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
 <path d="M18 112Q14 84 54 74Q96 60 140 44Q190 26 250 30Q300 34 336 58Q376 64 400 82Q410 96 404 114Z" fill="#dc2626" stroke="#450a0a" stroke-width="4" stroke-linejoin="round"/>
@@ -621,6 +632,8 @@ const STYLES = {
     geotitle: { ko: "💞 사랑의 공식 (타이틀)", bpm: 100, wave: "triangle", mel: [12, _, 19, _, 24, _, 19, _, 15, _, 19, _, 22, _, 19, _, 12, _, 19, _, 24, _, 27, _, 26, _, 24, _, 19, _, _, _], bass: [0, 0, 8, 8, 3, 3, 10, 7], drums: "k__hk_h_", vol: 0.013 },
     geostreet: { ko: "🚶 사랑의 공식 (길거리의 첫 만남)", bpm: 116, wave: "triangle", mel: [12, _, 16, 19, _, 16, 21, _, 19, _, 16, _, 14, _, _, _, 12, _, 16, 19, _, 21, 24, _, 23, _, 21, 19, 16, _, _, _], bass: [0, 5, 7, 0, 0, 5, 7, 7], drums: "k_h_s_h_" },
     geolove: { ko: "💗 사랑의 공식 (이끌림)", bpm: 66, wave: "sine", mel: [16, _, _, 19, _, 23, _, 21, 19, _, _, _, 16, _, _, _, 14, _, _, 17, _, 21, _, 19, 16, _, _, _, 12, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "____s___", swing: true, vol: 0.012 },
+    // ---- 유령들의사랑: the loud club before Hotz comes on (Scene 2 · Scene 8 before the stage lights up)
+    ghostclub: { ko: "🪩 유령들의사랑 (시끄러운 클럽)", bpm: 128, wave: "sawtooth", mel: [12, 12, _, 24, _, 12, 22, _, 12, 12, _, 19, _, 17, 15, _, 12, 12, _, 24, _, 12, 27, _, 26, _, 24, 22, 19, _, 17, _], bass: [0, 0, 0, 0, 5, 5, 3, 7], drums: "khshkhsh", vol: 0.03 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -784,6 +797,8 @@ export function playMovie(m, opts = {}) {
         const partMusic = p => p.k === "title" ? (p.music || m.music) : p.music;
         const musicUpTo = pi => { let w; for (let i = 0; i < pi; i++) { const p = parts[i]; if (partMusic(p)) w = partMusic(p); for (const l of p.lines || []) if (l[2]?.music) w = l[2].music; } return w; };
         const b = brandOf(m);
+        // 🎬 the studio opening is laid out on a fixed 860×484 stage, scaled down (or up) to the screen — nothing in it (logo · name · "presents") is ever cut off
+        const fitBrand = el => { const box = h("div.vp-brand-fit", el); box.style.setProperty("--vik", Math.min((screen.clientWidth || 860) / 860, (screen.clientHeight || 484) / 484)); return box; };
         (async () => {
             try {
                 let pi = 0, from = 0;
@@ -810,17 +825,17 @@ export function playMovie(m, opts = {}) {
                         if (b.id === "bmovie") {
                             const yeti = h("i.vp-yeti"); yeti.innerHTML = YETI_SVG;
                             const el = h("div.vp-brand.yeti", h("i.vp-glacier.back"), yeti, h("i.vp-glacier"), h("i.vp-snowfall"), h("div.vp-yeti-logo", brandLogo(b, 84), h("b", b.name), h("small", "presents")));
-                            put(screen, el);
+                            put(screen, fitBrand(el));
                             if (from < 0.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("growl"); }, (0.3 - from) * 1000);
                             if (from < 1.3) setTimeout(() => { if (el.isConnected && !filmPaused) sfx("boom"); }, (1.3 - from) * 1000);
                         } else if (brandIntro(b, brandLogo)) {
                             // 🎬 the studio's own opening (screens/vhsIntro.js) · a jump into the middle of it starts the animations from there
                             const intro = brandIntro(b, brandLogo);
-                            put(screen, intro.el);
+                            put(screen, fitBrand(intro.el));
                             if (from > 0) for (const an of intro.el.getAnimations({ subtree: true })) an.currentTime = (an.currentTime || 0) + from * 1000;
                             for (const [t, play] of intro.snd) if (t >= from) setTimeout(() => { if (intro.el.isConnected && !filmPaused) play({ tone, drum, sfx, NOTE }); }, (t - from) * 1000);
                         } else {
-                            put(screen, h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents")));
+                            put(screen, fitBrand(h("div.vp-brand", brandLogo(b, 120), h("b", b.name), h("small", "presents"))));
                             tone(NOTE(12), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(19), 0.6, { type: "sine", vol: 0.05, at: 0.35 });
                         }
                     } else if (part.k === "balloons") {
@@ -916,6 +931,8 @@ export function playMovie(m, opts = {}) {
                             // 💞 "geomatrix": a matrix of math symbols and numbers raining down · a soft glow · the English title glows in, the Korean title under it
                             : part.style === "geomatrix" ? [h("i.gm-glow"), ...Array.from({ length: 18 }, (_, i) => h("i.gm-col", { style: { "--x": (i * 5.6 + 1) + "%", "--d": (-((i * 0.73) % 4)).toFixed(2) + "s", "--t": (4 + (i % 5) * 0.9).toFixed(1) + "s", "--c": i % 3 === 1 ? "#f9a8d4" : "#5eead4" } },
                                 Array.from({ length: 14 }, (_, k) => GEO_SYMS[(i * 7 + k * 3) % GEO_SYMS.length]).join("\n")))]
+                            // 👻 "ghostsky": a soft pink evening sky, clouds drifting slowly · the English title (lyrical script) fades in and away, then the Korean title
+                            : part.style === "ghostsky" ? glSky()
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -1013,6 +1030,19 @@ export function playMovie(m, opts = {}) {
                             await wait(Math.min(CLOSE, part.sec - Math.max(from, OPEN + each * groups.length)));
                             return;
                         }
+                        // 🎞️ stills ({ role or short: { bg, expr, pose, hold, act } }): on the pink sky (sky: true), one actor at a time, slowly —
+                        //   a still of them on their set on one side (left, then right, in turn), the actor's name and the role on the other
+                        if (part.stills) {
+                            const slot = h("div.gl-slot"), box = h("div.vp-cast.gl-cast", part.sky ? glSky() : null, slot);
+                            put(screen, box);
+                            const each = part.sec / Math.max(1, list.length), H = screen.clientHeight || 450;
+                            const card = (c, i) => { const st = part.stills[c.short] || part.stills[c.role] || {};
+                                return h("div.gl-card" + (i % 2 ? ".r" : ""), { style: { "--t": each + "s" } },
+                                    h("div.gl-shot.vp-scene.bg-" + (st.bg || "street"), h("div.vp-deco"), h("div.gl-fig", figure(c, { ...(c.look || {}), doll: null, expr: "happy", pose: "down", ...st, size: Math.round(H * 0.5) }))),
+                                    h("div.gl-name", h("i", V.PART_KO[c.part]), h("b", c.ko), h("small", c.short ? `${c.role} · ${c.short}` : c.role))); };
+                            for (const [i, c] of list.entries()) { if (i < Math.floor(from / each)) continue; if (skip || jump !== null) break; put(slot, card(c, i)); await wait(each - (i === Math.floor(from / each) ? from % each : 0)); }
+                            return;
+                        }
                         const box = h("div.vp-cast" + (part.bg ? ".on-" + part.bg : ""));
                         put(screen, box);
                         // pairs: two cast cards side by side at a time
@@ -1034,7 +1064,7 @@ export function playMovie(m, opts = {}) {
                         if (part.music) playM(part.music);
                         // fade: a set (e.g. "street") on screen first, slowly fading out before The End comes up
                         // style "bloodink": red ink bleeds over the screen · The End and the cast roll up over it together
-                        put(screen, h("div.vp-end" + (part.fade ? ".faded" : "") + (part.style ? ".s-" + part.style : ""), part.style === "bloodink" ? [h("i.bi-ink"), ...Array.from({ length: 9 }, (_, i) => h("i.bi-run", { style: { "--x": (4 + i * 11.5) + "%", "--d": (i % 4) * 0.4 + "s", "--h": (40 + (i * 23) % 45) + "%" } }))] : null,
+                        put(screen, h("div.vp-end" + (part.fade ? ".faded" : "") + (part.style ? ".s-" + part.style : ""), part.style === "bloodink" ? [h("i.bi-ink"), ...Array.from({ length: 9 }, (_, i) => h("i.bi-run", { style: { "--x": (4 + i * 11.5) + "%", "--d": (i % 4) * 0.4 + "s", "--h": (40 + (i * 23) % 45) + "%" } }))] : part.style === "ghostsky" ? glSky() : null,
                             part.fade ? h("i.vp-end-set.vp-scene.bg-" + part.fade, h("div.vp-deco")) : null,
                             part.style === "bloodink" ? h("div.bi-roll", { style: { "--t": part.sec + "s" } }, h("b", part.text || "The End"), h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)))
                                 : [h("b", part.text || "The End"), part.credits ? h("div.vp-credits", m.cast.map(c => h("div", `${c.role} ····· ${c.ko}`)), h("div", brandOf(m).name)) : null]));
@@ -1043,7 +1073,7 @@ export function playMovie(m, opts = {}) {
                         // 📜 the cast as a list (after The End): a heading per part (주연 · 조연 · 엑스트라), then "role ····· actor", one line after another
                         let i = 0;
                         const groups = (part.parts || ["lead", "support", "extra"]).map(p => [p, m.cast.filter(c => c.part === p)]).filter(([, l]) => l.length);
-                        put(screen, h("div.vp-end.vp-castlist", h("b", "CAST"), h("div.vp-cl-list", groups.map(([p, l]) => [
+                        put(screen, h("div.vp-end.vp-castlist" + (part.sky ? ".gl-sky" : ""), part.sky ? glSky() : null, h("b", "CAST"), h("div.vp-cl-list", groups.map(([p, l]) => [
                             h("div.vp-cl-head", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, V.PART_KO[p] || p),
                             l.map(c => h("div.vp-cl-row", { style: { "--d": (0.5 + i++ * 0.35) + "s" } }, h("span.vp-cl-role", c.role), h("span.vp-bc-dots", " ······· "), h("b", c.ko)))]))));
                     } else if (part.k === "tcard") {
@@ -1054,7 +1084,7 @@ export function playMovie(m, opts = {}) {
                     } else if (part.k === "ttitle") {
                         // 🎞️ trailer: the English title + "예고편" (never the Korean release title) · the studio
                         if (part.music) playM(part.music);
-                        put(screen, h("div.vp-ttitle.t-" + (part.tone || "drama"), brandLogo(brandOf(m), 54), h("b", `'${m.en}'`), h("span", "예고편"), part.sub ? h("small", part.sub) : null));
+                        put(screen, h("div.vp-ttitle.t-" + (part.tone || "drama"), brandLogo(brandOf(m), Math.round(Math.min(54, (screen.clientWidth || 860) * 0.063))), h("b", `'${m.en}'`), h("span", "예고편"), part.sub ? h("small", part.sub) : null));
                         tone(NOTE(7), 0.4, { type: "sine", vol: 0.06 }); tone(NOTE(12), 0.9, { type: "sine", vol: 0.06, at: 0.3 });
                     } else if (part.k === "bodycount") {
                         // 💀 after The End and the credits: the Body Count, in the order they died
@@ -1240,6 +1270,24 @@ export function playMovie(m, opts = {}) {
                     ...["∑", "π", "∞", "√2", "∫", "≠", "θ", "∆", "x²", "λ", "±", "e", "90°", "r²"].map((t, i) => h("i.gm-sym", { style: { "--x": ((i * 29) % 92 + 3) + "%", "--y": ((i * 41) % 80 + 6) + "%", "--d": (i * 0.6).toFixed(1) + "s" } }, t)),
                     ...[0, 1, 2, 3].map(i => h("i.gm-pulse" + (i % 2 ? ".back" : ""), { style: { "--y": (40 + i * 6) + "%", "--d": (i * 0.8).toFixed(1) + "s" } })),
                     ...["C₈H₁₁NO₂", "⬡", "OH", "⬡", "NH₂", "♡"].map((t, i) => h("i.gm-mol", { style: { "--x": (14 + i * 14) + "%", "--d": (i * 0.5).toFixed(1) + "s" } }, t))),
+                // ---- 유령들의사랑
+                // 🪩 the club: coloured beams sweeping, a mirror ball · "lights-down": the room goes dark and a spotlight falls on the stage at the back
+                //   · "rocking": the beams pulse to the band · "hearts-on": hearts float up (the kiss)
+                glclub: () => h("div.vp-fx.glclubfx", h("i.gc-ball", "🪩"), ...["#f472b6", "#a78bfa", "#38bdf8", "#facc15"].map((c, i) => h("i.gc-beam", { style: { "--c": c, "--x": (14 + i * 24) + "%", "--d": (-i * 0.9) + "s" } })),
+                    h("i.gc-spot"), ...Array.from({ length: 8 }, (_, i) => h("i.gc-heart", { style: { "--x": (8 + i * 12) + "%", "--d": (i * 0.4).toFixed(1) + "s" } }, i % 2 ? "💗" : "💕"))),
+                // 🥁 the stage: the drum kit behind the drummer · two amps · a spotlight on each of the band
+                glstage: () => { const kit = h("i.gst-kit"); kit.innerHTML = DRUMKIT_SVG;
+                    return h("div.vp-fx.glstagefx", h("i.gst-banner", "HOTZ"), h("i.gst-spot.a"), h("i.gst-spot.b"), h("i.gst-spot.c"), kit, h("i.gst-amp.l"), h("i.gst-amp.r"), h("i.gst-note.a", "♪"), h("i.gst-note.b", "♫")); },
+                // 💭 Gina's memories in a thought cloud over her head: "mem-on" the cloud · "mem-1" the first night at the club · "mem-2" the date in the park · "mem-3" her parents say no
+                glmem: () => { const fz = H * 0.2, f = (r, o) => { const c = roleCast(m, r); return c ? figure(c, { ...(c.look || {}), ...o, size: Math.round(fz) }) : null; };
+                    const mem = (k, bg, figs) => h("div.gmm-pic.m" + k + ".bg-" + bg, h("div.gmm-row", figs));
+                    return h("div.vp-fx.glmemfx", h("i.gmm-dot.a"), h("i.gmm-dot.b"), h("div.gmm-cloud",
+                        mem(1, "clubstage", [f("Keith", { expr: "wink", hold: "mic", pose: "point" }), f("Gina", { expr: "love" })]),
+                        mem(2, "park", [f("Keith", { expr: "love", act: "kiss" }), f("Gina", { expr: "shy" })]),
+                        mem(3, "house", [f("Gina's Dad", { expr: "angry", pose: "point" }), f("Gina", { expr: "cry" }), f("Gina's Mom", { expr: "sweat" })]))); },
+                // 🎫 the concert ticket, close-up: Keith's message on it
+                glticket: () => h("div.vp-fx.glticketfx", h("div.gtk-ticket", h("div.gtk-main", h("small", "HOTZ LIVE CONCERT · SPECIAL NIGHT"), h("b", "Hotz Live"),
+                    h("p", "Gina와 부모님께,", h("br"), "저의 공연에 꼭 와 주셨으면 좋겠습니다."), h("i", "— Keith ♥")), h("div.gtk-stub", h("b", "ADMIT"), h("span", "3")))),
                 feast: () => h("div.vp-fx.feastfx", h("i.fs-table", ["🥗", "🥒", "🍓", "🍝", "🌶️", "🍞", "🥛", "🍝"].map((e, i) => h("i.fs-dish", { style: { "--i": i } }, e)))),
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)
