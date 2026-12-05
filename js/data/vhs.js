@@ -5012,7 +5012,7 @@ const ghostLove = () => {
         id: "m_ghost_love", builtin: true,
         en: "Ghost Love", ko: "유령들의사랑",
         brand: "ghost", nation: "Foggy Nation", date: "963-11-07", creator: "James", stock: { maps: 25, shops: 25, spread: true }, bodyCount: [],
-        genres: ["드라마", "뮤직"], rating: "bam", stars: 4, quality: 3, lgbtq: false,
+        genres: ["로맨스"], rating: "bam", stars: 4, quality: 3, lgbtq: false,
         cast: [
             { ko: "부야", pid: P("부야"), role: GINA, part: "lead" },
             { ko: "종이강시", pid: P("종이강시"), role: KEITH, part: "lead" },
