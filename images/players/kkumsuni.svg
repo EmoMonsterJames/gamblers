@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #920 꿈순이 — 꿈돌이's girl: a soft pink round dome head, little pointed ears, a periwinkle bow, a thin antenna
+     with a yellow star, two tiny upright oval eyes — made up (long lashes, pink eyeshadow, extra blush, little glossy lips) —
+     in human form, in a pretty pink polka-dot ruffle bikini -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<radialGradient id="sk" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fde0e6"/><stop offset=".6" stop-color="#f6b4c0"/><stop offset="1" stop-color="#e8909f"/></radialGradient>
+<radialGradient id="bl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8506e" stop-opacity=".7"/><stop offset="1" stop-color="#e8506e" stop-opacity="0"/></radialGradient>
+<radialGradient id="st" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6b0"/><stop offset="1" stop-color="#f2c534"/></radialGradient>
+<radialGradient id="bw" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#d4defa"/><stop offset="1" stop-color="#8ea2e0"/></radialGradient>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#fff0f4"/>
+<g clip-path="url(#cc)">
+<!-- bare pink shoulders -->
+<path d="M30 262C34 220 66 192 102 184L154 184C190 192 222 220 226 262Z" fill="#f6b4c0" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M96 206Q110 212 118 208M160 206Q146 212 138 208" fill="none" stroke="#d98394" stroke-width="2.2" stroke-linecap="round"/>
+<!-- bikini top: halter straps, two ruffled pink cups with white dots, a centre bow -->
+<path d="M110 186L100 226M146 186L156 226" stroke="#ff4f9a" stroke-width="4" stroke-linecap="round"/>
+<path d="M88 262Q86 226 102 222Q122 220 126 238L126 262Z" fill="#ff6fae" stroke="#3a2a24" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M168 262Q170 226 154 222Q134 220 130 238L130 262Z" fill="#ff6fae" stroke="#3a2a24" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M90 230q4 -6 8 0q4 -6 8 0q4 -6 8 0q4 -6 8 0M134 230q4 -6 8 0q4 -6 8 0q4 -6 8 0q4 -6 8 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+<g fill="#ffffff"><circle cx="102" cy="242" r="2.6"/><circle cx="114" cy="250" r="2.6"/><circle cx="96" cy="254" r="2.6"/><circle cx="142" cy="250" r="2.6"/><circle cx="154" cy="242" r="2.6"/><circle cx="160" cy="254" r="2.6"/></g>
+<path d="M128 236l-8 -6v12Z M128 236l8 -6v12Z" fill="#8ea2e0" stroke="#3a2a24" stroke-width="2" stroke-linejoin="round"/><circle cx="128" cy="236" r="3" fill="#8ea2e0" stroke="#3a2a24" stroke-width="2"/>
+<!-- the antenna: a thin wire from the top of the head to a yellow star -->
+<path d="M126 64C130 34 152 22 176 34" fill="none" stroke="#4a4a52" stroke-width="3" stroke-linecap="round"/>
+<path d="M182 18l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L182 46.7 170.7 52.6l2.2-12.5-9.1-8.9 12.6-1.8Z" fill="url(#st)" stroke="#c89a1a" stroke-width="2.4" stroke-linejoin="round" transform="rotate(14 182 36)"/>
+<!-- little pointed ears -->
+<path d="M62 132C46 126 34 112 30 98C46 100 62 108 72 118Z" fill="#f2a6b4" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M194 132C210 126 222 112 226 98C210 100 194 108 184 118Z" fill="#f2a6b4" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<!-- the big dome head -->
+<path d="M56 150C48 58 208 58 200 150C198 176 168 188 128 188C88 188 58 176 56 150Z" fill="url(#sk)" stroke="#3a2a24" stroke-width="4"/>
+<ellipse cx="148" cy="86" rx="20" ry="9" fill="#ffffff" opacity=".35" transform="rotate(16 148 86)"/>
+<!-- the periwinkle bow on the left of the head -->
+<g transform="rotate(-18 92 84)">
+<path d="M92 84C72 64 54 72 60 88C64 100 80 98 92 84Z" fill="url(#bw)" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M92 84C112 64 130 72 124 88C120 100 104 98 92 84Z" fill="url(#bw)" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M88 88L80 104M96 88L104 104" stroke="#8ea2e0" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="92" cy="85" rx="8" ry="7" fill="#a9b8ea" stroke="#3a2a24" stroke-width="3"/>
+</g>
+<!-- make-up: pink eyeshadow, long lashes, extra blush, little glossy lips -->
+<ellipse cx="114" cy="132" rx="11" ry="9" fill="#ff8fc0" opacity=".45"/><ellipse cx="142" cy="132" rx="11" ry="9" fill="#ff8fc0" opacity=".45"/>
+<ellipse cx="84" cy="152" rx="26" ry="16" fill="url(#bl)"/><ellipse cx="172" cy="152" rx="26" ry="16" fill="url(#bl)"/>
+<ellipse cx="114" cy="140" rx="5.4" ry="10" fill="#1c1a1e"/><ellipse cx="142" cy="140" rx="5.4" ry="10" fill="#1c1a1e"/>
+<ellipse cx="115.4" cy="135" rx="1.8" ry="2.6" fill="#ffffff"/><ellipse cx="143.4" cy="135" rx="1.8" ry="2.6" fill="#ffffff"/>
+<path d="M109 131l-5 -5M112 129.5l-3 -6M147 131l5 -5M144 129.5l3 -6" stroke="#1c1a1e" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M122 162Q125 158 128 160Q131 158 134 162Q131 167 128 167Q125 167 122 162Z" fill="#e8344e" stroke="#7a1a2a" stroke-width="1.4" stroke-linejoin="round"/>
+<ellipse cx="130.4" cy="164" rx="1.6" ry=".8" fill="#ffffff" opacity=".8"/>
+</g>
+</svg>

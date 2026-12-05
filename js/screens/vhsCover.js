@@ -420,6 +420,22 @@ export function front(m) {
     // FR.garden: { center, left, right, badge } — 정원: the promo line on top (myeongjo) · the vegetable garden (peppers · strawberries · cucumbers · potatoes)
     //   · the center actor big, holding the dinner · three smaller on each side · the Korean title big + the English title small at the foot
     //   · a gold star badge clear of everyone (no logo)
+    // FR.geo: { left, right, still } — 사랑의 공식: the logo · the Korean title big across + the English title small · the math matrix,
+    //   the two leads facing each other with a love current running between them · 1 still · 주연 · 제작년월일 (no plot · no promo)
+    if (FR.geo) { const G = FR.geo;
+        const date = String(m.date || "").replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, mo, d) => `${+y}년 ${+mo}월 ${+d}일`);
+        const SY = ["∑", "π", "∞", "√", "∫", "≠", "θ", "♡", "□", "○", "1", "0", "x²", "∆"];
+        return h("div.vhs-front.l-geo",
+            h("div.vf-ge-head", brandLogo(b, 24), h("small", b.name)),
+            h("div.vf-ge-titles", h("b", m.ko), h("small", m.en)),
+            h("div.vf-ge-art",
+                h("div.vf-ge-rain", Array.from({ length: 11 }, (_, i) => h("i", { style: { "--x": (i * 9.2 + 2) + "%" } }, Array.from({ length: 9 }, (_, k) => SY[(i * 5 + k * 3) % SY.length]).join("\n")))),
+                h("div.vf-ge-pair", h("div.vf-ge-fig.l", F(m, { r: G.left, expr: "love", pose: "point" }, 74)),
+                    h("i.vf-ge-current", h("i.z"), h("i.hrt", "💗")),
+                    h("div.vf-ge-fig.r", F(m, { r: G.right, expr: "love", pose: "wave" }, 74)))),
+            h("div.vf-ge-foot", G.still ? h("div.vf-ge-still", still(m, G.still, { hgt: 46 })) : null,
+                h("dl.vb-info", h("dt", "주연"), h("dd", castLine(leads(m))), h("dt", "제작년월일"), h("dd", date))),
+            ratingBand(m)); }
     if (FR.garden) { const G = FR.garden;
         const crop = (e, n) => [0, 1, 2, 3, 4, 5].slice(0, n).map(i => h("i", { style: { "--i": i } }, e));
         return h("div.vhs-front.l-garden",
@@ -717,6 +733,16 @@ export function back(m) {
             h("div.vb-rf-stills", (BK.stills || L).slice(0, 4).map(s => still(m, s, { hgt: 62 }))),
             h("p.vb-plot", m.plot),
             h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            ratingBand(m));
+    }
+    // BK.geo: 사랑의 공식 — the math matrix · the logo · 4 stills · the plot · 제작년월일 · the promo line glowing softly (no titles · no cast)
+    if (BK.geo) {
+        return h("div.vhs-back.l-geo",
+            h("div.vb-ge-head", brandLogo(b, 22), h("b", b.name)),
+            h("div.vb-ge-stills", (BK.stills || L).slice(0, 4).map(s => still(m, s, { hgt: 58 }))),
+            h("p.vb-plot", m.plot),
+            h("dl.vb-info", h("dt", "제작년월일"), h("dd", date)),
+            m.tagline ? h("p.vb-ge-promo", m.tagline) : null,
             ratingBand(m));
     }
     // BK.garden: 정원 — 2 stills on top · 주연 (lead only) · the plot · 제작년도 · 2 stills at the foot (no logo · no titles · no promo)

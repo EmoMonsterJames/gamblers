@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #924 지진아토토 — a white bunny girl with long lop ears and a wailing crying-baby face (eyes squeezed shut,
+     brows knotted, mouth wide open, tears), in a sky-blue one-piece with a flower print, both hands held up
+     awkwardly in front of her with limp, floppy wrists -->
+<defs><clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<circle cx="128" cy="128" r="124" fill="#eaf6ff"/>
+<g clip-path="url(#cc)">
+<!-- sky-blue flower one-piece -->
+<rect x="116" y="166" width="24" height="30" rx="8" fill="#fbfbf8" stroke="#3a2a24" stroke-width="4"/>
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#9ed6f5" stroke="#3a2a24" stroke-width="4"/>
+<path d="M104 190Q128 206 152 190" fill="#ffffff" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<g stroke="#3a2a24" stroke-width="1.2">
+<g fill="#ffffff"><circle cx="82" cy="226" r="4"/><circle cx="90" cy="222" r="4"/><circle cx="90" cy="232" r="4"/><circle cx="80" cy="236" r="4"/><circle cx="74" cy="228" r="4"/></g><circle cx="84" cy="229" r="3" fill="#ffd83b"/>
+<g fill="#ff9fc0"><circle cx="128" cy="236" r="4"/><circle cx="136" cy="232" r="4"/><circle cx="136" cy="242" r="4"/><circle cx="126" cy="246" r="4"/><circle cx="120" cy="238" r="4"/></g><circle cx="130" cy="239" r="3" fill="#ffd83b"/>
+<g fill="#ffffff"><circle cx="176" cy="222" r="4"/><circle cx="184" cy="218" r="4"/><circle cx="184" cy="228" r="4"/><circle cx="174" cy="232" r="4"/><circle cx="168" cy="224" r="4"/></g><circle cx="178" cy="225" r="3" fill="#ffd83b"/>
+<g fill="#ffe08a"><circle cx="196" cy="250" r="3.4"/><circle cx="203" cy="246" r="3.4"/><circle cx="203" cy="255" r="3.4"/></g>
+<g fill="#ff9fc0"><circle cx="56" cy="250" r="3.4"/><circle cx="63" cy="246" r="3.4"/><circle cx="63" cy="255" r="3.4"/></g>
+</g>
+<!-- awkward arms: elbows bent, hands held up at the chest, wrists hanging limp -->
+<path d="M64 262Q60 228 92 214" fill="none" stroke="#3a2a24" stroke-width="22" stroke-linecap="round"/>
+<path d="M64 262Q60 228 92 214" fill="none" stroke="#9ed6f5" stroke-width="15" stroke-linecap="round"/>
+<path d="M192 262Q196 228 166 216" fill="none" stroke="#3a2a24" stroke-width="22" stroke-linecap="round"/>
+<path d="M192 262Q196 228 166 216" fill="none" stroke="#9ed6f5" stroke-width="15" stroke-linecap="round"/>
+<path d="M92 214L104 210" stroke="#3a2a24" stroke-width="13" stroke-linecap="round"/><path d="M92 214L104 210" stroke="#fbfbf8" stroke-width="7" stroke-linecap="round"/>
+<path d="M166 216L154 212" stroke="#3a2a24" stroke-width="13" stroke-linecap="round"/><path d="M166 216L154 212" stroke="#fbfbf8" stroke-width="7" stroke-linecap="round"/>
+<path d="M102 204Q112 202 112 212Q112 224 106 226Q100 224 102 216Q98 212 102 204Z" fill="#fbfbf8" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M106 216v8M110 214v8" stroke="#3a2a24" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M156 206Q146 204 146 214Q146 226 152 228Q158 226 156 218Q160 214 156 206Z" fill="#fbfbf8" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M152 218v8M148 216v8" stroke="#3a2a24" stroke-width="1.4" stroke-linecap="round"/>
+<!-- long lop ears -->
+<path d="M88 84C56 72 34 120 40 172C42 188 60 190 64 176C66 140 72 112 92 100Z" fill="#fbfbf8" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M82 92C60 90 48 126 50 166C52 174 58 174 58 166C60 136 66 114 84 104Z" fill="#ffc6d6"/>
+<path d="M168 84C200 72 222 120 216 172C214 188 196 190 192 176C190 140 184 112 164 100Z" fill="#fbfbf8" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M174 92C196 90 208 126 206 166C204 174 198 174 198 166C196 136 190 114 172 104Z" fill="#ffc6d6"/>
+<!-- head -->
+<ellipse cx="128" cy="120" rx="58" ry="54" fill="#fbfbf8" stroke="#3a2a24" stroke-width="4"/>
+<!-- crying-baby face: brows knotted up in the middle, eyes squeezed (the left a tight slit, the right half open and wet),
+     wrinkles over the nose, the mouth wide open in a wail (no teeth, tongue showing), tears running down -->
+<path d="M88 98Q100 88 116 100M140 100Q156 88 168 98" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+<path d="M118 92q5 4 10 2q5 2 10 -2M120 84q8 4 16 0" fill="none" stroke="#c9b8b0" stroke-width="2" stroke-linecap="round"/>
+<path d="M88 114Q100 124 114 112" fill="none" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M90 120Q101 128 112 119M92 126Q101 132 110 125" fill="none" stroke="#c9b8b0" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M142 112Q154 106 168 114Q156 124 142 112Z" fill="#ffffff" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="155" cy="114" rx="5" ry="4" fill="#2a1a1e"/><circle cx="157" cy="112.6" r="1.4" fill="#fff"/>
+<path d="M142 108Q155 100 168 110" fill="none" stroke="#3a2a24" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M144 122Q156 130 166 120" fill="none" stroke="#c9b8b0" stroke-width="1.8" stroke-linecap="round"/>
+<ellipse cx="82" cy="138" rx="12" ry="7" fill="#ff8f9f" opacity=".55"/><ellipse cx="174" cy="138" rx="12" ry="7" fill="#ff8f9f" opacity=".55"/>
+<path d="M123 126h10l-5 5Z" fill="#ff8fa8" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M118 120q-3 4 0 8M138 120q3 4 0 8" fill="none" stroke="#c9b8b0" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M110 142Q128 134 150 140Q156 160 142 168Q128 174 116 166Q104 156 110 142Z" fill="#b2364a" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M118 160Q130 150 146 158Q140 168 128 168Q120 166 118 160Z" fill="#ff8a9c"/>
+<path d="M114 146Q128 140 146 144" fill="none" stroke="#e86a7e" stroke-width="2" stroke-linecap="round"/>
+<path d="M100 124Q96 140 98 156" fill="none" stroke="#9fd8ff" stroke-width="3.4" stroke-linecap="round"/><circle cx="98" cy="158" r="3.2" fill="#9fd8ff"/>
+<path d="M166 124Q172 138 168 150" fill="none" stroke="#9fd8ff" stroke-width="3.4" stroke-linecap="round"/><circle cx="168" cy="152" r="3.2" fill="#9fd8ff"/>
+</g>
+</svg>

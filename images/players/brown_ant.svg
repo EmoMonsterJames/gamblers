@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #955 갈색개미 — a shiny brown ant in a green army uniform with an "Army" badge on the chest,
+     wearing a green army cap with both antennae poking out through the top of the cap -->
+<defs><clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<circle cx="128" cy="128" r="124" fill="#eef2e4"/>
+<g clip-path="url(#cc)">
+<!-- green army uniform -->
+<rect x="116" y="166" width="24" height="30" rx="8" fill="#8a5a2e" stroke="#3a2a24" stroke-width="4"/>
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#55703a" stroke="#3a2a24" stroke-width="4"/>
+<g fill="#3e5428" opacity=".8"><ellipse cx="70" cy="232" rx="12" ry="6" transform="rotate(20 70 232)"/><ellipse cx="186" cy="228" rx="12" ry="6" transform="rotate(-20 186 228)"/><ellipse cx="160" cy="252" rx="10" ry="5"/><ellipse cx="104" cy="250" rx="9" ry="5"/></g>
+<g fill="#7a8a52" opacity=".7"><ellipse cx="200" cy="248" rx="9" ry="5"/><ellipse cx="54" cy="252" rx="8" ry="5"/><ellipse cx="150" cy="212" rx="7" ry="4"/></g>
+<path d="M112 191L128 210L144 191Z" fill="#8a5a2e" stroke="#3a2a24" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M100 190L116 192L128 214L104 206Z" fill="#62803f" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M156 190L140 192L128 214L152 206Z" fill="#62803f" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<g fill="#2a2622" stroke="#3a2a24" stroke-width="1"><circle cx="128" cy="226" r="3"/><circle cx="128" cy="244" r="3"/></g>
+<path d="M64 212L92 198M192 212L164 198" stroke="#3e5428" stroke-width="7" stroke-linecap="round"/>
+<!-- the Army badge -->
+<g transform="translate(88 230)">
+<path d="M-20 -12H20V6Q20 14 0 20Q-20 14 -20 6Z" fill="#2f3f1e" stroke="#e8c34a" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M0 -9l2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5Z" fill="#e8c34a"/>
+<text x="0" y="14" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9" fill="#e8c34a">Army</text>
+</g>
+<rect x="150" y="222" width="24" height="7" fill="#e8e2c8" stroke="#3a2a24" stroke-width="1.2"/><path d="M153 225.5h18" stroke="#3e5428" stroke-width="1.4"/>
+<!-- head (shiny brown ant) -->
+<ellipse cx="128" cy="124" rx="60" ry="54" fill="#8a5a2e" stroke="#3a2a24" stroke-width="4"/>
+<ellipse cx="102" cy="104" rx="14" ry="7" fill="#ffffff" opacity=".28" transform="rotate(-25 102 104)"/>
+<!-- the antennae come out through the top of the cap -->
+<path d="M114 66C108 40 92 24 76 28" fill="none" stroke="#3a2a24" stroke-width="5" stroke-linecap="round"/>
+<path d="M142 66C148 40 164 24 180 28" fill="none" stroke="#3a2a24" stroke-width="5" stroke-linecap="round"/>
+<circle cx="75" cy="28" r="7" fill="#8a5a2e" stroke="#3a2a24" stroke-width="3"/><circle cx="181" cy="28" r="7" fill="#8a5a2e" stroke="#3a2a24" stroke-width="3"/>
+<!-- green army cap (patrol cap) -->
+<path d="M72 98L78 58H178L184 98Z" fill="#55703a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#3e5428" opacity=".85"><ellipse cx="100" cy="72" rx="10" ry="5"/><ellipse cx="150" cy="84" rx="12" ry="5"/><ellipse cx="166" cy="66" rx="7" ry="4"/></g>
+<ellipse cx="128" cy="70" rx="8" ry="4" fill="#7a8a52" opacity=".8"/>
+<ellipse cx="114" cy="62" rx="6" ry="3.4" fill="#2a1e14" stroke="#3a2a24" stroke-width="2"/><ellipse cx="142" cy="62" rx="6" ry="3.4" fill="#2a1e14" stroke="#3a2a24" stroke-width="2"/>
+<path d="M68 96Q128 118 188 96Q180 110 128 112Q76 110 68 96Z" fill="#3e5428" stroke="#3a2a24" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M122 76l2.4 5 5.4.5-4 3.6 1.2 5.4-5-3-5 3 1.2-5.4-4-3.6 5.4-.5Z" fill="#1c1a1e" transform="translate(6 -2)"/>
+<!-- face -->
+<ellipse cx="104" cy="128" rx="10" ry="11.5" fill="#1c1a1e"/><circle cx="107" cy="124" r="3.4" fill="#fff"/>
+<ellipse cx="152" cy="128" rx="10" ry="11.5" fill="#1c1a1e"/><circle cx="155" cy="124" r="3.4" fill="#fff"/>
+<path d="M92 114L114 118M164 114L142 118" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M114 156Q128 166 142 156" fill="none" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M120 160l-2 8M136 160l2 8" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>

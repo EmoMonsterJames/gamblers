@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #950 입이미운덩이 — a yellow Dungi with long upright ears, the 구개순열토끼 mouth (the upper lip split on the
+     left, the gap running up toward the nose) framed by 몽이주름, in a black sheer mesh dress with a heart print -->
+<defs>
+<clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath>
+<clipPath id="bd"><path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z"/></clipPath>
+<pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H7M0 0V7" stroke="#1c1a1e" stroke-width="1.6" fill="none"/></pattern>
+<path id="ht" d="M0 3C-7 -2 -4 -8 0 -4C4 -8 7 -2 0 3Z"/>
+</defs>
+<circle cx="128" cy="128" r="124" fill="#fff0f4"/>
+<g clip-path="url(#cc)">
+<!-- yellow shoulders seen through the black mesh dress -->
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#ffd84a"/>
+<g clip-path="url(#bd)">
+<rect x="20" y="180" width="216" height="90" fill="url(#mesh)"/>
+<path d="M76 262Q80 226 110 216Q128 222 146 216Q176 226 180 262Z" fill="#1c1a1e"/>
+<g fill="#1c1a1e" stroke="#1c1a1e" stroke-width="1"><use href="#ht" transform="translate(56 222) scale(1.4)"/><use href="#ht" transform="translate(200 220) scale(1.4)"/><use href="#ht" transform="translate(44 250) scale(1.4)"/><use href="#ht" transform="translate(212 250) scale(1.4)"/></g>
+<g fill="#ff4f7a"><use href="#ht" transform="translate(100 236) scale(1.2)"/><use href="#ht" transform="translate(128 248) scale(1.5)"/><use href="#ht" transform="translate(156 236) scale(1.2)"/><use href="#ht" transform="translate(114 256) scale(1.1)"/><use href="#ht" transform="translate(144 258) scale(1.1)"/></g>
+<path d="M84 200L100 190M172 200L156 190" stroke="#1c1a1e" stroke-width="5" stroke-linecap="round"/>
+<path d="M98 220Q128 210 158 220" fill="none" stroke="#3a2a3a" stroke-width="2.4"/>
+</g>
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="none" stroke="#3a2a24" stroke-width="4"/>
+<!-- long upright Dungi ears -->
+<g transform="rotate(-10 106 74)"><ellipse cx="106" cy="40" rx="15" ry="38" fill="#ffd84a" stroke="#3a2a24" stroke-width="4"/><ellipse cx="106" cy="44" rx="7" ry="28" fill="#ffb8cf"/></g>
+<g transform="rotate(10 150 74)"><ellipse cx="150" cy="40" rx="15" ry="38" fill="#ffd84a" stroke="#3a2a24" stroke-width="4"/><ellipse cx="150" cy="44" rx="7" ry="28" fill="#ffb8cf"/></g>
+<!-- head -->
+<ellipse cx="128" cy="126" rx="62" ry="56" fill="#ffd84a" stroke="#3a2a24" stroke-width="4"/>
+<!-- eyes (a little sulky) -->
+<path d="M92 104Q104 100 116 106M140 106Q152 100 164 104" fill="none" stroke="#3a2a24" stroke-width="2.8" stroke-linecap="round"/>
+<ellipse cx="104" cy="120" rx="8.5" ry="9.5" fill="#1c1a1e"/><circle cx="107" cy="116" r="3" fill="#fff"/>
+<ellipse cx="152" cy="120" rx="8.5" ry="9.5" fill="#1c1a1e"/><circle cx="155" cy="116" r="3" fill="#fff"/>
+<path d="M94 113Q104 108 114 113M142 113Q152 108 162 113" fill="none" stroke="#1c1a1e" stroke-width="2.8" stroke-linecap="round"/>
+<ellipse cx="82" cy="142" rx="11" ry="6" fill="#ff8a8a" opacity=".45"/><ellipse cx="174" cy="142" rx="11" ry="6" fill="#ff8a8a" opacity=".45"/>
+<!-- nose -->
+<path d="M122 134h12l-6 6Z" fill="#d99a7a" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/>
+<!-- the 구개순열 mouth: the upper lip splits on the left, the gap running up to the nose -->
+<path d="M108 158Q116 152 121 154L123 143Q125 139 127.5 143L128.5 152Q138 150 148 158Q138 166 128 164Q116 166 108 158Z" fill="#d9707a" stroke="#6a2a2a" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M121 154L123 144Q125 141 127 144L128 153Z" fill="#8a2a34"/>
+<path d="M113 159Q128 162 144 159" fill="none" stroke="#6a2a2a" stroke-width="1.6"/>
+<!-- 몽이주름 beside the mouth -->
+<path d="M100 142Q92 156 100 170M156 142Q164 156 156 170" fill="none" stroke="#3a2a24" stroke-width="3.4" stroke-linecap="round"/>
+</g>
+</svg>

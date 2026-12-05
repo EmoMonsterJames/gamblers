@@ -9,7 +9,7 @@ import { avatar, displayName } from "../ui/profile.js";
 import { jobList, saveJobs } from "../data/jobs.js";
 import {
     buildAvatar, toDataUri, parseGen, DEFAULTS, HUMAN_TYPES, SKIN_COLORS, HAIR_COLORS, SEASONS,
-    HAIR_STYLES, HATS, GLASSES, SUNGLASSES, MAKEUPS, ACCS, outfitNames, NO_IMAGE_URI, isNoImage,
+    HAIR_STYLES, HATS, GLASSES, SUNGLASSES, MAKEUPS, ACCS, outfitNames, NO_IMAGE_URI, isNoImage, BRANDS,
     EAR_SHAPES, EAR_SIZES, EAR_INNERS, JS_EARS, JS_FANGS, HALOS, ANGEL_WINGS, DEVIL_HORNS, DEVIL_TAILS, GOB_HORNS, GOB_TEETH, ANT_STYLES, WING_PATS, FUR_RACES, BEARDS, MUSTACHES, SMILE_HAIRS, EXPRESSIONS, SWIM_SEASON,
     swimOk, EAR_RACES, PINS, PIN_POS, TATTOOS, TAT_AREAS, HUMAN_FORM, MOLES, MOLE_POS
 } from "../ui/avatarGen.js";
@@ -266,7 +266,7 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
         const pinCan = g === "female" || o.swimAs === "female";
         if (!pinCan) o.pin = -1;
         // keep indexes inside their lists when the gender changes
-        for (const [k, n] of [["hairStyle", 15], ["wig", 15], ["hat", 20], ["acc", 20], ["outfit", 20]]) if (o[k] >= n) o[k] = n - 1;
+        for (const [k, n] of [["hairStyle", 15], ["wig", 15], ["hat", 20], ["acc", 20], ["outfit", outfitNames(o.season === "swim" ? sg : g, o.season).length || 20]]) if (o[k] >= n) o[k] = n - 1;
         if (o.race === "noimage") { // ❓ Others: no drawing until the picture is ordered
             body.replaceChildren(h("div.gen-sec", h("h5", "기본"), h("p.muted", `종족: ${raceLabel()}`),
                 h("p.notice", "🚫 Others 종족은 이미지를 따로 주문할 종족이라 주문이 들어가기 전까지 No Image로 둡니다.")));
@@ -328,10 +328,13 @@ function generatorPanel(initial, startOn, onImage, raceLabel = () => "") {
                 h("div.row.wrap", chk("mouthLines", "몽이주름 ( - )"), chk("eyeWrinkle", "눈 주름"), chk("leprosy", "나병"))),
             h("div.gen-sec", h("h5", "착용"),
                 h("div.gen-grid",
-                    L(`모자 (${g === "female" ? "여" : "남"} 20종)`, sel("hat", HATS[g], { none: "없음", num: true })),
+                    L(`모자 (${g === "female" ? "여" : "남"} 20종)` + (o.season === "special" ? " · 없음 = 특수 복장 모자" : ""), sel("hat", HATS[g], { none: "없음", num: true })),
                     L(g === "female" ? "악세사리 세트 (귀걸이·목걸이·팔찌 20종)" : "악세사리 세트 (시계·남성 목걸이 20종)", sel("acc", ACCS[g], { none: "없음", num: true })),
                     L("옷 — 계절", sel("season", swimCan ? [...SEASONS, SWIM_SEASON] : SEASONS)),
-                    L(o.season === "swim" ? (sg === "female" ? "👙 수영복 · 란제리 (20종)" : "🩳 몸매 + 수영 팬츠 (20종)") + (sg !== g ? " · 성향 반영" : "") : "옷 — 상의/하의 세트 (20종)", sel("outfit", outfitNames(o.season === "swim" ? sg : g, o.season), { num: true })),
+                    L(o.season === "swim" ? (sg === "female" ? "👙 수영복 · 란제리 (20종)" : "🩳 몸매 + 수영 팬츠 (20종)") + (sg !== g ? " · 성향 반영" : "") : o.season === "special" ? `🎭 특수 복장 — 상의·하의 통합 (${g === "female" ? "여" : "남"} ${outfitNames(g, "special").length}종)` : "옷 — 상의/하의 세트 (20종)", sel("outfit", outfitNames(o.season === "swim" ? sg : g, o.season), { num: true })),
+                    // 👕 clothing logo (20) on the top
+                    o.season !== "swim" ? L(`👕 옷 로고 (${BRANDS.length}종)`, sel("brand", BRANDS, { none: "없음", num: true })) : null,
+                    o.season === "special" && o.hat < 0 ? h("label.check", h("input", { type: "checkbox", checked: !!o.noCostHat, onchange: e => change("noCostHat", e.target.checked) }), "특수 복장 모자 빼기") : null,
                     // 📌 hair pin (20) + left / middle / right
                     pinCan ? L(`📌 핀 (${PINS.length}종)`, sel("pin", PINS, { none: "없음", num: true })) : null,
                     pinCan && o.pin >= 0 ? L("핀 위치", sel("pinPos", PIN_POS)) : null,

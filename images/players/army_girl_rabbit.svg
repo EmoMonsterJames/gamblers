@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- #954 여군토끼 — a light-green rabbit girl with long upright ears and soft make-up, in a green women's army
+     uniform (collared jacket, gold buttons, shoulder straps, a tie) with an "Army" badge on the chest -->
+<defs><clipPath id="cc"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<circle cx="128" cy="128" r="124" fill="#eef6e6"/>
+<g clip-path="url(#cc)">
+<!-- green army uniform -->
+<rect x="116" y="166" width="24" height="30" rx="8" fill="#b6e07a" stroke="#3a2a24" stroke-width="4"/>
+<path d="M30 262C34 222 66 198 100 190L156 190C190 198 222 222 226 262Z" fill="#4f6b34" stroke="#3a2a24" stroke-width="4"/>
+<path d="M112 191L128 214L144 191Z" fill="#e8e2c8" stroke="#3a2a24" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M124 196h8l-1 5h-6Z M125 201h6l3 22l-6 6l-6 -6Z" fill="#3a4a26" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M100 190L114 192L122 226L106 210Z" fill="#5c7a3e" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M156 190L142 192L134 226L150 210Z" fill="#5c7a3e" stroke="#3a2a24" stroke-width="3" stroke-linejoin="round"/>
+<path d="M64 212L92 198M192 212L164 198" stroke="#3a4a26" stroke-width="7" stroke-linecap="round"/>
+<circle cx="88" cy="200" r="2.4" fill="#e8c34a" stroke="#3a2a24" stroke-width="1"/><circle cx="168" cy="200" r="2.4" fill="#e8c34a" stroke="#3a2a24" stroke-width="1"/>
+<g fill="#e8c34a" stroke="#3a2a24" stroke-width="1.2"><circle cx="128" cy="236" r="3"/><circle cx="128" cy="252" r="3"/></g>
+<!-- the Army badge -->
+<g transform="translate(86 230)">
+<path d="M-20 -12H20V6Q20 14 0 20Q-20 14 -20 6Z" fill="#2f3f1e" stroke="#e8c34a" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M0 -9l2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5Z" fill="#e8c34a"/>
+<text x="0" y="14" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9" fill="#e8c34a">Army</text>
+</g>
+<rect x="152" y="222" width="22" height="7" fill="#e8e2c8" stroke="#3a2a24" stroke-width="1.2"/><path d="M155 225.5h16" stroke="#3a4a26" stroke-width="1.4"/>
+<!-- long upright ears -->
+<path d="M100 82C86 40 92 6 108 6C124 6 124 44 116 80Z" fill="#b6e07a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M104 76C96 44 100 20 108 18C116 20 116 46 112 74Z" fill="#ffc6d6"/>
+<path d="M156 82C170 40 164 6 148 6C132 6 132 44 140 80Z" fill="#b6e07a" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round"/>
+<path d="M152 76C160 44 156 20 148 18C140 20 140 46 144 74Z" fill="#ffc6d6"/>
+<!-- head -->
+<ellipse cx="128" cy="124" rx="62" ry="56" fill="#b6e07a" stroke="#3a2a24" stroke-width="4"/>
+<!-- soft make-up, a determined look -->
+<path d="M90 100Q102 94 114 100M142 100Q154 94 166 100" fill="none" stroke="#3a2a24" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="103" cy="118" rx="9" ry="10.5" fill="#1c1a1e"/><circle cx="106" cy="114" r="3.2" fill="#fff"/>
+<ellipse cx="153" cy="118" rx="9" ry="10.5" fill="#1c1a1e"/><circle cx="156" cy="114" r="3.2" fill="#fff"/>
+<path d="M92 112Q103 104 114 111M142 111Q153 104 164 112" fill="none" stroke="#1c1a1e" stroke-width="3" stroke-linecap="round"/>
+<path d="M92 112l-5 -4M164 112l5 -4" stroke="#1c1a1e" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="84" cy="138" rx="11" ry="6.5" fill="#ff8a9a" opacity=".45"/><ellipse cx="172" cy="138" rx="11" ry="6.5" fill="#ff8a9a" opacity=".45"/>
+<path d="M123 130h10l-5 5Z" fill="#ff8fa8" stroke="#3a2a24" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M128 135v5M128 140Q120 148 113 144M128 140Q136 148 143 144" fill="none" stroke="#3a2a24" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M119 146Q128 152 137 146" fill="none" stroke="#e8506a" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+</svg>

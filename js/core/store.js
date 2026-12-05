@@ -82,7 +82,13 @@ export const PLAYER_ART = {
     868: "images/players/freaky_rabbit.svg",        // 엽기토끼 — chubby white rabbit, flat slit eyes
     869: "images/players/freaky_bear.svg",          // 엽기곰돌이 — bear with the 엽기토끼 slit eyes
     891: "images/players/white_shark_kumi.svg",     // 백상어쿠미 — white girl shark, make-up, ribbon
-    892: "images/players/baby_shark.svg"            // 아기상어뚜루루뚜루 — cute blue baby shark
+    892: "images/players/baby_shark.svg",           // 아기상어뚜루루뚜루 — cute blue baby shark
+    920: "images/players/kkumsuni.svg",             // 꿈순이 — cream-yellow, pink swirl tuft, make-up, polka-dot bikini
+    921: "images/players/kkumdori.svg",             // 꿈돌이 — cream-yellow, red/blue swirl tuft, plain clothes
+    924: "images/players/jijina_toto.svg",          // 지진아토토 — white lop-eared bunny, dazed face, sky-blue flower dress, awkward hands
+    950: "images/players/ugly_mouth_dungi.svg",     // 입이미운덩이 — yellow Dungi, cleft-lip mouth + 몽이주름, black heart mesh dress
+    954: "images/players/army_girl_rabbit.svg",     // 여군토끼 — light-green rabbit, green army uniform, Army badge
+    955: "images/players/brown_ant.svg"             // 갈색개미 — brown ant, green army uniform + cap (antennae through the top), Army badge
 };
 // 🎨 extras added on top of a generated picture (generator options — see extrasBack / extrasFront in ui/avatarGen.js)
 export const PLAYER_EXTRAS = {
@@ -94,7 +100,7 @@ export const PLAYER_EXTRAS = {
 };
 // 🚫 "No Image" (admin → 플레이어 관리) wins over the hand-drawn pictures too
 // 📦 ordered pictures that have been delivered: these players were saved as "No Image" while waiting, their art wins now
-const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512, 703, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 845, 865, 868, 869, 891, 892]);
+const ART_DELIVERED = new Set([440, 441, 442, 443, 444, 445, 446, 447, 448, 450, 451, 452, 453, 454, 498, 512, 703, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 845, 865, 868, 869, 891, 892, 920, 921, 924, 950, 954, 955]);
 const playerImage = p => isNoImage(p.profile_image) && !ART_DELIVERED.has(p.id) ? p.profile_image : ART_DELIVERED.has(p.id) && isNoImage(p.profile_image) ? PLAYER_ART[p.id] : PLAYER_ART[p.id] && (!p.profile_image || String(p.profile_image).startsWith("data:")) ? PLAYER_ART[p.id] : freshAvatar(p.profile_image, p.ethnicity, { ...(PLAYER_EXTRAS[p.id] || {}), baby: String(p.age_group || "").trim().toLowerCase() === "baby" }); // 👶 Baby players are drawn smaller
 
 const LS = "gamblers.v1";

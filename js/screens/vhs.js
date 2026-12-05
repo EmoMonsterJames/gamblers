@@ -395,8 +395,11 @@ export const BG_KO = { street: "거리", bank: "은행", hideout: "아지트", t
     ruins: "폐허된 도시", emptybld: "빈 건물", bldin: "건물 안", audition: "오디션 장소 · Melrose Ruins", bldback: "건물 뒤쪽", bldout: "건물 외곽", bldfront: "건물 앞쪽",
     secrets: "The Secrets 클럽",
     lot: "공터 (밤)", waterway: "공원 수변길 (밤)", porsche: "포르셰 안 (밤)", housefront: "Alex의 집 앞",
-    orphanage: "고아원", dorm: "여자 기숙사", vegpatch: "고아원 정원", messhall: "식당" };
+    orphanage: "고아원", dorm: "여자 기숙사", vegpatch: "고아원 정원", messhall: "식당",
+    mathmind: "뇌와 신체를 형상화한 수학 기호 공간" };
 // 🏎️ 악마의 요정 롤프 · the red Porsche, side view (rear on the left): low and round, two seats, a lit headlamp
+// 💞 사랑의 공식 · the math symbols and numbers raining down in the title matrix
+const GEO_SYMS = ["∑", "π", "∞", "√", "∫", "≠", "±", "÷", "×", "=", "≈", "∆", "θ", "λ", "□", "○", "△", "♡", "0", "1", "2", "3", "5", "7", "9", "x²", "%", "∠"];
 const PORSCHE_SVG = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
 <path d="M18 112Q14 84 54 74Q96 60 140 44Q190 26 250 30Q300 34 336 58Q376 64 400 82Q410 96 404 114Z" fill="#dc2626" stroke="#450a0a" stroke-width="4" stroke-linejoin="round"/>
 <path d="M150 50Q196 34 246 36Q284 40 312 60H156Z" fill="#0f172a" stroke="#450a0a" stroke-width="3"/><path d="M228 37V60" stroke="#450a0a" stroke-width="4"/>
@@ -613,6 +616,11 @@ const STYLES = {
     rolfdawn: { ko: "🌄 악마의 요정 롤프 (동 트기 직전)", bpm: 62, wave: "triangle", mel: [24, _, 20, _, 23, _, 19, _, 22, _, 18, _, 21, _, _, _, 20, _, 17, _, 19, _, 15, _, 12, _, _, _, _, _, _, _], bass: [0, 8, 7, 6, 5, 1, 0, 0], drums: "k_______", low: true },
     // 🦋 정원: the title — a warm, gentle garden tune (butterflies)
     gardentitle: { ko: "🦋 정원 (타이틀)", bpm: 92, wave: "sine", mel: [16, _, 19, _, 23, _, 21, 19, 16, _, 14, _, 12, _, _, _, 14, _, 16, _, 19, _, 21, _, 19, _, _, _, _, _, _, _], bass: [0, 5, 7, 0, 0, 5, 2, 7], drums: "h___h___", swing: true },
+    // 💞 사랑의 공식: the title (a twinkling, mysterious digital arpeggio — the math matrix) · the street (a light, bouncy, heart-skipping tune)
+    //   · the math space and the smile (a slow, dreamy, romantic line)
+    geotitle: { ko: "💞 사랑의 공식 (타이틀)", bpm: 100, wave: "triangle", mel: [12, _, 19, _, 24, _, 19, _, 15, _, 19, _, 22, _, 19, _, 12, _, 19, _, 24, _, 27, _, 26, _, 24, _, 19, _, _, _], bass: [0, 0, 8, 8, 3, 3, 10, 7], drums: "k__hk_h_", vol: 0.013 },
+    geostreet: { ko: "🚶 사랑의 공식 (길거리의 첫 만남)", bpm: 116, wave: "triangle", mel: [12, _, 16, 19, _, 16, 21, _, 19, _, 16, _, 14, _, _, _, 12, _, 16, 19, _, 21, 24, _, 23, _, 21, 19, 16, _, _, _], bass: [0, 5, 7, 0, 0, 5, 7, 7], drums: "k_h_s_h_" },
+    geolove: { ko: "💗 사랑의 공식 (이끌림)", bpm: 66, wave: "sine", mel: [16, _, _, 19, _, 23, _, 21, 19, _, _, _, 16, _, _, _, 14, _, _, 17, _, 21, _, 19, 16, _, _, _, 12, _, _, _], bass: [0, 9, 5, 7, 0, 9, 2, 7], drums: "____s___", swing: true, vol: 0.012 },
     spacejazz: { ko: "🎷 섹시 스페이스 재즈", bpm: 86, wave: "sawtooth", mel: [16, _, 19, _, 22, 21, 19, _, 17, _, 15, _, 12, _, _, _, 16, _, 19, 22, _, 24, 22, _, 21, _, 19, 17, 16, _, _, _], bass: [0, 5, 10, 3, 0, 5, 7, 7], drums: "k_hs_h_h", swing: true, vol: 0.012 },
 };
 // 🔊 one-shot sound effects a line can ask for (meta.sfx)
@@ -904,6 +912,9 @@ export function playMovie(m, opts = {}) {
                             // 🦋 "garden": a sunny garden · butterflies flutter across · the English title in grey (monotone), the Korean title under it
                             : part.style === "garden" ? [h("i.gd-sky"), h("i.gd-sun"), h("i.gd-hedge"), h("i.gd-flowers"),
                                 ...Array.from({ length: 7 }, (_, i) => h("i.gd-fly", { style: { "--y": [18, 30, 62, 44, 72, 24, 54][i] + "%", "--d": (-i * 1.7) + "s", "--t": (8 + (i % 3) * 2.5) + "s", "--h": (i * 47) + "deg" } }, "🦋"))]
+                            // 💞 "geomatrix": a matrix of math symbols and numbers raining down · a soft glow · the English title glows in, the Korean title under it
+                            : part.style === "geomatrix" ? [h("i.gm-glow"), ...Array.from({ length: 18 }, (_, i) => h("i.gm-col", { style: { "--x": (i * 5.6 + 1) + "%", "--d": (-((i * 0.73) % 4)).toFixed(2) + "s", "--t": (4 + (i % 5) * 0.9).toFixed(1) + "s", "--c": i % 3 === 1 ? "#f9a8d4" : "#5eead4" } },
+                                Array.from({ length: 14 }, (_, k) => GEO_SYMS[(i * 7 + k * 3) % GEO_SYMS.length]).join("\n")))]
                             : part.style === "sky" ? [...Array.from({ length: 6 }, (_, i) => h("i.vp-cloud", { style: { "--y": [8, 22, 64, 78, 40, 12][i] + "%", "--w": [150, 110, 180, 120, 90, 70][i] + "px", "--t": (14 + (i % 3) * 5) + "s", "--d": (-i * 3.1) + "s" } })), h("i.vp-skyfog")] : [];
                         // ✍️ "lipscript": a white screen — the English title is written out in cursive, '쪽!' a lip print at its end, then the Korean title slowly
                         const en = part.style === "lipscript" ? h("div.vp-en.vp-script", h("span.vp-ink", m.en), h("i.vp-kissmark", "💋")) : h("div.vp-en", part.enLines ? part.enLines.map(t => h("span.vp-en-line", t)) : m.en);   // enLines: the English title on separate lines
@@ -1220,6 +1231,14 @@ export function playMovie(m, opts = {}) {
                 plants: () => h("div.vp-fx.plantsfx", [["🌶️", "고추"], ["🌿", "민트"], ["🥔", "감자"], ["🍓", "딸기"], ["🥒", "오이"]].map(([e, t], i) => h("div.pl-bed", { style: { "--i": i } },
                     h("i.pl-sprout", "🌱"), h("i.pl-crop", e + e), h("i.pl-crop.b", e), h("small.pl-tag", t)))),
                 // 🍽️ the long dinner table with what they grew: potato salad, cucumber, strawberries, mint spaghetti
+                // ---- 사랑의 공식
+                // ⚡ the street: "geo-spark" — a burst of sparks between the two · "geo-sig": math signs and hearts float up between them
+                geosig: () => h("div.vp-fx.geosigfx", h("i.gs-spark", "⚡"), ...["♡", "□", "+", "○", "=", "♡", "∞", "💗"].map((t, i) => h("i.gs-float", { style: { "--x": (36 + (i % 4) * 9) + "%", "--d": (i * 0.45).toFixed(2) + "s" } }, t))),
+                // 🧠 the math space: a brain drawn in formulas · signals pulsing between the two · "geo-hormone": the hormone molecules rise and glow
+                mathsig: () => h("div.vp-fx.mathfx", h("i.gm-brain"),
+                    ...["∑", "π", "∞", "√2", "∫", "≠", "θ", "∆", "x²", "λ", "±", "e", "90°", "r²"].map((t, i) => h("i.gm-sym", { style: { "--x": ((i * 29) % 92 + 3) + "%", "--y": ((i * 41) % 80 + 6) + "%", "--d": (i * 0.6).toFixed(1) + "s" } }, t)),
+                    ...[0, 1, 2, 3].map(i => h("i.gm-pulse" + (i % 2 ? ".back" : ""), { style: { "--y": (40 + i * 6) + "%", "--d": (i * 0.8).toFixed(1) + "s" } })),
+                    ...["C₈H₁₁NO₂", "⬡", "OH", "⬡", "NH₂", "♡"].map((t, i) => h("i.gm-mol", { style: { "--x": (14 + i * 14) + "%", "--d": (i * 0.5).toFixed(1) + "s" } }, t))),
                 feast: () => h("div.vp-fx.feastfx", h("i.fs-table", ["🥗", "🥒", "🍓", "🍝", "🌶️", "🍞", "🥛", "🍝"].map((e, i) => h("i.fs-dish", { style: { "--i": i } }, e)))),
             };
             // pop: { e: emoji, at: role, fly } — something turns up by an actor (a snake behind someone · an arrow flying in)

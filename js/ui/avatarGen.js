@@ -14,6 +14,8 @@
 import * as AR from "./avatarRaces.js";
 import { exprParts, swimNames, swimSpec, swimArm, swimTorso, furDefs, furWrap, woolEdge, nudeBits } from "./avatarExtra.js";
 import { pinSvg, tatAt } from "./avatarWear.js";
+import { costumeAt, costumeNames, costumeHat, costumeParts, NO_CLIP_HATS, BRANDS, brandSvg } from "./avatarCostume.js";
+export { BRANDS };
 export { EXPRESSIONS, SWIM_SEASON } from "./avatarExtra.js";
 export { PINS, PIN_POS, TATTOOS, TAT_AREAS } from "./avatarWear.js";
 export { EAR_SHAPES, EAR_SIZES, EAR_INNERS, JS_EARS, JS_FANGS, HALOS, ANGEL_WINGS, DEVIL_HORNS, DEVIL_TAILS, GOB_HORNS, GOB_TEETH, ANT_STYLES, WING_PATS } from "./avatarRaces.js";
@@ -70,7 +72,7 @@ export const raceFromEthnicity = e => ETH[String(e || "").trim().toLowerCase()] 
 export const HUMAN_TYPES = [["asian", "동양인"], ["western", "서양인"], ["black", "흑인 (피부색 자동)"]];
 export const SKIN_COLORS = [["auto", "인종 기본"], ["#fde0cf", "밝은 살구"], ["#f6d3b0", "살구"], ["#e0ac69", "구릿빛"], ["#a86b3c", "갈색"], ["#5b3a26", "흑갈색"], ["#2b1b14", "검정"], ["#ffffff", "하양"], ["#ffc2d4", "분홍"], ["#e2463f", "빨강"], ["#ff9f43", "주황"], ["#ffd83b", "노랑"], ["#a8e070", "연두"], ["#5cc469", "초록"], ["#7ad7ff", "하늘"], ["#5f8bff", "파랑"], ["#b388ff", "보라"], ["#9aa3ad", "회색"], ["rainbow", "레인보우"]];
 export const HAIR_COLORS = [["#1c1a1e", "검정"], ["#4a2e1f", "흑갈색"], ["#7a4a2a", "갈색"], ["#a8703c", "밝은 갈색"], ["#e9c46a", "금발"], ["#f1e9d2", "플래티넘"], ["#c0392b", "빨강"], ["#f08a3c", "주황"], ["#ff7ab8", "분홍"], ["#8e5cf0", "보라"], ["#3f7df0", "파랑"], ["#58d6b3", "민트"], ["#3fae5a", "초록"], ["#9aa3ad", "회색"], ["#ffffff", "흰색"], ["rainbow", "레인보우"]];
-export const SEASONS = [["spring", "봄"], ["summer", "여름"], ["fall", "가을"], ["winter", "겨울"]];
+export const SEASONS = [["spring", "봄"], ["summer", "여름"], ["fall", "가을"], ["winter", "겨울"], ["special", "🎭 특수 복장"]];
 export const HAIR_STYLES = {
     female: ["긴 생머리", "포니테일", "삐삐머리 (양갈래)", "곱슬머리 (히피펌)", "봅컷 (단발)", "히메컷", "똥머리 (번)", "스페이스 번", "웨이브 롱", "픽시 숏컷", "허쉬컷 (레이어드)", "양갈래 땋은 머리", "하프업 번", "사이드 포니테일", "태슬컷 중단발"],
     male: ["댄디컷", "투블럭", "가르마펌 (5:5)", "쉼표머리", "리젠트 (포마드)", "크루컷", "버즈컷 (반삭)", "울프컷", "히피 곱슬펌", "아프로", "모히칸", "장발", "맨번", "드레드", "스파이키 (샤기)"]
@@ -189,19 +191,26 @@ const OUTFIT_SRC = {
 };
 const SHOES = { spring: "#f5f5f5", summer: "#c98b4a", fall: "#6b4a2f", winter: "#3a2f2a" };
 function outfit(gender, season, i) {
+    // 🎭 특수 복장: one costume = top + bottom together (+ its own hat · shoes · pieces — ui/avatarCostume.js)
+    if (season === "special") {
+        const c = costumeAt(gender === "female" ? "female" : "male", i);
+        return { top: (typeof c.t === "string" ? TOP[c.t] : c.t) || TOP.tee, tc: c.tc, bot: BOT[c.b] || BOT.pants, bc: c.bc || c.tc, name: c.n, cost: c };
+    }
     const list = (OUTFIT_SRC[gender] || OUTFIT_SRC.male)[season] || OUTFIT_SRC.male.spring;
     const rows = list.split(" ");
     const [t, tc, b, bc] = rows[Math.max(0, Math.min(rows.length - 1, i | 0))].split(".");
     return { top: TOP[t] || TOP.tee, tc: (COL[tc] || COL.white)[1], bot: BOT[b] || BOT.pants, bc: (COL[bc] || COL.navy)[1],
         name: `${(COL[tc] || COL.white)[0]} ${(TOP[t] || TOP.tee).ko}` + (b === "none" ? "" : ` + ${(COL[bc] || COL.navy)[0]} ${(BOT[b] || BOT.pants).ko}`) };
 }
-export const outfitNames = (gender, season) => season === "swim" ? swimNames(gender) : ((OUTFIT_SRC[gender] || OUTFIT_SRC.male)[season] || "").split(" ").map((_, i) => outfit(gender, season, i).name);
+export const outfitNames = (gender, season) => season === "swim" ? swimNames(gender) : season === "special" ? costumeNames(gender === "female" ? "female" : "male") : ((OUTFIT_SRC[gender] || OUTFIT_SRC.male)[season] || "").split(" ").map((_, i) => outfit(gender, season, i).name);
 
 export const DEFAULTS = {
     gender: "male", race: "human", raceText: "", human: "asian", skin: "auto", hair: "#1c1a1e", hairStyle: 0,
     wig: -1, wigColor: "#7a4a2a", hat: -1, glasses: -1, sun: -1, makeup: -1, mouthLines: false, eyeWrinkle: false, leprosy: false,
     acc: -1, season: "spring", outfit: 0, seed: 1,
     // extras (screen-space, humanoid pictures): logo text on the clothes · 🐿️ squirrel tail colour + 🤍 cheek fluff · 🦋 butterfly wing colour
+    // 👕 brand = one of the 20 clothing logos on the top (−1 none) · noCostHat = a special costume without its own hat
+    brand: -1, noCostHat: false,
     logo: "", tail: "", cheekFluff: false, wings: "", antennae: "", ribbon: "", eyeColor: "",
     // 🧬 race styles (ui/avatarRaces.js lists) — sub = the subcategory (bug / fruit / veggie / flower preset key)
     sub: "", jsEar: 0, jsFang: 0, halo: 0, angelWing: 0, horn: 0, devilTail: 0, gobHorn: 0, gobTeeth: 0,
@@ -330,6 +339,7 @@ function hatParts(spec) {
             if (deco === "bunny") back = [-1, 1].map(s => p(`M${s * 20} -34C${s * 34} -84 ${s * 4} -90 ${s * 8} -36Z`) + `<path d="M${s * 18} -40C${s * 26} -74 ${s * 9} -78 ${s * 11} -42Z" fill="${c2}"/>`).join("");
             if (deco === "flowers") front += [[-30, -27], [-16, -37], [0, -41], [16, -37], [30, -27]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${i % 2 ? "#ffffff" : c2}" ${st}/><circle cx="${x}" cy="${y}" r="2.2" fill="#ffd83b"/>`).join("");
             top = -40; break;
+        default: { const r = costumeHat(type, c1, c2, deco, { p, st, sw }); back = r.back; front = r.front; top = r.top; } // 🎭 special costume hats
     }
     if (deco === "pom") front += `<circle cx="0" cy="${top - 4}" r="8" fill="${c2}" ${st}/>`;
     if (deco === "bow") front += p("M22 -34L8 -44V-24Z", c2) + p("M22 -34L36 -44V-24Z", c2) + `<circle cx="22" cy="-34" r="4" fill="${c2}" ${st}/>`;
@@ -644,10 +654,12 @@ export function buildAvatar(opts = {}) {
     if (babyHF && !bald && hairIdx < 0) hp.front += `<path d="M1 -35C-2 -50 11 -56 14 -47C16 -40 7 -39 7 -45" fill="none" stroke="${isHex(hairCol) ? hairCol : "#7a4a22"}" stroke-width="${sw(3.4)}" stroke-linecap="round"/>`;
     // 👻 Invisible: the face / neck / body are see-through, so the back hair is cut away where it would show through them
     if (inv && hp.back) hp.back = `<mask id="ivm" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="500"><rect x="-200" y="-200" width="400" height="500" fill="#fff"/><ellipse rx="38.5" ry="36.5" fill="#000"/><rect x="-9" y="26" width="18" height="24" fill="#000"/><rect x="-31" y="42" width="62" height="160" fill="#000"/></mask><g mask="url(#ivm)">${hp.back}</g>`;
-    const hatSpec = o.hat >= 0 ? HAT_SPECS[female ? "female" : "male"][o.hat] : null;
+    // 🎭 a special costume brings its own hat when no hat is chosen (unless "특수 복장 모자 빼기")
+    const cost = !swim && humanoid ? fit.cost : null;
+    const hatSpec = o.hat >= 0 ? HAT_SPECS[female ? "female" : "male"][o.hat] : cost?.hat && !o.noCostHat ? cost.hat : null;
     const ht = hatSpec ? hatParts(hatSpec) : { back: "", front: "" };
     // a hat squashes the big hair on top of the head
-    if (hatSpec && !["band", "tiara", "visor", "pillbox"].includes(hatSpec[1])) hp.front = hp.front && `<g clip-path="url(#hc)">${hp.front}</g>`;
+    if (hatSpec && !["band", "tiara", "visor", "pillbox", ...NO_CLIP_HATS].includes(hatSpec[1])) hp.front = hp.front && `<g clip-path="url(#hc)">${hp.front}</g>`;
     let headExtraBack = "", headExtraFront = "";
     const stH = () => `stroke="${line}" stroke-width="${sw(3.6)}" stroke-linejoin="round"`;
     if (race.id === "rabbit") headExtraBack = [-1, 1].map(s => `<path d="M${s * 24} -28C${s * 38} -66 ${s * 4} -70 ${s * 8} -32Z" fill="${skinL}" ${stH()}/><path d="M${s * 21} -36C${s * 29} -58 ${s * 10} -61 ${s * 12} -38Z" fill="#ffb3c7"/>`).join("");
@@ -693,6 +705,9 @@ export function buildAvatar(opts = {}) {
         const d = "M150 172C196 182 222 150 212 110C206 88 188 84 182 96";
         out.push(`<path d="${d}" fill="none" ${S(14)}/><path d="${d}" fill="none" stroke="${skinG}" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${OUT}" stroke-width="9" stroke-dasharray="1.5 11" opacity=".7"/><path d="M182 96L170 88L176 104Z" fill="#3a2a24" ${S(2)}/>`);
     }
+    // 🎭 costume pieces: a cape · quiver · fairy wings · jetpack behind the body
+    const cp = cost ? costumeParts(cost, { yb: fit.top.len === "coat" ? 204 : fit.top.len === "dress" ? 208 : fit.top.len === "crop" ? 152 : 174, tc: fit.tc, bc: fit.bc }) : null;
+    if (cp?.back) out.push(cp.back);
     if (humanoid && fit.top.neck === "hood") out.push(`<path d="M92 126C80 82 176 82 164 126Z" fill="${shade(fit.tc, -0.12)}" ${S()}/>`);
     out.push(grp(hf, ht.back + hp.back + (fur ? furWrap(headExtraBack, skinL) : headExtraBack)));
 
@@ -715,9 +730,9 @@ export function buildAvatar(opts = {}) {
         if (BT && !inv) out.push(`<g transform="translate(128 0) scale(${BT[0]} 1) translate(-128 0)">`);
         out.push(limb("M116 176L114 226", BT ? BT[3] : 12) + limb("M140 176L142 226", BT ? BT[3] : 12));
         if (tatOn("full")) out.push(tatStroke("M116 176L114 226", BT ? BT[3] : 12) + tatStroke("M140 176L142 226", BT ? BT[3] : 12)); // 🖋️ 전신: the legs too
-        const shoe = SHOES[season] || SHOES.spring;
-        out.push(nudeFull ? `<ellipse cx="111" cy="232" rx="11" ry="6" fill="${skinG}" ${S(3, line)}/><ellipse cx="145" cy="232" rx="11" ry="6" fill="${skinG}" ${S(3, line)}/>` // 🦶 bare feet
-            : season === "winter" ? `<path d="M104 214h18v16q8 2 8 8h-28Z" fill="${shoe}" ${S(3)}/><path d="M134 214h18l2 24h-28q0-6 8-8Z" fill="${shoe}" ${S(3)}/>`
+        const shoe = cost?.shoe || SHOES[season] || SHOES.spring;
+        out.push(nudeFull || cost?.bare ?`<ellipse cx="111" cy="232" rx="11" ry="6" fill="${skinG}" ${S(3, line)}/><ellipse cx="145" cy="232" rx="11" ry="6" fill="${skinG}" ${S(3, line)}/>` // 🦶 bare feet
+            : season === "winter" || cost?.boot ? `<path d="M104 214h18v16q8 2 8 8h-28Z" fill="${shoe}" ${S(3)}/><path d="M134 214h18l2 24h-28q0-6 8-8Z" fill="${shoe}" ${S(3)}/>`
             : season === "summer" ? `<ellipse cx="110" cy="234" rx="13" ry="5.5" fill="${shoe}" ${S(3)}/><ellipse cx="146" cy="234" rx="13" ry="5.5" fill="${shoe}" ${S(3)}/><path d="M104 231l10 -6M152 231l-10 -6" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>`
                 : `<ellipse cx="109" cy="233" rx="14" ry="7.5" fill="${shoe}" ${S(3)}/><ellipse cx="147" cy="233" rx="14" ry="7.5" fill="${shoe}" ${S(3)}/>`);
         // bottom
@@ -764,7 +779,7 @@ export function buildAvatar(opts = {}) {
         if (T.pat === "dots") deco += Array.from({ length: 18 }, (_, i) => `<circle cx="${102 + (i % 5) * 13 + (Math.floor(i / 5) % 2) * 6}" cy="${126 + Math.floor(i / 5) * 13}" r="3" fill="${i % 2 ? "#fff6c0" : "#ffffff"}" opacity=".85"/>`).join("");
         if (T.pat === "quilt") deco += Array.from({ length: Math.ceil((yb - 126) / 13) }, (_, i) => `<path d="M88 ${132 + i * 13}Q128 ${137 + i * 13} 168 ${132 + i * 13}" fill="none" stroke="${tcd}" stroke-width="2.2"/>`).join("");
         if (T.pat === "rib") deco += Array.from({ length: 9 }, (_, i) => `<path d="M${100 + i * 7} ${yb - 9}V${yb + 4}" stroke="${tcd}" stroke-width="1.6"/>`).join("");
-        if (T.pat === "logo") deco += `<path d="M128 138l3 6.4 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-4.800 7-.8Z" fill="#fff" opacity=".9"/>`;
+        if (T.pat === "logo" && !(o.brand >= 0)) deco += `<path d="M128 138l3 6.4 7 .8-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7-5.2-4.800 7-.8Z" fill="#fff" opacity=".9"/>`;
         if (T.pat === "number") deco += `<text x="128" y="158" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">7</text>`;
         if (T.open) deco += `<path d="M120 116H136L139 ${yb + 6}H117Z" fill="#f7f7f5"/><path d="M120 116L117 ${yb + 4}M136 116L139 ${yb + 4}" stroke="${OUT}" stroke-width="2.4"/>`;
         if (T.lapel) deco += `<path d="M120 117L108 124L118 146Z" fill="${shade(tc, -0.1)}" ${S(2)}/><path d="M136 117L148 124L138 146Z" fill="${shade(tc, -0.1)}" ${S(2)}/>`;
@@ -772,6 +787,7 @@ export function buildAvatar(opts = {}) {
         if (T.btn) deco += Array.from({ length: T.len === "coat" ? 4 : 3 }, (_, i) => `<circle cx="${T.open ? 146 : 128}" cy="${136 + i * 14}" r="2.3" fill="${lum(tc) > 0.6 ? "#6b4a2f" : "#f7f7f5"}"/>`).join("");
         if (T.pocket) deco += `<path d="M112 152H144L140 167H116Z" fill="none" stroke="${tcd}" stroke-width="2.4" stroke-linejoin="round"/>`;
         if (T.belt) deco += `<path d="M92 164H164" stroke="${tcd}" stroke-width="7"/><rect x="123" y="159" width="10" height="10" rx="2" fill="none" stroke="#e8b923" stroke-width="2.4"/>`;
+        if (cp) deco += cp.torso; // 🎭 costume details on the top (camo · badges · stripes · patches …)
         if (swim) out.push(swimTorso(topless || (!nudeFull && swimG === "female"), swim, inv ? `${invC}" fill-opacity=".22" stroke-dasharray="4 4` : skinG, skin, inv ? invS : line, fur, tatOn("upper") ? tatFill : "")); // 👙 bare skin + swimsuit / lingerie / trunks
         // 🎬 full nudity: bare hips joining the legs, then the little drawing
         if (nudeFull) out.push(`<path d="M99 166Q128 174 157 166L158 184Q128 194 98 184Z" fill="${skinG}"/><path d="M99 166L98 184Q128 194 158 184L157 166" fill="none" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/>` +
@@ -788,6 +804,9 @@ export function buildAvatar(opts = {}) {
         if (nk === "hood") out.push(`<path d="M114 117Q128 130 142 117" fill="none" stroke="${tcd}" stroke-width="3.4"/><path d="M122 124V142M134 124V142" stroke="#f7f7f5" stroke-width="2.2" stroke-linecap="round"/>`);
         if (nk === "round") out.push(`<circle cx="119" cy="120" r="7.5" fill="#ffffff" ${S(2.4)}/><circle cx="137" cy="120" r="7.5" fill="#ffffff" ${S(2.4)}/><path d="M128 124L120 132H136Z" fill="${shade(tc, -0.25)}" ${S(2)}/>`);
         if (T.sl === 0 && !swim) out.push(`<path d="M104 121L109 132M152 121L147 132" stroke="${tcd}" stroke-width="2"/>`);
+        // 👕 clothing logo on the top (20) · 🎭 costume pieces over the top (belts · ties · collars · tutu …)
+        if (!swim && o.brand >= 0) out.push(brandSvg(o.brand, { open: !!T.open, neck: T.neck, yb }));
+        if (cp?.over) out.push(cp.over);
         // 🖋️ upper body: the whole bare torso is covered (in clothes only the neck shows · in swimwear the chest, belly and shoulders)
         // hands
         if (race.id === "bird") wrist = [66, 184];
@@ -838,7 +857,7 @@ export function buildAvatar(opts = {}) {
             // 👠 Ms. Pacman wears high heels
             const heel = (x, s) => `<path d="M${x - s * 2} 232Q${x + s * 14} 230 ${x + s * 18} 242H${x + s * 4}Q${x} 238 ${x - s * 3} 240Z" fill="#e2463f" ${S(2.6)}/><path d="M${x - s * 2} 238L${x - s * 4} 248" stroke="#e2463f" stroke-width="3.4" stroke-linecap="round"/><path d="M${x - s * 2} 238L${x - s * 4} 248" fill="none" ${S(1)} opacity=".6"/>`;
             out.push(`<path d="M${lx1} ${lt}L${lx1 - 5} 238M${lx2} ${lt}L${lx2 + 5} 238" fill="none" stroke="${lc}" stroke-width="9" stroke-linecap="round"/>` + (body.pac && female ? heel(lx1 - 5, -1) + heel(lx2 + 5, 1)
-                : `<ellipse cx="${lx1 - 9}" cy="241" rx="14" ry="6.5" fill="${SHOES[season] || lc}" ${S(3)}/><ellipse cx="${lx2 + 9}" cy="241" rx="14" ry="6.5" fill="${SHOES[season] || lc}" ${S(3)}/>`));
+                : `<ellipse cx="${lx1 - 9}" cy="241" rx="14" ry="6.5" fill="${fit.cost?.shoe || SHOES[season] || lc}" ${S(3)}/><ellipse cx="${lx2 + 9}" cy="241" rx="14" ry="6.5" fill="${fit.cost?.shoe || SHOES[season] || lc}" ${S(3)}/>`));
             if (!skirt) {
                 const end = B.leg <= 200 ? body.legY + 18 : 233, w = (B.w || 16) / 2 + 5, fl = (B.w || 16) > 19 ? 4 : 0, top = body.bot - 16;
                 const tube = (x0, s) => { const a = legAt(x0, s, top), b = legAt(x0, s, end); return `<path d="M${f1(a - w)} ${top}L${f1(b - w - fl)} ${end}H${f1(b + w + fl)}L${f1(a + w)} ${top}Z" fill="${bandC}" ${S(3.5)}/>` +

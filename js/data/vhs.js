@@ -1417,7 +1417,7 @@ const moonchild4 = () => {
     return {
         id: "m_moonchild4", builtin: true,
         en: "Moonchild 4: Castle Freak", ko: "저주받은고성",
-        brand: "jolja", nation: "Emo World", date: "579-02-27", creator: "James", stock: { maps: 5, shops: 5 },
+        brand: "jolja", nation: "Emo World", date: "579-02-27", creator: "James", stock: { maps: 1, shops: 1 },
         // 💀 Body Count (in the order they die)
         bodyCount: [
             { r: AMY, scene: "Scene 5 · 숲속", how: "혼자 숲길을 걷다 갑자기 나타난 늑대인간의 습격을 받고 사망." },
@@ -1535,7 +1535,7 @@ const moonchild4 = () => {
                     ["", "차에서 내리는 MC Revi.", { set: { [REVI]: { gone: false, act: "hop" } }, sec: 3.5 }],
                     [REVI, "(음악을 끄며) 어때, 나 예쁘게 나와? 카메라 돌려!", { music: "stop", expr: "smug", pose: "point", to: CAM, set: { [REVI]: { act: "" } } }],
                     [REVI, "여러분, 'Treasure Hunt'에 오신 걸 환영합니다! 8명이 다 모였으니, 고성에 들어가는 순간 바로 쇼가 시작돼요.", { hold: "mic", expr: "excited", pose: "wave" }],
-                    [REVI, "그리고 고성에 들어간 뒤 밖으로 나오면, 자진해서 상금을 포기한 걸로 간주합니다. 이의 없는 분 있나요?", { hold: "mic", expr: "cool" }],
+                    [REVI, "그리고 고성에 들어간 뒤 밖으로 나오면, 자진해서 상금을 포기한 걸로 간주합니다. 이의 있는 분 있나요?", { hold: "mic", expr: "cool" }],
                     [AMY, "저… 사실 깜빡하고 놓고 온 약이 있어서요. 시내에 가서 사 왔다가 돌아와도 될까요?", { expr: "sweat", pose: "shrug", to: REVI }],
                     [REVI, "그건 안 돼요. 지금 바로 그만두든지, 쇼를 하든지. 아프면 아픈 채로 있으시든가요~", { hold: "mic", expr: "smug", pose: "hips", to: AMY }],
                     [AMY, "TV에서는 안 그렇게 봤는데… MC 성격 진짜 뭐 같네. 그냥 포기하고 돌아갈게요.", { expr: "annoyed", pose: "shrug" }],
@@ -3815,7 +3815,7 @@ const airFleet42 = () => {
 //   · fx pack ("pk-l" · "pk-r" · "pk-darting" · "pk-attack" · "pk-shot" · "pk-dead1" · "pk-fire-on" · "pk-lead" · "pk-burnlead" · "pk-blast" · "pk-flee" · "pk-close")
 //     · poster ("poster-close" · scene.posterPic) · bottle ("arrow-in" · "bottle-hit") · jeep ("jeep-in" · "jeep-off")
 //   · line meta profile { r, skill, stamp } (the audition profile card · "합격") · holds flamer / grenade · pace (the subtitles' reading speed)
-const MC7_THEME = "audio/movies/moonchild7_theme.mp3";
+const MC7_THEME = "audio/movies/moonchild7_theme.mp3", MC7_AUDITION = "audio/movies/moonchild7_audition.mp3"; // 🎤 the audition has its own theme song (admin-supplied)
 const AP_FRONT = "images/movies/apocalypse2001_front.jpg", AP_TITLE = "images/movies/apocalypse2001_title.png", AP_TITLE_V = "images/movies/apocalypse2001_title_v.png",
     AP_BUNNY = "images/movies/apocalypse2001_bunny.png", AP_RUINS = "images/movies/apocalypse2001_ruins.svg";
 const apocalypse2001 = () => {
@@ -3938,7 +3938,7 @@ const apocalypse2001 = () => {
                     [CH, "…이제 모두 왔으니, 오디션을 시작하겠다.", { expr: "annoyed", pose: "hips" }]] },
             // · the audition (the theme song): Chrome and one applicant at a time, the profile card beside them
             aud(DOO, [
-                ["", "♪ POWELL 오디션 시작!", { music: MC7_THEME, ...prof(DOO) }],
+                ["", "♪ POWELL 오디션 시작!", { music: MC7_AUDITION, ...prof(DOO) }],
                 [DOO, "제 특기는 Strong Fist! 주먹 하나로 늑대도 때려눕힙니다!", { expr: "angry", pose: "both", act: "stomp", sfx: "punch" }],
                 [CH, "(속삭이며) …괜찮군.", { expr: "smug" }]], { cast: { expr: "cool" } }),
             aud(JIM, [
@@ -4713,7 +4713,109 @@ const garden = () => {
         ]
     };
 };
-export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001(), rolf(), garden()];
+// ---------------------------------------------------------------- ⭐ built-in movie: 사랑의 공식 (Geometric Love · Polycinema · Dylan)
+//   how the Shape folk fall in love — a square man and a round woman meet on the street, and inside their minds the math signals,
+//   the close-ups and the hormones do the rest · no dialogue at all: only the narration and the math signals (♡ = □ + ○)
+//   title: { style: "geomatrix" } — a matrix of falling math symbols and numbers · the English title glows in, the Korean title under it
+//   music: geotitle (the title · The End) · geostreet (scene 1, the first meeting) · geolove (scenes 2 · 3, slow and romantic)
+//   sets: street (scenes 1 · 3) · mathmind (the brain and body drawn in math symbols) · fx geosig (sparks · "geo-spark" / "geo-sig")
+//     · fx mathsig (signals between the two · "geo-hormone": the hormone molecules rise) · scene 2 has two close-ups (close: true)
+//   subtitles: every line ≥ 1s + 1s per 5 characters (spaces not counted), never under 2s — each line carries its own sec (GE), the scene is their sum
+//   cover: spine (the logo · 사랑의 공식 down the spine, big · Geometric Love small beside it · 1 still)
+//     · front { geo } (the logo · the titles across · the math matrix with Man and Woman facing each other, a love current between them · 1 still · 주연 · 제작년월일)
+//     · back { geo } (the logo · 4 stills · the plot · 제작년월일 · the promo line, softly glowing)
+const geometricLove = () => {
+    const P = n => findPid(n);
+    const MAN = "Man", WOMAN = "Woman";
+    // (a line's own sec only makes it stay longer — never shorter than the reading pace)
+    const GE = (who, text, { sec = 0, ...meta } = {}) => [who, text, { ...meta, sec: Math.max(2, sec, Math.round((1 + text.replace(/\s+/g, "").length / 5) * 10) / 10) }];
+    const SEC = lines => Math.ceil(lines.reduce((a, l) => a + l[2].sec, 0));
+    // Scene 1 · 길거리 (낮) — walking · they meet · the first spark
+    const S1 = [
+        GE("", "Polynesia의 어느 맑은 날. 도형족 Man이 길을 걷고 있다.", { set: { [MAN]: { expr: "cool" } } }),
+        GE("", "Man은 늘 그렇듯, 반듯한 걸음으로 직선을 그리며 걷는다.", {}),
+        GE("", "맞은편에서, 도형족 Woman이 걸어온다.", { set: { [WOMAN]: { gone: false, expr: "happy" } } }),
+        GE("", "두 사람의 눈이 마주치는 순간—", { sfx: "pop", set: { [MAN]: { expr: "shock" }, [WOMAN]: { expr: "shock" } } }),
+        GE("", "⚡ 찌릿! 첫 만남부터 설레는 스파크가 터진다!", { sfx: "zap", flash: "white", add: "geo-spark", pop: { e: "⚡", at: MAN }, set: { [MAN]: { expr: "shy" }, [WOMAN]: { expr: "shy" } } }),
+        GE("", "□ ⚡ ○", { sec: 3, pop: { e: "💗", at: WOMAN } }),
+        GE("", "Man의 꼭짓점이 살짝 붉어지고, Woman의 곡선이 파르르 떨린다.", { set: { [MAN]: { expr: "sweat" }, [WOMAN]: { expr: "shy" } } }),
+        GE("", "두 사람은 걸음을 멈춘 채, 한참 동안 서로를 바라본다.", { set: { [MAN]: { expr: "love" }, [WOMAN]: { expr: "love" } } })];
+    // Scene 2 · 뇌와 신체를 형상화한 수학 기호 공간 — the signals · slowly drawn to each other
+    const S2A = [
+        GE("", "도형족의 뇌 안. 수학적인 시그널이 오고 가기 시작한다.", { sec: 6 }),
+        GE("", "□ → ○   신호 발신", { sec: 4, sfx: "beam" }),
+        GE("", "○ → □   신호 수신", { sec: 4, sfx: "beam" }),
+        GE("", "□ ⇄ ○   주파수 동기화 중…", { sec: 4, sfx: "beam" }),
+        GE("", "신호가 오갈 때마다, 두 사람 사이의 거리가 조금씩 줄어든다.", { sec: 6 }),
+        GE("", "두 사람이 천천히, 아주 천천히 서로에게 이끌린다.", { sec: 7, set: { [MAN]: { act: "sway" }, [WOMAN]: { act: "sway" } } })];
+    // · the close-up: Man — four straight sides, four right angles
+    const S2B = [
+        GE("", "Man의 반듯한 네 변, 흔들림 없는 네 개의 꼭짓점.", { sec: 6 }),
+        GE("", "∠A = ∠B = ∠C = ∠D = 90°", { sec: 5 })];
+    // · the close-up: Woman — the endless smooth curve
+    const S2C = [
+        GE("", "Woman의 끝없이 매끄러운 곡선. 시작도 끝도 없는 원.", { sec: 6 }),
+        GE("", "x² + y² = r²   ·   π = 3.14159…", { sec: 5 })];
+    // · the senses wake · the hormones react · they fall in love
+    const S2D = [
+        GE("", "감각이 깨어난다. 몸 안에서 화학적인 호르몬이 반응하기 시작한다.", { sec: 7, add: "geo-hormone", sfx: "spell" }),
+        GE("", "도파민 C₈H₁₁NO₂ ↑   ·   옥시토신 ↑", { sec: 5 }),
+        GE("", "□ + ○ = ♡", { sec: 5, sfx: "bell", pop: { e: "💞", at: WOMAN }, set: { [MAN]: { expr: "love" }, [WOMAN]: { expr: "love" } } }),
+        GE("", "그렇게, 두 사람은 사랑에 빠진다.", { sec: 6 })];
+    // Scene 3 · 길거리 (낮) — they accept it · a smile for each other · only the signals
+    const S3 = [
+        GE("", "다시 길거리. Man과 Woman은 자신의 설렘과 이끌림을 받아들인다.", { sec: 7 }),
+        GE("", "그리고 서로를 향해 방긋 웃는다.", { sec: 5, add: "geo-sig", set: { [MAN]: { expr: "happy" }, [WOMAN]: { expr: "happy" } } }),
+        GE("", "말 한마디 없이도, 두 사람은 서로의 언어를 완벽하게 이해한다.", { sec: 7 }),
+        GE("", "□ ♡ ○", { sec: 4, sfx: "giggle", pop: { e: "💗", at: MAN } }),
+        GE("", "∞", { sec: 5, set: { [MAN]: { act: "hop" }, [WOMAN]: { act: "hop" } } })];
+    return {
+        id: "m_geometric_love", builtin: true,
+        en: "Geometric Love", ko: "사랑의 공식",
+        brand: "poly", nation: "Polynesia", date: "824-03-13", creator: "Dylan", stock: { maps: 21, shops: 28, spread: true }, bodyCount: [],
+        genres: ["로맨스", "드라마"], rating: "green", stars: 4, quality: 3, lgbtq: false,
+        cast: [
+            { ko: "S네모", pid: P("S네모"), role: MAN, part: "lead" },
+            { ko: "기쁨동글이", pid: P("기쁨동글이"), role: WOMAN, part: "lead" }
+        ],
+        plot: "세간에 공개되지 않았던 도형족들의 사랑 방식. 이 영화는 도형족의 기호학적인 케미스트리가 어떤 식으로 사랑이라는 감정에 다다르는지를 보여준다.",
+        tagline: "그동안 아무도 눈치 채지 못했던 도형족의 사랑 언어!",
+        music: "geotitle",
+        cover: {
+            // 중간표지: the logo · 사랑의 공식 big down the spine · Geometric Love small beside it · one still (the two in the math space)
+            spine: { sub: "side", bg: "linear-gradient(180deg, #020617, #0b2f3a 60%, #3b0a45)", koColor: "#f9a8d4", enColor: "#67e8f9",
+                still: { bg: "mathmind", who: [{ r: MAN, expr: "love" }, { r: WOMAN, expr: "love" }] } },
+            // 앞표지: the logo · 사랑의 공식 big across + Geometric Love small · the math matrix, Man and Woman facing each other,
+            //   a love current flowing between them · 1 still · 주연 · 제작년월일 (no plot · no promo)
+            front: { geo: { left: MAN, right: WOMAN, still: { bg: "street", who: [{ r: MAN, expr: "shy" }, { r: WOMAN, expr: "shy" }] } } },
+            // 뒷표지: the logo · 4 stills · the plot · 제작년월일 · the promo line glowing softly (no titles · no cast)
+            back: { geo: true, stills: [
+                { bg: "street", who: [{ r: MAN, expr: "shock" }, { r: WOMAN, expr: "shock" }] },
+                { bg: "mathmind", who: [{ r: MAN, expr: "cool" }] },
+                { bg: "mathmind", who: [{ r: WOMAN, expr: "shy" }] },
+                { bg: "street", who: [{ r: MAN, expr: "happy" }, { r: WOMAN, expr: "happy" }] }] }
+        },
+        script: [
+            { k: "brand", sec: 4 },
+            { k: "title", sec: 12, style: "geomatrix", music: "geotitle", koAt: 5500 },
+            { k: "cast", sec: 8, parts: ["lead"] },
+            { k: "scene", n: 1, place: "길거리 (낮)", music: "geostreet", sec: SEC(S1), bg: "street", fx: "geosig", amb: ["birds", "chatter"], who: [MAN, WOMAN],
+                cast: { [MAN]: { expr: "cool" }, [WOMAN]: { expr: "happy", gone: true } }, lines: S1 },
+            { k: "scene", n: 2, place: "뇌와 신체를 형상화한 수학 기호 공간", music: "geolove", sec: SEC(S2A), bg: "mathmind", fx: "mathsig", who: [MAN, WOMAN],
+                cast: { [MAN]: { expr: "blank" }, [WOMAN]: { expr: "blank" } }, lines: S2A },
+            { k: "scene", n: 2, place: "수학 기호 공간 · Man", sec: SEC(S2B), bg: "mathmind", fx: "mathsig", close: true, who: [MAN],
+                cast: { [MAN]: { expr: "cool" } }, lines: S2B },
+            { k: "scene", n: 2, place: "수학 기호 공간 · Woman", sec: SEC(S2C), bg: "mathmind", fx: "mathsig", close: true, who: [WOMAN],
+                cast: { [WOMAN]: { expr: "shy" } }, lines: S2C },
+            { k: "scene", n: 2, place: "수학 기호 공간", sec: SEC(S2D), bg: "mathmind", fx: "mathsig", who: [MAN, WOMAN],
+                cast: { [MAN]: { expr: "shy", act: "sway" }, [WOMAN]: { expr: "shy", act: "sway" } }, lines: S2D },
+            { k: "scene", n: 3, place: "길거리 (낮)", sec: SEC(S3), bg: "street", fx: "geosig", amb: ["birds"], who: [MAN, WOMAN],
+                cast: { [MAN]: { expr: "love" }, [WOMAN]: { expr: "love" } }, lines: S3 },
+            { k: "end", sec: 7, text: "The End", music: "geotitle" }
+        ]
+    };
+};
+export const builtinMovies = () => [fortuneSwindlers(), helloBaby(), hurryKidMe(), emptyDen(), moonchild(), moonchild2(), moonchild3(), moonchild4(), noSympathy(), modelAcademy(), killer(), moonchild5(), hotGuns(), homeSweetHome(), theBegging(), sarah(), whatsUpTed(), necroChip(), vaginoplasty(), cherryBukie(), airFleet42(), passionLovers(), apocalypse2001(), rolf(), garden(), geometricLove()];
 export const castOf = (m, role) => m.cast.find(c => c.role === role || c.short === role) || m.cast.find(c => c.aka === role) || null;   // aka: another name the same role goes by (a disguise)
 export const titleText = m => `${m.ko}${m.en ? ` (${m.en})` : ""}`;
 // does a movie fit a shop kind?
